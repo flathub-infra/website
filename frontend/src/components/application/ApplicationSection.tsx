@@ -8,38 +8,23 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Link } from "src/i18n/navigation"
 
-interface PropsWithTitle {
-  type: "withTitle"
-  href: string
-  title: string
-  applications: AppstreamListItem[]
-  showMore: boolean
-  moreText: string
-  numberOfApps?: number
-}
-interface PropsWithCustomHeader {
-  type: "withCustomHeader"
-  href: string
-  applications: AppstreamListItem[]
-  customHeader: ReactElement
-  showMore: boolean
-  moreText: string
-  numberOfApps?: number
-}
+type SectionHeader =
+  | { type: "withTitle"; title: string }
+  | {
+      type: "withCustomHeader" | "withCustomHeaderAndTransparent"
+      customHeader: ReactElement
+    }
 
-interface PropsWithCustomHeaderAndTransparent {
-  type: "withCustomHeaderAndTransparent"
-  href: string
-  applications: AppstreamListItem[]
-  customHeader: ReactElement
-  showMore: boolean
-  moreText: string
-  numberOfApps?: number
-}
+type MoreLink =
+  { showMore: boolean; href: string; moreText: string } | { showMore?: false }
 
-const ApplicationSection: FunctionComponent<
-  PropsWithCustomHeader | PropsWithTitle | PropsWithCustomHeaderAndTransparent
-> = (prop) => {
+type Props = SectionHeader &
+  MoreLink & {
+    applications: AppstreamListItem[]
+    numberOfApps?: number
+  }
+
+const ApplicationSection: FunctionComponent<Props> = (prop) => {
   return (
     <div className="w-full">
       {prop.type === "withTitle" && (
