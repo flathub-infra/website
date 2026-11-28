@@ -572,6 +572,52 @@ def test_reordering_does_not_block_covered_grants(differences):
     assert evaluate(differences, RULES).decision == "approved"
 
 
+MOVE_CONFIG = rule(
+    4,
+    "approved",
+    "filesystems",
+    "xdg-config/*",
+    group="Context",
+    match_type="transition",
+    before="~/.config/*",
+)
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "approved"),
+    [
+        (["~/.config/foo"], ["xdg-config/foo"], True),
+        (
+            ["home", "~/.config/bar", "~/.config/foo:ro"],
+            ["home", "xdg-config/bar", "xdg-config/foo:ro"],
+            True,
+        ),
+        (["~/.config/foo"], ["xdg-config/foo:ro"], False),
+        (["~/.config/foo"], ["xdg-config/foo", "xdg-config/bar"], False),
+        (["xdg-config/foo"], ["~/.config/foo"], False),
+        (["~/.config"], ["xdg-config"], False),
+        (["~/.cache/foo"], ["xdg-cache/foo"], False),
+    ],
+)
+def test_prefix_transition_covers_moved_entries(before, after, approved):
+    differences = [change(["Context", "filesystems"], before, after)]
+    assert evaluate(differences, []) is None
+    verdict = evaluate(differences, [MOVE_CONFIG])
+    assert (verdict is not None) == approved
+    if approved:
+        assert [item["id"] for item in verdict.rules] == [4]
+
+
+def test_prefix_transition_composes_with_other_rules():
+    differences = [
+        change(["Context", "filesystems"], ["~/.config/foo"], ["xdg-config/foo"]),
+        change(["Context", "sockets"], [], ["pulseaudio"]),
+    ]
+    verdict = evaluate(differences, [*RULES, MOVE_CONFIG])
+    assert [item["id"] for item in verdict.rules] == [4, 3]
+    assert evaluate(differences, [MOVE_CONFIG]) is None
+
+
 def history_rule(fields, enabled=None):
     return models.PermissionRule(
         **{name: value for name, value in fields.items() if name != "enabled"},

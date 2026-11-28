@@ -85,13 +85,30 @@ def _owned_by_default(app_id: str, name: str) -> bool:
 
 
 def _endpoints(
-    path: tuple[str, ...], rule: models.PermissionRule
+    path: tuple[str, ...],
+    rule: models.PermissionRule,
+    removals: set[str],
+    additions: set[str],
 ) -> tuple[list[str], list[str], list[str]] | None:
     if rule.match_type == "grouped-delta":
         if rule.removed is None or rule.added is None:
             return None
         removed, added, required = rule.removed, rule.added, rule.required or []
     elif rule.match_type == "transition":
+        source, target = rule.before or "", rule.value or ""
+        if (
+            path == ("Context", "filesystems")
+            and source.endswith("/*")
+            and target.endswith("/*")
+        ):
+            source, target = source[:-1], target[:-1]
+            moves = {
+                item: moved
+                for item in sorted(removals)
+                if item.startswith(source)
+                and (moved := target + item.removeprefix(source)) in additions
+            }
+            return (list(moves), list(moves.values()), []) if moves else None
         removed = [] if rule.before is None else [rule.before]
         added = [] if rule.value is None else [rule.value]
         required = []
@@ -181,7 +198,7 @@ def evaluate(
             covered: set[tuple[int, str]] = set()
             grouped: set[tuple[int, str]] = set()
             for rule in candidates:
-                endpoints = _endpoints(path, rule)
+                endpoints = _endpoints(path, rule, removed, added)
                 if endpoints is None:
                     continue
                 rule_removed, rule_added, rule_required = endpoints
