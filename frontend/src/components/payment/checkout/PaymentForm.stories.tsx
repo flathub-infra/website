@@ -26,6 +26,7 @@ export const Generated = () => {
   return (
     <Elements stripe={stripePromise} options={options}>
       <PaymentForm
+        total="$2.50"
         onError={async () => {}}
         intent={{
           checkout_revision: 0,

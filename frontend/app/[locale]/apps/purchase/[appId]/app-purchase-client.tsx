@@ -1,11 +1,14 @@
 "use client"
 
+import { paymentSurface } from "src/components/payment/payment-styles"
+
 import { useState } from "react"
 import { useTranslations } from "next-intl"
-import clsx from "clsx"
 import * as AppVendingControls from "../../../../../src/components/application/AppVendingControls"
 import LoginGuard from "../../../../../src/components/login/LoginGuard"
-import { ApplicationCard } from "../../../../../src/components/application/ApplicationCard"
+import LogoImage from "src/components/LogoImage"
+import { Link } from "src/i18n/navigation"
+import { useUserContext } from "src/context/user-info"
 import {
   GetAppstreamAppstreamAppIdGet200,
   useGetAppVendingSetupVendingappAppIdSetupGet,
@@ -21,7 +24,16 @@ interface Props {
 }
 
 export default function AppPurchaseClient({ app, vendingConfig }: Props) {
+  return (
+    <LoginGuard>
+      <PurchaseAmount app={app} vendingConfig={vendingConfig} />
+    </LoginGuard>
+  )
+}
+
+function PurchaseAmount({ app, vendingConfig }: Props) {
   const t = useTranslations()
+  const user = useUserContext()
 
   // Need app vending configuration to initialize payment value
   const [manualAmount, setManualAmount] = useState<NumericInputValue | null>(
@@ -31,7 +43,7 @@ export default function AppPurchaseClient({ app, vendingConfig }: Props) {
   const vendingSetup = useGetAppVendingSetupVendingappAppIdSetupGet(app.id, {
     axios: { withCredentials: true },
     query: {
-      enabled: !!app.id,
+      enabled: !!app.id && !!user.info,
     },
   })
 
@@ -52,7 +64,7 @@ export default function AppPurchaseClient({ app, vendingConfig }: Props) {
     return (
       <>
         <h1 className="my-8 text-4xl font-extrabold">{t("whoops")}</h1>
-        <p>{t(vendingSetup.error.message)}</p>
+        <p role="alert">{t("failed-to-load-refresh")}</p>
       </>
     )
   }
@@ -73,35 +85,42 @@ export default function AppPurchaseClient({ app, vendingConfig }: Props) {
   }
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
-      <LoginGuard>
-        <h1 className="my-8 text-4xl font-extrabold">
-          {t(isDonationOnly ? "kind-donate-app" : "kind-purchase-app", {
-            appName: app?.name,
-          })}
-        </h1>
-        <div
-          className={clsx(
-            "grid grid-cols-1 gap-x-8 gap-y-5 lg:mx-0 lg:max-w-none lg:grid-cols-3",
-          )}
+    <div
+      className={`${paymentSurface} mx-auto my-8 flex w-11/12 max-w-xl flex-col gap-6 sm:my-12`}
+    >
+      <header className="flex items-center gap-4">
+        <Link
+          href={`/apps/${app.id}`}
+          aria-label={app.name}
+          className="size-16 shrink-0 sm:size-20"
         >
-          <ApplicationCard
-            application={app}
-            variant="nested"
-            className="col-span-1 lg:col-span-2 h-min mt-5"
-          />
-          <div className="col-span-1">
-            <AppVendingControls.PurchaseControls
-              app={app}
-              vendingConfig={vendingConfig}
-              amount={amount}
-              setAmount={setAmount}
-              vendingSetup={vendingSetup.data.data}
-            />
-            <AppVendingControls.OwnershipTokenRedeemDialog app={app} />
-          </div>
+          <LogoImage iconUrl={app.icon} appName={app.name} size={96} priority />
+        </Link>
+        <div className="min-w-0">
+          <h1 className="text-balance text-3xl font-bold tracking-tight [overflow-wrap:anywhere]">
+            {t(isDonationOnly ? "kind-donate-app" : "kind-purchase-app", {
+              appName: app.name,
+            })}
+          </h1>
         </div>
-      </LoginGuard>
+      </header>
+      {vendingSetup.data.data.status === "no-config" ? (
+        <p>{t("vending.purchase-not-available")}</p>
+      ) : (
+        <AppVendingControls.PurchaseControls
+          app={app}
+          vendingConfig={vendingConfig}
+          amount={amount}
+          setAmount={setAmount}
+          vendingSetup={vendingSetup.data.data}
+        />
+      )}
+      <details>
+        <summary className="cursor-pointer text-sm font-medium">
+          {t("have-ownership-token")}
+        </summary>
+        <AppVendingControls.OwnershipTokenRedeemDialog app={app} />
+      </details>
     </div>
   )
 }

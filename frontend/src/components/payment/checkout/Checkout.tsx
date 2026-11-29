@@ -10,6 +10,10 @@ import { useRouter } from "src/i18n/navigation"
 import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import type { CheckoutIntent } from "./stripe"
+import { useLocale, useTranslations } from "next-intl"
+import { formatCurrency } from "src/utils/localize"
+import TransactionHeading from "../TransactionHeading"
+import { paymentSurface } from "../payment-styles"
 
 enum Stage {
   TermsAgreement,
@@ -17,7 +21,7 @@ enum Stage {
   AmountInput,
 }
 
-const detailsPage = `${process.env.NEXT_PUBLIC_SITE_BASE_URI}/payment/details`
+const detailsPage = "/payment/details"
 
 export const TransactionCancelButtonPrep = ({
   className,
@@ -47,6 +51,13 @@ const Checkout: FunctionComponent<{
   const router = useRouter()
   const searchParams = useSearchParams()
   const { id: transactionId } = transaction.summary
+  const t = useTranslations()
+  const locale = useLocale()
+  const total = formatCurrency(
+    transaction.summary.value / 100,
+    locale,
+    transaction.summary.currency,
+  )
 
   const termsStorageKey = `payment_terms_${transactionId}`
 
@@ -152,7 +163,7 @@ const Checkout: FunctionComponent<{
     }
   }, [walletQuery.isSuccess, walletQuery.data, currentStage, updateStage])
 
-  const { data, error } = walletQuery
+  const { data } = walletQuery
   const cards = data?.data.cards ?? []
 
   let flowContent: ReactElement
@@ -183,6 +194,7 @@ const Checkout: FunctionComponent<{
           onError={onError}
           intent={intent}
           transactionId={transactionId}
+          total={total}
           callbackPage={`${detailsPage}/${transactionId}`}
           canGoBack={cards.length > 0}
           goBack={() => updateStage(Stage.CardSelect)}
@@ -195,8 +207,11 @@ const Checkout: FunctionComponent<{
   }
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
-      <div className="flex flex-col gap-5">{flowContent}</div>
+    <div
+      className={`${paymentSurface} mx-auto my-8 flex w-full max-w-xl flex-col gap-5 px-3 sm:px-0`}
+    >
+      <TransactionHeading title={t("checkout")} summary={transaction.summary} />
+      {flowContent}
     </div>
   )
 }

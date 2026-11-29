@@ -49,7 +49,7 @@ export const WithoutRuntime: Story = {
     app: { id: "org.flathub.arsenal", name: "Arsenal" },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("$0.00")).toBeVisible()
+    await expect(canvas.getByText("$3.78")).toBeVisible()
     await expect(canvas.getByText("$0.22")).toBeVisible()
   },
 }

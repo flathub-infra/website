@@ -1,229 +1,136 @@
-import { FunctionComponent, useEffect, useMemo } from "react"
-import { computeAppShares, computeShares } from "../../../utils/vending"
-import { formatCurrency } from "src/utils/localize"
-import { useLocale, useTranslations } from "next-intl"
-import { GetAppstreamAppstreamAppIdGet200, VendingConfig } from "src/codegen"
-
 import * as Slider from "@radix-ui/react-slider"
-import clsx from "clsx"
-import { getIntlLocale } from "src/localize"
-import { useRouter } from "src/i18n/navigation"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
+import type {
+  GetAppstreamAppstreamAppIdGet200,
+  VendingConfig,
+} from "src/codegen"
+import { formatCurrency } from "src/utils/localize"
+import { computeAppShares, computeShares } from "src/utils/vending"
+import { formatRuntimeLabel } from "../../charts/statistics-chart-utils"
+import PaymentBreakdown from "../../payment/PaymentBreakdown"
 
 interface Props {
   price: number
   app: Pick<GetAppstreamAppstreamAppIdGet200, "id" | "name" | "bundle">
   appShare: number
-  setAppShare: (share: number) => void
+  setAppShare?: (share: number) => void
   vendingConfig: VendingConfig
   interactive?: boolean
 }
 
-/**
- * An element to visualise the breakdown of price based on the set app share for vending.
- *
- * TODO: Use robust currency formatting once multiple currencies are supported
- */
-const VendingSharesPreview: FunctionComponent<Props> = ({
+export default function VendingSharesPreview({
   price,
   app,
   appShare,
   setAppShare,
   vendingConfig,
-  interactive = false,
-}) => {
+  interactive,
+}: Props) {
   const t = useTranslations()
-  const router = useRouter()
   const locale = useLocale()
-  const i18n = getIntlLocale(locale)
-
-  // Don't re-run computations unnecessarily
-  const shares = useMemo(
-    () => computeShares(app, appShare, vendingConfig),
-    [app, appShare, vendingConfig],
+  const format = useFormatter()
+  const total = Math.round(price)
+  const rows = computeAppShares(
+    total,
+    computeShares(app, appShare, vendingConfig),
+    vendingConfig,
   )
-  const breakdown = useMemo(
-    () => (price > 0 ? computeAppShares(price, shares, vendingConfig) : []),
-    [price, shares, vendingConfig],
-  )
-
-  if (price <= 0) {
-    return <></>
-  }
-
-  const appCost = breakdown[0][1] / 100
-  const appPercentage = (breakdown[0][1] / price) * 100
-  const sdkCents = breakdown
-    .slice(1, -1)
-    .reduce((sum, [, cents]) => sum + cents, 0)
-  const feeCents = breakdown[breakdown.length - 1][1]
-  const sdkShare = sdkCents / 100
-  const sdkPercentage = (sdkCents / price) * 100
-  const flathubShare = feeCents / 100
-  const flathubPercentage = (feeCents / price) * 100
+  const colors = ["bg-flathub-celestial-blue", "bg-violet-400", "bg-teal-500"]
+  const distributable = rows.length ? 100 * (1 - rows.at(-1)[1] / total) : 100
+  const appPercentage = rows.length ? (100 * rows[0][1]) / total : appShare
+  const color = (i: number) =>
+    i === rows.length - 1
+      ? "bg-flathub-granite-gray"
+      : colors[i % colors.length]
 
   return (
-    <div className="rounded-xl bg-flathub-gainsborow/30 dark:bg-flathub-dark-gunmetal/50 p-4">
-      <div className="w-full max-w-md pt-6 pb-2">
-        <div className="relative mb-5">
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="text-base font-semibold">{t("payment-split")}</h3>
+        <span className="text-sm font-semibold tabular-nums">
+          {formatCurrency(total / 100, locale)}
+        </span>
+      </div>
+      {interactive && (
+        <div className="relative mb-2 mt-7 h-4 w-full max-w-md">
+          <span
+            aria-hidden
+            className="absolute -top-8 -translate-x-1/2 rounded-full bg-flathub-celestial-blue/10 px-2 py-0.5 text-sm font-semibold text-flathub-celestial-blue rtl:translate-x-1/2"
+            style={{ insetInlineStart: `${appPercentage}%` }}
+          >
+            {format.number(appPercentage / 100, { style: "percent" })}
+          </span>
           <div
-            className="absolute -top-8 transform -translate-x-1/2 transition-all duration-200 ease-out"
-            style={{ left: `${appPercentage}%` }}
+            aria-hidden
+            className="flex h-4 overflow-hidden rounded-full bg-flathub-gainsborow/50 shadow-inner dark:bg-flathub-granite-gray/30"
           >
-            <span className="text-sm font-semibold text-flathub-celestial-blue px-2 py-0.5 rounded-full bg-flathub-celestial-blue/10">
-              {Intl.NumberFormat(i18n.language, {
-                style: "percent",
-              }).format(appPercentage / 100)}
-            </span>
+            {rows.map(([id, cents], i) => (
+              <span
+                key={id}
+                className={`bg-gradient-to-r ${i === 0 ? "from-flathub-celestial-blue to-blue-400" : id === "Flathub" ? "from-amber-500 to-orange-400" : "from-rose-500 to-red-400"}`}
+                style={{ width: `${(100 * cents) / total}%` }}
+              />
+            ))}
           </div>
-
           <Slider.Root
-            className="relative flex items-center select-none touch-none w-full h-4"
-            value={[appPercentage]}
-            onValueChange={(value) => {
-              setAppShare(value[0])
+            className="absolute inset-y-0 flex touch-none items-center select-none"
+            style={{
+              insetInlineStart: `${distributable / 10}%`,
+              width: `${distributable * 0.9}%`,
             }}
+            min={10}
             max={100}
-            min={0}
             step={1}
-            aria-label={t("vendingSharesPreview.sliderLabel")}
-            disabled={!interactive}
+            value={[appShare]}
+            onValueChange={([value]) => setAppShare?.(value)}
           >
-            <Slider.Track className="relative grow rounded-full h-4 overflow-hidden shadow-inner bg-flathub-gainsborow/50 dark:bg-flathub-granite-gray/30">
-              <div
-                className="absolute top-0 start-0 h-full bg-gradient-to-r from-flathub-celestial-blue to-blue-400 transition-all duration-200 ease-out"
-                style={{ width: `${appPercentage}%` }}
-                aria-hidden="true"
-              />
-
-              <div
-                className="absolute top-0 h-full bg-gradient-to-r from-rose-500 to-red-400 transition-all duration-200 ease-out"
-                style={{
-                  left: `${appPercentage}%`,
-                  width: `${sdkPercentage}%`,
-                }}
-                aria-hidden="true"
-              />
-
-              <div
-                className="absolute top-0 h-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all duration-200 ease-out"
-                style={{
-                  left: `${appPercentage + sdkPercentage}%`,
-                  width: `${flathubPercentage}%`,
-                }}
-                aria-hidden="true"
-              />
-
-              {/* Range (invisible but required by Radix) */}
-              <Slider.Range className="absolute h-full opacity-0" />
-            </Slider.Track>
-
-            {interactive && (
-              <Slider.Thumb
-                className={clsx(
-                  "block w-2 h-6 rounded-sm shadow-md transition-colors duration-100",
-                  "bg-flathub-celestial-blue-dark dark:bg-flathub-celestial-blue hover:bg-blue-700 focus:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2",
-                  "cursor-grab active:cursor-grabbing",
-                )}
-                aria-label={t("vendingSharesPreview.sliderThumbLabel", {
-                  percentage: Intl.NumberFormat(i18n.language, {
-                    style: "percent",
-                  }).format(appPercentage / 100),
-                })}
-              />
-            )}
+            <Slider.Track className="h-full grow" />
+            <Slider.Thumb
+              className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-gray-200"
+              aria-label={t("app-management.app-share-after-fees", {
+                percentage: format.number(appShare / 100, { style: "percent" }),
+              })}
+            />
           </Slider.Root>
         </div>
-
-        <div className="flex flex-wrap justify-between items-start gap-4 mt-4">
-          <div className="flex items-center gap-2.5">
-            <div
-              className="w-3 h-3 bg-gradient-to-br from-flathub-celestial-blue to-blue-400 rounded-full shadow-sm"
-              aria-hidden="true"
-            ></div>
-            <div className="text-sm">
-              <div className="font-semibold text-flathub-dark-gunmetal dark:text-flathub-lotion">
-                {t("vendingSharesPreview.app")}
-              </div>
-              <div
-                className="text-flathub-sonic-silver dark:text-flathub-spanish-gray font-medium"
-                aria-label={t(`vendingSharesPreview.appShare`, {
-                  percentage: Intl.NumberFormat(i18n.language, {
-                    style: "percent",
-                  }).format(appPercentage / 100),
-                })}
-              >
-                {formatCurrency(appCost)}
-              </div>
+      )}
+      {rows.length > 0 ? (
+        <>
+          {!interactive && (
+            <div aria-hidden className="flex h-2 overflow-hidden rounded-full">
+              {rows.map(([id, cents], i) => (
+                <span
+                  key={id}
+                  className={color(i)}
+                  style={{ width: `${(100 * cents) / total}%` }}
+                />
+              ))}
             </div>
-          </div>
-
-          {/* Right side - SDK and Flathub */}
-          <div className="flex gap-5">
-            {/* SDK section */}
-            <div className="flex items-center gap-2.5">
-              <div
-                className="w-3 h-3 bg-gradient-to-br from-rose-500 to-red-400 rounded-full shadow-sm"
-                aria-hidden="true"
-              ></div>
-              <div className="text-sm">
-                <div className="font-semibold text-flathub-dark-gunmetal dark:text-flathub-lotion">
-                  {t("vendingSharesPreview.sdk")}
-                </div>
-                <div
-                  className="text-flathub-sonic-silver dark:text-flathub-spanish-gray font-medium"
-                  aria-label={t(`vendingSharesPreview.sdkShare`, {
-                    percentage: Intl.NumberFormat(i18n.language, {
-                      style: "percent",
-                    }).format(sdkPercentage / 100),
-                  })}
-                >
-                  {formatCurrency(sdkShare)}
-                </div>
-              </div>
-            </div>
-
-            {/* Flathub section */}
-            <div className="flex items-center gap-2.5">
-              <div
-                className="w-3 h-3 bg-gradient-to-br from-amber-500 to-orange-400 rounded-full shadow-sm"
-                aria-hidden="true"
-              ></div>
-              <div className="text-sm">
-                <div className="font-semibold text-flathub-dark-gunmetal dark:text-flathub-lotion">
-                  {t("flathub")}
-                </div>
-                <div
-                  className="text-flathub-sonic-silver dark:text-flathub-spanish-gray font-medium"
-                  aria-label={t(`vendingSharesPreview.flathubShare`, {
-                    percentage: Intl.NumberFormat(i18n.language, {
-                      style: "percent",
-                    }).format(flathubPercentage / 100),
-                  })}
-                >
-                  {formatCurrency(flathubShare)}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="sr-only">
-          {t("vendingSharesPreview.screenReaderBreakdown", {
-            appPercentage: Intl.NumberFormat(i18n.language, {
-              style: "percent",
-            }).format(appPercentage / 100),
-            sdkPercentage: Intl.NumberFormat(i18n.language, {
-              style: "percent",
-            }).format(sdkPercentage / 100),
-            flathubPercentage: Intl.NumberFormat(i18n.language, {
-              style: "percent",
-            }).format(flathubPercentage / 100),
-            totalCost: formatCurrency(price / 100),
-          })}
-        </div>
-      </div>
-    </div>
+          )}
+          <PaymentBreakdown
+            rows={rows.map(([id, cents], i) => ({
+              label:
+                i === 0
+                  ? app.name
+                  : id === "Flathub"
+                    ? t("flathub")
+                    : formatRuntimeLabel(id),
+              cents,
+              currency: "USD",
+              marker:
+                interactive && i > 0
+                  ? id === "Flathub"
+                    ? "bg-amber-500"
+                    : "bg-rose-500"
+                  : color(i),
+            }))}
+          />
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {t("split-unavailable")}
+        </p>
+      )}
+    </section>
   )
 }
-
-export default VendingSharesPreview
