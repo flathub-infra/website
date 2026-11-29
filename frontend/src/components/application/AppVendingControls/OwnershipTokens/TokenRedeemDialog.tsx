@@ -29,8 +29,6 @@ const TokenRedeemDialog = ({
       // Strip leading and trailing whitespace characters
       const token = text.trim()
 
-      setText("")
-
       return redeemTokenVendingappAppIdTokensRedeemTokenPost(app.id, token, {
         withCredentials: true,
       })
@@ -40,6 +38,7 @@ const TokenRedeemDialog = ({
         toast.error(t("token-failed"))
       }
       if (data.data?.status === "success") {
+        setText("")
         toast.success(t("token-redeemed"))
       }
     },
@@ -53,24 +52,34 @@ const TokenRedeemDialog = ({
   }
 
   return (
-    <div className="mt-4 inline-flex w-full flex-col gap-3 rounded-2xl bg-flathub-white p-5 shadow-lg dark:bg-flathub-arsenic/80 border border-flathub-gainsborow/30 dark:border-flathub-granite-gray/20">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (text.trim()) {
+          redeemVendingToken.mutate()
+        }
+      }}
+      className="mt-3 flex flex-col gap-3 sm:flex-row"
+    >
       <Input
         type="text"
+        aria-label={t("token-redeem-placeholder")}
         placeholder={t("token-redeem-placeholder")}
         value={text}
         onChange={textUpdate}
-        className="w-full h-12"
+        variant="surface"
+        className="h-12 w-full border-0 bg-secondary text-secondary-foreground shadow-none focus-visible:ring-2"
       />
       <Button
         size="xl"
         variant="secondary"
         disabled={text.trim().length === 0}
-        onClick={() => redeemVendingToken.mutate()}
+        type="submit"
         className="h-12 font-medium"
       >
         {t("redeem-token")}
       </Button>
-    </div>
+    </form>
   )
 }
 

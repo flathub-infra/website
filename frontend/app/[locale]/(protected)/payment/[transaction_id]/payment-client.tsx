@@ -14,7 +14,7 @@ import {
 import Breadcrumbs from "../../../../../src/components/Breadcrumbs"
 import Spinner from "../../../../../src/components/Spinner"
 import { Button } from "@/components/ui/button"
-import { useRouter } from "src/i18n/navigation"
+import { Link, useRouter } from "src/i18n/navigation"
 import { useTheme } from "next-themes"
 import {
   useGetTransactionByIdWalletTransactionsTxnGet,
@@ -115,17 +115,26 @@ export default function PaymentClient({
   let content: ReactElement
   if (!query.isFetchedAfterMount || !queryStripe.isFetchedAfterMount) {
     content = <Spinner size="l" />
-  } else if (query.isError || queryStripe.isError) {
+  } else if (
+    query.isSuccess &&
+    ["success", "pending", "cancelled"].includes(query.data.data.summary.status)
+  ) {
+    content = (
+      <Button asChild>
+        <Link href={`/payment/details/${transactionId}`}>
+          {t("transaction-summary")}
+        </Link>
+      </Button>
+    )
+  } else if (
+    query.isError ||
+    queryStripe.isError ||
+    !queryStripe.data?.data.client_secret
+  ) {
     content = (
       <>
         <h1 className="my-8 text-4xl font-extrabold">{t("whoops")}</h1>
-        <p>
-          {t(
-            query.error?.message ||
-              queryStripe.error?.message ||
-              "Unknown error",
-          )}
-        </p>
+        <p role="alert">{t("failed-to-load-refresh")}</p>
       </>
     )
   } else if (queryStripe.data.data.client_secret) {
@@ -135,7 +144,15 @@ export default function PaymentClient({
       currency: query.data.data.summary.currency.toLowerCase(),
       paymentMethodTypes: ["card"],
       paymentMethodCreation: "manual",
-      appearance: { theme: resolvedTheme === "dark" ? "night" : "stripe" },
+      appearance: {
+        theme: resolvedTheme === "dark" ? "night" : "stripe",
+        rules: {
+          ".Input": {
+            backgroundColor: resolvedTheme === "dark" ? "#635e68" : "#dededb",
+            border: "none",
+          },
+        },
+      },
     }
 
     content = (

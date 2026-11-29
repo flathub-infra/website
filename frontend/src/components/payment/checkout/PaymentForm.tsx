@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { TransactionCancelButtonPrep } from "./Checkout"
 
 interface Props {
+  total: string
   transactionId: string
   callbackPage: string
   intent: CheckoutIntent
@@ -24,6 +25,7 @@ interface Props {
 
 const PaymentForm: FunctionComponent<Props> = ({
   transactionId,
+  total,
   callbackPage,
   intent,
   onError,
@@ -51,17 +53,18 @@ const PaymentForm: FunctionComponent<Props> = ({
 
   return (
     <form
-      className="flex flex-col gap-5 p-5 bg-flathub-white dark:bg-flathub-arsenic rounded-xl shadow-md text-flathub-dark-gunmetal  dark:text-flathub-gainsborow"
+      className="flex flex-col gap-5 rounded-xl bg-card p-5 sm:p-7"
       onSubmit={handleSubmit}
     >
-      <h3 className="text-xl font-semibold m-0">{t("payment-details")}</h3>
+      <h2 className="text-xl font-semibold">{t("payment-details")}</h2>
       <PaymentElement />
       {mutation.isPending ? (
         <Spinner size="s" />
       ) : (
         <>
-          <div className="items-top flex ms-auto space-x-3 pt-2">
+          <div className="flex items-center gap-3">
             <Checkbox
+              className="border-2"
               id="save-card"
               checked={checked}
               onCheckedChange={(event) => {
@@ -77,19 +80,26 @@ const PaymentForm: FunctionComponent<Props> = ({
               </label>
             </div>
           </div>
-          <div className="flex flex-col-reverse gap-4 sm:flex-row">
+          <div className="flex flex-col-reverse flex-wrap gap-3 pt-5 sm:flex-row sm:justify-between">
             <TransactionCancelButtonPrep transactionId={transactionId} />
+            {canGoBack && (
+              <Button
+                size="lg"
+                variant="ghost"
+                type="button"
+                onClick={goBack}
+                disabled={!canGoBack}
+              >
+                {t("use-saved-card")}
+              </Button>
+            )}
             <Button
               size="lg"
-              className="ms-auto w-full sm:w-auto"
-              type="button"
-              onClick={goBack}
-              disabled={!canGoBack}
+              disabled={!stripe || !elements}
+              type="submit"
+              className="w-full sm:w-auto"
             >
-              {t("use-saved-card")}
-            </Button>
-            <Button size="lg" className="w-full sm:w-auto">
-              {t("submit-payment")}
+              {t("pay-amount", { amount: total })}
             </Button>
           </div>
         </>
@@ -101,7 +111,7 @@ const PaymentForm: FunctionComponent<Props> = ({
     event.preventDefault()
 
     // Can't submit when Stripe isn't ready
-    if (!stripe || !elements) {
+    if (!stripe || !elements || mutation.isPending) {
       return
     }
 

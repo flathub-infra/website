@@ -15,7 +15,6 @@ import {
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
-import { useForm } from "react-hook-form"
 import { useRouter } from "src/i18n/navigation"
 
 interface Props {
@@ -24,10 +23,6 @@ interface Props {
   amount: NumericInputValue
   setAmount: (amount: NumericInputValue) => void
   vendingSetup: VendingSetup
-}
-
-type FormData = {
-  amount: number
 }
 
 /**
@@ -44,17 +39,17 @@ const PurchaseControls: FunctionComponent<Props> = ({
   const router = useRouter()
   const locale = useLocale()
 
-  const { handleSubmit, control } = useForm<FormData>()
+  const cents = Math.round(amount.live * 100)
 
   // Prepare submission logic to create a transaction
   const submitPurchaseMutation = useMutation({
-    mutationKey: ["vending-status-app", app.id, amount.settled * 100, "usd"],
+    mutationKey: ["vending-status-app", app.id],
     mutationFn: () => {
       return postAppVendingStatusVendingappAppIdPost(
         app.id,
         {
           currency: "usd",
-          amount: amount.settled * 100,
+          amount: cents,
         },
         {
           withCredentials: true,
@@ -64,8 +59,8 @@ const PurchaseControls: FunctionComponent<Props> = ({
     onSuccess: (data) => {
       router.push(`/payment/${data.data.transaction}`, undefined)
     },
-    onError: (error) => {
-      toast.error(t(error.message))
+    onError: () => {
+      toast.error(t("network-error-try-again"))
     },
   })
 
@@ -80,7 +75,7 @@ const PurchaseControls: FunctionComponent<Props> = ({
   )
 
   const canSubmit =
-    amount.live * 100 >= vendingSetup.minimum_payment &&
+    cents >= vendingSetup.minimum_payment &&
     amount.live >= FLATHUB_MIN_PAYMENT &&
     amount.live <= STRIPE_MAX_PAYMENT
 
@@ -89,53 +84,61 @@ const PurchaseControls: FunctionComponent<Props> = ({
 
   return (
     <form
-      className="mx-0 my-5 flex flex-col gap-6 rounded-2xl bg-flathub-white p-6 shadow-lg dark:bg-flathub-arsenic/80 border border-flathub-gainsborow/30 dark:border-flathub-granite-gray/20"
-      onSubmit={handleSubmit(() => submitPurchaseMutation.mutate())}
+      className="flex flex-col gap-6 rounded-xl bg-card p-5 sm:p-7"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (canSubmit && !submitPurchaseMutation.isPending) {
+          submitPurchaseMutation.mutate()
+        }
+      }}
     >
-      {!isDonationOnly && (
-        <div className="text-sm text-flathub-sonic-silver dark:text-flathub-spanish-gray leading-relaxed">
-          {t("app-payment-information", {
-            minvalue: prettyMinimum,
-            recvalue: prettyRecommended,
-          })}
-        </div>
-      )}
-      <h4 className="m-0 text-base font-medium text-flathub-dark-gunmetal dark:text-flathub-lotion">
-        {t(
-          isDonationOnly ? "select-donation-amount" : "select-purchase-amount",
-        )}
-      </h4>
-      <Currency.Input
-        inputValue={amount}
-        setValue={setAmount}
-        maximum={STRIPE_MAX_PAYMENT}
-      />
-      <Currency.MinMaxError
-        value={amount}
-        minimum={Math.max(
-          vendingSetup.minimum_payment / 100,
-          FLATHUB_MIN_PAYMENT,
-        )}
-        maximum={STRIPE_MAX_PAYMENT}
-      />
-      <VendingSharesPreview
-        price={amount.live * 100}
-        app={app}
-        appShare={vendingSetup.appshare}
-        setAppShare={() => {}}
-        vendingConfig={vendingConfig}
-      />
-      <div className="flex justify-end">
-        <Button
-          size="lg"
-          disabled={!canSubmit || submitPurchaseMutation.isPending}
-        >
-          {submitPurchaseMutation.isPending && (
-            <Loader2 className="me-2 h-4 w-4 animate-spin" />
+      <div className="flex flex-col gap-3">
+        <label htmlFor="purchase-amount" className="text-xl font-semibold">
+          {t(isDonationOnly ? "select-donation-amount" : "purchase-amount")}
+        </label>
+        <p id="price-guidance" className="text-sm text-muted-foreground">
+          {isDonationOnly
+            ? t("suggested-contribution", { amount: prettyRecommended })
+            : t("app-payment-information", {
+                minvalue: prettyMinimum,
+                recvalue: prettyRecommended,
+              })}
+        </p>
+        <Currency.Input
+          id="purchase-amount"
+          name="amount"
+          aria-describedby="price-guidance"
+          aria-invalid={!canSubmit}
+          inputValue={amount}
+          setValue={setAmount}
+          maximum={STRIPE_MAX_PAYMENT}
+        />
+        <Currency.MinMaxError
+          value={amount}
+          minimum={Math.max(
+            vendingSetup.minimum_payment / 100,
+            FLATHUB_MIN_PAYMENT,
           )}
-          {t(isDonationOnly ? "action-donate" : "action-purchase")}
-        </Button>
+          maximum={STRIPE_MAX_PAYMENT}
+        />
       </div>
+      <div className="pt-5">
+        <VendingSharesPreview
+          price={cents}
+          app={app}
+          appShare={vendingSetup.appshare}
+          vendingConfig={vendingConfig}
+        />
+      </div>
+      <Button
+        size="lg"
+        disabled={!canSubmit || submitPurchaseMutation.isPending}
+      >
+        {submitPurchaseMutation.isPending && (
+          <Loader2 className="me-2 h-4 w-4 animate-spin" />
+        )}
+        {t("continue-to-checkout")}
+      </Button>
     </form>
   )
 }

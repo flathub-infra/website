@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { useTranslations } from "next-intl"
-import { FunctionComponent, useEffect, useState } from "react"
+import { FunctionComponent } from "react"
+import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { cancelTransactionWalletTransactionsTxnCancelPost } from "src/codegen"
 
@@ -18,34 +19,25 @@ const TransactionCancelButton: FunctionComponent<Props> = ({
   disabled = false,
 }) => {
   const t = useTranslations()
-  // Using state to prevent user repeatedly initating fetches
-  const [clicked, setClicked] = useState(false)
-
-  // Only make a request on first click
-  useEffect(() => {
-    if (clicked) {
+  const cancel = useMutation({
+    mutationFn: () =>
       cancelTransactionWalletTransactionsTxnCancelPost(id, {
         withCredentials: true,
-      })
-        .then(() => {
-          toast.success(t("transaction-cancelled"))
-          if (onSuccess) {
-            onSuccess()
-          }
-        })
-        .catch((err) => {
-          toast.error(t(err))
-          setClicked(false)
-        })
-    }
-  }, [id, onSuccess, clicked, t])
+      }),
+    onSuccess: () => {
+      toast.success(t("transaction-cancelled"))
+      onSuccess?.()
+    },
+    onError: () => toast.error(t("network-error-try-again")),
+  })
 
   return (
     <Button
       size="lg"
-      disabled={disabled || clicked}
+      type="button"
+      disabled={disabled || cancel.isPending || cancel.isSuccess}
       className={className}
-      onClick={() => setClicked(true)}
+      onClick={() => cancel.mutate()}
       variant="secondary"
     >
       {t("transaction-cancel")}

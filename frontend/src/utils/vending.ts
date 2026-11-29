@@ -37,15 +37,18 @@ export function computeShares(
 
   let platform = app.bundle?.runtime
 
-  while (remaining >= 0 && platform) {
+  while (remaining > 0 && platform) {
     if (platform.includes("/")) {
       ;[platform] = platform.split("/", 1)
     }
 
     const platformConfig = vendingConfig.platforms[platform]
+    if (!platformConfig) {
+      return []
+    }
     const share = Math.floor((remaining * platformConfig.keep) / 100)
 
-    if (share >= 0) {
+    if (share > 0) {
       shares.push([platform, share])
     }
 
@@ -77,28 +80,24 @@ export function computeAppShares(
   shares: VendingShare[],
   vendingConfig: VendingConfig,
 ): VendingShare[] {
-  // Avoid modifying original shares array
-  const sharesCopy = [...shares]
-
   const splits: VendingShare[] = []
   const fhFee = flathubFee(total, vendingConfig)
-
-  let remaining = total - fhFee
-
-  // Preserve total to apply percentages
-  const toSplit = remaining
-
-  while (remaining >= 0 && sharesCopy.length > 0) {
-    const [appId, share] = sharesCopy.shift()
-    const split = Math.floor((toSplit * share) / 100)
+  const toSplit = total - fhFee
+  if (!shares.length || toSplit <= 0) {
+    return []
+  }
+  let remaining = toSplit
+  for (const [appId, share] of shares) {
+    if (remaining <= 0) {
+      break
+    }
+    const split = Math.round((toSplit * share) / 100)
     splits.push([appId, split])
     remaining -= split
   }
 
   // Add leftovers to application fee
-  if (remaining >= 0) {
-    splits[0] = [splits[0][0], splits[0][1] + remaining]
-  }
+  splits[0][1] += remaining
 
   splits.push(["Flathub", fhFee])
 

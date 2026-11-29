@@ -17,6 +17,13 @@ vi.mock("src/context/user-info", () => ({
   useUserContext: () => ({ info: { invite_code: state.account } }),
 }))
 vi.mock("src/codegen", () => ({
+  getGetAppVendingSetupVendingappAppIdSetupGetQueryKey: (id: string) => [
+    `/vendingapp/${id}/setup`,
+  ],
+  getGetStorefrontInfoPurchasesStorefrontInfoGetQueryKey: (params: object) => [
+    "/purchases/storefront-info",
+    params,
+  ],
   getGetManagementVendingSetupVendingappAppIdManagementSetupGetQueryKey: (
     appId: string,
   ) => [`/vendingapp/${appId}/management-setup`],

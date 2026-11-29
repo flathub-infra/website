@@ -1,15 +1,17 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { useEffect } from "react"
-import { toast } from "sonner"
-import Spinner from "../../../../src/components/Spinner"
-import { usePendingTransaction } from "../../../../src/hooks/usePendingTransaction"
+import { useEffect, useEffectEvent, useState } from "react"
+import { isAxiosError } from "axios"
+import Spinner from "src/components/Spinner"
+import { usePendingTransaction } from "src/hooks/usePendingTransaction"
 import {
   checkPurchasesPurchasesCheckPurchasesPost,
   getUpdateTokenPurchasesGenerateUpdateTokenPost,
-} from "../../../../src/codegen"
-import { useRouter } from "../../../../src/i18n/navigation"
+} from "src/codegen"
+import { useRouter } from "src/i18n/navigation"
+import { Button } from "@/components/ui/button"
+import { useSearchParams } from "next/navigation"
 
 const PERMITTED_REDIRECTS = [
   /^http:\/\/localhost:\d+\/$/,
@@ -18,83 +20,98 @@ const PERMITTED_REDIRECTS = [
 
 export default function PurchaseWorkflowClient() {
   const t = useTranslations()
-  const [pendingTransaction, setPendingTransaction] = usePendingTransaction()
   const router = useRouter()
+  const [pending, setPending] = usePendingTransaction()
+  const [error, setError] = useState("")
+  const [attempt, setAttempt] = useState(0)
+  const params = useSearchParams()
+  const returnUrl = params.get("return")
+  const refs = params.get("refs")
+
+  const resume = useEffectEvent(async (signal: AbortSignal) => {
+    const fromInstaller = returnUrl !== null && refs !== null
+    const redirect = fromInstaller ? returnUrl : pending?.redirect
+    const appIDs = fromInstaller ? refs.split(";") : pending?.appIDs
+    if (
+      !appIDs?.length ||
+      !redirect ||
+      !PERMITTED_REDIRECTS.some((r) => r.test(redirect))
+    ) {
+      setError("incorrect-redirect")
+      return
+    }
+    const options = { withCredentials: true, signal }
+    try {
+      await checkPurchasesPurchasesCheckPurchasesPost(appIDs, options)
+    } catch (err) {
+      if (signal.aborted) {
+        return
+      }
+      const response = isAxiosError(err) ? err.response : undefined
+      if (response?.data?.detail === "not_logged_in") {
+        setPending({ redirect, appIDs, missingAppIDs: [] })
+        router.replace("/login")
+      } else if (
+        response?.data?.detail === "purchase_necessary" &&
+        typeof response.headers["missing-appids"] === "string"
+      ) {
+        setPending({
+          redirect,
+          appIDs,
+          missingAppIDs: response.headers["missing-appids"]
+            .split(",")
+            .filter(Boolean),
+        })
+        router.replace("/purchase/checkout")
+      } else {
+        setError("network-error-try-again")
+      }
+      return
+    }
+    try {
+      const result =
+        await getUpdateTokenPurchasesGenerateUpdateTokenPost(options)
+      const callback = await fetch(
+        `${redirect}success?token=${encodeURIComponent(result.data.token)}`,
+        { signal },
+      )
+      if (!callback.ok) {
+        setError("app-install-error-try-again")
+        return
+      }
+      setPending(null)
+      router.replace("/purchase/finished")
+    } catch {
+      if (!signal.aborted) {
+        setError("app-install-error-try-again")
+      }
+    }
+  })
 
   useEffect(() => {
-    // Get URL parameters from search params
-    const urlParams = new URLSearchParams(window.location.search)
-
-    let redirect: string
-    let appIDs: string[]
-
-    if (urlParams.has("return") && urlParams.has("refs")) {
-      redirect = urlParams.get("return")!
-      appIDs = urlParams.get("refs")!.split(";")
-    } else if (pendingTransaction != null) {
-      ;({ redirect, appIDs } = pendingTransaction)
-    } else {
-      toast.error(t("network-error-try-again"))
-      return
-    }
-
-    if (!PERMITTED_REDIRECTS.some((r) => r.test(redirect))) {
-      toast.error(t("incorrect-redirect"))
-      return
-    }
-
-    checkPurchasesPurchasesCheckPurchasesPost(appIDs, {
-      withCredentials: true,
-    })
-      .then(() => {
-        getUpdateTokenPurchasesGenerateUpdateTokenPost({
-          withCredentials: true,
-        })
-          .then((result) =>
-            fetch(
-              redirect.toString() +
-                "success?token=" +
-                encodeURIComponent(result.data.token),
-            ),
-          )
-          .then(() => {
-            setPendingTransaction(null)
-            router.push("/purchase/finished")
-          })
-          .catch(() => toast.error(t("app-install-error-try-again")))
-      })
-      .catch((err) => {
-        console.log(err)
-        switch (err.detail) {
-          case "not_logged_in":
-            setPendingTransaction({
-              redirect,
-              appIDs,
-              missingAppIDs: [],
-            })
-            router.push("/login")
-            break
-
-          case "purchase_necessary":
-            const missingAppIDs: string[] = err.headers["missing-appids"] // Todo check if this works
-
-            setPendingTransaction({
-              redirect,
-              appIDs,
-              missingAppIDs,
-            })
-            router.push("/purchase/checkout")
-            break
-
-          default:
-            toast.error(t(err))
-        }
-      })
-  }, [pendingTransaction, router, setPendingTransaction, t])
+    const controller = new AbortController()
+    void resume(controller.signal)
+    return () => controller.abort()
+  }, [attempt, returnUrl, refs])
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
-      <Spinner size="m" />
+    <div className="mx-auto my-8 w-11/12 max-w-xl">
+      {error ? (
+        <>
+          <p role="alert">{t(error)}</p>
+          <Button
+            className="mt-4"
+            onClick={() => {
+              setError("")
+              setAttempt(attempt + 1)
+            }}
+          >
+            {t("try-again")}
+          </Button>
+        </>
+      ) : (
+        <Spinner size="m" />
+      )}
     </div>
   )
 }

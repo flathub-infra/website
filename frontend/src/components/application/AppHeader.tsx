@@ -15,7 +15,7 @@ import {
   useGetCurrentFavoritesCountFavoritesAppIdCountCurrentGet,
   useIsFavoritedFavoritesAppIdGet,
   useRemoveFromFavoritesFavoritesAppIdRemoveDelete,
-  VendingSetup,
+  PricingInfo,
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Bookmark, Heart } from "lucide-react"
@@ -136,7 +136,7 @@ export function AppHeader({
   isQualityModalOpen,
 }: {
   app: GetAppstreamAppstreamAppIdGet200
-  vendingSetup: Pick<VendingSetup, "recommended_donation"> | undefined
+  vendingSetup: PricingInfo | undefined
   verificationStatus: GetVerificationStatusVerificationAppIdStatusGet200
   isQualityModalOpen: boolean
 }) {
@@ -225,7 +225,13 @@ export function AppHeader({
             asChild
             className="h-auto min-h-11 min-w-32 max-w-full flex-1 whitespace-normal break-words sm:flex-none"
           >
-            <Link href={`/apps/purchase/${app.id}`}>{t("kind-purchase")}</Link>
+            <Link href={`/apps/purchase/${app.id}`}>
+              {t(
+                vendingSetup.minimum_payment
+                  ? "kind-purchase"
+                  : "action-donate",
+              )}
+            </Link>
           </Button>
         )}
       </div>

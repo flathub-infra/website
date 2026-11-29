@@ -16,7 +16,6 @@ import { mapAppsIndexToAppstreamListItem } from "src/meilisearch"
 import Tags from "./Tags"
 import "yet-another-react-lightbox/plugins/captions.css"
 import { CarouselStrip } from "./CarouselStrip"
-import { useQuery } from "@tanstack/react-query"
 import { IS_PRODUCTION } from "src/env"
 import { Description } from "./Description"
 import Addons from "./Addons"
@@ -25,7 +24,7 @@ import Links from "./Links"
 import {
   AddonAppstream,
   GetAppstreamAppstreamAppIdGet200,
-  getAppVendingSetupVendingappAppIdSetupGet,
+  useGetStorefrontInfoPurchasesStorefrontInfoGet,
   GetVerificationStatusVerificationAppIdStatusGet200,
   MeilisearchResponseAppsIndex,
   StatsResultApp,
@@ -56,15 +55,10 @@ const Details: FunctionComponent<Props> = ({
   const t = useTranslations()
   const user = useUserContext()
 
-  const { data: vendingSetup } = useQuery({
-    queryKey: ["appVendingSetup", app.id],
-    queryFn: () => {
-      return getAppVendingSetupVendingappAppIdSetupGet(app.id, {
-        withCredentials: true,
-      })
-    },
-    enabled: !!app.id && !IS_PRODUCTION,
-  })
+  const { data: storefront } = useGetStorefrontInfoPurchasesStorefrontInfoGet(
+    { app_id: app.id },
+    { query: { enabled: !!app.id && !IS_PRODUCTION } },
+  )
 
   if (app) {
     const stableReleases = app.releases?.filter(
@@ -80,7 +74,7 @@ const Details: FunctionComponent<Props> = ({
       <div className="grid grid-cols-details 2xl:grid-cols-details2xl">
         <AppHeader
           app={app}
-          vendingSetup={vendingSetup?.data}
+          vendingSetup={storefront?.data.pricing}
           verificationStatus={verificationStatus}
           isQualityModalOpen={isQualityModalOpen}
         />

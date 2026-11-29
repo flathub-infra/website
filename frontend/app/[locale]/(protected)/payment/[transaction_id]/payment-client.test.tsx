@@ -24,8 +24,11 @@ vi.mock("@stripe/react-stripe-js", () => ({
   useStripe: () => stripe,
 }))
 vi.mock("@stripe/stripe-js", () => ({ loadStripe: () => null }))
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }))
-vi.mock("src/i18n/navigation", () => ({ useRouter: () => stripe }))
+vi.mock("next-intl", () => ({
+  useLocale: () => "en",
+  useTranslations: () => (key: string) => key,
+}))
+vi.mock("src/i18n/navigation", () => ({ Link: "a", useRouter: () => stripe }))
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
@@ -49,6 +52,7 @@ vi.mock("src/components/payment/transactions/TransactionCancelButton", () => ({
   default: () => null,
 }))
 vi.mock("src/codegen", () => ({
+  useGetAppstreamAppstreamAppIdGet: () => ({}),
   confirmPaymentWalletTransactionsTxnConfirmPost: stripe.confirm,
   getWalletinfoWalletWalletinfoGet: async () => ({
     data: { cards: [{ id: "pm_1" }] },
@@ -218,7 +222,7 @@ it.each(["challenge", "decline"])(
     }
     await renderCheckout()
     await click("Accept terms")
-    await click("confirm-selection")
+    await click("pay-amount")
     if (result === "challenge") {
       await click("resume-payment-authentication")
       expect(stripe.push).toHaveBeenCalledWith("/payment/details/42")

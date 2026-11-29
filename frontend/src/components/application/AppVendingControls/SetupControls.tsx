@@ -1,24 +1,26 @@
 import { useTranslations } from "next-intl"
-import { FormEvent, FunctionComponent, useCallback, useState } from "react"
+import { FormEvent, FunctionComponent, useState } from "react"
 import { toast } from "sonner"
 import { FLATHUB_MIN_PAYMENT, STRIPE_MAX_PAYMENT } from "../../../env"
 import { NumericInputValue } from "../../../types/Input"
 import * as Currency from "../../currency"
 import Spinner from "../../Spinner"
 import VendingSharesPreview from "./VendingSharesPreview"
+import { paymentSurface } from "../../payment/payment-styles"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AxiosError } from "axios"
 import {
   GetAppstreamAppstreamAppIdGet200,
+  getGetAppVendingSetupVendingappAppIdSetupGetQueryKey,
+  getGetStorefrontInfoPurchasesStorefrontInfoGetQueryKey,
   postAppVendingSetupVendingappAppIdSetupPost,
   statusVendingStatusGet,
   VendingConfig,
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
-import { Field, FieldLabel } from "@/components/ui/field"
 import { Link } from "src/i18n/navigation"
-import { CreditCard } from "lucide-react"
+import { ChevronDown, CreditCard } from "lucide-react"
 import { useManagementSetup } from "./useManagementSetup"
 
 interface Props {
@@ -109,24 +111,24 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
         previous === undefined ? undefined : data,
       )
       setDraft({})
+      void client.invalidateQueries({
+        queryKey: getGetAppVendingSetupVendingappAppIdSetupGetQueryKey(app.id),
+      })
+      void client.invalidateQueries({
+        queryKey: getGetStorefrontInfoPurchasesStorefrontInfoGetQueryKey({
+          app_id: app.id,
+        }),
+      })
       toast.success(t("app-vending-settings-confirmed"))
     },
     onError: (error: AxiosError<{ status: string; error: string }>) => {
       if (error && error.response) {
         toast.error(t(error.response.data.error))
       } else {
-        console.error(error)
+        toast.error(t("network-error-try-again"))
       }
     },
   })
-
-  const handleSubmit = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
-      setAppVendingSetupMutation.mutate()
-    },
-    [setAppVendingSetupMutation],
-  )
 
   const isValidRecommended =
     (!requirePayment || recommendedDonation.live >= minPayment.live) &&
@@ -136,6 +138,16 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
   const isValidState =
     isValidRecommended &&
     (!requirePayment || minPayment.live >= FLATHUB_MIN_PAYMENT)
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (
+      (!vendingEnabled || isValidState) &&
+      !setAppVendingSetupMutation.isPending
+    ) {
+      setAppVendingSetupMutation.mutate()
+    }
+  }
 
   if (
     statusQuery.isPending ||
@@ -160,7 +172,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
         <p className="max-w-prose text-sm leading-relaxed text-foreground">
           {t("app-management.payments-description")}
         </p>
-        <div className="flex w-full max-w-prose flex-wrap items-center justify-between gap-4 border-y border-border py-4">
+        <div className="flex w-full max-w-prose flex-wrap items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-3">
             <CreditCard
               className="size-5 shrink-0 text-muted-foreground"
@@ -184,89 +196,126 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
   }
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-      <Field orientation="horizontal" className="border-b border-border pb-4">
-        <Switch
-          id="enable-app-vending"
-          checked={vendingEnabled}
-          onCheckedChange={(vendingEnabled) => edit({ vendingEnabled })}
-        />
-        <FieldLabel htmlFor="enable-app-vending">
+    <form
+      className={`${paymentSurface} flex max-w-xl flex-col gap-6`}
+      onSubmit={handleSubmit}
+    >
+      <div className="rounded-xl bg-foreground/5 p-1">
+        <label
+          className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 font-medium hover:bg-foreground/5"
+          htmlFor="accept-payments"
+        >
           {t("enable-app-vending")}
-        </FieldLabel>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="recommended-payment">
-          {t("recommended-payment")}
-        </FieldLabel>
-        <Currency.Input
-          id="recommended-payment"
-          inputValue={recommendedDonation}
-          setValue={(recommendedDonation) => edit({ recommendedDonation })}
-          disabled={!vendingEnabled}
-          maximum={STRIPE_MAX_PAYMENT}
-        />
-        <Currency.MinMaxError
-          value={recommendedDonation}
-          minimum={Math.max(
-            FLATHUB_MIN_PAYMENT,
-            requirePayment ? minPayment.settled : 0,
-          )}
-          maximum={STRIPE_MAX_PAYMENT}
-        />
-      </Field>
+          <Switch
+            className="dark:[&>[data-slot=switch-thumb]]:bg-gray-100"
+            id="accept-payments"
+            checked={vendingEnabled}
+            onCheckedChange={(vendingEnabled) => edit({ vendingEnabled })}
+          />
+        </label>
+        {vendingEnabled && (
+          <label
+            htmlFor="require-payment"
+            className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 font-medium hover:bg-foreground/5"
+          >
+            {t("require-payment")}
+            <Switch
+              className="dark:[&>[data-slot=switch-thumb]]:bg-gray-100"
+              id="require-payment"
+              checked={requirePayment}
+              onCheckedChange={(requirePayment) => edit({ requirePayment })}
+            />
+          </label>
+        )}
+      </div>
       {vendingEnabled && (
-        <div>
-          <VendingSharesPreview
-            price={recommendedDonation.live * 100}
-            app={app}
-            appShare={appShare}
-            setAppShare={(appShare) => edit({ appShare })}
-            vendingConfig={vendingConfig}
-            interactive
-          />
-        </div>
+        <>
+          <div className="grid max-w-[23rem] grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-4">
+            <div className="flex flex-col gap-2">
+              <label
+                className="text-sm font-medium"
+                htmlFor="recommended-payment"
+              >
+                {t("recommended-payment")}
+              </label>
+              <Currency.Input
+                id="recommended-payment"
+                inputValue={recommendedDonation}
+                setValue={(recommendedDonation) =>
+                  edit({ recommendedDonation })
+                }
+                disabled={!vendingEnabled}
+                maximum={STRIPE_MAX_PAYMENT}
+              />
+              <Currency.MinMaxError
+                value={recommendedDonation}
+                minimum={Math.max(
+                  FLATHUB_MIN_PAYMENT,
+                  requirePayment ? minPayment.live : 0,
+                )}
+                maximum={STRIPE_MAX_PAYMENT}
+              />
+            </div>
+            {requirePayment && (
+              <div className="flex flex-col gap-2">
+                <label
+                  className="text-sm font-medium"
+                  htmlFor="minimum-payment"
+                >
+                  {t("minimum-payment")}
+                </label>
+                <Currency.Input
+                  id="minimum-payment"
+                  inputValue={minPayment}
+                  setValue={(minPayment) => edit({ minPayment })}
+                  disabled={!vendingEnabled || !requirePayment}
+                  maximum={STRIPE_MAX_PAYMENT}
+                />
+                <Currency.MinMaxError
+                  value={minPayment}
+                  minimum={FLATHUB_MIN_PAYMENT}
+                  maximum={STRIPE_MAX_PAYMENT}
+                />
+              </div>
+            )}
+          </div>
+          <div className="rounded-xl bg-foreground/5 p-4 sm:p-5">
+            <VendingSharesPreview
+              price={recommendedDonation.live * 100}
+              app={app}
+              appShare={appShare}
+              setAppShare={(appShare) => edit({ appShare })}
+              vendingConfig={vendingConfig}
+              interactive
+            />
+            {requirePayment && (
+              <details className="group mt-3">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                  {t("minimum-payment-split")}
+                  <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 group-open:rotate-180"
+                  />
+                </summary>
+                <div className="pt-4">
+                  <VendingSharesPreview
+                    price={minPayment.live * 100}
+                    app={app}
+                    appShare={appShare}
+                    vendingConfig={vendingConfig}
+                  />
+                </div>
+              </details>
+            )}
+          </div>
+        </>
       )}
-      <Field orientation="horizontal" className="border-t border-border pt-4">
-        <Switch
-          id="require-payment"
-          checked={requirePayment}
-          onCheckedChange={(requirePayment) => edit({ requirePayment })}
-        />
-        <FieldLabel htmlFor="require-payment">
-          {t("require-payment")}
-        </FieldLabel>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="minimum-payment">
-          {t("minimum-payment")}
-        </FieldLabel>
-        <Currency.Input
-          id="minimum-payment"
-          inputValue={minPayment}
-          setValue={(minPayment) => edit({ minPayment })}
-          disabled={!vendingEnabled || !requirePayment}
-          maximum={STRIPE_MAX_PAYMENT}
-        />
-        <Currency.MinMaxError
-          value={minPayment}
-          minimum={FLATHUB_MIN_PAYMENT}
-          maximum={STRIPE_MAX_PAYMENT}
-        />
-      </Field>
-      {vendingEnabled && requirePayment && (
-        <div>
-          <VendingSharesPreview
-            price={minPayment.live * 100}
-            app={app}
-            appShare={appShare}
-            setAppShare={() => {}}
-            vendingConfig={vendingConfig}
-          />
-        </div>
-      )}
-      <div className="border-t border-border pt-4">
-        <Button size="lg" disabled={!isValidState} type="submit">
+      <div>
+        <Button
+          size="lg"
+          disabled={vendingEnabled && !isValidState}
+          type="submit"
+        >
           {t("confirm-settings")}
         </Button>
       </div>
