@@ -3,6 +3,7 @@ import LogoImage from "../LogoImage"
 import { AppstreamListItem } from "../../types/Appstream"
 import VerificationIcon from "./VerificationIcon"
 import { Skeleton } from "@/components/ui/skeleton"
+import { appCardSurface } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { cva, VariantProps } from "class-variance-authority"
 import React from "react"
@@ -18,8 +19,7 @@ const cardVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-flathub-white dark:bg-flathub-arsenic rounded-xl shadow-md hover:bg-flathub-lotion dark:hover:bg-flathub-arsenic/90",
+        default: appCardSurface,
         nested:
           "bg-flathub-gainsborow/40 dark:bg-flathub-gainsborow/10 rounded-lg shadow-md hover:bg-flathub-gainsborow/20 dark:hover:bg-flathub-gainsborow/20",
         flat: "rounded-xl hover:bg-flathub-white/50 active:bg-flathub-white/80 dark:hover:bg-flathub-gainsborow/10 dark:active:bg-flathub-gainsborow/30",

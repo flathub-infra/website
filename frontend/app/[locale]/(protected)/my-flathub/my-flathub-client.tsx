@@ -178,7 +178,11 @@ const MyFlathubClient = ({ locale }: MyFlathubClientProps): JSX.Element => {
           <div className="space-y-12 w-full">
             {!IS_PRODUCTION && (
               <>
-                <UserApps variant="owned" locale={locale} />
+                <UserApps
+                  variant="owned"
+                  cardVariant="nested"
+                  locale={locale}
+                />
               </>
             )}
             <FavoriteApps locale={locale} />
