@@ -46,9 +46,9 @@ function LookupResult({
     return (
       <p role="alert">
         Could not load the check for {appId}.{" "}
-        <button className="underline" onClick={() => lookup.refetch()}>
+        <Button variant="secondary" size="sm" onClick={() => lookup.refetch()}>
           Try again
-        </button>
+        </Button>
       </p>
     )
   }
@@ -136,7 +136,7 @@ export default function ListingLookup() {
         </p>
       </div>
       <form
-        className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto] [&_select]:h-12"
+        className="grid items-end gap-3 sm:grid-cols-2 [&_select]:h-12"
         onSubmit={(event) => {
           event.preventDefault()
           const chosen = resolveTranslationLanguage(language)
@@ -167,7 +167,10 @@ export default function ListingLookup() {
             onChange={(e) => setLanguage(e.target.value)}
           />
         </div>
-        <Button className="h-12" type="submit">
+        <Button
+          className="h-12 sm:col-span-2 sm:justify-self-start"
+          type="submit"
+        >
           Look up app
         </Button>
       </form>

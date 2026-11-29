@@ -1,9 +1,9 @@
 "use client"
 
 import { ReactNode, useEffect } from "react"
-import { useRouter } from "src/i18n/navigation"
+import { usePathname, useRouter } from "src/i18n/navigation"
 import { useUserContext } from "../../../../src/context/user-info"
-import { Permission } from "../../../../src/codegen"
+import { hasAdminDestination } from "src/components/adminNavigation"
 import Spinner from "../../../../src/components/Spinner"
 
 interface AdminLayoutClientProps {
@@ -18,31 +18,18 @@ export default function AdminLayoutClient({
   const router = useRouter()
   const user = useUserContext()
 
-  // Check if user has any admin permissions
-  const hasAdminAccess = (user: any) => {
-    if (!user?.permissions) {
-      return false
-    }
-
-    const adminPermissions = [
-      Permission.moderation,
-      Permission["quality-moderation"],
-      Permission["view-users"],
-      Permission["modify-users"],
-      Permission["manage-oidc-clients"],
-    ]
-
-    return adminPermissions.some((permission) =>
-      user.permissions.some((p: string) => p === permission),
-    )
-  }
+  const pathname = usePathname()
+  const allowed = hasAdminDestination(
+    user.info,
+    pathname === "/admin" ? "/" : "/admin/",
+  )
 
   useEffect(() => {
-    if (!user.loading && user.info && !hasAdminAccess(user.info)) {
+    if (!user.loading && user.info && !allowed) {
       // User is logged in but doesn't have admin permissions
       router.replace(`/${locale}/unauthorized`)
     }
-  }, [user, router, locale])
+  }, [user, router, locale, allowed])
 
   // Show loading while checking
   if (user.loading) {
@@ -54,7 +41,7 @@ export default function AdminLayoutClient({
   }
 
   // If user doesn't have admin access, don't render content (redirect is happening)
-  if (user.info && !hasAdminAccess(user.info)) {
+  if (user.info && !allowed) {
     return (
       <div className="flex justify-center items-center min-h-[50vh]">
         <Spinner size="m" />

@@ -44,16 +44,16 @@ export default function AppTranslations({ language }: { language?: string }) {
     }
   }, [language])
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+    <main className="admin-page-content flex flex-col gap-6">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          App translations
+          {language && canManageApps
+            ? `Translate into ${knownLanguage ? getLanguageName(knownLanguage) : language}`
+            : "App translations"}
         </h1>
-        {canManageApps && (
+        {canManageApps && language && (
           <p className="max-w-prose text-muted-foreground">
-            {language
-              ? `Translate app listings into ${knownLanguage ? getLanguageName(knownLanguage) : language}.`
-              : "Help people discover apps in their language by translating names, summaries, and descriptions."}
+            Translate the app names, summaries, and descriptions in this queue.
           </p>
         )}
       </header>
@@ -72,7 +72,7 @@ export default function AppTranslations({ language }: { language?: string }) {
         </>
       ) : (
         <form
-          className="max-w-2xl space-y-4 rounded-xl border bg-card p-5 sm:p-8"
+          className="max-w-3xl space-y-4 rounded-xl border bg-card p-5 sm:p-7"
           onSubmit={(e) => {
             e.preventDefault()
             router.push(`/app-translations/${choice}`)
@@ -84,7 +84,7 @@ export default function AppTranslations({ language }: { language?: string }) {
           >
             Choose a translation language
           </label>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center [&>select]:flex-1">
             <TranslationLanguageSelect
               id="queue-language"
               value={choice}
@@ -94,10 +94,10 @@ export default function AppTranslations({ language }: { language?: string }) {
           </div>
         </form>
       )}
-      <p className="border-t pt-5 text-sm text-muted-foreground">
+      <p className="flex flex-wrap gap-x-6 gap-y-3 border-t pt-4 text-sm text-muted-foreground">
         {canManageApps && (
           <Link
-            className="mb-2 block w-fit underline underline-offset-4"
+            className="block w-fit underline underline-offset-4"
             href="/app-translations/index-status"
           >
             Translation index status
@@ -278,7 +278,7 @@ function Queue({ language, account }: { language: string; account: string }) {
     return (
       <div role="alert">
         Could not load app translations.{" "}
-        <Button variant="outline" onClick={refreshQueue}>
+        <Button variant="secondary" onClick={refreshQueue}>
           Try again
         </Button>
       </div>
@@ -353,26 +353,29 @@ function Queue({ language, account }: { language: string; account: string }) {
               </Link>
             </p>
           )}
-          <Button variant="outline" onClick={() => updateAddress()}>
+          <Button variant="secondary" onClick={() => updateAddress()}>
             Return to queue
           </Button>
         </div>
       ) : (
-        <div className="space-y-3" role="status">
+        <div
+          className="max-w-3xl space-y-3 rounded-xl border bg-card p-6"
+          role="status"
+        >
           {skipped.length > 0 ? (
             <p>You skipped the remaining apps in this queue.</p>
           ) : !queue.data.first_checks_pending ? (
             <p>No more apps in this queue.</p>
           ) : null}
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={queue.isFetching}
             onClick={refreshQueue}
           >
             Refresh queue
           </Button>
           {skipped.length > 0 && (
-            <Button variant="outline" onClick={() => setPass(emptyPass)}>
+            <Button variant="secondary" onClick={() => setPass(emptyPass)}>
               Revisit skipped apps ({skipped.length})
             </Button>
           )}

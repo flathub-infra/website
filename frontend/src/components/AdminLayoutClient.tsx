@@ -2,11 +2,11 @@
 
 import clsx from "clsx"
 import { ReactNode, useEffect } from "react"
-import { Permission, GetUserinfoAuthUserinfoGet200 } from "src/codegen"
+import type { GetUserinfoAuthUserinfoGet200 } from "src/codegen"
 import LoginGuard from "./login/LoginGuard"
 import { useUserContext } from "src/context/user-info"
-import FlathubListbox from "./FlathubListbox"
-import { usePathname, useRouter } from "src/i18n/navigation"
+import { navigationGroups } from "./adminNavigation"
+import { Link, usePathname, useRouter } from "src/i18n/navigation"
 
 const AdminLayoutClient = ({
   children,
@@ -15,201 +15,125 @@ const AdminLayoutClient = ({
   children: ReactNode
   condition?: (user: GetUserinfoAuthUserinfoGet200) => boolean
 }) => {
+  return (
+    <LoginGuard condition={condition}>
+      <AdminWorkspace>
+        <main>{children}</main>
+      </AdminWorkspace>
+    </LoginGuard>
+  )
+}
+
+export function AdminWorkspace({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
   const user = useUserContext()
 
-  const adminNavigationGroups = [
-    {
-      name: "Review",
-      items: [
-        {
-          name: "Moderation",
-          href: "/admin/moderation",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission.moderation),
-        },
-        {
-          name: "Permission reviews",
-          href: "/admin/moderation/permissions",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission.moderation),
-        },
-        {
-          name: "Permission rules",
-          href: "/admin/moderation/permission-rules",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission.moderation),
-        },
-        {
-          name: "Maintenance Radar",
-          href: "/admin/maintenance",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission.moderation),
-        },
-        {
-          name: "Permission statistics",
-          href: "/admin/permission-statistics",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission.moderation),
-        },
-      ],
-    },
-    {
-      name: "Curation",
-      items: [
-        {
-          name: "Quality Moderation",
-          href: "/admin/quality-moderation",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some(
-              (a) => a === Permission["quality-moderation"],
-            ),
-        },
-        {
-          name: "App Picks",
-          href: "/admin/app-picks",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some(
-              (a) => a === Permission["quality-moderation"],
-            ),
-        },
-        {
-          name: "Homepage Selections",
-          href: "/admin/homepage-selections",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some(
-              (a) => a === Permission["quality-moderation"],
-            ),
-        },
-        {
-          name: "App translations",
-          href: "/app-translations",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission["manage-apps"]),
-        },
-      ],
-    },
-    {
-      name: "People & access",
-      items: [
-        {
-          name: "Users",
-          href: "/admin/users",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission["view-users"]),
-        },
-        {
-          name: "Roles",
-          href: "/admin/roles",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission["view-users"]),
-        },
-        {
-          name: "Direct uploads",
-          href: "/admin/direct-uploads",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some((a) => a === Permission["modify-users"]),
-        },
-        {
-          name: "OIDC clients",
-          href: "/admin/oidc-clients",
-          condition: (user: GetUserinfoAuthUserinfoGet200) =>
-            user?.permissions.some(
-              (a) => a === Permission["manage-oidc-clients"],
-            ),
-        },
-      ],
-    },
-  ]
+  const adminNavigationGroups = navigationGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => item.condition(user?.info)),
+      items: group.items.filter((item) =>
+        user.info?.permissions.includes(item.permission),
+      ),
     }))
     .filter((group) => group.items.length > 0)
 
   const adminNavigation = adminNavigationGroups.flatMap((group) => group.items)
 
+  const firstPage =
+    adminNavigation.find((item) => item.href.startsWith("/admin/"))?.href ??
+    adminNavigation[0]?.href
   useEffect(() => {
-    if (adminNavigation.length > 0 && pathname.endsWith("/admin")) {
-      const firstAdminPage =
-        adminNavigation.find((item) => item.href.startsWith("/admin/")) ??
-        adminNavigation[0]
-      if (firstAdminPage) {
-        router.push(firstAdminPage.href)
-      }
+    if (pathname === "/admin" && firstPage) {
+      router.replace(firstPage)
     }
-  }, [adminNavigation, pathname, router])
+  }, [firstPage, pathname, router])
+
+  const activeItem = adminNavigation
+    .filter(
+      (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+    )
+    .sort((a, b) => b.href.length - a.href.length)[0]
+  const nestedPage = activeItem && activeItem.href !== pathname
+  if (adminNavigation.length < 2 && !nestedPage) {
+    return <>{children}</>
+  }
 
   return (
-    <LoginGuard condition={condition}>
-      <div className={clsx("grid grid-cols-12 gap-3")}>
-        <FlathubListbox
-          className={clsx(
-            "col-span-10",
-            "col-start-2",
-            "row-start-1",
-            "lg:hidden",
-            adminNavigation.length === 1 && "hidden",
-          )}
-          items={adminNavigation.map((item) => ({
-            id: item.name,
-            content: item.name,
-            onClick: () => router.push(item.href),
-            selected: pathname === item.href,
-            disabled: !item.condition || !item.condition(user?.info),
-          }))}
-        />
-        <aside
-          className={clsx(
-            "lg:col-start-1 lg:row-start-1 lg:col-span-2 hidden ps-6",
-            adminNavigation.length > 1 && "lg:block",
-          )}
-        >
-          <nav className="flex flex-1 flex-col" aria-label="Sidebar">
+    <div className="mx-auto grid w-full max-w-[112rem] lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <nav
+        aria-label="Admin navigation"
+        className="border-b bg-card px-4 py-3 lg:border-b-0 lg:border-e lg:p-4"
+      >
+        <label className="flex items-center gap-3 lg:hidden">
+          <span className="text-sm font-semibold">Admin</span>
+          <select
+            aria-label="Admin page"
+            className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 font-semibold"
+            value={activeItem && !nestedPage ? activeItem.href : ""}
+            onChange={(event) => router.push(event.target.value)}
+          >
+            {(!activeItem || nestedPage) && (
+              <option value="" disabled>
+                Select a page
+              </option>
+            )}
             {adminNavigationGroups.map((group) => (
-              <section key={group.name} className="mb-5 last:mb-0">
-                <h2 className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-flathub-black/55 dark:text-flathub-white/55">
-                  {group.name}
-                </h2>
-                <ul className="space-y-1">
-                  {group.items.map((item) => (
-                    <li key={item.name}>
-                      <a
-                        href={item.href}
-                        aria-current={
-                          pathname === item.href ? "page" : undefined
-                        }
-                        className={clsx(
-                          pathname === item.href
-                            ? "bg-flathub-gainsborow text-flathub-black dark:bg-flathub-arsenic dark:text-flathub-white"
-                            : "text-flathub-black hover:bg-flathub-gainsborow/50 dark:text-flathub-white dark:hover:bg-flathub-arsenic",
-                          "group flex gap-x-3 rounded-md p-2 ps-3 text-sm leading-6 font-semibold",
-                        )}
-                      >
-                        {item.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <optgroup key={group.name} label={group.name}>
+                {group.items.map((item) => (
+                  <option key={item.href} value={item.href}>
+                    {item.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
-          </nav>
-        </aside>
-
-        <main
-          className={clsx(
-            "min-w-0",
-            adminNavigation.length === 1
-              ? "col-span-12"
-              : "col-span-10 lg:col-span-10 col-start-2 lg:col-start-3 lg:row-span-2 lg:row-start-1",
-          )}
-        >
-          {children}
-        </main>
-      </div>
-    </LoginGuard>
+          </select>
+        </label>
+        <div className="hidden flex-col gap-6 lg:flex">
+          <p className="px-2 pt-2 text-xl font-bold tracking-tight">
+            Administration
+          </p>
+          {adminNavigationGroups.map((group) => (
+            <section key={group.name}>
+              <h2 className="mb-1 flex items-center gap-2 px-2 text-sm font-semibold">
+                <group.icon
+                  aria-hidden
+                  className="size-5 text-muted-foreground"
+                />
+                {group.name}
+              </h2>
+              <ul>
+                {group.items.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      prefetch={false}
+                      aria-current={
+                        item === activeItem
+                          ? pathname === item.href
+                            ? "page"
+                            : "location"
+                          : undefined
+                      }
+                      className={clsx(
+                        "block rounded-md py-1.5 ps-8 pe-2 text-sm focus-visible:outline-ring",
+                        item === activeItem
+                          ? "bg-muted font-semibold text-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                    >
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </nav>
+      <div className="min-w-0">{children}</div>
+    </div>
   )
 }
 

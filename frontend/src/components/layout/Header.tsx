@@ -19,6 +19,7 @@ import {
   Transition,
 } from "@headlessui/react"
 import { clsx } from "clsx"
+import { hasAdminDestination } from "../adminNavigation"
 import Avatar from "../user/Avatar"
 import { getUserName } from "src/verificationProvider"
 import { QueryClient, useMutation } from "@tanstack/react-query"
@@ -29,7 +30,6 @@ import logoEmail from "public/img/logo/logo-horizontal-email.png"
 import { AxiosError } from "axios"
 import {
   doLogoutAuthLogoutPost,
-  Permission,
   GetUserinfoAuthUserinfoGet200,
 } from "src/codegen"
 import { getLangDir } from "rtl-detect"
@@ -80,10 +80,7 @@ const Header = () => {
     {
       name: "Admin",
       href: "/admin",
-      condition: (user: GetUserinfoAuthUserinfoGet200) =>
-        user?.permissions.some((a) => a === Permission.moderation) ||
-        user?.permissions.some((a) => a === Permission["manage-apps"]) ||
-        user?.permissions.some((a) => a === Permission["quality-moderation"]),
+      condition: hasAdminDestination,
     },
     { name: t("settings"), href: "/settings" },
   ]

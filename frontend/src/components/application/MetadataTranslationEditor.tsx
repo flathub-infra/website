@@ -174,7 +174,7 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
               )}
             </div>
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={isSaving || isDismissing}
               onClick={() => {
                 if (confirmDiscard()) {
@@ -784,7 +784,7 @@ export function TranslationForm({
         <div className="min-w-0 border-b border-border bg-muted/40 md:border-e md:border-b-0">
           <div className="p-4 md:hidden">
             <Button
-              variant="outline"
+              variant={onNextApp ? "secondary" : "outline"}
               className="w-full"
               onClick={() => setShowList(!showList)}
               aria-expanded={showList}
@@ -867,7 +867,7 @@ export function TranslationForm({
                 </div>
                 <div className="flex gap-1">
                   <Button
-                    variant="ghost"
+                    variant={onNextApp ? "secondary" : "ghost"}
                     size="icon"
                     aria-label={t("previous-field")}
                     disabled={selected === 0 || mutation.isPending}
@@ -879,7 +879,7 @@ export function TranslationForm({
                     />
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant={onNextApp ? "secondary" : "ghost"}
                     size="icon"
                     aria-label={t("next-field")}
                     disabled={
