@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
 } from "react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -522,13 +523,22 @@ export default function HomepageSelectionsClient() {
         )
       }
     >
-      <div className="max-w-11/12 mx-auto my-0 w-11/12 space-y-8 2xl:w-[1400px] 2xl:max-w-[1400px]">
+      <div className="admin-page-content space-y-6">
         <div>
-          <h1 className="mt-8 text-4xl font-extrabold">Homepage Selections</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Homepage selections
+          </h1>
           <p className="mt-2 max-w-3xl text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
-            Schedule curated app groups for the homepage. Dates are UTC and each
-            homepage slot can show one active selection at a time.
+            Each homepage slot shows one selection at a time. Dates use UTC.
           </p>
+          {!isLoading && !isError && (
+            <a
+              className="xl:hidden mt-3 inline-block text-sm font-semibold underline underline-offset-4"
+              href="#scheduled-selections"
+            >
+              View schedule
+            </a>
+          )}
         </div>
 
         {isLoading ? (
@@ -541,17 +551,13 @@ export default function HomepageSelectionsClient() {
             </p>
           </Card>
         ) : (
-          <>
-            <Card className="bg-flathub-white p-6 shadow-md dark:bg-flathub-arsenic">
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(16rem,1fr)] 2xl:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]">
+            <Card className="min-w-0 border bg-card p-4 sm:p-6 dark:bg-card">
               <form className="space-y-6" onSubmit={handleSubmit}>
                 <div>
                   <h2 className="text-2xl font-bold">
-                    {form.editingId ? "Edit Selection" : "Create Selection"}
+                    {form.editingId ? "Edit selection" : "Create selection"}
                   </h2>
-                  <p className="mt-1 text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
-                    Pick an editorial theme, layout, homepage slot, UTC date
-                    range, and the apps in their display order.
-                  </p>
                 </div>
 
                 {formError && (
@@ -566,7 +572,7 @@ export default function HomepageSelectionsClient() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="block text-sm font-semibold">
                     <span>Theme</span>
                     <Select
@@ -686,11 +692,11 @@ export default function HomepageSelectionsClient() {
                       htmlFor="selection-starts-at"
                       className="block text-sm font-semibold"
                     >
-                      Starts at UTC
+                      Start date
                     </label>
                     <Input
                       id="selection-starts-at"
-                      className="mt-2"
+                      className="mt-2 h-9"
                       type="date"
                       value={form.startsAt}
                       required
@@ -708,11 +714,11 @@ export default function HomepageSelectionsClient() {
                       htmlFor="selection-ends-at"
                       className="block text-sm font-semibold"
                     >
-                      Ends at UTC
+                      End date
                     </label>
                     <Input
                       id="selection-ends-at"
-                      className="mt-2"
+                      className="mt-2 h-9"
                       type="date"
                       value={form.endsAt}
                       required
@@ -742,7 +748,10 @@ export default function HomepageSelectionsClient() {
                   </label>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-4 border-t pt-5">
+                  <h3 className="text-lg font-semibold">
+                    Apps in display order
+                  </h3>
                   <AppPicker
                     apps={availableApps}
                     resetGeneration={pickerResetGeneration}
@@ -766,7 +775,7 @@ export default function HomepageSelectionsClient() {
                       {form.apps.map((app, index) => (
                         <li
                           key={app.id}
-                          className="flex flex-col gap-3 rounded-xl bg-flathub-gainsborow/40 p-3 dark:bg-flathub-gainsborow/10 md:flex-row md:items-center md:justify-between"
+                          className="flex flex-col gap-3 rounded-xl bg-flathub-gainsborow/40 p-3 dark:bg-flathub-gainsborow/10 2xl:flex-row 2xl:items-center 2xl:justify-between"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <span className="w-6 text-sm font-bold">
@@ -825,8 +834,8 @@ export default function HomepageSelectionsClient() {
                     {saveSelection.isPending
                       ? "Saving..."
                       : form.editingId
-                        ? "Save Selection"
-                        : "Create Selection"}
+                        ? "Save selection"
+                        : "Create selection"}
                   </Button>
                   {form.editingId && (
                     <Button
@@ -843,8 +852,11 @@ export default function HomepageSelectionsClient() {
               </form>
             </Card>
 
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold">Scheduled Selections</h2>
+            <section
+              id="scheduled-selections"
+              className="scroll-mt-20 space-y-4"
+            >
+              <h2 className="text-2xl font-bold">Scheduled selections</h2>
               {partitionedSelections.current.length === 0 ? (
                 <Card className="p-6">
                   <p className="text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
@@ -886,7 +898,7 @@ export default function HomepageSelectionsClient() {
                 </details>
               ) : null}
             </section>
-          </>
+          </div>
         )}
       </div>
     </AdminLayoutClient>
@@ -926,7 +938,7 @@ function AppPicker({
         onChange={(event) => setQuery(event.target.value)}
       />
       <div
-        className="grid max-h-[32rem] grid-cols-1 gap-3 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3"
+        className="grid max-h-[32rem] grid-cols-1 gap-3 overflow-y-auto sm:grid-cols-2"
         aria-live="polite"
       >
         {matchingApps.map((app) => (
@@ -971,7 +983,7 @@ function ScheduledSelectionCards({
   onDelete: (selectionId: number) => void
 }) {
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4">
       {selections.map((selection) => {
         const theme = themesById.get(selection.theme_id)
         const label = themeLabelsById.get(selection.theme_id)
@@ -998,9 +1010,9 @@ function ScheduledSelectionCards({
                     {selection.ends_at}
                   </p>
                 </div>
-                <span className="w-fit rounded-full bg-flathub-gainsborow/60 px-3 py-1 text-xs font-semibold dark:bg-flathub-gainsborow/10">
+                <Badge variant="static" className="w-fit">
                   {selection.enabled ? "Enabled" : "Disabled"}
-                </span>
+                </Badge>
               </div>
             </CardHeader>
             <CardContent>

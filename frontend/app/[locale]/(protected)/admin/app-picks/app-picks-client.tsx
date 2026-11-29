@@ -45,6 +45,17 @@ type SelectableApp = {
   numberOfTimesAppOfTheWeek: number
 }
 
+const weeklyPickPositions = [1, 2, 3, 4, 5]
+
+function rankPicks(apps: SelectableApp[], period: "Day" | "Week") {
+  const count = `numberOfTimesAppOfThe${period}` as const
+  const lastPick = `lastTimeAppOfThe${period}` as const
+  return apps.toSorted(
+    (a, b) =>
+      a[count] - b[count] || a[lastPick].getTime() - b[lastPick].getTime(),
+  )
+}
+
 export default function AppPicksClient() {
   const t = useTranslations()
   const user = useUserContext()
@@ -52,15 +63,7 @@ export default function AppPicksClient() {
   const [date, setDate] = useState(new Date())
   const [currentIndex, setCurrentIndex] = useState(-1)
 
-  const [firstApp, setFirstApp] = useState<SelectableApp | null>(null)
-
-  const [secondApp, setSecondApp] = useState<SelectableApp | null>(null)
-
-  const [thirdApp, setThirdApp] = useState<SelectableApp | null>(null)
-
-  const [fourthApp, setFourthApp] = useState<SelectableApp | null>(null)
-
-  const [fifthApp, setFifthApp] = useState<SelectableApp | null>(null)
+  const [weeklyPicks, setWeeklyPicks] = useState<(SelectableApp | null)[]>([])
 
   const mutateAppForWeek = useMutation({
     mutationKey: ["app-of-the-week", date],
@@ -94,25 +97,14 @@ export default function AppPicksClient() {
           { withCredentials: true },
         )
 
-      const getAppsOfTheWeek = response.data
-
-      const heroBannerAppstreams = await Promise.all(
-        getAppsOfTheWeek.apps.map(async (app) => {
+      const heroBannerData = await Promise.all(
+        response.data.apps.map(async (app) => {
           const res = await getAppstreamAppstreamAppIdGet(app.app_id, {
             locale: "en",
           })
-          return res.data
+          return { app, appstream: res.data as DesktopAppstream }
         }),
       )
-
-      const heroBannerData = getAppsOfTheWeek.apps.map((app) => {
-        return {
-          app: app,
-          appstream: heroBannerAppstreams.find(
-            (a) => (a as any).id === app.app_id,
-          ) as unknown as DesktopAppstream,
-        }
-      })
 
       const defaultStats: Pick<
         SelectableApp,
@@ -127,35 +119,22 @@ export default function AppPicksClient() {
         numberOfTimesAppOfTheWeek: 0,
       }
 
-      const setAppDefault = async (position: number) => {
-        const currentApp = getAppsOfTheWeek.apps.find(
-          (app) => app.position === position + 1,
-        )
-
-        if (currentApp) {
-          const appInfoRes = await getAppstreamAppstreamAppIdGet(
-            currentApp.app_id,
-            { locale: "en" },
-          )
-          const appInfo = appInfoRes.data as any
-
-          return {
-            id: appInfo.id,
-            name: appInfo.name,
-            subtitle: appInfo.summary,
-            icon: appInfo.icon,
-            ...defaultStats,
-          }
-        } else {
-          return null
-        }
-      }
-
-      setFirstApp(await setAppDefault(0))
-      setSecondApp(await setAppDefault(1))
-      setThirdApp(await setAppDefault(2))
-      setFourthApp(await setAppDefault(3))
-      setFifthApp(await setAppDefault(4))
+      setWeeklyPicks(
+        weeklyPickPositions.map((position) => {
+          const app = heroBannerData.find(
+            ({ app }) => app.position === position,
+          )?.appstream
+          return app
+            ? {
+                id: app.id,
+                name: app.name,
+                subtitle: app.summary,
+                icon: app.icon ?? "",
+                ...defaultStats,
+              }
+            : null
+        }),
+      )
 
       return heroBannerData
     },
@@ -204,17 +183,13 @@ export default function AppPicksClient() {
 
   const startOfThisWeek = startOfISOWeek(date)
 
-  const selectableAppsAppOfTheDay = useMemo(() => {
+  const selectableApps = useMemo(() => {
     if (!queryQualityApps.data) {
       return []
     }
 
-    const apps = queryQualityApps.data
-      .filter((app) => app.id !== firstApp?.id)
-      .filter((app) => app.id !== secondApp?.id)
-      .filter((app) => app.id !== thirdApp?.id)
-      .filter((app) => app.id !== fourthApp?.id)
-      .filter((app) => app.id !== fifthApp?.id)
+    return queryQualityApps.data
+      .filter((app) => !weeklyPicks.some((pick) => pick?.id === app.id))
       .map((app) => {
         return {
           id: app.id,
@@ -227,80 +202,23 @@ export default function AppPicksClient() {
           numberOfTimesAppOfTheWeek: app.numberOfTimesAppOfTheWeek,
         }
       })
+  }, [weeklyPicks, queryQualityApps.data])
 
-    return apps.toSorted((a, b) => {
-      if (a.numberOfTimesAppOfTheDay - b.numberOfTimesAppOfTheDay !== 0) {
-        return a.numberOfTimesAppOfTheDay - b.numberOfTimesAppOfTheDay
-      }
-
-      if (a.lastTimeAppOfTheDay && b.lastTimeAppOfTheDay) {
-        return a.lastTimeAppOfTheDay.getTime() - b.lastTimeAppOfTheDay.getTime()
-      }
-
-      return 0
-    })
-  }, [
-    firstApp?.id,
-    secondApp?.id,
-    thirdApp?.id,
-    fourthApp?.id,
-    fifthApp?.id,
-    queryQualityApps.data,
-  ])
-
-  const selectableAppsAppsOfTheWeek = useMemo(() => {
-    if (!queryQualityApps.data) {
-      return []
-    }
-
-    const apps = queryQualityApps.data
-      .filter((app) => app.id !== firstApp?.id)
-      .filter((app) => app.id !== secondApp?.id)
-      .filter((app) => app.id !== thirdApp?.id)
-      .filter((app) => app.id !== fourthApp?.id)
-      .filter((app) => app.id !== fifthApp?.id)
-      .map((app) => {
-        return {
-          id: app.id,
-          name: app.appstream.name,
-          subtitle: app.appstream.summary,
-          icon: app.appstream.icon,
-          lastTimeAppOfTheDay: new UTCDate(app.lastTimeAppOfTheDay),
-          numberOfTimesAppOfTheDay: app.numberOfTimesAppOfTheDay,
-          lastTimeAppOfTheWeek: new UTCDate(app.lastTimeAppOfTheWeek),
-          numberOfTimesAppOfTheWeek: app.numberOfTimesAppOfTheWeek,
-        }
-      })
-
-    return apps.toSorted((a, b) => {
-      if (a.numberOfTimesAppOfTheWeek - b.numberOfTimesAppOfTheWeek !== 0) {
-        return a.numberOfTimesAppOfTheWeek - b.numberOfTimesAppOfTheWeek
-      }
-
-      if (b.lastTimeAppOfTheWeek && a.lastTimeAppOfTheWeek) {
-        return (
-          a.lastTimeAppOfTheWeek.getTime() - b.lastTimeAppOfTheWeek.getTime()
-        )
-      }
-
-      return 0
-    })
-  }, [
-    firstApp?.id,
-    secondApp?.id,
-    thirdApp?.id,
-    fourthApp?.id,
-    fifthApp?.id,
-    queryQualityApps.data,
-  ])
-
+  const selectableAppsAppOfTheDay = useMemo(
+    () => rankPicks(selectableApps, "Day"),
+    [selectableApps],
+  )
+  const selectableAppsAppsOfTheWeek = useMemo(
+    () => rankPicks(selectableApps, "Week"),
+    [selectableApps],
+  )
   return (
     <AdminLayoutClient
       condition={(info: GetUserinfoAuthUserinfoGet200) =>
         info.permissions.some((a) => a === Permission["quality-moderation"])
       }
     >
-      <div className="mx-auto my-0 w-11/12 max-w-[1400px]">
+      <div className="admin-page-content">
         {queryAppsOfTheWeek.isPending || queryQualityApps.isPending ? (
           <Spinner size="m" />
         ) : queryAppsOfTheWeek.isError || queryQualityApps.isError ? (
@@ -320,143 +238,80 @@ export default function AppPicksClient() {
           </>
         ) : (
           <>
-            <h1 className="mt-8 text-4xl font-extrabold">App Picks</h1>
-            <div className="text-sm flex">
-              For week {getISOWeek(date)} of {date.getFullYear()}
-            </div>
-            <div className="text-sm">
-              {startOfThisWeek.toDateString()} to{" "}
-              {endOfISOWeek(date).toDateString()}
-            </div>
-
-            <div className="flex flex-col lg:flex-row gap-2 justify-between">
-              <FlathubCombobox
-                items={selectableAppsAppsOfTheWeek}
-                selectedItem={firstApp}
-                renderItem={(active, selected, item) => (
-                  <ComboboxItem
-                    active={active}
-                    selected={selected}
-                    item={item}
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              App picks
+            </h1>
+            <p className="mt-2 text-muted-foreground">
+              Choose up to five apps for the weekly homepage banner.
+            </p>
+            <section className="mt-6 rounded-xl border bg-card p-4 sm:p-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-semibold">
+                    Week {getISOWeek(date)}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    {startOfThisWeek.toDateString()} to{" "}
+                    {endOfISOWeek(date).toDateString()}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setDate(addDays(startOfISOWeek(date), -1))
+                    }}
+                  >
+                    Previous week
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setDate(addDays(endOfISOWeek(date), 1))
+                    }}
+                  >
+                    Next week
+                  </Button>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                {weeklyPickPositions.map((position, index) => (
+                  <FlathubCombobox
+                    key={position}
+                    items={selectableAppsAppsOfTheWeek}
+                    label={`Pick ${position}`}
+                    placeholder="Choose an app"
+                    selectedItem={weeklyPicks[index] ?? null}
+                    renderItem={(active, selected, item) => (
+                      <ComboboxItem
+                        active={active}
+                        selected={selected}
+                        item={item}
+                      />
+                    )}
+                    setSelectedItem={(app) => {
+                      setWeeklyPicks((current) =>
+                        current.map((pick, slot) =>
+                          slot === index ? app : pick,
+                        ),
+                      )
+                      if (app) {
+                        mutateAppForWeek.mutateAsync({
+                          id: app.id,
+                          name: app.name,
+                          position,
+                        })
+                      }
+                    }}
                   />
-                )}
-                setSelectedItem={(app) => {
-                  setFirstApp(app)
-                  if (app) {
-                    mutateAppForWeek.mutateAsync({
-                      id: app.id,
-                      name: app.name,
-                      position: 1,
-                    })
-                  }
-                }}
-              />
-              <FlathubCombobox
-                items={selectableAppsAppsOfTheWeek}
-                selectedItem={secondApp}
-                renderItem={(active, selected, item) => (
-                  <ComboboxItem
-                    active={active}
-                    selected={selected}
-                    item={item}
-                  />
-                )}
-                setSelectedItem={(app) => {
-                  setSecondApp(app)
-                  if (app) {
-                    mutateAppForWeek.mutateAsync({
-                      id: app.id,
-                      name: app.name,
-                      position: 2,
-                    })
-                  }
-                }}
-              />
-              <FlathubCombobox
-                items={selectableAppsAppsOfTheWeek}
-                selectedItem={thirdApp}
-                renderItem={(active, selected, item) => (
-                  <ComboboxItem
-                    active={active}
-                    selected={selected}
-                    item={item}
-                  />
-                )}
-                setSelectedItem={(app) => {
-                  setThirdApp(app)
-                  if (app) {
-                    mutateAppForWeek.mutateAsync({
-                      id: app.id,
-                      name: app.name,
-                      position: 3,
-                    })
-                  }
-                }}
-              />
-              <FlathubCombobox
-                items={selectableAppsAppsOfTheWeek}
-                selectedItem={fourthApp}
-                renderItem={(active, selected, item) => (
-                  <ComboboxItem
-                    active={active}
-                    selected={selected}
-                    item={item}
-                  />
-                )}
-                setSelectedItem={(app) => {
-                  setFourthApp(app)
-                  if (app) {
-                    mutateAppForWeek.mutateAsync({
-                      id: app.id,
-                      name: app.name,
-                      position: 4,
-                    })
-                  }
-                }}
-              />
-              <FlathubCombobox
-                items={selectableAppsAppsOfTheWeek}
-                selectedItem={fifthApp}
-                renderItem={(active, selected, item) => (
-                  <ComboboxItem
-                    active={active}
-                    selected={selected}
-                    item={item}
-                  />
-                )}
-                setSelectedItem={(app) => {
-                  setFifthApp(app)
-                  if (app) {
-                    mutateAppForWeek.mutateAsync({
-                      id: app.id,
-                      name: app.name,
-                      position: 5,
-                    })
-                  }
-                }}
-              />
-            </div>
-
-            <div className="flex justify-between pt-4">
-              <Button
-                size="lg"
-                onClick={() => {
-                  setDate(addDays(startOfISOWeek(date), -1))
-                }}
-              >
-                Previous week
-              </Button>
-              <Button
-                size="lg"
-                onClick={() => {
-                  setDate(addDays(endOfISOWeek(date), 1))
-                }}
-              >
-                Next week
-              </Button>
-            </div>
-
-            <h2 className="text-2xl my-4">Preview</h2>
+                ))}
+              </div>
+            </section>
+            <h2 className="mb-3 mt-7 text-xl font-semibold">
+              Homepage preview
+            </h2>
             {queryAppsOfTheWeek.data.length > 0 &&
             !queryAppsOfTheWeek.isPending ? (
               <HeroBanner
@@ -470,7 +325,8 @@ export default function AppPicksClient() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-8">
+            <h2 className="mb-3 mt-7 text-xl font-semibold">Daily picks</h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <AppOfTheDayChanger
                 day={addDays(startOfThisWeek, 0)}
                 selectableApps={selectableAppsAppOfTheDay}

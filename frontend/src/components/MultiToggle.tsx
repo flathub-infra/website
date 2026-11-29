@@ -40,6 +40,7 @@ const MultiToggleBig = ({
           >
             <button
               type="button" // If this isn't set to button, the button will submit the form
+              aria-pressed={item.selected}
               onClick={item.onClick}
               disabled={item.disabled}
               className={clsx(
