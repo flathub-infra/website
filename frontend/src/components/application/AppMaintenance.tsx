@@ -73,7 +73,10 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
             </p>
           ) : (
             <>
-              <code className="text-[13px] [overflow-wrap:anywhere]" dir="ltr">
+              <code
+                className="rounded-md bg-foreground/5 px-2 py-1 text-[13px] [overflow-wrap:anywhere]"
+                dir="ltr"
+              >
                 {runtime}
               </code>
               {isEol && (
@@ -98,7 +101,7 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
             />
             <h3 className="text-sm font-semibold">{t("builds")}</h3>
           </div>
-          <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
             {t("builds-description")}
           </p>
           <div className="mt-auto flex max-w-full flex-wrap items-center gap-3">
@@ -119,7 +122,7 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
             />
             <h3 className="text-sm font-semibold">{t("update-checker")}</h3>
           </div>
-          <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
             {t("checker-description")}
           </p>
           <div className="mt-auto flex max-w-full flex-wrap items-center gap-x-4 gap-y-1">

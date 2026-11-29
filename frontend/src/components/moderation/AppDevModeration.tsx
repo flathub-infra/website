@@ -3,6 +3,8 @@ import { useSearchParams } from "next/navigation"
 import { FunctionComponent, useEffect } from "react"
 import { CheckCheck } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
+import { FieldLabel } from "@/components/ui/field"
+import { Alert } from "@/components/ui/alert"
 import { usePathname, useRouter } from "src/i18n/navigation"
 import { getReviewRow } from "./AppModeration"
 import Pagination from "../Pagination"
@@ -67,11 +69,11 @@ export const AppDevModeration: FunctionComponent<Props> = ({ appId }) => {
 
   return (
     <>
-      <div className="mb-7 flex flex-col gap-5">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           {t("moderation-dev-description")}
         </p>
-        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-muted">
+        <FieldLabel className="min-h-11 cursor-pointer items-center font-normal">
           <Checkbox
             checked={includeHistory}
             onCheckedChange={(checked) => {
@@ -88,7 +90,7 @@ export const AppDevModeration: FunctionComponent<Props> = ({ appId }) => {
             }}
           />
           {t("app-management.review-history")}
-        </label>
+        </FieldLabel>
       </div>
       {(query.isPending || isPageOutOfRange) && <Spinner size="m" />}
       {query.isError && (
@@ -96,27 +98,16 @@ export const AppDevModeration: FunctionComponent<Props> = ({ appId }) => {
       )}
 
       {query.isSuccess && !isPageOutOfRange && totalRequests === 0 && (
-        <div
-          className="grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 gap-y-1 border-t border-border py-4"
-          role="status"
-        >
-          <CheckCheck
-            className="row-span-2 size-6 text-foreground"
-            aria-hidden
-          />
-          <p className="col-start-2 font-semibold">
+        <Alert role="status">
+          <CheckCheck className="size-5" aria-hidden />
+          <p className="font-semibold">
             {t(
               includeHistory
                 ? "moderation-no-review-requests"
                 : "app-management.no-pending-reviews",
             )}
           </p>
-          {!includeHistory && (
-            <p className="col-start-2 text-sm leading-relaxed text-muted-foreground">
-              {t("app-management.no-pending-description")}
-            </p>
-          )}
-        </div>
+        </Alert>
       )}
 
       <div className="flex min-w-0 flex-col gap-4">

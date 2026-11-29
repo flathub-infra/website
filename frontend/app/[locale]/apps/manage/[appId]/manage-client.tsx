@@ -4,7 +4,6 @@ import { useFormatter, useTranslations } from "next-intl"
 import dynamic from "next/dynamic"
 import { useState, type ReactNode } from "react"
 import { Link } from "src/i18n/navigation"
-import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import AppMaintenance, {
   AppRuntimeWarning,
@@ -128,12 +127,11 @@ function ManagementPanel({
     <TabsContent
       value={value}
       forceMount
-      className="mt-0 min-w-0 rounded-xl bg-flathub-white p-[clamp(18px,2.5vw,28px)] shadow-sm dark:bg-flathub-arsenic data-[state=inactive]:hidden data-[reviews=true]:bg-transparent data-[reviews=true]:p-0 data-[reviews=true]:shadow-none dark:data-[reviews=true]:bg-transparent"
-      data-reviews={value === "reviews"}
+      className="mt-0 min-w-0 data-[state=inactive]:hidden"
     >
-      {value !== "uploads" && (
-        <h2 className="mb-6 text-xl font-semibold tracking-tight">{title}</h2>
-      )}
+      <h2 className="mb-5 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
+        {title}
+      </h2>
       {children}
     </TabsContent>
   )
@@ -305,95 +303,89 @@ export default function ManageClient({ app }: Props) {
         }
       >
         <Breadcrumbs pages={pages} />
-        <header className="flex flex-wrap items-center justify-between gap-5 py-6">
-          <div className="flex min-w-0 items-center gap-5">
-            <div className="grid shrink-0 place-items-center">
-              <LogoImage iconUrl={app.icon} appName={app.name} size={64} />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">
-                {app.name}
-              </h1>
-              <p
-                className="mt-2 break-all font-mono text-xs text-muted-foreground"
-                dir="ltr"
-              >
-                {app.id}
-              </p>
-            </div>
-          </div>
-          <Button
-            asChild
-            variant="outline"
-            className="relative shrink-0 text-foreground"
-          >
-            <Link href={`/apps/${app.id}`}>
-              {t("app-management.view-listing")}
-            </Link>
-          </Button>
-        </header>
-
-        {isAnApp && activeSection !== "maintenance" && (
-          <AppRuntimeWarning appId={app.id} />
-        )}
-
         <Tabs
           value={activeSection}
           onValueChange={selectSection}
           orientation="vertical"
-          className="grid items-start gap-4 md:min-h-[34rem] md:grid-cols-[190px_minmax(0,1fr)] md:gap-8"
+          className="mt-6 grid gap-6 md:min-h-[35rem] md:grid-cols-[14rem_minmax(0,1fr)] md:gap-0 lg:grid-cols-[17rem_minmax(0,1fr)]"
         >
-          <nav aria-label={t("app-management.sections")} className="min-w-0">
-            <div className="mb-4 hidden items-center gap-3 text-xs font-semibold leading-[1.6] text-muted-foreground md:flex">
-              {t("manage")}
-            </div>
-            <div className="md:hidden">
-              <label
-                htmlFor="management-section"
-                className="mb-2 block text-xs font-semibold text-muted-foreground"
+          <div className="min-w-0 md:border-e md:border-border md:pe-6 lg:pe-8">
+            <header className="mb-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 md:mb-6 md:block">
+              <div className="row-span-2 w-fit md:mb-4">
+                <LogoImage
+                  iconUrl={app.icon}
+                  appName={app.name}
+                  size={64}
+                  priority
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="m-0 text-2xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere] lg:text-3xl">
+                  {app.name}
+                </h1>
+                <p
+                  className="mt-1 font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]"
+                  dir="ltr"
+                >
+                  {app.id}
+                </p>
+              </div>
+              <Link
+                className="inline-block w-fit py-2 text-sm font-medium text-primary hover:underline focus-visible:underline md:mt-1"
+                href={`/apps/${app.id}`}
               >
-                {t("app-management.manage-app")}
-              </label>
-              <Select value={activeSection} onValueChange={selectSection}>
-                <SelectTrigger
-                  id="management-section"
-                  className="w-full data-[size=default]:h-11"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {sections.map(({ value, title }) => (
-                      <SelectItem
-                        key={value}
-                        value={value}
-                        className="min-h-11"
-                      >
-                        {title}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-            <TabsList
-              aria-label={t("app-management.sections")}
-              variant="rail"
-              className="hidden w-full md:grid md:grid-cols-1"
-            >
-              {sections.map(({ value, title }) => (
-                <TabsTrigger
-                  key={value}
-                  value={value}
-                  variant="rail"
-                  className="rounded-e-lg data-[state=active]:bg-flathub-gainsborow data-[state=active]:font-semibold dark:data-[state=active]:bg-flathub-arsenic"
-                >
-                  {title}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </nav>
-          <div className="min-w-0">
+                {t("app-management.view-listing")}
+              </Link>
+            </header>
+            <nav aria-label={t("app-management.sections")}>
+              <div className="md:hidden">
+                <label htmlFor="management-section" className="sr-only">
+                  {t("app-management.manage-app")}
+                </label>
+                <Select value={activeSection} onValueChange={selectSection}>
+                  <SelectTrigger
+                    id="management-section"
+                    className="w-full data-[size=default]:h-11"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {sections.map(({ value, title }) => (
+                        <SelectItem
+                          key={value}
+                          value={value}
+                          className="min-h-11"
+                        >
+                          {title}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              <TabsList
+                aria-label={t("app-management.sections")}
+                variant="rail"
+                className="hidden w-full md:grid md:grid-cols-1"
+              >
+                {sections.map(({ value, title }) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    variant="rail"
+                    className="rounded-lg border-s-0 transition-colors data-[state=active]:bg-foreground/10 data-[state=active]:font-semibold"
+                  >
+                    {title}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </nav>
+          </div>
+          <div className="min-w-0 md:ps-8 lg:ps-12">
+            {isAnApp && activeSection !== "maintenance" && (
+              <AppRuntimeWarning appId={app.id} />
+            )}
             {sections.map(({ value, title, content }) => (
               <ManagementPanel key={value} value={value} title={title}>
                 {visitedSections.has(value) && content}

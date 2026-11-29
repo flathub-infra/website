@@ -171,9 +171,7 @@ const WebsiteVerification: FunctionComponent<Props> = ({
   return (
     <FlathubDisclosure
       key={method.method}
-      buttonItems={
-        <h4 className="text-xl font-medium">{t("website-verification")}</h4>
-      }
+      buttonItems={t("website-verification")}
     >
       {content}
     </FlathubDisclosure>

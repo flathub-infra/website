@@ -12,6 +12,14 @@ import {
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { UTCDate } from "@date-fns/utc"
 
@@ -59,46 +67,44 @@ export default function UploadTokenControls({
   } else {
     content = (
       <>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <h2 className="text-xl font-semibold tracking-tight">
-            {t("app-management.uploads")}
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={() => {
-                setRepo("beta")
-                setModalVisible(true)
-              }}
-              disabled={!query.data.data.allowed_repos.includes("beta")}
-            >
-              {t("new-beta-token")}
-            </Button>
-            {query.data.data.allowed_repos.includes("stable") && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setRepo("stable")
-                  setModalVisible(true)
-                }}
-              >
-                {t("new-stable-token")}
-              </Button>
-            )}
-          </div>
-        </div>
-        <p className="mt-5 max-w-prose text-sm leading-relaxed text-foreground">
+        <p className="max-w-prose text-sm leading-relaxed text-foreground">
           {t("app-management.uploads-description")}
         </p>
-        <Field orientation="horizontal" className="mt-6">
-          <Checkbox
-            id="show-expired-tokens"
-            checked={showExpired}
-            onCheckedChange={(checked) => setShowExpired(checked === true)}
-          />
-          <FieldLabel htmlFor="show-expired-tokens">
-            {t("show-expired-tokens")}
-          </FieldLabel>
-        </Field>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button
+            onClick={() => {
+              setRepo("beta")
+              setModalVisible(true)
+            }}
+            disabled={!query.data.data.allowed_repos.includes("beta")}
+          >
+            {t("new-beta-token")}
+          </Button>
+          {query.data.data.allowed_repos.includes("stable") && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setRepo("stable")
+                setModalVisible(true)
+              }}
+            >
+              {t("new-stable-token")}
+            </Button>
+          )}
+          <Field
+            orientation="horizontal"
+            className="min-h-11 w-auto sm:ms-auto"
+          >
+            <Checkbox
+              id="show-expired-tokens"
+              checked={showExpired}
+              onCheckedChange={(checked) => setShowExpired(checked === true)}
+            />
+            <FieldLabel htmlFor="show-expired-tokens">
+              {t("show-expired-tokens")}
+            </FieldLabel>
+          </Field>
+        </div>
 
         {query.data.data.tokens.length === 0 && (
           <p
@@ -114,84 +120,66 @@ export default function UploadTokenControls({
         )}
 
         {query.data.data.tokens.length > 0 && (
-          <div className="overflow-x-auto w-full">
-            <table className="mt-6 w-full">
-              <thead>
-                <tr>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("id")}
-                  </th>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("name")}
-                  </th>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("repo")}
-                  </th>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("scopes")}
-                  </th>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("issued")}
-                  </th>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("issued-to")}
-                  </th>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("expires")}
-                  </th>
-                  <th className="text-start pe-5 whitespace-nowrap">
-                    {t("status")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {query.data.data.tokens.map((token) => (
-                  <tr key={token.id}>
-                    <td className="pe-5">{token.id}</td>
-                    <td className="pe-5">{token.comment}</td>
-                    <td className="pe-5">{token.repos.join(", ")}</td>
-                    <td className="pe-5">{token.scopes.join(", ")}</td>
-                    <td
-                      className="pe-5"
-                      title={new UTCDate(token.issued_at * 1000).toLocaleString(
-                        getIntlLocale(i18n.language),
-                      )}
-                    >
-                      {new UTCDate(token.issued_at * 1000).toLocaleDateString(
-                        getIntlLocale(i18n.language),
-                      )}
-                    </td>
-                    <td className="pe-5">{token.issued_to}</td>
-                    <td
-                      className="pe-5"
-                      title={new UTCDate(
-                        token.expires_at * 1000,
-                      ).toLocaleString(getIntlLocale(i18n.language))}
-                    >
-                      {new UTCDate(token.expires_at * 1000).toLocaleDateString(
-                        getIntlLocale(i18n.language),
-                      )}
-                    </td>
-                    <td>
-                      {token.revoked ? (
-                        t("revoked")
-                      ) : (
-                        <Button
-                          size="lg"
-                          variant="destructive"
-                          onClick={() => {
-                            setTokenToRevoke(token.id)
-                          }}
-                        >
-                          {t("revoke")}
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table className="mt-4">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("id")}</TableHead>
+                <TableHead>{t("name")}</TableHead>
+                <TableHead>{t("repo")}</TableHead>
+                <TableHead>{t("scopes")}</TableHead>
+                <TableHead>{t("issued")}</TableHead>
+                <TableHead>{t("issued-to")}</TableHead>
+                <TableHead>{t("expires")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {query.data.data.tokens.map((token) => (
+                <TableRow key={token.id}>
+                  <TableCell>{token.id}</TableCell>
+                  <TableCell className="max-w-64 whitespace-normal [overflow-wrap:anywhere]">
+                    {token.comment}
+                  </TableCell>
+                  <TableCell>{token.repos.join(", ")}</TableCell>
+                  <TableCell>{token.scopes.join(", ")}</TableCell>
+                  <TableCell
+                    title={new UTCDate(token.issued_at * 1000).toLocaleString(
+                      getIntlLocale(i18n.language),
+                    )}
+                  >
+                    {new UTCDate(token.issued_at * 1000).toLocaleDateString(
+                      getIntlLocale(i18n.language),
+                    )}
+                  </TableCell>
+                  <TableCell>{token.issued_to}</TableCell>
+                  <TableCell
+                    title={new UTCDate(token.expires_at * 1000).toLocaleString(
+                      getIntlLocale(i18n.language),
+                    )}
+                  >
+                    {new UTCDate(token.expires_at * 1000).toLocaleDateString(
+                      getIntlLocale(i18n.language),
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {token.revoked ? (
+                      t("revoked")
+                    ) : (
+                      <Button
+                        size="lg"
+                        variant="destructive"
+                        onClick={() => {
+                          setTokenToRevoke(token.id)
+                        }}
+                      >
+                        {t("revoke")}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </>
     )
@@ -199,11 +187,6 @@ export default function UploadTokenControls({
 
   return (
     <>
-      {!query.isSuccess && (
-        <h2 className="mb-6 text-xl font-semibold tracking-tight">
-          {t("app-management.uploads")}
-        </h2>
-      )}
       {content}
 
       <NewTokenDialog

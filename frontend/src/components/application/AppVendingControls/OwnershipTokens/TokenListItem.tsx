@@ -27,13 +27,16 @@ const TokenListItem: FunctionComponent<Props> = ({
 
   return (
     <>
-      <DisclosureButton className="flex justify-between rounded-lg border p-2 hover:opacity-80 focus:outline-hidden focus-visible:ring-3 focus-visible:ring-opacity-75">
-        <div className="flex w-full">
-          <div>{token.name}</div>
-          <div className="ms-auto pe-8">{t(`status-${state}`)}</div>
-        </div>
+      <DisclosureButton className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-4 py-3 text-start hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring">
+        <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">
+          {token.name}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {t(`status-${state}`)}
+        </span>
         <ChevronUpIcon
-          className={clsx("text-2xl size-6 transition", !open && "rotate-180")}
+          aria-hidden
+          className={clsx("size-4 shrink-0", !open && "rotate-180")}
         />
       </DisclosureButton>
       <DisclosurePanel className="flex flex-wrap justify-between gap-y-4 pe-4 ps-4">

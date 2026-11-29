@@ -4,34 +4,32 @@ import {
   DisclosurePanel,
   Transition,
 } from "@headlessui/react"
-import { FunctionComponent, ReactElement } from "react"
-import { ChevronRightIcon } from "@heroicons/react/24/solid"
-import { clsx } from "clsx"
+import { FunctionComponent, ReactElement, ReactNode } from "react"
+import { ChevronDownIcon } from "@heroicons/react/24/outline"
 
 export const FlathubDisclosure: FunctionComponent<{
-  buttonItems: ReactElement | ReactElement[]
+  buttonItems: ReactNode
   children: ReactElement | ReactElement[]
 }> = ({ buttonItems, children }): ReactElement => {
   return (
-    <Disclosure>
-      <DisclosureButton className="group flex w-full items-center gap-3 px-4 py-3">
-        <ChevronRightIcon
-          className={clsx(
-            "group-data-open:rotate-90",
-            "size-6 transform text-flathub-sonic-silver duration-150 dark:text-flathub-spanish-gray",
-          )}
-        />
-        {buttonItems}
-      </DisclosureButton>
+    <Disclosure as="div" className="min-w-0 rounded-lg border border-border">
+      <h3>
+        <DisclosureButton className="group flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-4 py-3 text-start text-base font-semibold hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring">
+          {buttonItems}
+          <ChevronDownIcon
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground group-data-open:rotate-180"
+          />
+        </DisclosureButton>
+      </h3>
       <Transition
-        enter="transition duration-100 ease-out"
-        enterFrom="transform scale-95 opacity-0"
-        enterTo="transform scale-100 opacity-100"
-        leave="transition duration-75 ease-out"
-        leaveFrom="transform scale-100 opacity-100"
-        leaveTo="transform scale-95 opacity-0"
+        enter="motion-safe:transition-opacity motion-safe:duration-100"
+        enterFrom="opacity-0"
+        enterTo="opacity-100"
       >
-        <DisclosurePanel className={"px-4"}>{children}</DisclosurePanel>
+        <DisclosurePanel className="space-y-3 border-t border-border p-4 [overflow-wrap:anywhere]">
+          {children}
+        </DisclosurePanel>
       </Transition>
     </Disclosure>
   )

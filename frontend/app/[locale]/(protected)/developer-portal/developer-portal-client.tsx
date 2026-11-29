@@ -54,7 +54,7 @@ const InviteCode = ({ locale }: { locale: string }) => {
   return (
     <div>
       <UserApps variant="invited" locale={locale} />
-      <div className="flex items-baseline gap-1">
+      <div id="invite-code" className="flex scroll-mt-24 items-baseline gap-1">
         {t("invite-code")}
         <CodeCopy className="w-48" text={inviteCode} nested />
       </div>

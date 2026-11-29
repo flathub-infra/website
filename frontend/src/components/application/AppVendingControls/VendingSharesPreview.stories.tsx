@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
 import VendingSharesPreview from "./VendingSharesPreview"
 import { useArgs } from "storybook/internal/preview-api"
+import { expect } from "storybook/test"
 
 const meta = {
   component: VendingSharesPreview,
@@ -39,6 +40,17 @@ export const DefaultNonInteractive: Story = {
       platforms: { "org.freedesktop.Gnome": { keep: 100, aliases: [] } },
       status: "ok",
     },
+  },
+}
+
+export const WithoutRuntime: Story = {
+  args: {
+    ...DefaultNonInteractive.args,
+    app: { id: "org.flathub.arsenal", name: "Arsenal" },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("$0.00")).toBeVisible()
+    await expect(canvas.getByText("$0.22")).toBeVisible()
   },
 }
 
