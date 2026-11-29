@@ -18,6 +18,7 @@ import type { AppstreamListItem } from "../../types/Appstream"
 
 interface Props {
   variant: "dev" | "owned" | "invited"
+  cardVariant?: "default" | "nested"
   customButtons?: JSX.Element
   locale: string
   renderItemAction?: (
@@ -30,6 +31,7 @@ interface Props {
 
 const UserApps: FunctionComponent<Props> = ({
   variant,
+  cardVariant = "default",
   customButtons,
   locale,
   renderItemAction,
@@ -108,7 +110,7 @@ const UserApps: FunctionComponent<Props> = ({
         applications={queryDevApplications.data}
         customButtons={customButtons}
         onRefresh={variant === "dev" && queryRefreshDev.mutate}
-        variant="nested"
+        variant={cardVariant}
         showId
         showRuntime
         showEolBadge

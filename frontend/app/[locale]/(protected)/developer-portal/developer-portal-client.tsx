@@ -11,6 +11,12 @@ import Breadcrumbs from "../../../../src/components/Breadcrumbs"
 import { format } from "date-fns"
 import { Permission } from "../../../../src/codegen"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardFooter,
+  CardHeader,
+  appCardSurface,
+} from "@/components/ui/card"
 import { UTCDate } from "@date-fns/utc"
 import type { JSX } from "react"
 import { Link } from "src/i18n/navigation"
@@ -54,9 +60,12 @@ const InviteCode = ({ locale }: { locale: string }) => {
   return (
     <div>
       <UserApps variant="invited" locale={locale} />
-      <div id="invite-code" className="flex scroll-mt-24 items-baseline gap-1">
-        {t("invite-code")}
-        <CodeCopy className="w-48" text={inviteCode} nested />
+      <div
+        id="invite-code"
+        className="mt-4 mb-2 flex scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-2"
+      >
+        <span>{t("invite-code")}</span>
+        <CodeCopy className="mb-0 w-max max-w-full" text={inviteCode} />
       </div>
       <div className="text-sm text-flathub-sonic-silver dark:text-flathub-spanish-gray">
         {t("invite-code-hint")}
@@ -99,32 +108,42 @@ const News = ({ feed }: { feed: DocusaurusFeed }) => {
       <h2 className="text-2xl font-bold mb-3" id="news">
         {t("news")}
       </h2>
-      <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         {feed.items.slice(0, 3).map((feedItem) => (
-          <article key={feedItem.id} className="flex max-w-xl flex-col">
-            <div className="flex items-center gap-x-4 text-xs">
-              <time
-                dateTime={feedItem.date_modified}
-                className="text-flathub-sonic-silver dark:text-flathub-sonic-silver"
-              >
-                {format(new UTCDate(feedItem.date_modified), "P")}
-              </time>
-            </div>
-            <div className="grid grid-rows-[auto_1fr] gap-4 h-full">
-              <h3 className="mt-3 text-lg font-semibold leading-6">
-                <a
-                  href={feedItem.id}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="no-underline hover:underline"
+          <article key={feedItem.id} className="min-w-0">
+            <Card
+              className={`${appCardSurface} h-full gap-3 py-4 transition-colors duration-500`}
+            >
+              <CardHeader className="px-4">
+                <h3 className="text-lg leading-snug font-semibold text-pretty">
+                  <a
+                    href={feedItem.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="no-underline underline-offset-4 hover:underline focus-visible:underline"
+                  >
+                    {feedItem.title}
+                  </a>
+                </h3>
+                <p className="line-clamp-2 max-w-prose text-sm leading-6 text-flathub-granite-gray dark:text-flathub-spanish-gray">
+                  {feedItem.summary}
+                </p>
+              </CardHeader>
+              <CardFooter className="mt-auto flex-wrap justify-between gap-2 px-4">
+                <time
+                  dateTime={feedItem.date_modified}
+                  className="text-xs text-flathub-granite-gray dark:text-flathub-spanish-gray"
                 >
-                  {feedItem.title}
-                </a>
-              </h3>
-              <p className="mt-5 line-clamp-3 text-sm leading-6 text-flathub-granite-gray dark:text-flathub-spanish-gray">
-                {feedItem.summary}
-              </p>
-            </div>
+                  {format(new UTCDate(feedItem.date_modified), "P")}
+                </time>
+                <Button asChild size="sm" variant="secondary">
+                  <a href={feedItem.url} target="_blank" rel="noreferrer">
+                    {t("read-more")}
+                    <span className="sr-only">: {feedItem.title}</span>
+                  </a>
+                </Button>
+              </CardFooter>
+            </Card>
           </article>
         ))}
       </div>
@@ -178,19 +197,13 @@ const DeveloperPortalClient = ({
 
   return (
     <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
-      <div className="space-y-12">
-        <Breadcrumbs pages={pages} />
-        <div className="mt-4 p-4 flex flex-wrap gap-3 rounded-xl bg-flathub-white shadow-md dark:bg-flathub-arsenic">
-          <h1 className="text-4xl font-extrabold">
-            {t("developer-portal.title")}
-          </h1>
-          <div className="space-y-12 w-full">
-            <News feed={feed} />
-            <DeveloperApps locale={locale} />
-            <InviteCode locale={locale} />
-            <AcceptingPayment />
-          </div>
-        </div>
+      <Breadcrumbs pages={pages} />
+      <h1 className="sr-only">{t("developer-portal.title")}</h1>
+      <div className="mt-8 space-y-12">
+        <News feed={feed} />
+        <DeveloperApps locale={locale} />
+        <InviteCode locale={locale} />
+        <AcceptingPayment />
       </div>
     </div>
   )
