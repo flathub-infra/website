@@ -390,6 +390,29 @@ export const DirectUpload: Story = {
     await expect(
       await canvas.findByRole("tab", { name: "Developers" }),
     ).toBeInTheDocument()
+    await userEvent.click(canvas.getByRole("tab", { name: "Developers" }))
+    const invite = await canvas.findByRole("button", {
+      name: "Invite developer",
+    })
+    await expect(
+      canvas.getAllByRole("heading", { name: "Developers" }),
+    ).toHaveLength(1)
+    await userEvent.click(invite)
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    await waitFor(() =>
+      expect(
+        dialog.getByRole("textbox", { name: /developer's invite code/i }),
+      ).toBeVisible(),
+    )
+    await expect(
+      dialog.getByRole("link", { name: "Developer Portal" }),
+    ).toHaveAttribute("href", "/en/developer-portal#invite-code")
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel" }))
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole("dialog"),
+      ).not.toBeInTheDocument(),
+    )
     await userEvent.click(canvas.getByRole("tab", { name: "Maintenance" }))
     await expect(
       await canvas.findByRole("link", { name: "Packaging repository" }),

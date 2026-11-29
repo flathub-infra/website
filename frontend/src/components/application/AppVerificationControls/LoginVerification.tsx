@@ -290,13 +290,7 @@ const LoginVerification: FunctionComponent<Props> = ({
   }
 
   return (
-    <FlathubDisclosure
-      buttonItems={
-        <h4 className="text-xl font-medium">
-          {t("login-provider-verification")}
-        </h4>
-      }
-    >
+    <FlathubDisclosure buttonItems={t("login-provider-verification")}>
       <p>{description}</p>
 
       {content}

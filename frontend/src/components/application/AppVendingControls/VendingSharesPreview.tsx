@@ -52,10 +52,14 @@ const VendingSharesPreview: FunctionComponent<Props> = ({
 
   const appCost = breakdown[0][1] / 100
   const appPercentage = (breakdown[0][1] / price) * 100
-  const sdkShare = breakdown[1][1] / 100
-  const sdkPercentage = (breakdown[1][1] / price) * 100
-  const flathubShare = breakdown[2][1] / 100
-  const flathubPercentage = (breakdown[2][1] / price) * 100
+  const sdkCents = breakdown
+    .slice(1, -1)
+    .reduce((sum, [, cents]) => sum + cents, 0)
+  const feeCents = breakdown[breakdown.length - 1][1]
+  const sdkShare = sdkCents / 100
+  const sdkPercentage = (sdkCents / price) * 100
+  const flathubShare = feeCents / 100
+  const flathubPercentage = (feeCents / price) * 100
 
   return (
     <div className="rounded-xl bg-flathub-gainsborow/30 dark:bg-flathub-dark-gunmetal/50 p-4">

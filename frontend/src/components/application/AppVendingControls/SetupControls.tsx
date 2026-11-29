@@ -16,6 +16,7 @@ import {
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Link } from "src/i18n/navigation"
 import { CreditCard } from "lucide-react"
 import { useManagementSetup } from "./useManagementSetup"
@@ -159,7 +160,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
         <p className="max-w-prose text-sm leading-relaxed text-foreground">
           {t("app-management.payments-description")}
         </p>
-        <div className="flex w-full flex-col items-start justify-between gap-5 border-t border-border pt-6 sm:flex-row sm:items-center">
+        <div className="flex w-full max-w-prose flex-wrap items-center justify-between gap-4 border-y border-border py-4">
           <div className="flex items-center gap-3">
             <CreditCard
               className="size-5 shrink-0 text-muted-foreground"
@@ -184,16 +185,22 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
 
   return (
     <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-      <div className="flex items-center gap-3 border-b border-slate-400/20 pb-3">
+      <Field orientation="horizontal" className="border-b border-border pb-4">
         <Switch
+          id="enable-app-vending"
           checked={vendingEnabled}
           onCheckedChange={(vendingEnabled) => edit({ vendingEnabled })}
         />
-        <label>{t("enable-app-vending")}</label>
-      </div>
-      <div>
-        <label>{t("recommended-payment")}</label>
+        <FieldLabel htmlFor="enable-app-vending">
+          {t("enable-app-vending")}
+        </FieldLabel>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="recommended-payment">
+          {t("recommended-payment")}
+        </FieldLabel>
         <Currency.Input
+          id="recommended-payment"
           inputValue={recommendedDonation}
           setValue={(recommendedDonation) => edit({ recommendedDonation })}
           disabled={!vendingEnabled}
@@ -207,7 +214,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           )}
           maximum={STRIPE_MAX_PAYMENT}
         />
-      </div>
+      </Field>
       {vendingEnabled && (
         <div>
           <VendingSharesPreview
@@ -220,16 +227,22 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           />
         </div>
       )}
-      <div className="flex items-center gap-3 border-t border-slate-400/20 pt-3">
+      <Field orientation="horizontal" className="border-t border-border pt-4">
         <Switch
+          id="require-payment"
           checked={requirePayment}
           onCheckedChange={(requirePayment) => edit({ requirePayment })}
         />
-        <label>{t("require-payment")}</label>
-      </div>
-      <div>
-        <label>{t("minimum-payment")}</label>
+        <FieldLabel htmlFor="require-payment">
+          {t("require-payment")}
+        </FieldLabel>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="minimum-payment">
+          {t("minimum-payment")}
+        </FieldLabel>
         <Currency.Input
+          id="minimum-payment"
           inputValue={minPayment}
           setValue={(minPayment) => edit({ minPayment })}
           disabled={!vendingEnabled || !requirePayment}
@@ -240,7 +253,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           minimum={FLATHUB_MIN_PAYMENT}
           maximum={STRIPE_MAX_PAYMENT}
         />
-      </div>
+      </Field>
       {vendingEnabled && requirePayment && (
         <div>
           <VendingSharesPreview
@@ -252,7 +265,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           />
         </div>
       )}
-      <div className="border-t border-slate-400/20 pt-3">
+      <div className="border-t border-border pt-4">
         <Button size="lg" disabled={!isValidState} type="submit">
           {t("confirm-settings")}
         </Button>

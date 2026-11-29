@@ -15,8 +15,8 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Separator } from "@/components/ui/separator"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 
 function DangerAcknowledgement({
@@ -40,10 +40,10 @@ function DangerAcknowledgement({
         <div className="flex items-start gap-3">
           <ExclamationTriangleIcon
             aria-hidden="true"
-            className="mt-0.5 size-6 shrink-0 text-destructive"
+            className="mt-0.5 size-5 shrink-0 text-destructive dark:text-red-300"
           />
           <div className="space-y-2">
-            <h4 className="font-semibold text-destructive">{title}</h4>
+            <h4 className="font-semibold text-foreground">{title}</h4>
             <ul className="list-disc space-y-1 ps-5 text-sm text-foreground">
               {consequences.map((consequence) => (
                 <li key={consequence}>{consequence}</li>
@@ -202,23 +202,29 @@ const ArchiveApp = ({ app }: { app: { id: string } }) => {
               app: (chunks) => <strong>{chunks}</strong>,
             })}
           />
-          <div>
-            {t("enter-end-of-life-message")}
+          <Field>
+            <FieldLabel htmlFor="archive-eol-message">
+              {t("enter-end-of-life-message")}
+            </FieldLabel>
             <Textarea
+              id="archive-eol-message"
               value={endoflife}
               onChange={(e) => setEndoflife(e.target.value)}
               className="h-20"
             />
-          </div>
-          <div>
-            {t("rebase-onto-other-app")}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="archive-rebase">
+              {t("rebase-onto-other-app")}
+            </FieldLabel>
             <Input
+              id="archive-rebase"
               type="text"
               placeholder={t("app-id")}
               value={endoflifeRebase}
               onChange={(e) => setEndoflifeRebase(e.target.value)}
             />
-          </div>
+          </Field>
         </div>
       </Modal>
     </>
@@ -256,22 +262,17 @@ export default function DangerZoneControls({
     content = (
       <div className="flex flex-col gap-6">
         {!query.data.data.is_direct_upload_app && (
-          <>
-            <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
-              <div className="flex max-w-prose flex-col gap-2">
-                <h3 className="font-semibold">
-                  {t("switch-to-direct-upload")}
-                </h3>
-                <p className="text-sm leading-relaxed text-foreground">
-                  {t("danger-zone-confirmation.switch.warning-consequence")}
-                </p>
-              </div>
-              {canModify && <SwitchToDirectUpload app={app} />}
+          <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="flex max-w-prose flex-col gap-2">
+              <h3 className="font-semibold">{t("switch-to-direct-upload")}</h3>
+              <p className="text-sm leading-relaxed text-foreground">
+                {t("danger-zone-confirmation.switch.warning-consequence")}
+              </p>
             </div>
-            <Separator />
-          </>
+            {canModify && <SwitchToDirectUpload app={app} />}
+          </div>
         )}
-        <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-destructive/30 p-4 sm:p-5 lg:flex-row lg:items-center">
           <div className="flex max-w-prose flex-col gap-2">
             <h3 className="font-semibold">{t("archive-app")}</h3>
             <p className="text-sm leading-relaxed text-foreground">

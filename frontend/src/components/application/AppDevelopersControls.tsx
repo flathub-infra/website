@@ -22,7 +22,8 @@ import {
 } from "src/codegen/model"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useRouter } from "src/i18n/navigation"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Link, useRouter } from "src/i18n/navigation"
 
 interface Props {
   app: Pick<GetAppstreamAppstreamAppIdGet200, "id" | "name">
@@ -72,8 +73,8 @@ const AppDevelopersControls: FunctionComponent<Props> = ({ app }) => {
 
     case "success":
       content = (
-        <div className="space-y-6">
-          <div className="space-y-3">
+        <div className="flex flex-col items-start gap-5">
+          <div className="w-full divide-y divide-border border-y border-border empty:hidden">
             {developersQuery.data.data.developers
               .sort((a, b) => {
                 const sortByPrimary =
@@ -96,7 +97,7 @@ const AppDevelopersControls: FunctionComponent<Props> = ({ app }) => {
               ))}
           </div>
 
-          <div className="space-y-3">
+          <div className="w-full divide-y divide-border empty:hidden">
             {developersQuery.data.data.invites.length > 0 && (
               <h3 className="text-xl font-bold">{t("invites")}</h3>
             )}
@@ -118,7 +119,7 @@ const AppDevelopersControls: FunctionComponent<Props> = ({ app }) => {
             <>
               <Button
                 size="lg"
-                className="w-full"
+                className="w-full sm:w-auto"
                 onClick={() => setInviteDialogVisible(true)}
               >
                 {t("invite-developer")}
@@ -137,7 +138,7 @@ const AppDevelopersControls: FunctionComponent<Props> = ({ app }) => {
             <>
               <Button
                 size="lg"
-                className="w-full"
+                className="w-full sm:w-auto"
                 variant="destructive"
                 onClick={() => setLeaveDialogVisible(true)}
               >
@@ -167,12 +168,7 @@ const AppDevelopersControls: FunctionComponent<Props> = ({ app }) => {
       break
   }
 
-  return (
-    <>
-      <h2 className="mb-6 text-2xl font-bold">{t("developers")}</h2>
-      {content}
-    </>
-  )
+  return content
 }
 
 export default AppDevelopersControls
@@ -232,12 +228,12 @@ const DeveloperRow: FunctionComponent<DeveloperRowProps> = ({
     <>
       <div
         key={developer.id}
-        className="flex items-center justify-between space-x-3"
+        className="flex flex-wrap items-center justify-between gap-3 py-4"
       >
-        <div>
+        <div className="flex min-w-0 flex-col gap-1 font-semibold [overflow-wrap:anywhere]">
           {developer.name}
           {developer.is_primary && (
-            <span className="mx-3 text-sm text-gray-400">
+            <span className="text-sm font-normal text-muted-foreground">
               {t("primary-developer")}
             </span>
           )}
@@ -245,13 +241,7 @@ const DeveloperRow: FunctionComponent<DeveloperRowProps> = ({
 
         {canManageTeam && !developer.is_self && !developer.is_primary && (
           <div>
-            <Button
-              size="lg"
-              variant="destructive"
-              onClick={async () => {
-                setDialogVisible(true)
-              }}
-            >
+            <Button variant="outline" onClick={() => setDialogVisible(true)}>
               {t("remove")}
             </Button>
           </div>
@@ -326,6 +316,7 @@ const InviteDialog: FunctionComponent<InviteDialogProps> = ({
 
   return (
     <Modal
+      size="sm"
       shown={isVisible}
       onClose={() => {
         closeDialog()
@@ -343,15 +334,26 @@ const InviteDialog: FunctionComponent<InviteDialogProps> = ({
         },
       }}
       title={t("invite-developer")}
-      description={t("invite-developer-description", {
-        developersTab: t("developers"),
-      })}
     >
-      <InlineError error={t(error)} shown={!!error} />
-      <Input
-        value={inviteCode}
-        onInput={(e) => setInviteCode((e.target as HTMLInputElement).value)}
-      />
+      {error && <InlineError error={t(error)} shown />}
+      <Field>
+        <FieldLabel htmlFor="developer-invite-code">
+          {t("developer-invite-code")}
+        </FieldLabel>
+        <Input
+          id="developer-invite-code"
+          aria-describedby="developer-invite-code-help"
+          value={inviteCode}
+          onChange={(e) => setInviteCode(e.target.value)}
+        />
+        <FieldDescription id="developer-invite-code-help">
+          {t.rich("developer-invite-code-help", {
+            portal: (text) => (
+              <Link href="/developer-portal#invite-code">{text}</Link>
+            ),
+          })}
+        </FieldDescription>
+      </Field>
     </Modal>
   )
 }

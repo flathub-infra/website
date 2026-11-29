@@ -59,8 +59,7 @@
     "reviews": "Reviews",
     "view-listing": "View app listing",
     "review-history": "Include past reviews",
-    "no-pending-reviews": "No changes awaiting review",
-    "no-pending-description": "You're all caught up. Turn on past reviews to revisit previous changes."
+    "no-pending-reviews": "No changes awaiting review"
   },
   "flathub": "Flathub",
   "flathub-logo": "Flathub Logo",
@@ -304,7 +303,7 @@
   "moderation-no-review-requests": "No reviews to show for this app.",
   "quality-metadata-changed": "Metadata changed {time}",
   "quality-metadata-changed-since-review": "Changed since quality review",
-  "moderation-dev-description": "Some changes to an app's metadata, such as its name or description, need to be reviewed by the Flathub team. You can view the status of current and past review requests here.",
+  "moderation-dev-description": "Flathub reviews some changes to your app listing, including changes to its name or description.",
   "moderation-outdated": "Outdated",
   "moderation-approved": "Approved",
   "moderation-rejected": "Rejected",
@@ -564,7 +563,8 @@
   "invite-code-hint": "Give this code to another developer to allow them to invite you to their app.",
   "primary-developer": "Primary developer",
   "invite-developer": "Invite developer",
-  "invite-developer-description": "Enter the developer's invite code to invite them to become a developer of this app. They can find the code on the <developerstabtitle>{developersTab}</developerstabtitle> tab of their account page.",
+  "developer-invite-code": "Developer's invite code",
+  "developer-invite-code-help": "Ask the developer for their code from the <portal>Developer Portal</portal>.",
   "remove": "Remove",
   "remove-developer": "Remove developer",
   "remove-developer-confirmation": "Are you sure you want to remove {developer} from {app}?",

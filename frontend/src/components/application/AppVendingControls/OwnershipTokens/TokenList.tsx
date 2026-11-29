@@ -57,10 +57,20 @@ const TokenList: FunctionComponent<Props> = ({ app, canManage }) => {
   }
 
   return (
-    <div className="space-y-4">
-      {!canManage && tokens.length === 0 && <p>{t("no-tokens-to-show")}</p>}
+    <div
+      className={
+        tokens.length === 0
+          ? "flex max-w-prose flex-wrap items-center justify-between gap-4 border-y border-border py-4"
+          : "flex flex-col items-start gap-4"
+      }
+    >
+      {tokens.length === 0 && (
+        <p className="text-sm text-muted-foreground" role="status">
+          {t("no-tokens-to-show")}
+        </p>
+      )}
       {tokens.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-flathub-white dark:bg-flathub-arsenic">
+        <div className="flex w-full flex-col gap-2">
           {tokens.map((token) => (
             <Disclosure key={token.id}>
               {({ open }) => (

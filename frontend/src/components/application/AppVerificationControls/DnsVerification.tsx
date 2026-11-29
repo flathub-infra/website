@@ -168,12 +168,7 @@ const DnsVerification: FunctionComponent<Props> = ({
   }
 
   return (
-    <FlathubDisclosure
-      key={method.method}
-      buttonItems={
-        <h4 className="text-xl font-medium">{t("dns-verification")}</h4>
-      }
-    >
+    <FlathubDisclosure key={method.method} buttonItems={t("dns-verification")}>
       {content}
     </FlathubDisclosure>
   )
