@@ -48,14 +48,14 @@ export default function InstallButton({
 
   if (type === "addon") {
     return (
-      <div className="inline-flex justify-end w-52 basis-1/2 rounded-md sm:w-32 md:w-40">
+      <div className="inline-flex justify-end w-52 basis-1/2 sm:w-32 md:w-40">
         <Popover as="div" className={clsx("block", "sm:relative")}>
           <PopoverBackdrop className="fixed inset-0 z-10 bg-black opacity-30" />
           <PopoverButton
             className={clsx(
               "transition-colors hover:bg-flathub-celestial-blue-dark dark:hover:bg-flathub-celestial-blue-light",
               "bg-flathub-celestial-blue text-gray-100 dark:bg-flathub-celestial-blue",
-              "no-wrap flex h-11 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-lg px-5 py-2 text-center font-bold no-underline duration-500 hover:cursor-pointer shadow-xs",
+              "no-wrap flex h-11 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full px-5 py-2 text-center font-bold no-underline duration-500 hover:cursor-pointer shadow-xs",
               "w-full",
             )}
           >
@@ -107,7 +107,7 @@ export default function InstallButton({
   }
 
   return (
-    <div className="inline-flex min-w-40 max-w-full flex-1 self-stretch rounded-lg sm:w-auto sm:flex-none">
+    <div className="inline-flex min-w-40 max-w-full flex-1 self-stretch sm:w-auto sm:flex-none">
       <Link
         rel="nofollow"
         href={`/apps/${appId}/install`}
@@ -115,7 +115,7 @@ export default function InstallButton({
         className={clsx(
           "transition-colors hover:bg-flathub-celestial-blue-dark dark:hover:bg-flathub-celestial-blue-light",
           "bg-flathub-celestial-blue text-gray-100 dark:bg-flathub-celestial-blue",
-          "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-s-lg px-5 py-2 text-center font-bold no-underline [overflow-wrap:anywhere] shadow-xs",
+          "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-s-full px-5 py-2 text-center font-bold no-underline [overflow-wrap:anywhere] shadow-xs",
           "focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flathub-celestial-blue",
         )}
       >
@@ -127,7 +127,7 @@ export default function InstallButton({
           className={clsx(
             "transition-colors hover:bg-flathub-celestial-blue-dark dark:hover:bg-flathub-celestial-blue-light",
             "bg-flathub-celestial-blue text-gray-100 dark:bg-flathub-celestial-blue",
-            "ms-px flex h-full min-h-11 min-w-11 items-center justify-center rounded-e-lg px-3 py-2 shadow-xs focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flathub-celestial-blue",
+            "ms-px flex h-full min-h-11 min-w-11 items-center justify-center rounded-e-full px-3 py-2 shadow-xs focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flathub-celestial-blue",
           )}
         >
           <span className="sr-only">{t("manual-install")}</span>
