@@ -421,6 +421,16 @@ https://flathub.org/apps/details/${app.id}
                 <h3 className="font-semibold">
                   {t(`quality-guideline.${category}`)}
                 </h3>
+                {category === "app-name" && (
+                  <p className="mt-1 wrap-anywhere" dir="auto">
+                    {app.name}
+                  </p>
+                )}
+                {category === "app-summary" && (
+                  <p className="mt-1 wrap-anywhere" dir="auto">
+                    {app.summary}
+                  </p>
+                )}
                 {category !== "general" && parsedMetadataChangedAt && (
                   <div
                     className={clsx(
