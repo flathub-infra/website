@@ -6,8 +6,12 @@ const PUBLIC_API_URL =
   process.env.NEXT_PUBLIC_API_BASE_URI || "https://flathub.org/api/v2"
 export const LOGIN_PROVIDERS_URL: string = `${PUBLIC_API_URL}/auth/login`
 
+// In development, serve assets from the local public/ directory so newly
+// added files are visible before they reach the CDN.
 export const ASSET_BASE_URL: string =
-  "https://dl.flathub.org/assets/_next/public"
+  process.env.NODE_ENV === "development"
+    ? ""
+    : "https://dl.flathub.org/assets/_next/public"
 
 export const IS_PRODUCTION: boolean =
   process.env.NEXT_PUBLIC_IS_PRODUCTION === "true"
