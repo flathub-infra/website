@@ -48,7 +48,7 @@ export default function InstallButton({
 
   if (type === "addon") {
     return (
-      <div className="inline-flex justify-end w-52 basis-1/2 sm:w-32 md:w-40">
+      <div className="inline-flex justify-end w-52 basis-1/2 rounded-md sm:w-32 md:w-40">
         <Popover as="div" className={clsx("block", "sm:relative")}>
           <PopoverBackdrop className="fixed inset-0 z-10 bg-black opacity-30" />
           <PopoverButton
@@ -72,7 +72,7 @@ export default function InstallButton({
             <PopoverPanel
               anchor="bottom end"
               className={clsx(
-                "z-20 mt-2 rounded-xl bg-flathub-white px-4 pb-4 shadow-md dark:bg-flathub-arsenic sm:w-[450px]",
+                "z-20 mt-2 rounded-[1.375rem] bg-flathub-white px-4 pb-4 shadow-md dark:bg-flathub-arsenic sm:w-[450px]",
               )}
             >
               <h3 className="my-4 text-xl font-semibold">
@@ -107,7 +107,7 @@ export default function InstallButton({
   }
 
   return (
-    <div className="inline-flex min-w-40 max-w-full flex-1 self-stretch sm:w-auto sm:flex-none">
+    <div className="inline-flex min-w-40 max-w-full flex-1 self-stretch rounded-lg sm:w-auto sm:flex-none">
       <Link
         rel="nofollow"
         href={`/apps/${appId}/install`}
@@ -144,7 +144,7 @@ export default function InstallButton({
           <PopoverPanel
             anchor="bottom end"
             className={clsx(
-              "z-20 mt-2 w-[min(450px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-flathub-white px-4 pb-4 shadow-md [--anchor-padding:1rem] dark:bg-flathub-arsenic",
+              "z-20 mt-2 w-[min(450px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[1.375rem] bg-flathub-white px-4 pb-4 shadow-md [--anchor-padding:1rem] dark:bg-flathub-arsenic",
             )}
           >
             <h3 className="my-4 text-xl font-semibold">
