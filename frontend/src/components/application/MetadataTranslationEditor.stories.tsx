@@ -136,11 +136,11 @@ export const QueueSaveAndNext: Story = {
     await expect(
       canvas.queryByText("Translation saved."),
     ).not.toBeInTheDocument()
-    await userEvent.type(first, "Medien")
-    await userEvent.type(
+    await userEvent.type(first, "Medien{Enter}")
+    await expect(
       canvas.getByRole("textbox", { name: "Keyword 2 in German" }),
-      "Dateien umbenennen",
-    )
+    ).toHaveFocus()
+    await userEvent.paste("Dateien umbenennen\nSerien")
     await userEvent.keyboard("{Control>}{Enter}{/Control}")
     await expect(await canvas.findByText("Text 6 of 6")).toBeVisible()
     await userEvent.click(canvas.getByRole("button", { name: "Previous text" }))
@@ -150,6 +150,9 @@ export const QueueSaveAndNext: Story = {
     await expect(
       canvas.getByRole("textbox", { name: "Keyword 2 in German" }),
     ).toHaveValue("Dateien umbenennen")
+    await expect(
+      canvas.getByRole("textbox", { name: "Keyword 3 in German" }),
+    ).toHaveValue("Serien")
   },
 }
 
