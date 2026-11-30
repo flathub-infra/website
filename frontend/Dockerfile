@@ -25,8 +25,9 @@ COPY --from=dev /app/node_modules ./node_modules
 COPY . .
 
 RUN pnpm build
+RUN chgrp -R 0 .next public src/data package.json && chmod -R g=u .next public src/data package.json
 
-FROM quay.io/hummingbird/nodejs:24 AS prod
+FROM gcr.io/distroless/nodejs24-debian13 AS prod
 ARG NEXT_PUBLIC_IS_PRODUCTION=false
 ARG GITHUB_SHA
 
@@ -37,14 +38,12 @@ ENV NODE_OPTIONS=--max-old-space-size=2048
 ENV PORT=3000
 EXPOSE 3000
 
-USER root
 WORKDIR /app
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder --chown=1001:0 /app/.next/standalone ./
 COPY --from=builder --chown=1001:0 /app/.next/static ./.next/static
 COPY --from=builder --chown=1001:0 /app/src/data ./src/data
-RUN chown -R 1001:0 /app/.next && chgrp -R 0 /app && chmod -R g=u /app
 
 USER 1001
-CMD ["node", "server.js"]
+CMD ["server.js"]
