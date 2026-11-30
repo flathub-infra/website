@@ -140,7 +140,8 @@ export const QueueSaveAndNext: Story = {
     await expect(
       canvas.getByRole("textbox", { name: "Keyword 2 in German" }),
     ).toHaveFocus()
-    await userEvent.paste("Dateien umbenennen\nSerien")
+    await userEvent.paste("Dateien umbenennen\nSerie")
+    await userEvent.keyboard("n")
     await userEvent.keyboard("{Control>}{Enter}{/Control}")
     await expect(await canvas.findByText("Text 6 of 6")).toBeVisible()
     await userEvent.click(canvas.getByRole("button", { name: "Previous text" }))

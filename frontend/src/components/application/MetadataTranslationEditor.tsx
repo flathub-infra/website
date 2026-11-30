@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { useLocale } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import {
@@ -450,10 +451,15 @@ export function TranslationForm({
   const value = draft?.text ?? unit?.translation ?? ""
   const keywords = unit?.field === "keywords" ? value.split("\n") : undefined
   const changed = Boolean(unit && value.trim() !== unit.translation)
+  const needsAttention = (u: SharedTranslationUnit) =>
+    drafts.isEdited(u) || missingQueueText(u, source.queue_fields)
   const lastMissing =
     onNextApp &&
-    !latest.some(
-      (u) => u.id !== unit?.id && missingQueueText(u, source.queue_fields),
+    !unmatched.length &&
+    !latest.some((u) =>
+      u.id === unit?.id
+        ? missingQueueText({ ...u, translation: value }, source.queue_fields)
+        : needsAttention(u),
     )
   const unsaved = unmatched.length > 0 || latest.some(drafts.isEdited)
   const translatedCount = latest.filter((item) =>
@@ -651,10 +657,7 @@ export function TranslationForm({
       {
         onSuccess: ({ data }) => {
           setLocalUnits({ base: source.units, units: data.units })
-          const remaining = data.units.findIndex(
-            (u) =>
-              drafts.isEdited(u) || missingQueueText(u, source.queue_fields),
-          )
+          const remaining = data.units.findIndex(needsAttention)
           const index = data.units.findIndex((u) => u.id === unit.id)
           if (onNextApp && remaining < 0 && !unmatched.length) {
             onNextApp()
@@ -1056,12 +1059,30 @@ export function TranslationForm({
                                   const end = input.selectionEnd ?? start
                                   const available =
                                     input.maxLength - term.length + end - start
-                                  editKeyword(
-                                    index,
+                                  const beforeCaret =
                                     term.slice(0, start) +
-                                      pasted.slice(0, available) +
-                                      term.slice(end),
+                                    pasted.slice(0, available)
+                                  flushSync(() =>
+                                    editKeyword(
+                                      index,
+                                      beforeCaret + term.slice(end),
+                                    ),
                                   )
+                                  const lines = beforeCaret.split("\n")
+                                  const inputs =
+                                    input.parentElement.querySelectorAll(
+                                      "input",
+                                    )
+                                  const target =
+                                    inputs[
+                                      Math.min(
+                                        index + lines.length - 1,
+                                        inputs.length - 1,
+                                      )
+                                    ]
+                                  target.focus()
+                                  const caret = lines.at(-1).length
+                                  target.setSelectionRange(caret, caret)
                                 }}
                                 onChange={(event) =>
                                   editKeyword(index, event.target.value)
