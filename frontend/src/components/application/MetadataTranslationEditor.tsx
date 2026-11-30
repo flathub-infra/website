@@ -453,14 +453,27 @@ export function TranslationForm({
   const changed = Boolean(unit && value.trim() !== unit.translation)
   const needsAttention = (u: SharedTranslationUnit) =>
     drafts.isEdited(u) || missingQueueText(u, source.queue_fields)
-  const lastMissing =
-    onNextApp &&
-    !unmatched.length &&
-    !latest.some((u) =>
-      u.id === unit?.id
-        ? missingQueueText({ ...u, translation: value }, source.queue_fields)
-        : needsAttention(u),
-    )
+  function destination(units: SharedTranslationUnit[], predictSave = false) {
+    const index = units.findIndex((u) => u.id === unit.id)
+    const remaining = onNextApp
+      ? units.findIndex((u) =>
+          predictSave && u.id === unit.id
+            ? missingQueueText(
+                { ...u, translation: value },
+                source.queue_fields,
+              )
+            : needsAttention(u),
+        )
+      : -1
+    if (onNextApp && remaining < 0 && !unmatched.length) {
+      return "next-app"
+    }
+    if (index + 1 < units.length) {
+      return index + 1
+    }
+    return remaining >= 0 ? remaining : index
+  }
+  const saveDestination = unit && destination(latest, true)
   const unsaved = unmatched.length > 0 || latest.some(drafts.isEdited)
   const translatedCount = latest.filter((item) =>
     item.translation.trim(),
@@ -657,14 +670,11 @@ export function TranslationForm({
       {
         onSuccess: ({ data }) => {
           setLocalUnits({ base: source.units, units: data.units })
-          const remaining = data.units.findIndex(needsAttention)
-          const index = data.units.findIndex((u) => u.id === unit.id)
-          if (onNextApp && remaining < 0 && !unmatched.length) {
+          const next = destination(data.units)
+          if (next === "next-app") {
             onNextApp()
-          } else if (index + 1 < data.units.length) {
-            setSelected(index + 1)
-          } else if (onNextApp && remaining >= 0) {
-            setSelected(remaining)
+          } else {
+            setSelected(next)
           }
           requestAnimationFrame(() => editor.current?.focus())
         },
@@ -1198,9 +1208,9 @@ export function TranslationForm({
                   >
                     {mutation.isPending
                       ? t("saving")
-                      : lastMissing
+                      : saveDestination === "next-app"
                         ? "Save and open next app"
-                        : !onNextApp && selected === source.units.length - 1
+                        : saveDestination === selected
                           ? t("save")
                           : t("save-next")}
                     <ArrowRightIcon
