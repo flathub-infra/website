@@ -61,6 +61,8 @@ import {
 const workspaceStyles =
   "[--muted-foreground:var(--flathub-granite-gray)] [--primary:var(--flathub-celestial-blue-dark)] dark:scheme-dark dark:[--muted-foreground:var(--flathub-gray-x11)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)] [&_p]:mb-0 [&_p]:leading-[1.6] [&_[data-icon]]:size-4"
 
+const maxTranslationLength = 20000
+
 function errorCode(error: unknown): string {
   if (isAxiosError(error) && typeof error.response?.data?.detail === "string") {
     return error.response.data.detail
@@ -602,6 +604,12 @@ export function TranslationForm({
     }
   }
 
+  function editKeyword(index: number, term: string) {
+    const updated = [...keywords]
+    updated[index] = term
+    editText(updated.join("\n").replace(/\n+$/, ""))
+  }
+
   const editorProps = {
     variant: "surface",
     lang: languageTag,
@@ -1009,18 +1017,55 @@ export function TranslationForm({
                                 value={term}
                                 maxLength={Math.max(
                                   0,
-                                  20000 -
+                                  maxTranslationLength -
                                     value.length +
                                     term.length -
                                     (index === keywords.length ? 1 : 0),
                                 )}
-                                onChange={(event) => {
-                                  const updated = [...keywords]
-                                  updated[index] = event.target.value
-                                  editText(
-                                    updated.join("\n").replace(/\n+$/, ""),
+                                onKeyDown={(event) => {
+                                  if (
+                                    event.key === "Enter" &&
+                                    !event.ctrlKey &&
+                                    !event.metaKey &&
+                                    !event.nativeEvent.isComposing
+                                  ) {
+                                    event.preventDefault()
+                                    const next =
+                                      event.currentTarget.nextElementSibling
+                                    if (next instanceof HTMLInputElement) {
+                                      next.focus()
+                                    }
+                                  } else {
+                                    editorProps.onKeyDown(event)
+                                  }
+                                }}
+                                onPaste={(event) => {
+                                  const pasted = event.clipboardData
+                                    .getData("text")
+                                    .replace(/\r\n?/g, "\n")
+                                  if (
+                                    !pasted.includes("\n") ||
+                                    editorProps.readOnly
+                                  ) {
+                                    return
+                                  }
+                                  event.preventDefault()
+                                  const input = event.currentTarget
+                                  const start =
+                                    input.selectionStart ?? term.length
+                                  const end = input.selectionEnd ?? start
+                                  const available =
+                                    input.maxLength - term.length + end - start
+                                  editKeyword(
+                                    index,
+                                    term.slice(0, start) +
+                                      pasted.slice(0, available) +
+                                      term.slice(end),
                                   )
                                 }}
+                                onChange={(event) =>
+                                  editKeyword(index, event.target.value)
+                                }
                               />
                             ))}
                           </>
@@ -1032,7 +1077,7 @@ export function TranslationForm({
                             id="translation-text"
                             value={value}
                             rows={unit.markup ? 5 : 3}
-                            maxLength={20000}
+                            maxLength={maxTranslationLength}
                             placeholder={t("translation-placeholder", {
                               language: languageName,
                             })}
