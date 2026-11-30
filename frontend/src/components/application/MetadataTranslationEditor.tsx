@@ -31,6 +31,7 @@ import {
   resolveTranslationLanguage,
 } from "./translationLanguages"
 import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
@@ -441,10 +442,11 @@ export function TranslationForm({
     Record<string, SharedTranslationUnit>
   >({})
   const [preview, setPreview] = useState(false)
-  const editor = useRef<HTMLTextAreaElement>(null)
+  const editor = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
   const unit = latest[selected]
   const draft = unit && drafts.get(unit)
   const value = draft?.text ?? unit?.translation ?? ""
+  const keywords = unit?.field === "keywords" ? value.split("\n") : undefined
   const changed = Boolean(unit && value.trim() !== unit.translation)
   const lastMissing =
     onNextApp &&
@@ -593,7 +595,32 @@ export function TranslationForm({
     }
   }
 
-  function save(next: boolean) {
+  function editText(text: string) {
+    drafts.edit(unit, text, undefined, savingFields.includes(unit.id))
+    if (mutation.isError) {
+      mutation.reset()
+    }
+  }
+
+  const editorProps = {
+    variant: "surface",
+    lang: languageTag,
+    dir: "auto",
+    disabled: mutation.isPending,
+    readOnly: isReloading || recovery.isPending || !source.can_submit,
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault()
+        save()
+      }
+    },
+  } as const
+
+  function setEditor(node: HTMLInputElement | HTMLTextAreaElement | null) {
+    editor.current = node
+  }
+
+  function save() {
     if (
       !unit ||
       !changed ||
@@ -616,22 +643,17 @@ export function TranslationForm({
       {
         onSuccess: ({ data }) => {
           setLocalUnits({ base: source.units, units: data.units })
-          if (onNextApp) {
-            const anotherDraft = data.units.findIndex(drafts.isEdited)
-            const missing = data.units.findIndex((u) =>
-              missingQueueText(u, source.queue_fields),
-            )
-            if (anotherDraft >= 0) {
-              setSelected(anotherDraft)
-            } else if (missing >= 0) {
-              setSelected(missing)
-            } else if (!unmatched.length) {
-              onNextApp()
-            }
-          } else if (next) {
-            setSelected((current) =>
-              Math.min(current + 1, source.units.length - 1),
-            )
+          const remaining = data.units.findIndex(
+            (u) =>
+              drafts.isEdited(u) || missingQueueText(u, source.queue_fields),
+          )
+          const index = data.units.findIndex((u) => u.id === unit.id)
+          if (onNextApp && remaining < 0 && !unmatched.length) {
+            onNextApp()
+          } else if (index + 1 < data.units.length) {
+            setSelected(index + 1)
+          } else if (onNextApp && remaining >= 0) {
+            setSelected(remaining)
           }
           requestAnimationFrame(() => editor.current?.focus())
         },
@@ -898,7 +920,7 @@ export function TranslationForm({
               <form
                 onSubmit={(event) => {
                   event.preventDefault()
-                  save(selected < source.units.length - 1)
+                  save()
                 }}
                 className="flex flex-col gap-6 p-5 sm:p-8"
               >
@@ -906,14 +928,32 @@ export function TranslationForm({
                   <span className="text-sm text-muted-foreground">
                     {t("original-text")}
                   </span>
-                  <p
-                    id="translation-original"
-                    className="max-w-prose whitespace-pre-wrap break-words text-xl leading-snug font-medium"
-                    lang="en"
-                    dir="ltr"
-                  >
-                    {unit.source}
-                  </p>
+                  {keywords ? (
+                    <ul
+                      id="translation-original"
+                      lang="en"
+                      dir="ltr"
+                      className="flex flex-wrap gap-2"
+                    >
+                      {unit.source.split("\n").map((term, index) => (
+                        <li
+                          key={index}
+                          className="max-w-full break-words rounded-lg bg-muted px-2 py-1"
+                        >
+                          {term}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p
+                      id="translation-original"
+                      className="max-w-prose whitespace-pre-wrap break-words text-xl leading-snug font-medium"
+                      lang="en"
+                      dir="ltr"
+                    >
+                      {unit.source}
+                    </p>
+                  )}
                 </div>
                 <FieldGroup>
                   <Field data-disabled={mutation.isPending}>
@@ -941,54 +981,69 @@ export function TranslationForm({
                             <Badge variant="outline">{t("not-saved")}</Badge>
                           )}
                         </div>
-                        <Textarea
-                          readOnly={
-                            isReloading ||
-                            recovery.isPending ||
-                            !source.can_submit
-                          }
-                          ref={editor}
-                          variant="surface"
-                          className="min-h-24 w-full"
-                          id="translation-text"
-                          value={value}
-                          lang={languageTag}
-                          dir="auto"
-                          rows={unit.markup ? 5 : 3}
-                          maxLength={20000}
-                          placeholder={t("translation-placeholder", {
-                            language: languageName,
-                          })}
-                          aria-describedby={
-                            unit.markup || unit.field === "keywords"
-                              ? "translation-original translation-format-help"
-                              : "translation-original"
-                          }
-                          disabled={mutation.isPending}
-                          onChange={(event) => {
-                            const text = event.target.value
-                            drafts.edit(
-                              unit,
-                              text,
-                              undefined,
-                              savingFields.includes(unit.id),
-                            )
-                            if (mutation.isError) {
-                              mutation.reset()
+                        {keywords ? (
+                          <>
+                            <p
+                              id="translation-format-help"
+                              className="text-sm text-muted-foreground"
+                            >
+                              {t("keywords-help", { language: languageName })}
+                            </p>
+                            {(keywords.at(-1)
+                              ? [...keywords, ""]
+                              : keywords
+                            ).map((term, index) => (
+                              <Input
+                                key={index}
+                                {...editorProps}
+                                ref={index === 0 ? setEditor : undefined}
+                                id={
+                                  index === 0 ? "translation-text" : undefined
+                                }
+                                aria-label={t("keyword-label", {
+                                  number: index + 1,
+                                  language: languageName,
+                                })}
+                                aria-describedby="translation-original translation-format-help"
+                                placeholder={t("keyword-placeholder")}
+                                value={term}
+                                maxLength={Math.max(
+                                  0,
+                                  20000 -
+                                    value.length +
+                                    term.length -
+                                    (index === keywords.length ? 1 : 0),
+                                )}
+                                onChange={(event) => {
+                                  const updated = [...keywords]
+                                  updated[index] = event.target.value
+                                  editText(
+                                    updated.join("\n").replace(/\n+$/, ""),
+                                  )
+                                }}
+                              />
+                            ))}
+                          </>
+                        ) : (
+                          <Textarea
+                            {...editorProps}
+                            ref={setEditor}
+                            className="min-h-24 w-full"
+                            id="translation-text"
+                            value={value}
+                            rows={unit.markup ? 5 : 3}
+                            maxLength={20000}
+                            placeholder={t("translation-placeholder", {
+                              language: languageName,
+                            })}
+                            aria-describedby={
+                              unit.markup
+                                ? "translation-original translation-format-help"
+                                : "translation-original"
                             }
-                          }}
-                          onKeyDown={(event) => {
-                            if (
-                              (event.ctrlKey || event.metaKey) &&
-                              event.key === "Enter"
-                            ) {
-                              event.preventDefault()
-                              if (source.can_submit && !mutation.isPending) {
-                                save(selected < source.units.length - 1)
-                              }
-                            }
-                          }}
-                        />
+                            onChange={(event) => editText(event.target.value)}
+                          />
+                        )}
                       </div>
                       {conflicts[unit.id] && (
                         <div className="flex min-w-0 flex-col gap-2">
@@ -1051,14 +1106,12 @@ export function TranslationForm({
                         ))}
                       </div>
                     )}
-                    {(unit.markup || unit.field === "keywords") && (
+                    {unit.markup && (
                       <p
                         id="translation-format-help"
                         className="text-xs text-muted-foreground"
                       >
-                        {unit.field === "keywords"
-                          ? t("keywords-help")
-                          : t("markup-help")}
+                        {t("markup-help")}
                       </p>
                     )}
                   </Field>
@@ -1164,7 +1217,9 @@ export function TranslationForm({
                   </Alert>
                 )}
                 <p className="text-sm text-muted-foreground" role="status">
-                  {mutation.isSuccess && !changed
+                  {mutation.isSuccess &&
+                  mutation.variables.field.id === unit.id &&
+                  !changed
                     ? t("saved")
                     : source.batch_state === "queued"
                       ? t("queued")
