@@ -449,7 +449,7 @@ export function TranslationForm({
   const unit = latest[selected]
   const draft = unit && drafts.get(unit)
   const value = draft?.text ?? unit?.translation ?? ""
-  const keywords = unit?.field === "keywords" ? value.split("\n") : undefined
+  const isKeywords = unit?.field === "keywords"
   const changed = Boolean(unit && value.trim() !== unit.translation)
   const needsAttention = (u: SharedTranslationUnit) =>
     drafts.isEdited(u) || missingQueueText(u, source.queue_fields)
@@ -621,12 +621,6 @@ export function TranslationForm({
     if (mutation.isError) {
       mutation.reset()
     }
-  }
-
-  function editKeyword(index: number, term: string) {
-    const updated = [...keywords]
-    updated[index] = term
-    editText(updated.join("\n").replace(/\n+$/, ""))
   }
 
   const editorProps = {
@@ -949,7 +943,7 @@ export function TranslationForm({
                   <span className="text-sm text-muted-foreground">
                     {t("original-text")}
                   </span>
-                  {keywords ? (
+                  {isKeywords ? (
                     <ul
                       id="translation-original"
                       lang="en"
@@ -1002,103 +996,14 @@ export function TranslationForm({
                             <Badge variant="outline">{t("not-saved")}</Badge>
                           )}
                         </div>
-                        {keywords ? (
-                          <>
-                            <p
-                              id="translation-format-help"
-                              className="text-sm text-muted-foreground"
-                            >
-                              {t("keywords-help", { language: languageName })}
-                            </p>
-                            {(keywords.at(-1)
-                              ? [...keywords, ""]
-                              : keywords
-                            ).map((term, index) => (
-                              <Input
-                                key={index}
-                                {...editorProps}
-                                ref={index === 0 ? setEditor : undefined}
-                                id={
-                                  index === 0 ? "translation-text" : undefined
-                                }
-                                aria-label={t("keyword-label", {
-                                  number: index + 1,
-                                  language: languageName,
-                                })}
-                                aria-describedby="translation-original translation-format-help"
-                                placeholder={t("keyword-placeholder")}
-                                value={term}
-                                maxLength={Math.max(
-                                  0,
-                                  maxTranslationLength -
-                                    value.length +
-                                    term.length -
-                                    (index === keywords.length ? 1 : 0),
-                                )}
-                                onKeyDown={(event) => {
-                                  if (
-                                    event.key === "Enter" &&
-                                    !event.ctrlKey &&
-                                    !event.metaKey &&
-                                    !event.nativeEvent.isComposing
-                                  ) {
-                                    event.preventDefault()
-                                    const next =
-                                      event.currentTarget.nextElementSibling
-                                    if (next instanceof HTMLInputElement) {
-                                      next.focus()
-                                    }
-                                  } else {
-                                    editorProps.onKeyDown(event)
-                                  }
-                                }}
-                                onPaste={(event) => {
-                                  const pasted = event.clipboardData
-                                    .getData("text")
-                                    .replace(/\r\n?/g, "\n")
-                                  if (
-                                    !pasted.includes("\n") ||
-                                    editorProps.readOnly
-                                  ) {
-                                    return
-                                  }
-                                  event.preventDefault()
-                                  const input = event.currentTarget
-                                  const container = input.parentElement
-                                  const start =
-                                    input.selectionStart ?? term.length
-                                  const end = input.selectionEnd ?? start
-                                  const available =
-                                    input.maxLength - term.length + end - start
-                                  const beforeCaret =
-                                    term.slice(0, start) +
-                                    pasted.slice(0, available)
-                                  flushSync(() =>
-                                    editKeyword(
-                                      index,
-                                      beforeCaret + term.slice(end),
-                                    ),
-                                  )
-                                  const lines = beforeCaret.split("\n")
-                                  const inputs =
-                                    container.querySelectorAll("input")
-                                  const target =
-                                    inputs[
-                                      Math.min(
-                                        index + lines.length - 1,
-                                        inputs.length - 1,
-                                      )
-                                    ]
-                                  target.focus()
-                                  const caret = lines.at(-1).length
-                                  target.setSelectionRange(caret, caret)
-                                }}
-                                onChange={(event) =>
-                                  editKeyword(index, event.target.value)
-                                }
-                              />
-                            ))}
-                          </>
+                        {isKeywords ? (
+                          <KeywordInputs
+                            {...editorProps}
+                            firstInputRef={setEditor}
+                            value={value}
+                            onEdit={editText}
+                            languageName={languageName}
+                          />
                         ) : (
                           <Textarea
                             {...editorProps}
@@ -1322,5 +1227,113 @@ export function TranslationForm({
         </a>
       </div>
     </section>
+  )
+}
+
+function KeywordInputs({
+  value,
+  onEdit,
+  languageName,
+  firstInputRef,
+  onKeyDown,
+  ...editorProps
+}: Pick<
+  React.ComponentProps<typeof Input>,
+  "variant" | "lang" | "dir" | "disabled" | "readOnly" | "onKeyDown"
+> & {
+  value: string
+  onEdit: (text: string) => void
+  languageName: string
+  firstInputRef: React.RefCallback<HTMLInputElement>
+}) {
+  const keywords = value.split("\n")
+  function editKeyword(index: number, term: string) {
+    const updated = [...keywords]
+    updated[index] = term
+    onEdit(updated.join("\n").replace(/\n+$/, ""))
+  }
+
+  return (
+    <>
+      <p id="translation-format-help" className="text-sm text-muted-foreground">
+        {t("keywords-help", { language: languageName })}
+      </p>
+      {(keywords.at(-1) ? [...keywords, ""] : keywords).map((term, index) => (
+        <Input
+          key={index}
+          {...editorProps}
+          ref={index === 0 ? firstInputRef : undefined}
+          id={index === 0 ? "translation-text" : undefined}
+          aria-label={t("keyword-label", {
+            number: index + 1,
+            language: languageName,
+          })}
+          aria-describedby="translation-original translation-format-help"
+          placeholder={t("keyword-placeholder")}
+          value={term}
+          maxLength={Math.max(
+            0,
+            maxTranslationLength -
+              value.length +
+              term.length -
+              (index === keywords.length ? 1 : 0),
+          )}
+          onKeyDown={(event) => {
+            if (
+              event.key === "Enter" &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.nativeEvent.isComposing
+            ) {
+              event.preventDefault()
+              const next = event.currentTarget.nextElementSibling
+              if (next instanceof HTMLInputElement) {
+                next.focus()
+              }
+            } else {
+              onKeyDown(event)
+            }
+          }}
+          onPaste={(event) => {
+            const pasted = event.clipboardData
+              .getData("text")
+              .replace(/\r\n?/g, "\n")
+            if (!pasted.includes("\n") || editorProps.readOnly) {
+              return
+            }
+            event.preventDefault()
+            const input = event.currentTarget
+            const container = input.parentElement
+            const start = input.selectionStart ?? term.length
+            const end = input.selectionEnd ?? start
+            const available = input.maxLength - term.length + end - start
+            const beforeCaret =
+              term.slice(0, start) + pasted.slice(0, available)
+            flushSync(() => editKeyword(index, beforeCaret + term.slice(end)))
+            const lines = beforeCaret.split("\n")
+            const inputs = container.querySelectorAll("input")
+            const target =
+              inputs[Math.min(index + lines.length - 1, inputs.length - 1)]
+            target.focus()
+            const caret = lines.at(-1).length
+            target.setSelectionRange(caret, caret)
+          }}
+          onChange={(event) => {
+            const input = event.currentTarget
+            if (input.value) {
+              editKeyword(index, input.value)
+            } else {
+              const container = input.parentElement
+              flushSync(() => editKeyword(index, ""))
+              if (!container.contains(input)) {
+                container
+                  .querySelector<HTMLInputElement>("input:last-of-type")
+                  ?.focus()
+              }
+            }
+          }}
+        />
+      ))}
+    </>
   )
 }
