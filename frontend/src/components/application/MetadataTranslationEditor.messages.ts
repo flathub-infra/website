@@ -59,7 +59,10 @@ export const metadataTranslationText = createTranslator({
     "editing-help":
       "Empty fields use the original text. Clear and save to remove a translation.",
     "markup-help": "Keep markup and code contents unchanged. Write & as &amp;.",
-    "keywords-help": "Enter one keyword per line.",
+    "keywords-help":
+      "What would someone search for in {language} to find this app? Enter one word or phrase per box.",
+    "keyword-label": "Keyword {number, number} in {language}",
+    "keyword-placeholder": "Add a search term",
     license: "Translation license: {license}.",
     "license-missing": "not specified",
     "submission-unavailable":
@@ -100,7 +103,7 @@ export const metadataTranslationText = createTranslator({
       invalid_markup:
         "Use valid XML with only em and code markup in paragraphs and list items.",
       changed_code: "Keep code and placeholders unchanged.",
-      invalid_keywords: "Enter one unique keyword per line.",
+      invalid_keywords: "Enter each search term only once.",
       invalid_units:
         "Some fields no longer match the source. Load the latest translations.",
       no_changes: "Change the translation before saving.",

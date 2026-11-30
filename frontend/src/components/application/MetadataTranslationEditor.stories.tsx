@@ -119,6 +119,40 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const QueueSaveAndNext: Story = {
+  args: { onNextApp: () => {} },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const skip = canvas.getByRole("button", { name: "Skip", exact: true })
+    await userEvent.click(skip)
+    await userEvent.click(skip)
+    await userEvent.click(skip)
+    await userEvent.type(canvas.getByRole("textbox"), "Dateien umbenennen")
+    await userEvent.click(canvas.getByRole("button", { name: "Save and next" }))
+
+    const first = await canvas.findByRole("textbox", {
+      name: "Keyword 1 in German",
+    })
+    await expect(
+      canvas.queryByText("Translation saved."),
+    ).not.toBeInTheDocument()
+    await userEvent.type(first, "Medien")
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "Keyword 2 in German" }),
+      "Dateien umbenennen",
+    )
+    await userEvent.keyboard("{Control>}{Enter}{/Control}")
+    await expect(await canvas.findByText("Text 6 of 6")).toBeVisible()
+    await userEvent.click(canvas.getByRole("button", { name: "Previous text" }))
+    await expect(
+      canvas.getByRole("textbox", { name: "Keyword 1 in German" }),
+    ).toHaveValue("Medien")
+    await expect(
+      canvas.getByRole("textbox", { name: "Keyword 2 in German" }),
+    ).toHaveValue("Dateien umbenennen")
+  },
+}
+
 function TranslationAdmin({
   login,
   children,
@@ -335,7 +369,10 @@ export const SharedEditConflict: Story = {
       canvas.getByRole("button", { name: "Keep editing my draft" }),
     )
     await userEvent.click(canvas.getByRole("button", { name: "Save and next" }))
-    await expect(await canvas.findByText("Translation saved.")).toBeVisible()
+    await expect(await canvas.findByText("Text 2 of 6")).toBeVisible()
+    await expect(
+      canvas.queryByText("Translation saved."),
+    ).not.toBeInTheDocument()
   },
   parameters: {
     msw: {
