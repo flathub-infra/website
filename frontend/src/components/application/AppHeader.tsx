@@ -19,6 +19,7 @@ import {
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Bookmark, Heart } from "lucide-react"
+import { motion, useReducedMotion } from "framer-motion"
 import { loginHref } from "../login/loginHref"
 import { Link } from "src/i18n/navigation"
 import { appstreamUrl } from "./appstream-url"
@@ -26,9 +27,12 @@ import { appstreamUrl } from "./appstream-url"
 const actionPill =
   "h-9 gap-1.5 rounded-full px-3.5 text-sm font-semibold pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 
+const MotionBookmark = motion.create(Bookmark)
+
 const FavoriteButton = ({ appId }: { appId: string }) => {
   const t = useTranslations()
   const user = useUserContext()
+  const reduceMotion = useReducedMotion()
 
   const format = useFormatter()
   const client = useQueryClient()
@@ -77,14 +81,33 @@ const FavoriteButton = ({ appId }: { appId: string }) => {
     useRemoveFromFavoritesFavoritesAppIdRemoveDelete(mutationOptions)
 
   const bookmarked = !!user.info && isFavoriteQuery.data?.data
+  const showHop =
+    !reduceMotion &&
+    bookmarked &&
+    addToFavoriteMutation.isSuccess &&
+    addToFavoriteMutation.variables.appId === appId
   const props = {
     variant: "ghost",
     size: "sm",
-    className: `${actionPill} bg-flathub-celestial-blue/10 text-flathub-celestial-blue-dark hover:bg-flathub-celestial-blue/20 aria-pressed:bg-flathub-celestial-blue/20 dark:bg-flathub-celestial-blue/15 dark:text-blue-200 dark:hover:bg-flathub-celestial-blue/25 dark:aria-pressed:bg-flathub-celestial-blue/25`,
+    className: `${actionPill} bg-flathub-celestial-blue/10 text-flathub-celestial-blue-dark hover:bg-flathub-celestial-blue/20 aria-pressed:bg-flathub-celestial-blue/20 aria-pressed:hover:bg-flathub-celestial-blue/30 dark:bg-flathub-celestial-blue/15 dark:text-blue-200 dark:hover:bg-flathub-celestial-blue/25 dark:aria-pressed:bg-flathub-celestial-blue/25 dark:aria-pressed:hover:bg-flathub-celestial-blue/35`,
   } as const
   const content = (
     <>
-      <Bookmark size={16} fill={bookmarked ? "currentColor" : "none"} />
+      <MotionBookmark
+        size={16}
+        fill={bookmarked ? "currentColor" : "none"}
+        initial={false}
+        animate={
+          showHop
+            ? { y: [0, -3, -1, 0], rotate: [0, -8, 4, 0] }
+            : { y: 0, rotate: 0 }
+        }
+        transition={{
+          duration: 0.45,
+          times: [0, 0.35, 0.7, 1],
+          ease: "easeInOut",
+        }}
+      />
       {count !== undefined && (
         <span className="relative top-px tabular-nums">
           {format.number(count)}
