@@ -160,6 +160,14 @@ export const QueueSaveAndNext: Story = {
     await userEvent.keyboard("{Control>}a{/Control}")
     await userEvent.paste("\n")
     await expect(empty).toHaveFocus()
+    const second = canvas.getByRole("textbox", { name: "Keyword 2 in German" })
+    await userEvent.clear(second)
+    await userEvent.clear(
+      canvas.getByRole("textbox", { name: "Keyword 3 in German" }),
+    )
+    await expect(second).toHaveFocus()
+    await userEvent.keyboard("Video")
+    await expect(second).toHaveValue("Video")
   },
 }
 
