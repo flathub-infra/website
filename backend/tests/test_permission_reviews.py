@@ -14,7 +14,6 @@ from alembic.operations import Operations
 from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import create_engine, event, func, select, text, update
-from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -431,9 +430,7 @@ def add_rule(db, decision="approved", key=TRAY, rationale="Tray icons are fine."
                 created_by=1,
                 updated_by=1,
                 decision=decision,
-                permission_group="Session Bus Policy",
-                key=key,
-                value="talk",
+                expression=f'session.upgrade("{key}", "talk")',
                 rationale=rationale,
             )
         )
@@ -466,9 +463,7 @@ NOTIFICATIONS = "org.freedesktop.Notifications"
 def rule_input(name, decision="approved", **changes):
     values = {
         "decision": decision,
-        "permission_group": "Session Bus Policy",
-        "key": name,
-        "value": "talk",
+        "expression": f'session.upgrade("{name}", "talk")',
         "rationale": f"{decision} {name}",
         **changes,
     }
@@ -478,18 +473,9 @@ def rule_input(name, decision="approved", **changes):
 @pytest.mark.parametrize(
     "changes",
     [
-        {"value": "all"},
         {"rationale": "  "},
-        {"key": ""},
-        {"key": "org.gtk.vfs.*=talk"},
-        {"value": None},
-        {"before": "see"},
-        {"match_type": "transition", "before": None, "value": None},
-        {"match_type": "transition", "before": "talk", "value": "talk"},
-        {"match_type": "transition", "before": "all"},
-        {"match_type": "transition", "before": ""},
-        {"match_type": "transition", "before": "talk", "value": ""},
-        {"permission_group": "Context", "key": "filesystems", "value": "foo:rw"},
+        {"expression": "  "},
+        {"expression": 'session.upgrade("org.gtk.vfs.*=talk", "talk")'},
     ],
 )
 def test_rule_input_validation(changes):
@@ -497,47 +483,46 @@ def test_rule_input_validation(changes):
         rule_input(TRAY, **changes)
 
 
-@pytest.mark.parametrize(
-    ("before", "value"),
-    [(None, "none"), ("none", None), ("none", "talk"), ("own", "talk")],
-)
-def test_transition_rule_input_accepts_absence_and_literal_none(before, value):
-    rule = rule_input(TRAY, match_type="transition", before=before, value=value)
-    assert (rule.before, rule.value) == (before, value)
-    destination = rule_input(TRAY, value="none")
-    assert (destination.match_type, destination.before) == ("destination", None)
-
-
-def test_rule_value_is_required():
-    values = rule_input(TRAY).model_dump()
-    values.pop("value")
-    with pytest.raises(ValidationError):
-        rules_api.PermissionRuleInput(**values)
-
-
-@pytest.mark.parametrize(
-    ("before", "value"), [(None, "talk"), ("talk", None), ("own", "talk")]
-)
-def test_rule_uniqueness_covers_nullable_endpoints_and_both_kinds(db, before, value):
+def test_rule_uniqueness_is_by_expression(db):
     login = SimpleNamespace(user=SimpleNamespace(id=1))
-    destination = rules_api.create_permission_rule(rule_input(TRAY), MagicMock(), login)
-    transition = rule_input(TRAY, match_type="transition", before=before, value=value)
-    entry = rules_api.create_permission_rule(transition, MagicMock(), login)
-    assert (entry.match_type, entry.before, entry.value) == (
-        "transition",
-        before,
-        value,
+    first = rules_api.create_permission_rule(rule_input(TRAY), MagicMock(), login)
+    second = rules_api.create_permission_rule(
+        rule_input(TRAY, expression=f'session.change("{TRAY}", null, "talk")'),
+        MagicMock(),
+        login,
     )
     with pytest.raises(HTTPException) as exc:
-        rules_api.create_permission_rule(transition, MagicMock(), login)
+        rules_api.create_permission_rule(
+            rule_input(TRAY, "rejected"), MagicMock(), login
+        )
     assert exc.value.detail == "rule_exists"
     assert {rule.id for rule in rules_api.list_permission_rules(None)} == {
-        destination.id,
-        entry.id,
+        first.id,
+        second.id,
     }
     with pytest.raises(HTTPException) as exc:
-        rules_api.update_permission_rule(entry.id, rule_input(TRAY), MagicMock(), login)
+        rules_api.update_permission_rule(
+            second.id, rule_input(TRAY), MagicMock(), login
+        )
     assert exc.value.detail == "rule_exists"
+
+
+def test_rules_failing_on_recorded_assessments_are_refused(db):
+    login = SimpleNamespace(user=SimpleNamespace(id=1))
+    persist(1, **TRAY_CHANGE)
+    body = rule_input(
+        TRAY, expression=f'app_id == "{APP}" ? sockets.grant(1) : sockets.grant("x")'
+    )
+    with pytest.raises(HTTPException) as exc:
+        rules_api.preview_permission_rules(
+            None, rules_api.PermissionRuleDraft(**body.model_dump())
+        )
+    assert exc.value.status_code == 422
+    with pytest.raises(HTTPException) as exc:
+        rules_api.create_permission_rule(body, MagicMock(), login)
+    assert exc.value.status_code == 422
+    disabled = body.model_copy(update={"enabled": False})
+    assert rules_api.create_permission_rule(disabled, MagicMock(), login).id
 
 
 def test_transition_preview_apply_and_history_preserve_filesystem_reduction(db):
@@ -552,7 +537,7 @@ def test_transition_preview_apply_and_history_preserve_filesystem_reduction(db):
         ]
     }
     pending = persist(1, **change)
-    destination = rule_input("filesystems", permission_group="Context", value="home:ro")
+    destination = rule_input(TRAY, expression='filesystems.grant("home:ro")')
     destination_entry = rules_api.create_permission_rule(
         destination, MagicMock(), login
     )
@@ -564,11 +549,8 @@ def test_transition_preview_apply_and_history_preserve_filesystem_reduction(db):
         login,
     )
     transition = rule_input(
-        "filesystems",
-        permission_group="Context",
-        match_type="transition",
-        before="home",
-        value="home:ro",
+        TRAY,
+        expression='filesystems.replace("home", "home:ro")',
         rationale="Allow only this exact reduction.",
     )
     draft = rules_api.PermissionRuleDraft(**transition.model_dump())
@@ -584,11 +566,15 @@ def test_transition_preview_apply_and_history_preserve_filesystem_reduction(db):
     assert len(decision.rules) == 1
     matched = decision.rules[0]
     assert matched.id == entry.id
-    assert matched.match_type == "transition"
-    assert (matched.before, matched.value) == ("home", "home:ro")
+    assert matched.expression == transition.expression
     rules_api.update_permission_rule(
         entry.id,
-        transition.model_copy(update={"before": "host", "rationale": "Another rule."}),
+        transition.model_copy(
+            update={
+                "expression": 'filesystems.replace("host", "home:ro")',
+                "rationale": "Another rule.",
+            }
+        ),
         MagicMock(),
         login,
     )
@@ -604,7 +590,7 @@ def test_destination_decision_history_keeps_snapshot_after_rule_update(db):
     decision = reviews.read_permission_review(result.assessment_id, None).decisions[0]
     assert decision.rules[0].id == rule.id
     assert decision.rules[0].decision == "approved"
-    assert decision.rules[0].value == "talk"
+    assert decision.rules[0].expression == rule.expression
     rules_api.update_permission_rule(
         rule.id,
         rule_input(TRAY, "rejected", rationale="Changed policy."),
@@ -640,7 +626,6 @@ def test_rules_preview_conflicts_and_apply_to_pending_reviews(db):
 
     rule = rules_api.create_permission_rule(rule_input(TRAY), MagicMock(), login)
     assert rule.updated_by_name == "Moderator"
-    assert (rule.match_type, rule.before) == ("destination", None)
     with pytest.raises(HTTPException) as exc:
         rules_api.create_permission_rule(rule_input(TRAY), MagicMock(), login)
     assert exc.value.detail == "rule_exists"
@@ -1017,191 +1002,7 @@ def test_publication_advances_baseline(
     assert baseline(db, channel) == expected
 
 
-def grouped_rule(**changes):
-    return rule_input(
-        "filesystems",
-        **{
-            "permission_group": "Context",
-            "match_type": "grouped-delta",
-            "value": None,
-            "removed": ["home", "host"],
-            "added": ["home:ro", "host:ro"],
-            **changes,
-        },
-    )
-
-
-INVALID_GROUPED_RULES = [
-    {"before": "home"},
-    {"value": "home:ro"},
-    {"removed": None},
-    {"added": None},
-    {"removed": [], "added": []},
-    {"removed": [""]},
-    {"added": [" "]},
-    {"removed": ["home", "home"]},
-    {"added": ["home:ro", "home:ro"]},
-    {"removed": ["home:ro"]},
-    {"removed": [1]},
-    {"added": {"home:ro": True}},
-    {"required": [""]},
-    {"required": [" "]},
-    {"required": ["other", "other"]},
-    {"required": ["home"]},
-    {"required": ["home:ro"]},
-    {"required": [1]},
-    {"required": None},
-    {"required": {"other": True}},
-    {"permission_group": "Session Bus Policy"},
-    {"permission_group": "System Bus Policy"},
-    {"permission_group": "Application", "key": "required-flatpak"},
-    {"key": "unknown"},
-]
-
-
-@pytest.mark.parametrize("changes", INVALID_GROUPED_RULES)
-def test_grouped_rule_input_rejects_invalid_deltas(changes):
-    with pytest.raises(ValueError):
-        grouped_rule(**changes)
-
-
-@pytest.mark.parametrize("match_type", ["destination", "transition"])
-@pytest.mark.parametrize("arrays", [{"removed": []}, {"added": []}])
-def test_scalar_rules_reject_grouped_arrays(match_type, arrays):
-    with pytest.raises(ValueError):
-        rule_input(TRAY, match_type=match_type, **arrays)
-
-
-@pytest.mark.parametrize("match_type", ["destination", "transition"])
-def test_scalar_rules_reject_required_entries(match_type):
-    with pytest.raises(ValueError):
-        rule_input(TRAY, match_type=match_type, required=["other"])
-
-
-def application_rule_input():
-    return rule_input(
-        "required-flatpak",
-        permission_group="Application",
-        match_type="transition",
-        before="1.16.0",
-        value=None,
-    )
-
-
-def test_application_rule_is_restricted_to_required_flatpak(db):
-    login = SimpleNamespace(user=SimpleNamespace(id=1))
-    with pytest.raises(ValueError):
-        rule_input("runtime", permission_group="Application")
-    entry = rules_api.create_permission_rule(
-        application_rule_input(), MagicMock(), login
-    )
-    assert (
-        entry.permission_group,
-        entry.key,
-        entry.match_type,
-        entry.before,
-        entry.value,
-    ) == ("Application", "required-flatpak", "transition", "1.16.0", None)
-
-
-def application_destination_values():
-    return {
-        "decision": "approved",
-        "permission_group": "Application",
-        "key": "required-flatpak",
-        "match_type": "destination",
-        "value": "1.17.0",
-        "rationale": "Require a newer Flatpak version.",
-        "enabled": True,
-    }
-
-
-def test_application_rules_need_exact_transition(db):
-    with pytest.raises(ValueError):
-        rule_input(
-            "required-flatpak",
-            permission_group="Application",
-            value="1.17.0",
-        )
-    with pytest.raises(IntegrityError), db() as session:
-        session.add(
-            models.PermissionRule(
-                **application_destination_values(), created_by=1, updated_by=1
-            )
-        )
-        session.flush()
-
-
-@pytest.mark.parametrize("match_type", ["destination", "transition"])
-def test_database_rejects_scalar_required_entries(db, match_type):
-    values = rule_input(TRAY, match_type=match_type).model_dump() | {
-        "required": ["other"]
-    }
-    with pytest.raises(IntegrityError), db() as session:
-        session.add(models.PermissionRule(**values, created_by=1, updated_by=1))
-        session.flush()
-
-
-@pytest.mark.parametrize("changes", INVALID_GROUPED_RULES)
-def test_database_rejects_invalid_grouped_deltas(db, changes):
-    values = grouped_rule().model_dump() | changes
-    with pytest.raises(IntegrityError), db() as session:
-        session.add(models.PermissionRule(**values, created_by=1, updated_by=1))
-        session.flush()
-
-
-@pytest.mark.parametrize("match_type", ["destination", "transition"])
-def test_database_rejects_scalar_grouped_arrays(db, match_type):
-    values = rule_input(TRAY, match_type=match_type).model_dump() | {"removed": []}
-    with pytest.raises(IntegrityError), db() as session:
-        session.add(models.PermissionRule(**values, created_by=1, updated_by=1))
-        session.flush()
-
-
-def test_grouped_rule_uniqueness_preserves_order_and_scalar_rules(db):
-    login = SimpleNamespace(user=SimpleNamespace(id=1))
-    body = grouped_rule()
-    entry = rules_api.create_permission_rule(body, MagicMock(), login)
-    assert (entry.removed, entry.added) == (body.removed, body.added)
-    with pytest.raises(HTTPException) as exc:
-        rules_api.create_permission_rule(
-            body.model_copy(update={"decision": "rejected", "enabled": False}),
-            MagicMock(),
-            login,
-        )
-    assert exc.value.detail == "rule_exists"
-    reordered = grouped_rule(removed=list(reversed(body.removed)))
-    other = rules_api.create_permission_rule(reordered, MagicMock(), login)
-    assert other.id != entry.id
-    changed_additions = grouped_rule(added=list(reversed(body.added)))
-    third = rules_api.create_permission_rule(changed_additions, MagicMock(), login)
-    assert third.id not in (entry.id, other.id)
-    scalar = rule_input("filesystems", permission_group="Context", value="home:ro")
-    scalar_entry = rules_api.create_permission_rule(scalar, MagicMock(), login)
-    assert scalar_entry.id not in (entry.id, other.id, third.id)
-    with pytest.raises(HTTPException) as exc:
-        rules_api.update_permission_rule(other.id, body, MagicMock(), login)
-    assert exc.value.detail == "rule_exists"
-    assert {item.id for item in rules_api.list_permission_rules(None)} == {
-        entry.id,
-        other.id,
-        third.id,
-        scalar_entry.id,
-    }
-
-
-def test_grouped_rule_uniqueness_includes_required_entries(db):
-    login = SimpleNamespace(user=SimpleNamespace(id=1))
-    unconditional = grouped_rule()
-    conditional = grouped_rule(required=["unchanged"])
-    first = rules_api.create_permission_rule(unconditional, MagicMock(), login)
-    second = rules_api.create_permission_rule(conditional, MagicMock(), login)
-    assert first.required == []
-    assert second.required == ["unchanged"]
-    assert first.id != second.id
-    with pytest.raises(HTTPException) as exc:
-        rules_api.create_permission_rule(conditional, MagicMock(), login)
-    assert exc.value.detail == "rule_exists"
+GROUPED = 'filesystems.group(["home", "host"], ["home:ro", "host:ro"], ["unchanged"])'
 
 
 def test_grouped_preview_apply_and_history_keep_atomic_delta(db):
@@ -1230,8 +1031,10 @@ def test_grouped_preview_apply_and_history_keep_atomic_delta(db):
             }
         ),
     )
-    body = grouped_rule(
-        rationale="Permit only the complete reduction.", required=["unchanged"]
+    body = rule_input(
+        TRAY,
+        expression=GROUPED,
+        rationale="Permit only the complete reduction.",
     )
     draft = rules_api.PermissionRuleDraft(**body.model_dump())
     preview = rules_api.preview_permission_rules(None, draft)
@@ -1248,14 +1051,12 @@ def test_grouped_preview_apply_and_history_keep_atomic_delta(db):
     assert len(decision.rules) == 1
     matched = decision.rules[0]
     assert matched.id == entry.id
-    assert matched.match_type == "grouped-delta"
-    assert matched.before is None and matched.value is None
-    assert matched.removed == body.removed
-    assert matched.added == body.added
-    assert matched.required == body.required
+    assert matched.expression == GROUPED
     rules_api.update_permission_rule(
         entry.id,
-        grouped_rule(removed=["host"], added=["host:ro"]),
+        body.model_copy(
+            update={"expression": 'filesystems.group(["host"], ["host:ro"], [])'}
+        ),
         MagicMock(),
         login,
     )
@@ -1270,140 +1071,66 @@ def test_grouped_preview_apply_and_history_keep_atomic_delta(db):
     )
 
 
-def test_old_rule_history_defaults_grouped_arrays_to_none():
-    history = reviews.PermissionDecisionRule(
-        id=1,
-        decision="approved",
-        permission_group="Session Bus Policy",
-        key=TRAY,
-        value="talk",
-    )
-    assert history.match_type == "destination"
-    assert history.before is None
-    assert history.removed is None
-    assert history.added is None
+EXPRESSIONS = [
+    'filesystems.grant("xdg-run/pipewire-0:ro")',
+    'filesystems.revoke("xdg-run/gvfs")',
+    'filesystems.replace("host", "home")',
+    'filesystems.move("~/.config/", "xdg-config/")',
+    'devices.group(["dri"], [], ["all"])',
+    'required_flatpak.grant("1.16.0")',
+    'required_flatpak.revoke("1.16.0")',
+    'usb_enumerable.grant("vnd:0fd9")',
+    'session.revoke("org.gtk.vfs.*", "talk")',
+    'session.change("org.freedesktop.ScreenSaver", "see", "talk")',
+    'session.upgrade("org.mpris.MediaPlayer2." + app_id + ".*", "own")',
+    'system.change("org.freedesktop.login1", "talk", "own")',
+]
 
 
-def grouped_migration(session):
-    migration = runpy.run_path(
-        os.path.join(
-            ROOT_DIR,
-            "alembic",
-            "versions",
-            "28a6ec6f07d9_add_grouped_permission_deltas.py",
-        )
-    )
-    migration["upgrade"].__globals__["op"] = Operations(
-        MigrationContext.configure(session.connection())
-    )
-    return migration
-
-
-def application_migration(session):
-    migration = runpy.run_path(
-        os.path.join(
-            ROOT_DIR,
-            "alembic",
-            "versions",
-            "00ab42ba9c5e_allow_application_permission_rules.py",
-        )
-    )
-    migration["upgrade"].__globals__["op"] = Operations(
-        MigrationContext.configure(session.connection())
-    )
-    return migration
-
-
-def test_application_migration_guards_downgrade_and_restores_group(db):
-    login = SimpleNamespace(user=SimpleNamespace(id=1))
-    entry = rules_api.create_permission_rule(
-        application_rule_input(), MagicMock(), login
-    )
-    with (
-        pytest.raises(
-            DBAPIError, match="Cannot downgrade application permission rules"
-        ),
-        db() as session,
-    ):
-        application_migration(session)["downgrade"]()
+def test_expression_migration_round_trips_rules_and_history(db):
+    add_rule(db)
     with db() as session:
-        session.delete(session.get(models.PermissionRule, entry.id))
-    values = application_rule_input().model_dump()
-    with db() as session:
-        application_migration(session)["downgrade"]()
-    with pytest.raises(IntegrityError), db() as session:
-        session.add(models.PermissionRule(**values, created_by=1, updated_by=1))
-        session.flush()
-    with db() as session:
-        application_migration(session)["upgrade"]()
-    assert rules_api.create_permission_rule(
-        application_rule_input(), MagicMock(), login
-    )
-    with pytest.raises(IntegrityError), db() as session:
-        session.add(
-            models.PermissionRule(
-                **application_destination_values(), created_by=1, updated_by=1
+        for expression in EXPRESSIONS:
+            session.add(
+                models.PermissionRule(
+                    created_by=1,
+                    updated_by=1,
+                    decision="approved",
+                    expression=expression,
+                    rationale=expression,
+                )
             )
-        )
-        session.flush()
-
-
-def test_grouped_migration_preserves_scalar_rules_and_history(db):
-    login = SimpleNamespace(user=SimpleNamespace(id=1))
-    entry = rules_api.create_permission_rule(rule_input(TRAY), MagicMock(), login)
-    result = persist(1, **TRAY_CHANGE)
+    persist(1, **TRAY_CHANGE)
     with db() as session:
         history = session.scalar(select(models.PermissionDecision.rules))
-        migration = grouped_migration(session)
+        rules = set(session.scalars(select(models.PermissionRule.expression)))
+        migration = runpy.run_path(
+            os.path.join(
+                ROOT_DIR,
+                "alembic",
+                "versions",
+                "3674d1ca38d3_store_permission_rules_as_cel_.py",
+            )
+        )
+        migration["upgrade"].__globals__["op"] = Operations(
+            MigrationContext.configure(session.connection())
+        )
         migration["downgrade"]()
+        assert set(session.scalars(text("SELECT key FROM permissionrule"))) >= {
+            "org.mpris.MediaPlayer2.$APPID.*",
+            "required-flatpak",
+        }
+        session.execute(
+            text(
+                "INSERT INTO permissionrule (created_by, updated_by, decision, "
+                "permission_group, key, match_type, before, value, rationale) "
+                "VALUES (1, 1, 'rejected', 'System Bus Policy', "
+                "'org.freedesktop.GeoClue2', 'transition', NULL, 'talk', 'Portal')"
+            )
+        )
         migration["upgrade"]()
         assert session.scalar(select(models.PermissionDecision.rules)) == history
-    rule = next(
-        item for item in rules_api.list_permission_rules(None) if item.id == entry.id
-    )
-    assert rule.value == "talk"
-    assert rule.removed is None and rule.added is None
-    assert (
-        reviews.read_permission_review(result.assessment_id, None)
-        .decisions[0]
-        .rules[0]
-        .id
-        == entry.id
-    )
-
-
-def test_grouped_migration_refuses_rule_and_history_loss(db):
-    login = SimpleNamespace(user=SimpleNamespace(id=1))
-    entry = rules_api.create_permission_rule(grouped_rule(), MagicMock(), login)
-    with (
-        pytest.raises(
-            DBAPIError, match="Cannot downgrade grouped permission rules or history"
-        ),
-        db() as session,
-    ):
-        grouped_migration(session)["downgrade"]()
-    result = persist(
-        1,
-        **(
-            TRAY_CHANGE
-            | {
-                "differences": [
-                    {
-                        "path": ["x86_64", "Context", "filesystems"],
-                        "before": ["home", "host"],
-                        "after": ["home:ro", "host:ro"],
-                    }
-                ]
-            }
-        ),
-    )
-    assert result.outcome == "accepted"
-    with db() as session:
-        session.delete(session.get(models.PermissionRule, entry.id))
-    with (
-        pytest.raises(
-            DBAPIError, match="Cannot downgrade grouped permission rules or history"
-        ),
-        db() as session,
-    ):
-        grouped_migration(session)["downgrade"]()
+        assert set(session.scalars(select(models.PermissionRule.expression))) == {
+            *rules,
+            'system.change("org.freedesktop.GeoClue2", null, "talk")',
+        }

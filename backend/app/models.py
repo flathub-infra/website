@@ -10,7 +10,6 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import BaseModel, JsonValue
 from sqlalchemy import (
-    DDL,
     JSON,
     BigInteger,
     Boolean,
@@ -29,7 +28,6 @@ from sqlalchemy import (
     case,
     delete,
     desc,
-    event,
     false,
     func,
     or_,
@@ -2750,14 +2748,7 @@ class PermissionRule(Base):
     updated_by = mapped_column(Integer, ForeignKey("flathubuser.id"), nullable=False)
     enabled = mapped_column(Boolean, nullable=False, server_default=true())
     decision = mapped_column(String, nullable=False)
-    permission_group = mapped_column(String, nullable=False)
-    key = mapped_column(String, nullable=False)
-    match_type = mapped_column(String, nullable=False, server_default="destination")
-    before = mapped_column(String)
-    value = mapped_column(String)
-    removed = mapped_column(JSONB(none_as_null=True))
-    added = mapped_column(JSONB(none_as_null=True))
-    required = mapped_column(JSONB, nullable=False, default=list, server_default="[]")
+    expression = mapped_column(String, nullable=False, unique=True)
     rationale = mapped_column(String, nullable=False)
 
     __table_args__ = (
@@ -2766,132 +2757,10 @@ class PermissionRule(Base):
             name="permissionrule_decision",
         ),
         CheckConstraint(
-            "permission_group IN "
-            "('Application', 'Context', 'Session Bus Policy', 'System Bus Policy', "
-            "'USB Devices')",
-            name="permissionrule_group",
-        ),
-        CheckConstraint(
-            "btrim(key) <> '' AND btrim(rationale) <> '' "
-            "AND (before IS NULL OR btrim(before) <> '') "
-            "AND (value IS NULL OR btrim(value) <> '')",
+            "btrim(expression) <> '' AND btrim(rationale) <> ''",
             name="permissionrule_nonempty",
         ),
-        CheckConstraint(
-            "(permission_group <> 'Application' OR match_type = 'transition') "
-            "AND ((match_type = 'destination' AND before IS NULL "
-            "AND value IS NOT NULL AND removed IS NULL AND added IS NULL) "
-            "OR (match_type = 'transition' AND num_nonnulls(before, value) > 0 "
-            "AND before IS DISTINCT FROM value AND removed IS NULL AND added IS NULL) "
-            "OR (match_type = 'grouped-delta' AND before IS NULL AND value IS NULL "
-            "AND permissionrule_valid_delta(removed, added) "
-            "AND (permission_group = 'USB Devices' OR (permission_group = 'Context' "
-            "AND key IN ('shared', 'sockets', 'devices', 'features', 'filesystems', 'persistent')))))",
-            name="permissionrule_match_type",
-        ),
-        CheckConstraint(
-            "permissionrule_valid_required(required, removed, added) "
-            "AND (match_type = 'grouped-delta' OR required = '[]'::jsonb)",
-            name="permissionrule_required",
-        ),
-        CheckConstraint(
-            "permission_group NOT IN ('Session Bus Policy', 'System Bus Policy') "
-            "OR ((before IS NULL OR before IN ('none', 'see', 'talk', 'own')) "
-            "AND (value IS NULL OR value IN ('none', 'see', 'talk', 'own')))",
-            name="permissionrule_bus_policy",
-        ),
-        Index(
-            "permissionrule_addition_unique",
-            match_type,
-            permission_group,
-            key,
-            value,
-            unique=True,
-            postgresql_where=and_(match_type != "grouped-delta", before.is_(None)),
-        ),
-        Index(
-            "permissionrule_removal_unique",
-            match_type,
-            permission_group,
-            key,
-            before,
-            unique=True,
-            postgresql_where=and_(match_type != "grouped-delta", value.is_(None)),
-        ),
-        Index(
-            "permissionrule_replacement_unique",
-            match_type,
-            permission_group,
-            key,
-            before,
-            value,
-            unique=True,
-            postgresql_where=and_(before.isnot(None), value.isnot(None)),
-        ),
-        Index(
-            "permissionrule_grouped_delta_unique",
-            permission_group,
-            key,
-            removed,
-            added,
-            required,
-            unique=True,
-            postgresql_where=match_type == "grouped-delta",
-        ),
     )
-
-
-event.listen(
-    PermissionRule.__table__,
-    "before_create",
-    DDL(
-        """
-        CREATE OR REPLACE FUNCTION permissionrule_valid_delta(removed jsonb, added jsonb)
-        RETURNS boolean
-        LANGUAGE sql IMMUTABLE
-        AS $$
-            SELECT CASE
-                WHEN removed IS NULL OR added IS NULL
-                    OR jsonb_typeof(removed) <> 'array'
-                    OR jsonb_typeof(added) <> 'array'
-                THEN false
-                ELSE jsonb_array_length(removed) + jsonb_array_length(added) > 0
-                    AND NOT EXISTS (
-                        SELECT 1 FROM jsonb_array_elements(removed || added) AS entries(value)
-                        WHERE jsonb_typeof(value) <> 'string'
-                            OR (value #>> '{}') !~ '[^[:space:]]'
-                    )
-                    AND (
-                        SELECT count(*) = count(DISTINCT value)
-                        FROM jsonb_array_elements(removed || added) AS entries(value)
-                    )
-            END
-        $$;
-        CREATE OR REPLACE FUNCTION permissionrule_valid_required(required jsonb, removed jsonb, added jsonb)
-        RETURNS boolean
-        LANGUAGE sql IMMUTABLE
-        AS $$
-            SELECT CASE
-                WHEN required IS NULL OR jsonb_typeof(required) <> 'array' THEN false
-                ELSE NOT EXISTS (
-                    SELECT 1 FROM jsonb_array_elements(required) AS entries(value)
-                    WHERE jsonb_typeof(value) <> 'string'
-                        OR (value #>> '{}') !~ '[^[:space:]]'
-                )
-                AND (
-                    SELECT count(*) = count(DISTINCT value)
-                    FROM jsonb_array_elements(required) AS entries(value)
-                )
-                AND NOT EXISTS (
-                    SELECT 1 FROM jsonb_array_elements(required) AS entries(value)
-                    WHERE coalesce(removed, '[]'::jsonb) @> jsonb_build_array(value)
-                        OR coalesce(added, '[]'::jsonb) @> jsonb_build_array(value)
-                )
-            END
-        $$;
-        """
-    ).execute_if(dialect="postgresql"),
-)
 
 
 class PermissionBaseline(Base):

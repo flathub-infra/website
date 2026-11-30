@@ -567,44 +567,7 @@ export const getReadPermissionReviewModerationPermissionReviewsAssessmentIdGetRe
             "approved",
             "rejected",
           ] as const),
-          permission_group: faker.string.alpha({
-            length: { min: 10, max: 20 },
-          }),
-          key: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          match_type: faker.helpers.arrayElement([
-            "destination",
-            "transition",
-            "grouped-delta",
-          ] as const),
-          before: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          value: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          removed: faker.helpers.arrayElement([
-            Array.from(
-              { length: faker.number.int({ min: 1, max: 10 }) },
-              (_, i) => i + 1,
-            ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-            null,
-          ]),
-          added: faker.helpers.arrayElement([
-            Array.from(
-              { length: faker.number.int({ min: 1, max: 10 }) },
-              (_, i) => i + 1,
-            ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-            null,
-          ]),
-          required: faker.helpers.arrayElement([
-            Array.from(
-              { length: faker.number.int({ min: 1, max: 10 }) },
-              (_, i) => i + 1,
-            ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-            undefined,
-          ]),
+          expression: faker.string.alpha({ length: { min: 10, max: 20 } }),
         })),
         null,
       ]),
@@ -743,44 +706,7 @@ export const getDecidePermissionReviewModerationPermissionReviewsAssessmentIdDec
             "approved",
             "rejected",
           ] as const),
-          permission_group: faker.string.alpha({
-            length: { min: 10, max: 20 },
-          }),
-          key: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          match_type: faker.helpers.arrayElement([
-            "destination",
-            "transition",
-            "grouped-delta",
-          ] as const),
-          before: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          value: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          removed: faker.helpers.arrayElement([
-            Array.from(
-              { length: faker.number.int({ min: 1, max: 10 }) },
-              (_, i) => i + 1,
-            ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-            null,
-          ]),
-          added: faker.helpers.arrayElement([
-            Array.from(
-              { length: faker.number.int({ min: 1, max: 10 }) },
-              (_, i) => i + 1,
-            ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-            null,
-          ]),
-          required: faker.helpers.arrayElement([
-            Array.from(
-              { length: faker.number.int({ min: 1, max: 10 }) },
-              (_, i) => i + 1,
-            ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-            undefined,
-          ]),
+          expression: faker.string.alpha({ length: { min: 10, max: 20 } }),
         })),
         null,
       ]),
@@ -798,48 +724,7 @@ export const getListPermissionRulesModerationPermissionRulesGetResponseMock =
       (_, i) => i + 1,
     ).map(() => ({
       decision: faker.helpers.arrayElement(["approved", "rejected"] as const),
-      permission_group: faker.helpers.arrayElement([
-        "Application",
-        "Context",
-        "Session Bus Policy",
-        "System Bus Policy",
-        "USB Devices",
-      ] as const),
-      key: faker.string.alpha({ length: { min: 1, max: 20 } }),
-      match_type: faker.helpers.arrayElement([
-        "destination",
-        "transition",
-        "grouped-delta",
-      ] as const),
-      before: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 1, max: 20 } }),
-        null,
-      ]),
-      value: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 1, max: 20 } }),
-        null,
-      ]),
-      removed: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-        null,
-      ]),
-      added: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-        null,
-      ]),
-      required: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-        undefined,
-      ]),
+      expression: faker.string.alpha({ length: { min: 1, max: 20 } }),
       rationale: faker.string.alpha({ length: { min: 1, max: 20 } }),
       enabled: faker.datatype.boolean(),
       id: faker.number.int(),
@@ -855,48 +740,7 @@ export const getCreatePermissionRuleModerationPermissionRulesPostResponseMock =
     overrideResponse: Partial<Extract<PermissionRuleEntry, object>> = {},
   ): PermissionRuleEntry => ({
     decision: faker.helpers.arrayElement(["approved", "rejected"] as const),
-    permission_group: faker.helpers.arrayElement([
-      "Application",
-      "Context",
-      "Session Bus Policy",
-      "System Bus Policy",
-      "USB Devices",
-    ] as const),
-    key: faker.string.alpha({ length: { min: 1, max: 20 } }),
-    match_type: faker.helpers.arrayElement([
-      "destination",
-      "transition",
-      "grouped-delta",
-    ] as const),
-    before: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 1, max: 20 } }),
-      null,
-    ]),
-    value: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 1, max: 20 } }),
-      null,
-    ]),
-    removed: faker.helpers.arrayElement([
-      Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-      null,
-    ]),
-    added: faker.helpers.arrayElement([
-      Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-      null,
-    ]),
-    required: faker.helpers.arrayElement([
-      Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-      undefined,
-    ]),
+    expression: faker.string.alpha({ length: { min: 1, max: 20 } }),
     rationale: faker.string.alpha({ length: { min: 1, max: 20 } }),
     enabled: faker.datatype.boolean(),
     id: faker.number.int(),
@@ -913,48 +757,7 @@ export const getUpdatePermissionRuleModerationPermissionRulesRuleIdPutResponseMo
     overrideResponse: Partial<Extract<PermissionRuleEntry, object>> = {},
   ): PermissionRuleEntry => ({
     decision: faker.helpers.arrayElement(["approved", "rejected"] as const),
-    permission_group: faker.helpers.arrayElement([
-      "Application",
-      "Context",
-      "Session Bus Policy",
-      "System Bus Policy",
-      "USB Devices",
-    ] as const),
-    key: faker.string.alpha({ length: { min: 1, max: 20 } }),
-    match_type: faker.helpers.arrayElement([
-      "destination",
-      "transition",
-      "grouped-delta",
-    ] as const),
-    before: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 1, max: 20 } }),
-      null,
-    ]),
-    value: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 1, max: 20 } }),
-      null,
-    ]),
-    removed: faker.helpers.arrayElement([
-      Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-      null,
-    ]),
-    added: faker.helpers.arrayElement([
-      Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-      null,
-    ]),
-    required: faker.helpers.arrayElement([
-      Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 1, max: 20 } })),
-      undefined,
-    ]),
+    expression: faker.string.alpha({ length: { min: 1, max: 20 } }),
     rationale: faker.string.alpha({ length: { min: 1, max: 20 } }),
     enabled: faker.datatype.boolean(),
     id: faker.number.int(),

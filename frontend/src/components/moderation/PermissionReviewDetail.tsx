@@ -39,7 +39,6 @@ import InlineError from "../InlineError"
 import Spinner from "../Spinner"
 import PermissionDiffTable from "./PermissionDiffTable"
 import OutcomeBadge from "./PermissionOutcomeBadge"
-import { ruleLabel } from "./permission-rule-label"
 import {
   reviewListFilters,
   reviewListQuery,
@@ -359,9 +358,16 @@ export default function PermissionReviewDetail({
                     {d.rules && (
                       <Link
                         href="/admin/moderation/permission-rules"
-                        className="font-mono text-xs [overflow-wrap:anywhere]"
+                        className="flex flex-col gap-1"
                       >
-                        {d.rules.map(ruleLabel).join(", ")}
+                        {d.rules.map((rule) => (
+                          <code
+                            key={rule.id}
+                            className="font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]"
+                          >
+                            {rule.expression}
+                          </code>
+                        ))}
                       </Link>
                     )}
                     <time

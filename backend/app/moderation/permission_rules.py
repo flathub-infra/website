@@ -1,14 +1,48 @@
+import logging
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Literal
+
+import celpy
+from celpy import celtypes
+from celpy.evaluation import CELEvalError, CELFunction, base_functions
 
 from .. import models
 from . import permission_snapshot
 
-BUS_GROUPS = ("Session Bus Policy", "System Bus Policy")
+logger = logging.getLogger(__name__)
+
 BUS_LEVELS = {None: 0, "none": 0, "see": 1, "talk": 2, "own": 3}
+LIST_TARGETS = {
+    "filesystems": ("Context", "filesystems"),
+    "sockets": ("Context", "sockets"),
+    "devices": ("Context", "devices"),
+    "shared": ("Context", "shared"),
+    "features": ("Context", "features"),
+    "persistent": ("Context", "persistent"),
+    "required_flatpak": ("Application", "required-flatpak"),
+    "usb_enumerable": ("USB Devices", "enumerable"),
+    "usb_hidden": ("USB Devices", "hidden"),
+}
+BUS_TARGETS = {"session": "Session Bus Policy", "system": "System Bus Policy"}
+VERB_ARITY = {
+    "grant": {1},
+    "revoke": {1, 2},
+    "replace": {2},
+    "move": {2},
+    "group": {3},
+    "upgrade": {2},
+    "change": {3},
+}
+MACROS = {"has", "all", "exists", "exists_one", "map", "filter"}
 
 type Change = tuple[tuple[str, ...], Any, Any]
+type Token = tuple[tuple[str, ...], int | None, str | None]
+
+
+class RuleError(ValueError):
+    pass
 
 
 @dataclass(frozen=True)
@@ -16,6 +50,12 @@ class Verdict:
     decision: Literal["approved", "rejected"]
     rationale: str
     rules: list[dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class Cover:
+    token: Token
+    grouped: bool = False
 
 
 def flatten(differences: list[dict[str, Any]]) -> tuple[list[Change], bool]:
@@ -44,24 +84,12 @@ def flatten(differences: list[dict[str, Any]]) -> tuple[list[Change], bool]:
 def _verdict(
     decision: Literal["approved", "rejected"], rules: list[models.PermissionRule]
 ) -> Verdict:
-    unique = list({rule.id: rule for rule in rules}.values())
     return Verdict(
         decision,
-        "\n\n".join(dict.fromkeys(rule.rationale for rule in unique)),
+        "\n\n".join(dict.fromkeys(rule.rationale for rule in rules)),
         [
-            {
-                "id": rule.id,
-                "decision": rule.decision,
-                "permission_group": rule.permission_group,
-                "key": rule.key,
-                "match_type": rule.match_type,
-                "before": rule.before,
-                "value": rule.value,
-                "removed": rule.removed,
-                "added": rule.added,
-                "required": rule.required or [],
-            }
-            for rule in unique
+            {"id": rule.id, "decision": rule.decision, "expression": rule.expression}
+            for rule in rules
         ],
     )
 
@@ -84,98 +112,203 @@ def _owned_by_default(app_id: str, name: str) -> bool:
     )
 
 
-def _endpoints(
-    path: tuple[str, ...],
-    rule: models.PermissionRule,
-    removals: set[str],
-    additions: set[str],
-) -> tuple[list[str], list[str], list[str]] | None:
-    if rule.match_type == "grouped-delta":
-        if rule.removed is None or rule.added is None:
-            return None
-        removed, added, required = rule.removed, rule.added, rule.required or []
-    elif rule.match_type == "transition":
-        source, target = rule.before or "", rule.value or ""
-        if (
-            path == ("Context", "filesystems")
-            and source.endswith("/*")
-            and target.endswith("/*")
-        ):
-            source, target = source[:-1], target[:-1]
-            moves = {
-                item: moved
-                for item in sorted(removals)
-                if item.startswith(source)
-                and (moved := target + item.removeprefix(source)) in additions
-            }
-            return (list(moves), list(moves.values()), []) if moves else None
-        removed = [] if rule.before is None else [rule.before]
-        added = [] if rule.value is None else [rule.value]
-        required = []
-    elif rule.match_type == "destination" and rule.value is not None:
-        removed, added, required = [], [rule.value], []
-    else:
+def _text(value: Any) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"expected a string, got {value!r}")
+    return str(value)
+
+
+def _texts(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        raise TypeError(f"expected a list of strings, got {value!r}")
+    return [_text(item) for item in value]
+
+
+def _level(value: Any, absent: bool = False) -> str | None:
+    if value is None and absent:
         return None
-    return (
-        [_canonical(path, item) for item in removed],
-        [_canonical(path, item) for item in added],
-        [_canonical(path, item) for item in required],
-    )
+    if value not in ("none", "see", "talk", "own"):
+        raise ValueError(f"expected a none, see, talk or own level, got {value!r}")
+    return str(value)
 
 
-def _unambiguous(
-    path: tuple[str, ...],
-    left: list[str],
-    right: list[str],
-    removed: list[str],
-    added: list[str],
-    required: list[str],
-) -> bool:
-    if path[0] != "Context":
-        return True
-    names = {
-        permission_snapshot._context_entry_name(path[1], item)
-        for item in (*removed, *added)
-    }
-    return None not in names and not any(
-        permission_snapshot._context_entry_name(path[1], item) in names
-        and item not in endpoints
-        and item not in required
-        for items, endpoints in ((left, removed), (right, added))
-        for item in items
-    )
+class Entries:
+    def __init__(self, path: tuple[str, ...], left: list[str], right: list[str]):
+        self.path = path
+        self.left = [_canonical(path, item) for item in left]
+        self.right = [_canonical(path, item) for item in right]
+        left_entries, right_entries = set(self.left), set(self.right)
+        self.kept = left_entries & right_entries
+        self.removed = left_entries - right_entries
+        self.added = right_entries - left_entries
 
+    def _entry(self, value: Any) -> str:
+        entry = _text(value)
+        if _canonical(self.path, entry) != entry:
+            raise ValueError(f"write {_canonical(self.path, entry)!r}, not {entry!r}")
+        return entry
 
-def evaluate(
-    differences: list[dict[str, Any]],
-    rules: Iterable[models.PermissionRule],
-    app_id: str | None = None,
-) -> Verdict | None:
-    changes, complete = flatten(differences)
-    by_path: dict[tuple[str, ...], list[models.PermissionRule]] = {}
-    patterns: list[models.PermissionRule] = []
-    for rule in rules:
-        if not rule.enabled:
-            continue
-        if rule.permission_group in BUS_GROUPS and rule.key.endswith(".*"):
-            patterns.append(rule)
-        else:
-            by_path.setdefault((rule.permission_group, rule.key), []).append(rule)
-    approving: list[models.PermissionRule] = []
-    rejecting: list[models.PermissionRule] = []
-    for path, before, after in changes:
-        default = (
-            path[0] == "Session Bus Policy"
-            and app_id is not None
-            and _owned_by_default(app_id, path[1])
-        )
-        candidates = by_path.get(path, []) + [
-            rule
-            for rule in patterns
-            if not default
-            and rule.permission_group == path[0]
-            and _covers(rule.key, path[1])
+    def _cover(
+        self, removed: Any, added: Any, kept: Any = (), grouped: bool = False
+    ) -> list[Cover]:
+        removed = {self._entry(item) for item in removed}
+        added = {self._entry(item) for item in added}
+        kept = {self._entry(item) for item in kept}
+        if (
+            not removed <= self.removed
+            or not added <= self.added
+            or not kept <= self.kept
+            or grouped
+            and not self._unambiguous(removed | added, kept)
+        ):
+            return []
+        return [Cover((self.path, 0, item), grouped) for item in sorted(removed)] + [
+            Cover((self.path, 1, item), grouped) for item in sorted(added)
         ]
+
+    def _unambiguous(self, changed: set[str], kept: set[str]) -> bool:
+        if self.path[0] != "Context":
+            return True
+
+        def name(item: str) -> str | None:
+            return permission_snapshot._context_entry_name(self.path[1], item)
+
+        names = {name(item) for item in changed}
+        return None not in names and not any(
+            name(item) in names and item not in changed and item not in kept
+            for item in (*self.left, *self.right)
+        )
+
+    def grant(self, entry: Any) -> list[Cover]:
+        return self._cover([], [entry])
+
+    def revoke(self, entry: Any) -> list[Cover]:
+        return self._cover([entry], [])
+
+    def replace(self, old: Any, new: Any) -> list[Cover]:
+        return self._cover([old], [new])
+
+    def move(self, source: Any, target: Any) -> list[Cover]:
+        source, target = self._entry(source), self._entry(target)
+        if not source.endswith("/") or not target.endswith("/"):
+            raise ValueError("move prefixes end with /")
+        return [
+            cover
+            for item in sorted(self.removed)
+            if item.startswith(source)
+            for cover in self._cover([item], [target + item.removeprefix(source)])
+        ]
+
+    def group(self, removed: Any, added: Any, kept: Any) -> list[Cover]:
+        return self._cover(_texts(removed), _texts(added), _texts(kept), True)
+
+
+class Bus:
+    def __init__(
+        self,
+        group: str,
+        changes: dict[str, tuple[str | None, str | None]],
+        app_id: str,
+    ):
+        self.group = group
+        self.changes = changes
+        self.app_id = app_id
+
+    def _matching(self, name: Any) -> list[tuple[str, str | None, str | None]]:
+        name = _text(name)
+        if "=" in name:
+            raise ValueError("bus rules need the bare bus name, without a value")
+        prefix = name.removesuffix(".*")
+        if prefix == name:
+            return [(name, *self.changes[name])] if name in self.changes else []
+        skip = self.group == "Session Bus Policy" and not _owned_by_default(
+            self.app_id, prefix
+        )
+        return [
+            (item, *levels)
+            for item, levels in sorted(self.changes.items())
+            if _covers(name, item)
+            and not (skip and _owned_by_default(self.app_id, item))
+        ]
+
+    def _cover(self, name: str) -> Cover:
+        return Cover(((self.group, name), None, None))
+
+    def upgrade(self, name: Any, level: Any) -> list[Cover]:
+        level = _level(level)
+        return [
+            self._cover(item)
+            for item, before, after in self._matching(name)
+            if after == level
+            and before in BUS_LEVELS
+            and BUS_LEVELS[after] > BUS_LEVELS[before]
+        ]
+
+    def revoke(self, name: Any, level: Any) -> list[Cover]:
+        level = _level(level)
+        return [
+            self._cover(item)
+            for item, before, after in self._matching(name)
+            if before == level and after is None
+        ]
+
+    def change(self, name: Any, old: Any, new: Any) -> list[Cover]:
+        old, new = _level(old, True), _level(new, True)
+        return [
+            self._cover(item)
+            for item, before, after in self._matching(name)
+            if before == old and after == new
+        ]
+
+
+def _verb(name: str):
+    def call(target: Any, *args: Any) -> celtypes.ListType:
+        method = getattr(target, name, None)
+        if not isinstance(target, (Entries, Bus)) or method is None:
+            raise TypeError(f"{name} does not apply to {target!r}")
+        return celtypes.ListType(method(*args))
+
+    return call
+
+
+ENVIRONMENT = celpy.Environment()
+FUNCTIONS: dict[str, CELFunction] = {name: _verb(name) for name in VERB_ARITY}
+VARIABLES = {*LIST_TARGETS, *BUS_TARGETS, "app_id"}
+
+
+@lru_cache(maxsize=256)
+def _program(expression: str) -> tuple[celpy.Runner, Any, frozenset[str]]:
+    try:
+        tree = ENVIRONMENT.compile(expression)
+    except celpy.CELParseError as exc:
+        raise RuleError(f"invalid expression: {exc}") from exc
+    names = frozenset(str(node.children[0]) for node in tree.find_data("ident"))
+    return ENVIRONMENT.program(tree, functions=FUNCTIONS), tree, names & VARIABLES
+
+
+def _run(expression: str, activation: dict[str, Any]) -> set[Cover]:
+    try:
+        result = _program(expression)[0].evaluate(activation)
+    except CELEvalError as exc:
+        result = exc
+    if isinstance(result, CELEvalError):
+        details = result.args[2] if len(result.args) > 2 else None
+        raise RuleError("; ".join(map(str, details)) if details else result.args[0])
+    if not isinstance(result, list):
+        raise RuleError("a rule returns a list of changes")
+    return {item for item in result if isinstance(item, Cover)}
+
+
+def _activation(
+    changes: list[Change], app_id: str
+) -> tuple[dict[str, Any], set[str], set[Token], dict[tuple[str, ...], Entries], bool]:
+    complete = True
+    lists: dict[tuple[str, ...], Entries] = {}
+    buses: dict[str, dict[str, tuple[str | None, str | None]]] = {
+        group: {} for group in BUS_TARGETS.values()
+    }
+    required: set[Token] = set()
+    for path, before, after in changes:
         if isinstance(before, list) or isinstance(after, list):
             left = [] if before is None else before
             right = [] if after is None else after
@@ -186,82 +319,117 @@ def evaluate(
             ):
                 complete = False
                 continue
-            left = [_canonical(path, item) for item in left]
-            right = [_canonical(path, item) for item in right]
-            left_entries, right_entries = set(left), set(right)
-            if len(left_entries) != len(left) or len(right_entries) != len(right):
+            entries = Entries(path, left, right)
+            if len(set(entries.left)) != len(left) or len(set(entries.right)) != len(
+                right
+            ):
                 complete = False
-            removed, added = left_entries - right_entries, right_entries - left_entries
-            if not removed and not added:
+            if not entries.removed and not entries.added:
                 continue
-            required = {(0, item) for item in removed} | {(1, item) for item in added}
-            covered: set[tuple[int, str]] = set()
-            grouped: set[tuple[int, str]] = set()
-            for rule in candidates:
-                endpoints = _endpoints(path, rule, removed, added)
-                if endpoints is None:
-                    continue
-                rule_removed, rule_added, rule_required = endpoints
-                grouped_rule = rule.match_type == "grouped-delta"
-                if (
-                    not set(rule_required) <= left_entries & right_entries
-                    or not set(rule_removed) <= removed
-                    or not set(rule_added) <= added
-                    or grouped_rule
-                    and not _unambiguous(
-                        path, left, right, rule_removed, rule_added, rule_required
-                    )
-                ):
-                    continue
-                if rule.decision == "rejected":
-                    rejecting.append(rule)
-                    continue
-                tokens = {(0, item) for item in rule_removed}
-                tokens |= {(1, item) for item in rule_added}
-                approving.append(rule)
-                covered |= tokens
-                if grouped_rule:
-                    grouped |= tokens
-            for side, items in enumerate((left, right)):
-                remaining = [item for item in items if (side, item) not in grouped]
-                names = (
-                    [
-                        permission_snapshot._context_entry_name(path[1], item)
-                        for item in remaining
-                    ]
-                    if path[0] == "Context"
-                    else remaining
-                )
-                if None in names or len(set(names)) != len(names):
-                    complete = False
-            if not required <= covered:
-                complete = False
-        elif (before is None or isinstance(before, str)) and (
-            after is None or isinstance(after, str)
+            lists[path] = entries
+            required |= {(path, 0, item) for item in entries.removed}
+            required |= {(path, 1, item) for item in entries.added}
+        elif (
+            path[0] in buses
+            and (before is None or isinstance(before, str))
+            and (after is None or isinstance(after, str))
         ):
-            matched = [
-                rule
-                for rule in candidates
-                if (
-                    rule.before == before and rule.value == after
-                    if rule.match_type == "transition"
-                    else rule.match_type == "destination"
-                    and path[0] in BUS_GROUPS
-                    and before in BUS_LEVELS
-                    and after in BUS_LEVELS
-                    and BUS_LEVELS[after] > BUS_LEVELS[before]
-                    and rule.value == after
-                )
-            ]
-            rejecting.extend(rule for rule in matched if rule.decision == "rejected")
-            approved = [rule for rule in matched if rule.decision == "approved"]
-            approving.extend(approved)
-            if not approved:
-                complete = False
+            buses[path[0]][path[1]] = (before, after)
+            required.add((path, None, None))
         else:
             complete = False
+    activation: dict[str, Any] = {
+        name: lists.get(path) or Entries(path, [], [])
+        for name, path in LIST_TARGETS.items()
+    }
+    activation |= {
+        name: Bus(group, buses[group], app_id) for name, group in BUS_TARGETS.items()
+    }
+    activation["app_id"] = celtypes.StringType(app_id)
+    changed = {name for name, path in LIST_TARGETS.items() if path in lists}
+    changed |= {name for name, group in BUS_TARGETS.items() if buses[group]}
+    return activation, changed, required, lists, complete
+
+
+def check(expression: str) -> None:
+    tree = _program(expression)[1]
+    bound = set()
+    for node in tree.find_data("member_dot_arg"):
+        if node.children[1] in MACROS and len(node.children) > 2:
+            first = node.children[2].children[0]
+            values = list(first.scan_values(lambda _: True))
+            if len(values) == 1 and next(first.find_data("ident"), None):
+                bound.add(str(values[0]))
+    for node in tree.iter_subtrees():
+        if node.data in ("ident", "dot_ident"):
+            name = str(node.children[-1])
+            if name not in VARIABLES | bound:
+                raise RuleError(f"unknown name {name!r}")
+        elif node.data in ("ident_arg", "dot_ident_arg", "member_dot_arg"):
+            receiver = node.data == "member_dot_arg"
+            name = str(node.children[1 if receiver else 0])
+            arguments = node.children[2 if receiver else 1 :]
+            count = len(arguments[0].children) if arguments else 0
+            if name in VERB_ARITY:
+                if count - (not receiver) not in VERB_ARITY[name]:
+                    raise RuleError(f"wrong number of arguments to {name}")
+            elif name not in base_functions and name not in MACROS:
+                raise RuleError(f"unknown function {name!r}")
+    _run(expression, _activation([], "")[0])
+
+
+def dry_run(expression: str, differences: list[dict[str, Any]], app_id: str) -> None:
+    _run(expression, _activation(flatten(differences)[0], app_id)[0])
+
+
+def evaluate(
+    differences: list[dict[str, Any]],
+    rules: Iterable[models.PermissionRule],
+    app_id: str,
+) -> Verdict | None:
+    changes, complete = flatten(differences)
+    activation, changed, required, lists, valid = _activation(changes, app_id)
+    order = {path: index for index, (path, _, _) in enumerate(changes)}
+    matched: list[tuple[int, models.PermissionRule]] = []
+    covered: set[Token] = set()
+    grouped: set[Token] = set()
+    for rule in rules:
+        if not rule.enabled:
+            continue
+        try:
+            if not _program(rule.expression)[2] & changed:
+                continue
+            covers = _run(rule.expression, activation)
+        except RuleError as exc:
+            logger.warning(
+                "Permission rule failed",
+                extra={"rule_id": rule.id, "error": str(exc)},
+            )
+            complete = False
+            continue
+        if not covers:
+            continue
+        matched.append((min(order[cover.token[0]] for cover in covers), rule))
+        if rule.decision == "approved":
+            covered |= {cover.token for cover in covers}
+            grouped |= {cover.token for cover in covers if cover.grouped}
+    matched.sort(key=lambda item: item[0])
+    rejecting = [rule for _, rule in matched if rule.decision == "rejected"]
     if rejecting:
         return _verdict("rejected", rejecting)
-    if complete and changes and approving:
-        return _verdict("approved", approving)
+    for path, entries in lists.items():
+        for side, items in enumerate((entries.left, entries.right)):
+            remaining = [item for item in items if (path, side, item) not in grouped]
+            names = (
+                [
+                    permission_snapshot._context_entry_name(path[1], item)
+                    for item in remaining
+                ]
+                if path[0] == "Context"
+                else remaining
+            )
+            if None in names or len(set(names)) != len(names):
+                complete = False
+    if complete and valid and changes and matched and required <= covered:
+        return _verdict("approved", [rule for _, rule in matched])
     return None

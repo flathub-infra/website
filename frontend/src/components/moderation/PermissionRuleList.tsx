@@ -9,7 +9,6 @@ import {
   PermissionRuleEntry as Rule,
   PermissionRuleInput as RuleInput,
   PermissionRuleInputDecision as Decision,
-  PermissionRuleInputPermissionGroup as Group,
   PermissionRuleConflict as Conflict,
   PermissionRuleMatch as Match,
   PermissionRulePreview as Preview,
@@ -21,7 +20,6 @@ import {
   useUpdatePermissionRuleModerationPermissionRulesRuleIdPut,
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -53,47 +51,36 @@ import InlineError from "../InlineError"
 import Modal from "../Modal"
 import Spinner from "../Spinner"
 import OutcomeBadge from "./PermissionOutcomeBadge"
-import { ruleLabel } from "./permission-rule-label"
 import {
   permissionReviewSurface,
   permissionReviewTheme,
 } from "./permission-review-styles"
 
-const BUS_GROUPS: string[] = [Group.Session_Bus_Policy, Group.System_Bus_Policy]
-const GROUPED_GROUPS: string[] = [Group.Context, Group.USB_Devices]
-const BUS_LEVELS = ["none", "see", "talk", "own"]
-
 const emptyRule: RuleInput = {
   decision: Decision.approved,
-  permission_group: Group.Session_Bus_Policy,
-  match_type: "destination",
-  before: null,
-  removed: null,
-  added: null,
-  required: [],
-  key: "",
-  value: "talk",
+  expression: "",
   rationale: "",
   enabled: true,
 }
 
 const ruleInput = (rule: Rule): RuleInput => ({
   decision: rule.decision,
-  permission_group: rule.permission_group,
-  match_type: rule.match_type,
-  before: rule.before,
-  removed: rule.removed ?? null,
-  added: rule.added ?? null,
-  required: rule.required ?? [],
-  key: rule.key,
-  value: rule.value,
+  expression: rule.expression,
   rationale: rule.rationale,
   enabled: rule.enabled,
 })
 
 const errorText = (e: Error) => {
   const detail: unknown = isAxiosError(e) && e.response?.data?.detail
-  return typeof detail === "string" ? detail.replaceAll("_", " ") : e.message
+  if (typeof detail === "string") {
+    return isAxiosError(e) && e.response?.status === 422
+      ? detail
+      : detail.replaceAll("_", " ")
+  }
+  if (Array.isArray(detail) && typeof detail[0]?.msg === "string") {
+    return detail[0].msg as string
+  }
+  return e.message
 }
 
 const MatchList = ({ items }: { items: (Match | Conflict)[] }) => (
@@ -170,61 +157,10 @@ const RuleEditor = ({
 
   const trimmed = {
     ...draft,
-    key: draft.key.trim(),
-    before: draft.before == null ? null : draft.before.trim(),
-    value: draft.value === null ? null : draft.value.trim(),
-    removed: draft.removed?.map((entry) => entry.trim()) ?? null,
-    added: draft.added?.map((entry) => entry.trim()) ?? null,
-    required: draft.required?.map((entry) => entry.trim()) ?? [],
+    expression: draft.expression.trim(),
     rationale: draft.rationale.trim(),
   }
-  const bus = BUS_GROUPS.includes(draft.permission_group)
-  const transition = draft.match_type === "transition"
-  const grouped = draft.match_type === "grouped-delta"
-  const groupedable = GROUPED_GROUPS.includes(draft.permission_group)
-  const groupedKey =
-    draft.permission_group === Group.USB_Devices ||
-    (draft.permission_group === Group.Context &&
-      [
-        "shared",
-        "sockets",
-        "devices",
-        "features",
-        "filesystems",
-        "persistent",
-      ].includes(trimmed.key))
-  const removed = trimmed.removed ?? []
-  const added = trimmed.added ?? []
-  const required = trimmed.required
-  const validEntries = [removed, added, required].every(
-    (entries) =>
-      entries.every((entry) => entry.length > 0) &&
-      new Set(entries).size === entries.length,
-  )
-  const complete = Boolean(
-    trimmed.key &&
-    trimmed.rationale &&
-    (grouped
-      ? groupedKey &&
-        trimmed.before === null &&
-        trimmed.value === null &&
-        trimmed.removed !== null &&
-        trimmed.added !== null &&
-        removed.length + added.length > 0 &&
-        validEntries &&
-        !removed.some((entry) => added.includes(entry)) &&
-        !required.some((entry) => [...removed, ...added].includes(entry))
-      : trimmed.removed === null &&
-        trimmed.added === null &&
-        [trimmed.before, trimmed.value].every(
-          (value) =>
-            value === null ||
-            (value.length > 0 && (!bus || BUS_LEVELS.includes(value))),
-        ) &&
-        (transition
-          ? trimmed.before !== trimmed.value
-          : trimmed.before === null && trimmed.value !== null)),
-  )
+  const complete = Boolean(trimmed.expression && trimmed.rationale)
   const key = JSON.stringify(trimmed)
   const current = preview?.key === key ? preview.data : undefined
   const pending =
@@ -303,244 +239,20 @@ const RuleEditor = ({
               </SelectContent>
             </Select>
           </Field>
-          <Field>
-            <FieldLabel htmlFor="rule-group">Group</FieldLabel>
-            <Select
-              value={draft.permission_group}
-              onValueChange={(value) => {
-                const nextGrouped = grouped && GROUPED_GROUPS.includes(value)
-                set({
-                  permission_group: value as RuleInput["permission_group"],
-                  key: value === Group.Application ? "required-flatpak" : "",
-                  match_type:
-                    value === Group.Application
-                      ? "transition"
-                      : grouped && !nextGrouped
-                        ? "destination"
-                        : draft.match_type,
-                  before: null,
-                  value: nextGrouped
-                    ? null
-                    : BUS_GROUPS.includes(value)
-                      ? "talk"
-                      : "",
-                  removed: nextGrouped ? [] : null,
-                  added: nextGrouped ? [] : null,
-                  required: [],
-                })
-              }}
-            >
-              <SelectTrigger id="rule-group">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {Object.values(Group).map((value) => (
-                    <SelectItem key={value} value={value}>
-                      {value}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="rule-match-type">Match</FieldLabel>
-            <Select
-              value={draft.match_type}
-              onValueChange={(value) =>
-                set({
-                  match_type: value as RuleInput["match_type"],
-                  before: null,
-                  value:
-                    value === "grouped-delta"
-                      ? null
-                      : (draft.value ?? (bus ? "talk" : "")),
-                  removed: value === "grouped-delta" ? [] : null,
-                  added: value === "grouped-delta" ? [] : null,
-                  required: [],
-                })
-              }
-            >
-              <SelectTrigger id="rule-match-type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem
-                    value="destination"
-                    disabled={draft.permission_group === Group.Application}
-                  >
-                    Destination-only
-                  </SelectItem>
-                  <SelectItem value="transition">Exact transition</SelectItem>
-                  <SelectItem value="grouped-delta" disabled={!groupedable}>
-                    Grouped delta
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="rule-key">
-              {bus ? "Bus name" : "Key"}
-            </FieldLabel>
-            <Input
-              id="rule-key"
-              className="font-mono"
-              value={draft.key}
-              disabled={draft.permission_group === Group.Application}
-              placeholder={
-                bus
-                  ? "org.kde.StatusNotifierWatcher"
-                  : draft.permission_group === Group.Application
-                    ? "required-flatpak"
-                    : "sockets"
-              }
-              onChange={(e) => set({ key: e.target.value })}
-            />
-            {grouped && (
-              <FieldDescription>
-                {draft.permission_group === Group.Context
-                  ? "Use shared, sockets, devices, features, filesystems, or persistent."
-                  : "Match a USB device list."}
-              </FieldDescription>
-            )}
-            {draft.permission_group === Group.Application && (
-              <FieldDescription>
-                Application rules match one exact required-flatpak version
-                transition.
-              </FieldDescription>
-            )}
-          </Field>
-          {grouped
-            ? (["removed", "added", "required"] as const).map((endpoint) => (
-                <Field key={endpoint}>
-                  <FieldLabel htmlFor={`rule-${endpoint}`}>
-                    {endpoint === "removed"
-                      ? "Removed entries"
-                      : endpoint === "added"
-                        ? "Added entries"
-                        : "Required unchanged entries"}
-                  </FieldLabel>
-                  <Textarea
-                    id={`rule-${endpoint}`}
-                    className="min-h-24 font-mono"
-                    value={(draft[endpoint] ?? []).join("\n")}
-                    aria-describedby={`rule-${endpoint}-help`}
-                    onChange={(event) =>
-                      set({
-                        [endpoint]:
-                          event.target.value === ""
-                            ? []
-                            : event.target.value.split("\n"),
-                      })
-                    }
-                  />
-                  <FieldDescription id={`rule-${endpoint}-help`}>
-                    {endpoint === "required"
-                      ? "One entry per line. Each entry must remain present before and after the change, and cannot appear in either changed list."
-                      : "One entry per line, in order. Leave empty for no entries. Entries must be unique and cannot appear in both lists."}
-                  </FieldDescription>
-                </Field>
-              ))
-            : (transition
-                ? (["before", "value"] as const)
-                : (["value"] as const)
-              ).map((endpoint) => {
-                const value = draft[endpoint] ?? null
-                const prefix = transition
-                  ? endpoint === "before"
-                    ? "Before "
-                    : "After "
-                  : ""
-                const label = `${prefix}${bus ? "policy" : "entry"}`
-                const fieldLabel =
-                  label.charAt(0).toUpperCase() + label.slice(1)
-                const id = `rule-${endpoint}`
-                return (
-                  <Field key={endpoint}>
-                    <FieldLabel
-                      htmlFor={bus || !transition ? id : `${id}-presence`}
-                    >
-                      {fieldLabel}
-                    </FieldLabel>
-                    {bus ? (
-                      <Select
-                        value={value ?? "__absent"}
-                        onValueChange={(selected) =>
-                          set({
-                            [endpoint]:
-                              selected === "__absent" ? null : selected,
-                          })
-                        }
-                      >
-                        <SelectTrigger id={id}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {transition && (
-                              <SelectItem value="__absent">Absent</SelectItem>
-                            )}
-                            {BUS_LEVELS.map((level) => (
-                              <SelectItem key={level} value={level}>
-                                {level}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <>
-                        {transition && (
-                          <Select
-                            value={value === null ? "absent" : "present"}
-                            onValueChange={(selected) =>
-                              set({
-                                [endpoint]: selected === "absent" ? null : "",
-                              })
-                            }
-                          >
-                            <SelectTrigger id={`${id}-presence`}>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectGroup>
-                                <SelectItem value="absent">Absent</SelectItem>
-                                <SelectItem value="present">Present</SelectItem>
-                              </SelectGroup>
-                            </SelectContent>
-                          </Select>
-                        )}
-                        {value !== null && (
-                          <Input
-                            id={id}
-                            aria-label={
-                              transition ? `${fieldLabel} value` : undefined
-                            }
-                            className="font-mono"
-                            value={value}
-                            placeholder="pulseaudio"
-                            onChange={(e) =>
-                              set({ [endpoint]: e.target.value })
-                            }
-                          />
-                        )}
-                      </>
-                    )}
-                  </Field>
-                )
-              })}
         </div>
-        {grouped && (
-          <FieldDescription>
-            Match both ordered lists as one atomic group. Required entries must
-            remain unchanged. Other unchanged entries and unrelated changes do
-            not affect the match. At least one changed list must contain an
-            entry.
-          </FieldDescription>
-        )}
+        <Field>
+          <FieldLabel htmlFor="rule-expression">Expression</FieldLabel>
+          <Textarea
+            id="rule-expression"
+            className="min-h-24 font-mono"
+            value={draft.expression}
+            placeholder={'filesystems.grant("xdg-run/pipewire-0:ro")'}
+            spellCheck={false}
+            aria-invalid={error ? true : undefined}
+            onChange={(e) => set({ expression: e.target.value })}
+          />
+          {error && <InlineError error={error} shown={true} />}
+        </Field>
         <Field>
           <FieldLabel htmlFor="rule-rationale">Rationale</FieldLabel>
           <Textarea
@@ -578,7 +290,6 @@ const RuleEditor = ({
             </Button>
           </div>
           {current && <PreviewResult preview={current} />}
-          {error && <InlineError error={error} shown={true} />}
         </div>
       </FieldGroup>
     </Modal>
@@ -717,7 +428,7 @@ export default function PermissionRuleList() {
               <TableRow>
                 {[
                   "Decision",
-                  "Permission",
+                  "Expression",
                   "Rationale",
                   "Enabled",
                   "Updated",
@@ -742,12 +453,9 @@ export default function PermissionRuleList() {
                     <OutcomeBadge outcome={rule.decision} />
                   </TableCell>
                   <TableCell className="px-5 py-3 align-top whitespace-normal">
-                    <div className="text-xs text-muted-foreground">
-                      {rule.permission_group}
-                    </div>
-                    <div className="font-mono text-[13px] [overflow-wrap:anywhere]">
-                      {ruleLabel(rule)}
-                    </div>
+                    <code className="font-mono text-[13px] whitespace-pre-wrap [overflow-wrap:anywhere]">
+                      {rule.expression}
+                    </code>
                   </TableCell>
                   <TableCell className="max-w-md px-5 py-3 align-top text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {rule.rationale}
@@ -756,7 +464,7 @@ export default function PermissionRuleList() {
                     <Switch
                       checked={rule.enabled}
                       disabled={toggle.isPending}
-                      aria-label={`Enable rule ${ruleLabel(rule)}`}
+                      aria-label={`Enable rule ${rule.expression}`}
                       onCheckedChange={(enabled) => {
                         setError(undefined)
                         toggle.mutate({
@@ -776,7 +484,7 @@ export default function PermissionRuleList() {
                     <Button
                       variant="outline"
                       size="sm"
-                      aria-label={`Edit rule ${ruleLabel(rule)}`}
+                      aria-label={`Edit rule ${rule.expression}`}
                       onClick={() => setEditing(rule)}
                     >
                       <Pencil data-icon="inline-start" />

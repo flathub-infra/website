@@ -41,6 +41,7 @@ dependencies = [
     "email-validator>=2.3.0",
     "idna>=3.18",
     "webauthn>=3.0.1,<4",
+    "cel-python>=0.5.0,<0.6",
 ]
 
 [dependency-groups]
