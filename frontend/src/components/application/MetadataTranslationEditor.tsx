@@ -1054,6 +1054,7 @@ export function TranslationForm({
                                   }
                                   event.preventDefault()
                                   const input = event.currentTarget
+                                  const container = input.parentElement
                                   const start =
                                     input.selectionStart ?? term.length
                                   const end = input.selectionEnd ?? start
@@ -1070,9 +1071,7 @@ export function TranslationForm({
                                   )
                                   const lines = beforeCaret.split("\n")
                                   const inputs =
-                                    input.parentElement.querySelectorAll(
-                                      "input",
-                                    )
+                                    container.querySelectorAll("input")
                                   const target =
                                     inputs[
                                       Math.min(

@@ -154,6 +154,12 @@ export const QueueSaveAndNext: Story = {
     await expect(
       canvas.getByRole("textbox", { name: "Keyword 3 in German" }),
     ).toHaveValue("Serien")
+    const empty = canvas.getByRole("textbox", { name: "Keyword 4 in German" })
+    await userEvent.click(empty)
+    await userEvent.paste("\nFilme")
+    await userEvent.keyboard("{Control>}a{/Control}")
+    await userEvent.paste("\n")
+    await expect(empty).toHaveFocus()
   },
 }
 

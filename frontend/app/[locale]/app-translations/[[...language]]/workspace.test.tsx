@@ -351,7 +351,7 @@ it.each(["Neuer Entwurf", ""])(
         state: "queued",
       },
     })
-    await click("Save and open next app")
+    await click(laterEdit ? "Save and open next app" : "Save and next")
     expect(save.mock.lastCall?.[1]).toMatchObject({
       changes: { summary: laterEdit },
       versions: { summary: "v2" },
