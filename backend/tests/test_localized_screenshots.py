@@ -4,6 +4,8 @@ import sys
 from contextlib import contextmanager
 from types import SimpleNamespace
 
+import pytest
+
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIR)
 
@@ -153,3 +155,50 @@ def test_translated_appstream_selects_best_screenshot_locale():
     assert localized["screenshots"][0]["caption"] == "Startseite"
     assert "lang" not in localized["screenshots"][0]["sizes"][0]
     assert fallback["screenshots"][0]["sizes"][0]["src"] == "/en.png"
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected", "is_free"),
+    [
+        ("LicenseRef-Proprietary", "LicenseRef-proprietary", False),
+        (
+            "LicenseRef-PROPRIETARY=https://example.org/eula",
+            "LicenseRef-proprietary=https://example.org/eula",
+            False,
+        ),
+        ("MIT AND LicenseRef-Proprietary", "MIT AND LicenseRef-proprietary", False),
+        ("LicenseRef-Proprietary-custom", "LicenseRef-Proprietary-custom", False),
+        ("MIT", "MIT", True),
+    ],
+)
+def test_appstream_parser_normalizes_proprietary_license_ref(
+    monkeypatch, declared, expected, is_free
+):
+    appstream = f"""<?xml version="1.0" encoding="UTF-8"?>
+    <components>
+      <component type="desktop-application">
+        <id>org.example.App</id>
+        <name>Example</name>
+        <summary>Example application</summary>
+        <project_license>{declared}</project_license>
+        <bundle type="flatpak">app/org.example.App/x86_64/stable</bundle>
+      </component>
+    </components>""".encode()
+
+    class Response:
+        def read(self):
+            return gzip.compress(appstream)
+
+    @contextmanager
+    def stream(*args, **kwargs):
+        yield Response()
+
+    monkeypatch.setattr(utils.config.settings, "appstream_repos", None)
+    monkeypatch.setattr(utils.http_client, "stream", stream)
+
+    app = utils.appstream2dict("https://example.org/appstream.xml.gz")[
+        "org.example.App"
+    ]
+
+    assert app["project_license"] == expected
+    assert app["is_free_license"] is is_free

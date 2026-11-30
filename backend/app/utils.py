@@ -28,6 +28,9 @@ from gi.repository import AppStream  # pyrefly: ignore[missing-module-attribute]
 
 clean_id_re = re.compile("[^a-zA-Z0-9_-]+")
 remove_desktop_re = re.compile(r"\.desktop$")
+proprietary_license_re = re.compile(
+    r"(?<![\w.-])LicenseRef-proprietary(?![\w.-])", re.IGNORECASE
+)
 
 MAXUINT = ctypes.c_uint(-1).value
 
@@ -522,6 +525,11 @@ def appstream2dict(
 
         # Determine whether the app is FOSS
         app_licence = app.get("project_license", "")
+        if app_licence:
+            app_licence = proprietary_license_re.sub(
+                "LicenseRef-proprietary", app_licence
+            )
+            app["project_license"] = app_licence
         app["is_free_license"] = app_licence and AppStream.license_is_free_license(
             app_licence
         )
