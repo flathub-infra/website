@@ -102,7 +102,7 @@ it("loads section data on first entry and preserves visited panels", async () =>
       Array.from(host.querySelectorAll('[role="tab"]'), (el) => el.textContent)
     expect(tabs()).not.toContain("developers")
     expect(tabs()).not.toContain("ownership-tokens")
-    expect(tabs()).toContain("app-management.payments")
+    expect(tabs()).toContain("Payments")
     expect(tabs()).toContain("danger-zone")
     mocks.invites.mockReturnValue({
       isSuccess: true,
@@ -167,7 +167,7 @@ describe("app management access", () => {
     try {
       await render()
       const tab = Array.from(host.querySelectorAll('[role="tab"]')).find(
-        (el) => el.textContent === "app-management.payments",
+        (el) => el.textContent === "Payments",
       )!
       await act(async () =>
         tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })),

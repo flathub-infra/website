@@ -32,6 +32,7 @@ import {
   type VendingSetup,
 } from "src/codegen"
 import { useManagementSetup } from "src/components/application/AppVendingControls/useManagementSetup"
+import { paymentSettingsText } from "src/components/application/AppVendingControls/PaymentSettings.messages"
 
 const UploadTokenControls = dynamic(
   () =>
@@ -90,23 +91,22 @@ function PaymentsPanel({
 }
 
 function PaymentSummary({ setup }: { setup: VendingSetup }) {
-  const t = useTranslations()
   const format = useFormatter()
   if (setup.status === "no-config") {
-    return <p>{t("app-management.payments-not-configured")}</p>
+    return <p>{paymentSettingsText("payments-not-configured")}</p>
   }
   const amount = (cents: number) =>
     format.number(cents / 100, { style: "currency", currency: setup.currency })
   return (
     <>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        <dt>{t("recommended-payment")}</dt>
+        <dt>{paymentSettingsText("recommended-payment")}</dt>
         <dd>{amount(setup.recommended_donation)}</dd>
-        <dt>{t("minimum-payment")}</dt>
+        <dt>{paymentSettingsText("minimum-payment")}</dt>
         <dd>{amount(setup.minimum_payment)}</dd>
       </dl>
       <p className="mt-2">
-        {t("app-management.app-share-after-fees", {
+        {paymentSettingsText("app-share-after-fees", {
           percentage: format.number(setup.appshare / 100, { style: "percent" }),
         })}
       </p>
@@ -219,7 +219,7 @@ export default function ManageClient({ app }: Props) {
       ? [
           {
             value: "payment",
-            title: t("app-management.payments"),
+            title: paymentSettingsText("payments"),
             content: setup.isPending ? (
               <Spinner size="m" />
             ) : (

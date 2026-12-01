@@ -10,7 +10,8 @@ vi.mock("src/codegen", () => ({
   postAppVendingStatusVendingappAppIdPost: post,
 }))
 vi.mock("src/i18n/navigation", () => ({ useRouter: () => ({ push }) }))
-vi.mock("next-intl", () => ({
+vi.mock("next-intl", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next-intl")>()),
   useLocale: () => "en",
   useTranslations: () => (key: string) => key,
   useFormatter: () => ({ number: String }),
