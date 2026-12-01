@@ -2,19 +2,21 @@
 
 import axios from "axios"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import {
   FormEvent,
   useDeferredValue,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Switch } from "@/components/ui/switch"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 import {
   Select,
   SelectContent,
@@ -23,7 +25,22 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import AdminLayoutClient from "src/components/AdminLayoutClient"
-import LogoImage from "src/components/LogoImage"
+import {
+  ApplicationCard,
+  ApplicationCardButton,
+} from "src/components/application/ApplicationCard"
+import { ScheduledAppSelectionSection } from "src/components/application/ScheduledAppSelectionSection"
+import { Collapsible } from "radix-ui"
+import {
+  ArrowUp,
+  ArrowDown,
+  Trash2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Search,
+} from "lucide-react"
 import Spinner from "src/components/Spinner"
 import { useUserContext } from "src/context/user-info"
 import {
@@ -71,12 +88,12 @@ const LAYOUT_LABELS: Record<HomepageCuratedAppSelectionLayout, string> = {
 }
 
 const FIELD_CLASS =
-  "h-12 w-full rounded-xl border border-input bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-stone-900"
-const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-[state=open]:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-stone-900 dark:data-[state=open]:bg-stone-900 [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow`
+  "h-12 w-full rounded-xl border-0 bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-stone-900"
+const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-[state=open]:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-stone-900 dark:data-[state=open]:bg-stone-900 [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
 const SELECT_CONTENT_CLASS =
-  "z-50 border-input bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-stone-900 dark:text-flathub-lotion"
+  "z-50 border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-stone-900 dark:text-flathub-lotion"
 const SELECT_ITEM_CLASS =
-  "cursor-pointer text-flathub-dark-gunmetal hover:bg-flathub-celestial-blue hover:text-flathub-white focus:bg-flathub-celestial-blue focus:text-flathub-white data-[highlighted]:bg-flathub-celestial-blue data-[highlighted]:text-flathub-white dark:text-flathub-lotion"
+  "cursor-pointer text-flathub-dark-gunmetal hover:bg-flathub-celestial-blue-dark hover:text-flathub-white focus:bg-flathub-celestial-blue-dark focus:text-flathub-white data-[highlighted]:bg-flathub-celestial-blue-dark data-[highlighted]:text-flathub-white dark:text-flathub-lotion"
 
 type ScheduledSelectionView = Omit<
   ScheduledSelectionAdmin,
@@ -102,6 +119,7 @@ function appFallback(appId: string): SelectableApp {
     id: appId,
     name: appId,
     subtitle: "Appstream data unavailable",
+    missingAppstream: true,
     icon: "",
     keywords: [],
   }
@@ -127,10 +145,13 @@ function toSelectionView(
   }
 }
 
-async function getSelectableApp(appId: string): Promise<SelectableApp> {
+async function getSelectableApp(
+  appId: string,
+  locale: string,
+): Promise<SelectableApp> {
   try {
     const response = await getAppstreamAppstreamAppIdGet(appId, {
-      locale: "en",
+      locale,
     })
     const appstream = response.data
 
@@ -142,6 +163,9 @@ async function getSelectableApp(appId: string): Promise<SelectableApp> {
       id: appstream.id,
       name: appstream.name,
       subtitle: appstream.summary,
+      metadata: appstream.metadata,
+      screenshots:
+        "screenshots" in appstream ? appstream.screenshots : undefined,
       icon: "icon" in appstream && appstream.icon ? appstream.icon : "",
       keywords:
         "keywords" in appstream && Array.isArray(appstream.keywords)
@@ -189,6 +213,7 @@ function getErrorMessage(error: unknown) {
 }
 
 export default function HomepageSelectionsClient() {
+  const locale = useLocale()
   const t = useTranslations()
   const user = useUserContext()
   const queryClient = useQueryClient()
@@ -235,7 +260,7 @@ export default function HomepageSelectionsClient() {
   })
 
   const selectionsQuery = useQuery({
-    queryKey: ["curated-app-selections-admin"],
+    queryKey: ["curated-app-selections-admin", locale],
     queryFn: async (): Promise<ScheduledSelectionView[]> => {
       const response =
         await getCuratedAppSelectionsAdminAppPicksAdminCuratedAppSelectionsGet({
@@ -252,7 +277,7 @@ export default function HomepageSelectionsClient() {
       const appDetails = await Promise.all(
         appIds.map(async (appId): Promise<[string, SelectableApp]> => [
           appId,
-          await getSelectableApp(appId),
+          await getSelectableApp(appId, locale),
         ]),
       )
       const appDetailsById = new Map(appDetails)
@@ -270,7 +295,11 @@ export default function HomepageSelectionsClient() {
   })
 
   const recommendationsQuery = useQuery({
-    queryKey: ["curated-app-selection-recommendations", recommendationDate],
+    queryKey: [
+      "curated-app-selection-recommendations",
+      recommendationDate,
+      locale,
+    ],
     queryFn: async (): Promise<SelectableApp[]> => {
       const recommendations =
         await getAppPickRecommendationsQualityModerationAppPickRecommendationsGet(
@@ -279,7 +308,7 @@ export default function HomepageSelectionsClient() {
         )
       const apps = await Promise.allSettled(
         recommendations.data.recommendations.map((app) =>
-          getSelectableApp(app.app_id),
+          getSelectableApp(app.app_id, locale),
         ),
       )
 
@@ -349,7 +378,7 @@ export default function HomepageSelectionsClient() {
     onSuccess: async (selection, variables) => {
       const selectionView = toSelectionView(selection, variables.appDetails)
       queryClient.setQueryData<ScheduledSelectionView[]>(
-        ["curated-app-selections-admin"],
+        ["curated-app-selections-admin", locale],
         (currentSelections = []) => [
           selectionView,
           ...currentSelections.filter(
@@ -394,17 +423,20 @@ export default function HomepageSelectionsClient() {
     },
   })
 
-  const addApp = (app: SelectableApp | null) => {
-    if (!app) {
-      return
-    }
-
+  const chooseApp = (app: SelectableApp, replaceId?: string) => {
     setForm((current) => {
       if (current.apps.some((selectedApp) => selectedApp.id === app.id)) {
         return current
       }
 
-      return { ...current, apps: [...current.apps, app] }
+      return {
+        ...current,
+        apps: replaceId
+          ? current.apps.map((selected) =>
+              selected.id === replaceId ? app : selected,
+            )
+          : [...current.apps, app],
+      }
     })
   }
 
@@ -458,6 +490,14 @@ export default function HomepageSelectionsClient() {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
+  const blockedSelections = (selectionsQuery.data ?? []).filter(
+    (item) =>
+      item.slot === form.slot && item.enabled && item.id !== form.editingId,
+  )
+  const overlap = blockedSelections.find(
+    (item) => item.starts_at <= form.endsAt && form.startsAt <= item.ends_at,
+  )
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFormError(null)
@@ -485,6 +525,13 @@ export default function HomepageSelectionsClient() {
 
     if (form.layout === "featured" && form.apps.length > 3) {
       setFormError("Featured selections can contain at most three apps.")
+      return
+    }
+
+    if (form.enabled && overlap) {
+      setFormError(
+        "Choose dates that are not blocked in this slot, or leave this selection disabled.",
+      )
       return
     }
 
@@ -523,21 +570,56 @@ export default function HomepageSelectionsClient() {
         )
       }
     >
-      <div className="admin-page-content space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Homepage selections
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
-            Each homepage slot shows one selection at a time. Dates use UTC.
-          </p>
+      <div className="admin-page-content space-y-6 dark:scheme-dark">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Homepage selections
+            </h1>
+            {!isLoading && !isError && (
+              <a
+                href="#scheduled-selections"
+                className="mt-3 inline-block text-sm font-semibold underline underline-offset-4 xl:hidden"
+              >
+                View schedule
+              </a>
+            )}
+          </div>
           {!isLoading && !isError && (
-            <a
-              className="xl:hidden mt-3 inline-block text-sm font-semibold underline underline-offset-4"
-              href="#scheduled-selections"
-            >
-              View schedule
-            </a>
+            <div className="flex flex-wrap gap-3">
+              <label className="flex items-center gap-2 text-sm font-semibold">
+                <Switch
+                  checked={form.enabled}
+                  onCheckedChange={(enabled) =>
+                    setForm((current) => ({ ...current, enabled }))
+                  }
+                />{" "}
+                Enabled on public homepage
+              </label>
+              <Button
+                type="submit"
+                form="homepage-selection-editor"
+                className="bg-flathub-celestial-blue-dark text-white hover:bg-flathub-celestial-blue-dark/90"
+                disabled={saveSelection.isPending}
+              >
+                {saveSelection.isPending
+                  ? "Saving..."
+                  : form.editingId
+                    ? "Save selection"
+                    : "Create selection"}
+              </Button>
+              {form.editingId && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    resetForm()
+                  }}
+                >
+                  Cancel edit
+                </Button>
+              )}
+            </div>
           )}
         </div>
 
@@ -551,29 +633,36 @@ export default function HomepageSelectionsClient() {
             </p>
           </Card>
         ) : (
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(16rem,1fr)] 2xl:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]">
-            <Card className="min-w-0 border bg-card p-4 sm:p-6 dark:bg-card">
-              <form className="space-y-6" onSubmit={handleSubmit}>
-                <div>
-                  <h2 className="text-2xl font-bold">
-                    {form.editingId ? "Edit selection" : "Create selection"}
-                  </h2>
-                </div>
-
+          <div className="grid min-w-0 gap-6">
+            <Card className="min-w-0 p-4 sm:p-6">
+              <form
+                aria-label={
+                  form.editingId ? "Edit selection" : "Create selection"
+                }
+                id="homepage-selection-editor"
+                className="space-y-6"
+                onSubmit={handleSubmit}
+              >
                 {formError && (
-                  <div className="rounded-xl bg-flathub-status-red/20 p-3 text-sm text-flathub-status-red-dark dark:text-flathub-status-red">
+                  <div
+                    role="alert"
+                    className="rounded-xl bg-red-100 p-3 text-sm text-red-950 dark:bg-red-950 dark:text-red-100"
+                  >
                     {formError}
                   </div>
                 )}
 
                 {formSuccess && (
-                  <div className="rounded-xl bg-flathub-status-green/20 p-3 text-sm text-flathub-status-green-dark dark:text-flathub-status-green">
+                  <div
+                    role="status"
+                    className="rounded-xl bg-emerald-100 p-3 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100"
+                  >
                     {formSuccess}
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="block text-sm font-semibold">
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                  <div className="block min-w-0 text-sm font-semibold">
                     <span>Theme</span>
                     <Select
                       value={form.themeId || undefined}
@@ -617,7 +706,7 @@ export default function HomepageSelectionsClient() {
                     </Select>
                   </div>
 
-                  <div className="block text-sm font-semibold">
+                  <div className="block min-w-0 text-sm font-semibold">
                     <span>Homepage slot</span>
                     <Select
                       value={form.slot}
@@ -648,7 +737,7 @@ export default function HomepageSelectionsClient() {
                     </Select>
                   </div>
 
-                  <div className="block text-sm font-semibold">
+                  <div className="block min-w-0 text-sm font-semibold">
                     <span>Layout</span>
                     <Select
                       value={form.layout}
@@ -686,169 +775,29 @@ export default function HomepageSelectionsClient() {
                       </p>
                     ) : null}
                   </div>
-
-                  <div>
-                    <label
-                      htmlFor="selection-starts-at"
-                      className="block text-sm font-semibold"
-                    >
-                      Start date
-                    </label>
-                    <Input
-                      id="selection-starts-at"
-                      className="mt-2 h-9"
-                      type="date"
-                      value={form.startsAt}
-                      required
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          startsAt: event.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="selection-ends-at"
-                      className="block text-sm font-semibold"
-                    >
-                      End date
-                    </label>
-                    <Input
-                      id="selection-ends-at"
-                      className="mt-2 h-9"
-                      type="date"
-                      value={form.endsAt}
-                      required
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          endsAt: event.target.value,
-                        }))
-                      }
-                    />
-                  </div>
                 </div>
-
-                <div className="flex items-center gap-3 text-sm font-semibold">
-                  <Checkbox
-                    id="selection-enabled"
-                    checked={form.enabled}
-                    onCheckedChange={(checked) =>
-                      setForm((current) => ({
-                        ...current,
-                        enabled: checked === true,
-                      }))
-                    }
-                  />
-                  <label htmlFor="selection-enabled">
-                    Enabled on public homepage
-                  </label>
-                </div>
-
-                <div className="space-y-4 border-t pt-5">
-                  <h3 className="text-lg font-semibold">
-                    Apps in display order
-                  </h3>
-                  <AppPicker
-                    apps={availableApps}
-                    resetGeneration={pickerResetGeneration}
-                    onAdd={addApp}
-                  />
-
-                  {availableApps.length === 0 && (
-                    <p className="text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
-                      No recommended apps are available for {recommendationDate}
-                      . Run the backend update/quality moderation data refresh,
-                      or pick a date with eligible recommendations.
-                    </p>
-                  )}
-
-                  {form.apps.length === 0 ? (
-                    <div className="rounded-xl bg-flathub-gainsborow/40 p-4 text-sm dark:bg-flathub-gainsborow/10">
-                      No apps selected yet. Add at least one app before saving.
-                    </div>
-                  ) : (
-                    <ol className="space-y-2">
-                      {form.apps.map((app, index) => (
-                        <li
-                          key={app.id}
-                          className="flex flex-col gap-3 rounded-xl bg-flathub-gainsborow/40 p-3 dark:bg-flathub-gainsborow/10 2xl:flex-row 2xl:items-center 2xl:justify-between"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="w-6 text-sm font-bold">
-                              {index + 1}
-                            </span>
-                            <LogoImage
-                              iconUrl={app.icon}
-                              appName={app.name}
-                              size={24}
-                            />
-                            <div className="min-w-0">
-                              <div className="truncate font-semibold">
-                                {app.name}
-                              </div>
-                              <div className="truncate text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
-                                {app.subtitle}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              size="sm"
-                              disabled={index === 0}
-                              onClick={() => moveApp(index, -1)}
-                            >
-                              Move up
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              size="sm"
-                              disabled={index === form.apps.length - 1}
-                              onClick={() => moveApp(index, 1)}
-                            >
-                              Move down
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => removeApp(app.id)}
-                            >
-                              Remove
-                            </Button>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-3">
-                  <Button type="submit" disabled={saveSelection.isPending}>
-                    {saveSelection.isPending
-                      ? "Saving..."
-                      : form.editingId
-                        ? "Save selection"
-                        : "Create selection"}
-                  </Button>
-                  {form.editingId && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => {
-                        resetForm()
-                      }}
-                    >
-                      Cancel edit
-                    </Button>
-                  )}
-                </div>
+                <DaySchedule
+                  key={`calendar-${pickerResetGeneration}-${form.slot}`}
+                  initialDay={form.startsAt || recommendationDate}
+                  draft={form}
+                  onRangeChange={(startsAt, endsAt) =>
+                    setForm((current) => ({ ...current, startsAt, endsAt }))
+                  }
+                  scheduled={blockedSelections}
+                  rangeBlocked={form.enabled && !!overlap}
+                  themeLabelsById={themeLabelsById}
+                  onEdit={editSelection}
+                />
+                <SelectionApps
+                  themeLabel={themeLabelsById.get(Number(form.themeId))}
+                  key={`apps-${pickerResetGeneration}`}
+                  form={form}
+                  themeKey={themesById.get(Number(form.themeId))?.key}
+                  availableApps={availableApps}
+                  onChoose={chooseApp}
+                  onMove={moveApp}
+                  onRemove={removeApp}
+                />
               </form>
             </Card>
 
@@ -857,6 +806,7 @@ export default function HomepageSelectionsClient() {
               className="scroll-mt-20 space-y-4"
             >
               <h2 className="text-2xl font-bold">Scheduled selections</h2>
+              <h3 className="text-lg font-semibold">Active and upcoming</h3>
               {partitionedSelections.current.length === 0 ? (
                 <Card className="p-6">
                   <p className="text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
@@ -879,11 +829,11 @@ export default function HomepageSelectionsClient() {
               )}
 
               {partitionedSelections.past.length > 0 ? (
-                <details className="rounded-xl border border-input bg-flathub-white dark:bg-flathub-arsenic">
+                <details className="rounded-xl border-0 bg-flathub-white dark:bg-flathub-arsenic">
                   <summary className="cursor-pointer px-6 py-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2">
                     Past selections ({partitionedSelections.past.length})
                   </summary>
-                  <div className="border-t border-input p-4">
+                  <div className="p-4">
                     <ScheduledSelectionCards
                       selections={partitionedSelections.past}
                       themesById={themesById}
@@ -905,65 +855,559 @@ export default function HomepageSelectionsClient() {
   )
 }
 
+function offsetDay(day: string, offset: number) {
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + offset)
+  return date.toISOString().slice(0, 10)
+}
+
+const CALENDAR_KEY_OFFSETS: Record<string, number> = {
+  ArrowRight: 7,
+  ArrowLeft: -7,
+  ArrowUp: -1,
+  ArrowDown: 1,
+}
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+function shiftMonth(month: string, offset: number) {
+  const date = new Date(`${month}-01T00:00:00Z`)
+  date.setUTCMonth(date.getUTCMonth() + offset)
+  return date.toISOString().slice(0, 7)
+}
+
+function DaySchedule({
+  onRangeChange,
+  initialDay,
+  draft,
+  scheduled,
+  rangeBlocked,
+  themeLabelsById,
+  onEdit,
+}: {
+  onRangeChange: (start: string, end: string) => void
+  initialDay: string
+  draft: SelectionFormState
+  scheduled: ScheduledSelectionView[]
+  rangeBlocked: boolean
+  themeLabelsById: Map<number, ThemeLabel>
+  onEdit: (selection: ScheduledSelectionView) => void
+}) {
+  const locale = useLocale()
+  const [focusedDay, setDay] = useState(initialDay)
+  const [month, setMonth] = useState(initialDay.slice(0, 7))
+  const grid = useRef<HTMLDivElement>(null)
+  const [months, setMonths] = useState(4)
+  const [anchor, setAnchor] = useState<string | null>(null)
+  useEffect(() => {
+    const el = grid.current
+    if (!el) {
+      return
+    }
+    const observer = new ResizeObserver(([entry]) =>
+      setMonths(
+        Math.max(
+          2,
+          Math.min(12, Math.floor((entry.contentRect.width - 48) / 100)),
+        ),
+      ),
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const start = `${month}-01`
+  const end = `${shiftMonth(month, months)}-01`
+  const day = focusedDay >= start && focusedDay < end ? focusedDay : start
+  const monday = offsetDay(start, -((new Date(start).getUTCDay() + 6) % 7))
+  const weeks: string[] = []
+  for (let week = monday; week < end; week = offsetDay(week, 7)) {
+    weeks.push(week)
+  }
+  const monthFormat = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+  const selectionAt = (date: string) =>
+    scheduled.find((item) => item.starts_at <= date && date <= item.ends_at)
+  const active = selectionAt(day)
+  const titleOf = (item: ScheduledSelectionView) =>
+    themeLabelsById.get(item.theme_id)?.title ?? item.theme_key
+  const pickDate = (date: string) => {
+    setDay(date)
+    const first = anchor && anchor < date ? anchor : date
+    const last = anchor && anchor > date ? anchor : date
+    onRangeChange(first, last)
+    setAnchor(anchor || (draft.enabled && selectionAt(date)) ? null : date)
+  }
+  const page = (offset: number) => {
+    const next = shiftMonth(month, offset)
+    setMonth(next)
+    setDay(`${next}-01`)
+  }
+  return (
+    <section
+      aria-label="Slot calendar"
+      className="w-full min-w-0 rounded-xl bg-card p-3 sm:p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">{SLOT_LABELS[draft.slot]}</h3>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Previous months"
+            onClick={() => page(-months)}
+          >
+            <ChevronLeft />
+          </Button>
+          <span className="text-sm font-semibold">
+            {monthFormat.format(new Date(start))} to{" "}
+            {monthFormat.format(new Date(offsetDay(end, -1)))}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Next months"
+            onClick={() => page(months)}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
+      </div>
+      <div ref={grid} className="mt-3 overflow-x-auto">
+        <div
+          className="grid items-center gap-1 p-1"
+          style={{
+            gridTemplateColumns: `auto repeat(${weeks.length}, minmax(1rem, 1fr))`,
+          }}
+        >
+          {Array.from({ length: months }, (_, offset) => {
+            const first = `${shiftMonth(month, offset)}-01`
+            const col = weeks.findIndex((week) => offsetDay(week, 6) >= first)
+            return (
+              <span
+                key={first}
+                className="text-xs font-semibold whitespace-nowrap"
+                style={{ gridColumn: `${col + 2} / span 3`, gridRow: 1 }}
+              >
+                {monthFormat.format(new Date(first))}
+              </span>
+            )
+          })}
+          {WEEKDAYS.map((name, index) => (
+            <span
+              key={name}
+              className="sticky start-0 z-10 flex items-center bg-card pe-2 text-xs"
+              style={{ gridColumn: 1, gridRow: index + 2 }}
+            >
+              {index === 0 || index === 2 || index === 4 ? name : ""}
+            </span>
+          ))}
+          {weeks.flatMap((week, col) =>
+            WEEKDAYS.map((_, row) => {
+              const date = offsetDay(week, row)
+              if (date < start || date >= end) {
+                return null
+              }
+              const item = selectionAt(date)
+              const inDraft =
+                !!draft.startsAt &&
+                draft.startsAt <= date &&
+                date <= draft.endsAt
+              const label = `${date}: ${item ? `Blocked by ${titleOf(item)}` : "Available"}${inDraft ? ", draft range" : ""}`
+              return (
+                <button
+                  type="button"
+                  key={date}
+                  style={{ gridColumn: col + 2, gridRow: row + 2 }}
+                  tabIndex={day === date ? 0 : -1}
+                  data-day={date}
+                  onKeyDown={(event) => {
+                    const offset = CALENDAR_KEY_OFFSETS[event.key]
+                    if (!offset) {
+                      return
+                    }
+                    event.preventDefault()
+                    const next = offsetDay(date, offset)
+                    const button =
+                      event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+                        `[data-day="${next}"]`,
+                      )
+                    if (button) {
+                      setDay(next)
+                      button.focus()
+                    }
+                  }}
+                  aria-pressed={day === date}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => pickDate(date)}
+                  className={`relative aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-blue-800 dark:bg-blue-300" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
+                >
+                  {inDraft && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 m-auto size-2 rounded-full bg-amber-700 dark:bg-amber-400"
+                    />
+                  )}
+                </button>
+              )
+            }),
+          )}
+        </div>
+      </div>
+      <div className="mt-3 flex flex-col gap-2 text-sm">
+        <div className="flex flex-wrap gap-4">
+          <span className="flex items-center gap-2">
+            <span className="size-3 rounded-sm bg-flathub-gainsborow dark:bg-flathub-granite-gray" />
+            Available
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="size-3 rounded-sm bg-blue-800 dark:bg-blue-300" />
+            Blocked
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-amber-700 dark:bg-amber-400" />
+            Draft range
+          </span>
+        </div>
+        <p aria-live="polite">
+          <strong>
+            {draft.startsAt} to {draft.endsAt} UTC
+          </strong>
+          {" · "}
+          {anchor
+            ? "Choose the end date, or keep this single day."
+            : "Choose a start date, then an end date."}
+        </p>
+        {rangeBlocked && (
+          <p role="alert" className="text-sm font-semibold">
+            This range includes blocked dates. Choose an available range.
+          </p>
+        )}
+        <p aria-live="polite">
+          {day}:{" "}
+          {active ? (
+            <button
+              type="button"
+              className="font-semibold underline"
+              onClick={() => onEdit(active)}
+            >
+              {titleOf(active)}
+            </button>
+          ) : (
+            "Available"
+          )}
+        </p>
+      </div>
+    </section>
+  )
+}
+
+function SelectionApps({
+  themeLabel,
+  themeKey,
+  form,
+  availableApps,
+  onChoose,
+  onMove,
+  onRemove,
+}: {
+  themeLabel?: ThemeLabel
+  themeKey?: string
+  form: SelectionFormState
+  availableApps: SelectableApp[]
+  onChoose: (app: SelectableApp, replaceId?: string) => void
+  onMove: (index: number, offset: -1 | 1) => void
+  onRemove: (id: string) => void
+}) {
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const focusAfterChoice = useRef<string | null>(null)
+  const selectedApps = form.apps
+  const addApp =
+    form.layout === "featured" && selectedApps.length >= 3 ? null : (
+      <div>
+        <AppPicker
+          apps={availableApps}
+          position={selectedApps.length + 1}
+          open={expanded === "add"}
+          onOpenChange={(open) => setExpanded(open ? "add" : null)}
+          onChoose={(app) => {
+            if (form.layout === "featured" && selectedApps.length === 2) {
+              focusAfterChoice.current = app.id
+            }
+            onChoose(app)
+          }}
+        />
+      </div>
+    )
+  return (
+    <section aria-label="Editable homepage preview" className="space-y-2">
+      <h3 className="font-semibold">Homepage preview</h3>
+      <ScheduledAppSelectionSection
+        selection={{
+          id: form.editingId ?? 0,
+          themeKey: themeKey ?? "",
+          slot: form.slot,
+          layout: form.layout,
+          apps: selectedApps.map((app) => ({ ...app, summary: app.subtitle })),
+        }}
+        editor={{
+          title: themeLabel?.title ?? "Choose a theme",
+          description: themeLabel?.subtitle,
+          addApp,
+          renderItem: (index, card, media) => {
+            const app = selectedApps[index]
+            const featured = form.layout === "featured"
+            const replacing = expanded === app.id
+            return (
+              <div
+                className={cn(
+                  "min-w-0",
+                  featured && "@container",
+                  replacing && "col-span-full",
+                )}
+              >
+                <div
+                  className={cn(
+                    featured && "grid gap-x-5 gap-y-2 py-2",
+                    featured &&
+                      !replacing &&
+                      "md:grid-cols-[minmax(0,1fr)_auto]",
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "grid min-w-0",
+                      featured && "row-start-2",
+                      featured && !replacing && "md:col-start-1 md:row-start-1",
+                    )}
+                  >
+                    {card}
+                  </div>
+                  <div
+                    className={cn(
+                      "flex flex-wrap items-start gap-1",
+                      featured ? "row-start-1 justify-end" : "my-2",
+                      featured &&
+                        !replacing &&
+                        "md:col-start-2 md:grid md:grid-cols-3 md:self-start md:[&>:first-child]:col-span-3",
+                    )}
+                  >
+                    <AppPicker
+                      selected={app}
+                      open={expanded === app.id}
+                      onOpenChange={(open) => setExpanded(open ? app.id : null)}
+                      position={index + 1}
+                      apps={availableApps}
+                      onTriggerMount={(button) => {
+                        if (focusAfterChoice.current === app.id) {
+                          button.focus()
+                          focusAfterChoice.current = null
+                        }
+                      }}
+                      onChoose={(next) => {
+                        focusAfterChoice.current = next.id
+                        onChoose(next, app.id)
+                      }}
+                    />
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Move up"
+                      title="Move up"
+                      disabled={index === 0}
+                      onClick={() => onMove(index, -1)}
+                    >
+                      <ArrowUp className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Move down"
+                      title="Move down"
+                      disabled={index === selectedApps.length - 1}
+                      onClick={() => onMove(index, 1)}
+                    >
+                      <ArrowDown className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Remove"
+                      title="Remove"
+                      onClick={() => onRemove(app.id)}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </div>
+                {media}
+              </div>
+            )
+          },
+        }}
+      />
+      {form.layout === "featured" && selectedApps.length > 3 && (
+        <p role="alert" className="text-sm">
+          Remove apps until three remain, or choose Grid.
+        </p>
+      )}
+      {selectedApps.some((app) => app.missingAppstream) && (
+        <p className="text-sm">
+          Apps without Appstream data are omitted from the public homepage.
+        </p>
+      )}
+    </section>
+  )
+}
+
+function focusSearch(input: HTMLInputElement | null) {
+  input?.focus()
+}
+
 function AppPicker({
+  open,
+  onOpenChange,
   apps,
-  resetGeneration,
-  onAdd,
+  position,
+  selected,
+  onChoose,
+  onTriggerMount,
 }: {
   apps: SelectableApp[]
-  resetGeneration: number
-  onAdd: (app: SelectableApp) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  position: number
+  selected?: SelectableApp
+  onChoose: (app: SelectableApp) => void
+  onTriggerMount?: (button: HTMLButtonElement) => void
 }) {
+  const trigger = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState("")
   const deferredQuery = useDeferredValue(query)
-
-  useEffect(() => {
-    setQuery("")
-  }, [resetGeneration])
-
-  const matchingApps = apps.filter((app) =>
-    matchesAppSearch(app, deferredQuery),
-  )
-
+  const matchingApps = open
+    ? apps.filter((app) => matchesAppSearch(app, deferredQuery))
+    : []
+  const close = () => {
+    onOpenChange(false)
+    trigger.current?.focus()
+  }
+  const label = selected ? `Replace ${selected.name}` : "Add app"
   return (
-    <div className="space-y-3">
-      <label htmlFor="recommended-app-search" className="text-sm font-semibold">
-        Add app from recommendation pool
-      </label>
-      <Input
-        id="recommended-app-search"
-        type="search"
-        placeholder="Search by name, summary, app ID, or keyword"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      <div
-        className="grid max-h-[32rem] grid-cols-1 gap-3 overflow-y-auto sm:grid-cols-2"
-        aria-live="polite"
+    <Collapsible.Root
+      className={selected && !open ? "w-auto" : "w-full"}
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next)
+        setQuery("")
+      }}
+    >
+      <Collapsible.Trigger
+        asChild
+        ref={(button) => {
+          trigger.current = button
+          if (button) {
+            onTriggerMount?.(button)
+          }
+        }}
       >
-        {matchingApps.map((app) => (
-          <button
-            key={app.id}
+        {selected ? (
+          <Button
             type="button"
-            className="flex min-h-24 items-start gap-4 rounded-xl border border-input bg-flathub-gainsborow/30 p-4 text-left transition-colors hover:bg-flathub-gainsborow/60 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-flathub-gainsborow/5 dark:hover:bg-flathub-gainsborow/10"
-            onClick={() => onAdd(app)}
+            variant="secondary"
+            size="sm"
+            aria-label={label}
+            className="bg-current/15 hover:bg-current/15 hover:underline dark:hover:bg-current/15"
           >
-            <LogoImage iconUrl={app.icon} appName={app.name} size={64} />
-            <span className="min-w-0">
-              <span className="block truncate font-semibold">{app.name}</span>
-              <span className="mt-1 line-clamp-2 block text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
-                {app.subtitle}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-      {apps.length > 0 && matchingApps.length === 0 ? (
-        <p className="text-sm text-flathub-granite-gray dark:text-flathub-gainsborow">
-          No recommended apps match this search.
-        </p>
-      ) : null}
-    </div>
+            Replace
+            <ChevronDown className="size-4" />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            title="Add app"
+            aria-label="Add app"
+            className="absolute end-4 top-4 h-11 gap-2 rounded-full bg-current/15 px-4 font-semibold hover:bg-current/15 hover:underline sm:end-6 sm:top-6 dark:hover:bg-current/15"
+          >
+            <Plus aria-hidden className="size-6" />
+            Add app
+          </Button>
+        )}
+      </Collapsible.Trigger>
+      <Collapsible.Content
+        role="region"
+        aria-label={label}
+        className="mt-3 rounded-xl bg-muted p-3"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault()
+            close()
+          }
+          if (
+            event.key === "Enter" &&
+            event.target instanceof HTMLInputElement
+          ) {
+            event.preventDefault()
+          }
+        }}
+      >
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <h4 className="font-semibold">
+              {selected ? label : `Add to position ${position}`}
+            </h4>
+            <Button type="button" size="sm" variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+          </div>
+          <div className="relative">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+            />
+            <Input
+              ref={focusSearch}
+              type="search"
+              aria-label="Search recommended apps"
+              placeholder="Search recommended apps"
+              value={query}
+              className="h-10 border-0 ps-9 focus-visible:ring-2"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+        </div>
+        <div className="mt-3 grid max-h-96 gap-3 overflow-auto p-1 sm:grid-cols-2">
+          {matchingApps.map((app) => (
+            <ApplicationCardButton
+              key={app.id}
+              application={{ ...app, summary: app.subtitle }}
+              className="h-auto"
+              onClick={() => {
+                close()
+                onChoose(app)
+              }}
+            />
+          ))}
+          {!matchingApps.length && (
+            <p className="p-2 text-sm">
+              {apps.length
+                ? "No recommended apps match this search."
+                : "No more recommended apps available."}
+            </p>
+          )}
+        </div>
+      </Collapsible.Content>
+    </Collapsible.Root>
   )
 }
 
@@ -983,16 +1427,13 @@ function ScheduledSelectionCards({
   onDelete: (selectionId: number) => void
 }) {
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <div className="grid gap-4 lg:grid-cols-2">
       {selections.map((selection) => {
         const theme = themesById.get(selection.theme_id)
         const label = themeLabelsById.get(selection.theme_id)
 
         return (
-          <Card
-            key={selection.id}
-            className="bg-flathub-white shadow-md dark:bg-flathub-arsenic"
-          >
+          <Card key={selection.id}>
             <CardHeader>
               <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                 <div>
@@ -1010,52 +1451,46 @@ function ScheduledSelectionCards({
                     {selection.ends_at}
                   </p>
                 </div>
-                <Badge variant="static" className="w-fit">
+                <Badge variant="static" className="w-fit border-0">
                   {selection.enabled ? "Enabled" : "Disabled"}
                 </Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => onEdit(selection)}
+                >
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={deleting}
+                  onClick={() => {
+                    if (
+                      window.confirm("Delete this homepage selection schedule?")
+                    ) {
+                      onDelete(selection.id)
+                    }
+                  }}
+                >
+                  Delete
+                </Button>
               </div>
             </CardHeader>
             <CardContent>
               <ol className="space-y-2">
-                {selection.appDetails.map((app, index) => (
-                  <li
-                    key={app.id}
-                    className="flex min-w-0 items-center gap-3 text-sm"
-                  >
-                    <span className="w-6 font-bold">{index + 1}</span>
-                    <LogoImage
-                      iconUrl={app.icon}
-                      appName={app.name}
-                      size={24}
+                {selection.appDetails.map((app) => (
+                  <li key={app.id}>
+                    <ApplicationCard
+                      application={{ ...app, summary: app.subtitle }}
+                      className="h-auto"
                     />
-                    <span className="truncate">{app.name}</span>
                   </li>
                 ))}
               </ol>
             </CardContent>
-            <CardFooter className="flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => onEdit(selection)}
-              >
-                Edit
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                disabled={deleting}
-                onClick={() => {
-                  if (
-                    window.confirm("Delete this homepage selection schedule?")
-                  ) {
-                    onDelete(selection.id)
-                  }
-                }}
-              >
-                Delete
-              </Button>
-            </CardFooter>
           </Card>
         )
       })}

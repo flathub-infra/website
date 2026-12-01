@@ -1,4 +1,5 @@
 import {
+  type HomepageCuratedApp,
   HOMEPAGE_CURATED_APP_SELECTION_LAYOUTS,
   HOMEPAGE_CURATED_APP_SELECTION_SLOTS,
   type HomepageCuratedAppSelectionLayout,
@@ -10,7 +11,11 @@ interface SelectionThemeLabelSource {
   name: string
 }
 
-export interface SelectableApp {
+export interface SelectableApp extends Pick<
+  HomepageCuratedApp,
+  "metadata" | "screenshots"
+> {
+  missingAppstream?: boolean
   id: string
   name: string
   subtitle: string

@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import type { HomepageCuratedAppSelection } from "src/types/CuratedAppSelection"
 import { ApplicationCard } from "./ApplicationCard"
@@ -18,30 +19,39 @@ const gradientBySlot: Record<HomepageCuratedAppSelection["slot"], string> = {
 
 interface Props {
   selection: HomepageCuratedAppSelection
+  editor?: {
+    title: string
+    description?: string
+    renderItem: (index: number, card: ReactNode, media?: ReactNode) => ReactNode
+    addApp: ReactNode
+  }
 }
 
-export function ScheduledAppSelectionSection({ selection }: Props) {
+export function ScheduledAppSelectionSection({ selection, editor }: Props) {
   const t = useTranslations()
 
-  if (selection.apps.length === 0) {
+  if (!editor && selection.apps.length === 0) {
     return null
   }
 
   const titleKey = `curated-app-selection-themes.${selection.themeKey}.header`
   const descriptionKey = `curated-app-selection-themes.${selection.themeKey}.description`
 
-  if (!t.has(titleKey) || !t.has(descriptionKey)) {
+  const hasThemeCopy =
+    !!selection.themeKey && t.has(titleKey) && t.has(descriptionKey)
+  if (!editor && !hasThemeCopy) {
     return null
   }
 
-  const title = t(titleKey)
-  const description = t(descriptionKey)
+  const title = editor ? editor.title : t(titleKey)
+  const description = editor ? editor.description : t(descriptionKey)
   const headingId = `curated-app-selection-${selection.id}`
   const featured = selection.layout === "featured"
   const header = (
     <div
       className={cn(
         "max-w-3xl",
+        editor?.addApp && "pt-12 sm:pt-0 sm:pe-32",
         featured ? "mb-8" : "mx-auto mb-6 text-center md:mx-0 md:text-start",
       )}
     >
@@ -64,94 +74,126 @@ export function ScheduledAppSelectionSection({ selection }: Props) {
     </div>
   )
 
-  if (featured) {
-    return (
-      <section
-        aria-labelledby={headingId}
-        className={cn(
-          "overflow-hidden rounded-xl bg-linear-to-r p-6 text-flathub-dark-gunmetal shadow-md md:px-8 md:pt-8 md:pb-0 dark:text-flathub-gainsborow",
-          gradientBySlot[selection.slot],
-        )}
-      >
-        {header}
-        <div
-          className={cn(
-            "grid grid-cols-1 gap-8 md:gap-x-10 md:gap-y-8",
-            selection.apps.length > 2
-              ? "md:grid-cols-3"
-              : selection.apps.length === 2
-                ? "md:grid-cols-2"
-                : "md:max-w-lg",
-          )}
-        >
-          {selection.apps.map((app) => {
-            const screenshot = app.screenshots
-              ?.map(findBiggestScreenshotSize)
-              .find((image) => image !== undefined)
-
-            return (
-              <Link
-                key={app.id}
-                href={`/apps/${app.id}`}
-                className="group min-w-0 rounded-lg hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-dark-gunmetal"
-              >
-                <div className="mb-4 flex min-h-16 items-center gap-4">
-                  <div className="relative flex h-[64px] w-[64px] shrink-0 flex-wrap items-center justify-center drop-shadow-md md:h-[96px] md:w-[96px]">
-                    <LogoImage
-                      iconUrl={app.icon}
-                      appName={app.name}
-                      size={96}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="line-clamp-2 text-sm font-bold text-flathub-dark-gunmetal group-hover:underline dark:text-flathub-gainsborow">
-                      {app.name}
-                    </h3>
-                    <p className="line-clamp-2 text-sm text-flathub-dark-gunmetal dark:text-flathub-gainsborow">
-                      {app.summary}
-                    </p>
-                  </div>
-                </div>
-                {screenshot ? (
-                  <Imgproxy
-                    src={screenshot.src}
-                    width={640}
-                    height={Math.round(
-                      (640 * screenshot.height) / screenshot.width,
-                    )}
-                    alt=""
-                    fill
-                    trim={{ threshold: 50, color: "FF00FF" }}
-                    pictureClassName="block aspect-[9/4] w-full overflow-hidden rounded-md"
-                    className="size-full rounded-md object-cover object-top"
-                  />
-                ) : null}
-              </Link>
-            )
-          })}
-        </div>
-      </section>
-    )
-  }
-
-  const gridClassName = cn(
-    "grid grid-cols-1 gap-1.5 md:grid-cols-2",
-    selection.apps.length > 2 ? "lg:grid-cols-3" : "max-w-5xl",
-  )
-
+  const renderItem = (index: number, card: ReactNode) =>
+    editor ? editor.renderItem(index, card) : card
+  const count = selection.apps.length
   return (
     <section
       aria-labelledby={headingId}
       className={cn(
-        "rounded-xl bg-linear-to-r p-4 pb-6 pt-9 shadow-md md:p-12 md:pe-9",
+        featured
+          ? "overflow-hidden rounded-xl bg-linear-to-r p-6 text-flathub-dark-gunmetal shadow-md md:px-8 md:pt-8 md:pb-0 dark:text-flathub-gainsborow"
+          : "rounded-xl bg-linear-to-r p-4 pb-6 pt-9 shadow-md md:p-12 md:pe-9",
+        editor && "relative",
         gradientBySlot[selection.slot],
       )}
     >
       {header}
-      <div className={gridClassName}>
-        {selection.apps.map((app) => (
-          <ApplicationCard key={app.id} application={app} variant="flat" />
-        ))}
+      {editor && selection.themeKey && !hasThemeCopy && (
+        <p role="status" className="mb-4 text-sm font-semibold">
+          This selection will be hidden on the public homepage in this language
+          because its theme title or description is missing.
+        </p>
+      )}
+      {editor?.addApp}
+      <div
+        className={cn(
+          "grid grid-cols-1",
+          featured ? "gap-8 md:gap-x-10 md:gap-y-8" : "gap-1.5 md:grid-cols-2",
+          featured
+            ? count > 2
+              ? "md:grid-cols-3"
+              : count === 2
+                ? "md:grid-cols-2"
+                : "md:max-w-lg"
+            : count > 2
+              ? "lg:grid-cols-3"
+              : "max-w-5xl",
+          editor &&
+            featured &&
+            count > 1 &&
+            "md:grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))]",
+        )}
+      >
+        {selection.apps.map((app, index) => {
+          if (!featured) {
+            return (
+              <Fragment key={app.id}>
+                {renderItem(
+                  index,
+                  <ApplicationCard
+                    application={app}
+                    variant="flat"
+                    target={editor ? "_blank" : undefined}
+                  />,
+                )}
+              </Fragment>
+            )
+          }
+          const screenshot = app.screenshots
+            ?.map(findBiggestScreenshotSize)
+            .find((image) => image !== undefined)
+
+          const media = screenshot ? (
+            <Imgproxy
+              src={screenshot.src}
+              width={640}
+              height={Math.round((640 * screenshot.height) / screenshot.width)}
+              alt=""
+              fill
+              trim={{ threshold: 50, color: "FF00FF" }}
+              pictureClassName="block aspect-[9/4] w-full overflow-hidden rounded-md"
+              className="size-full rounded-md object-cover object-top"
+            />
+          ) : null
+          const card = (
+            <Link
+              target={editor ? "_blank" : undefined}
+              href={`/apps/${app.id}`}
+              className="group min-w-0 rounded-lg hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-dark-gunmetal"
+            >
+              <div
+                className={cn(
+                  "mb-4 flex min-h-16 items-center gap-4",
+                  editor &&
+                    "md:@max-[24rem]:flex-col md:@max-[24rem]:items-start md:@max-[24rem]:gap-2",
+                )}
+              >
+                <div className="relative flex h-[64px] w-[64px] shrink-0 flex-wrap items-center justify-center drop-shadow-md md:h-[96px] md:w-[96px]">
+                  <LogoImage iconUrl={app.icon} appName={app.name} size={96} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="line-clamp-2 text-sm font-bold text-flathub-dark-gunmetal group-hover:underline dark:text-flathub-gainsborow">
+                    {app.name}
+                  </h3>
+                  <p className="line-clamp-2 text-sm text-flathub-dark-gunmetal dark:text-flathub-gainsborow">
+                    {app.summary}
+                  </p>
+                </div>
+              </div>
+              {!editor && media}
+            </Link>
+          )
+          return (
+            <Fragment key={app.id}>
+              {editor
+                ? editor.renderItem(
+                    index,
+                    card,
+                    media && (
+                      <Link
+                        href={`/apps/${app.id}`}
+                        target="_blank"
+                        aria-label={app.name}
+                      >
+                        {media}
+                      </Link>
+                    ),
+                  )
+                : card}
+            </Fragment>
+          )
+        })}
       </div>
     </section>
   )
