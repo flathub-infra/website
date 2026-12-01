@@ -1,3 +1,4 @@
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { useStripe } from "@stripe/react-stripe-js"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
@@ -46,7 +47,7 @@ export default function CardSelect({
   return (
     <section className="flex flex-col gap-5 rounded-xl bg-card p-5 sm:p-7">
       <h2 id="saved-cards-heading" className="text-xl font-semibold">
-        {t("saved-cards")}
+        {paymentFlowText("saved-cards")}
       </h2>
       {walletQuery.isError ? (
         <p role="alert">{t("failed-to-load-refresh")}</p>
@@ -111,7 +112,7 @@ export default function CardSelect({
           {payment.isPending && (
             <Loader2 aria-hidden className="size-4 motion-safe:animate-spin" />
           )}
-          {t("pay-amount", {
+          {paymentFlowText("pay-amount", {
             amount: formatCurrency(value / 100, locale, currency),
           })}
         </Button>

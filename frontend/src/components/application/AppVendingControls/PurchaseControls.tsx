@@ -1,3 +1,4 @@
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { useLocale, useTranslations } from "next-intl"
 import { FunctionComponent } from "react"
 import { toast } from "sonner"
@@ -94,12 +95,16 @@ const PurchaseControls: FunctionComponent<Props> = ({
     >
       <div className="flex flex-col gap-3">
         <label htmlFor="purchase-amount" className="text-xl font-semibold">
-          {t(isDonationOnly ? "select-donation-amount" : "purchase-amount")}
+          {paymentFlowText(
+            isDonationOnly ? "select-donation-amount" : "purchase-amount",
+          )}
         </label>
         <p id="price-guidance" className="text-sm text-muted-foreground">
           {isDonationOnly
-            ? t("suggested-contribution", { amount: prettyRecommended })
-            : t("app-payment-information", {
+            ? paymentFlowText("suggested-contribution", {
+                amount: prettyRecommended,
+              })
+            : paymentFlowText("app-payment-information", {
                 minvalue: prettyMinimum,
                 recvalue: prettyRecommended,
               })}
@@ -137,7 +142,7 @@ const PurchaseControls: FunctionComponent<Props> = ({
         {submitPurchaseMutation.isPending && (
           <Loader2 className="me-2 h-4 w-4 animate-spin" />
         )}
-        {t("continue-to-checkout")}
+        {paymentFlowText("continue-to-checkout")}
       </Button>
     </form>
   )

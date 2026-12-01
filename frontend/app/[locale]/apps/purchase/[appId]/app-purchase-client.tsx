@@ -1,5 +1,6 @@
 "use client"
 
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { paymentSurface } from "src/components/payment/payment-styles"
 
 import { useState } from "react"
@@ -117,7 +118,7 @@ function PurchaseAmount({ app, vendingConfig }: Props) {
       )}
       <details>
         <summary className="cursor-pointer text-sm font-medium">
-          {t("have-ownership-token")}
+          {paymentFlowText("have-ownership-token")}
         </summary>
         <AppVendingControls.OwnershipTokenRedeemDialog app={app} />
       </details>

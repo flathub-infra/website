@@ -24,7 +24,8 @@ vi.mock("@stripe/react-stripe-js", () => ({
   useStripe: () => stripe,
 }))
 vi.mock("@stripe/stripe-js", () => ({ loadStripe: () => null }))
-vi.mock("next-intl", () => ({
+vi.mock("next-intl", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next-intl")>()),
   useLocale: () => "en",
   useTranslations: () => (key: string) => key,
 }))
@@ -179,7 +180,7 @@ it.each([
       })
       if (outcome === "requires_payment_method") {
         await act(async () => host.querySelector("button").click())
-        expect(host.textContent).toContain("saved-cards")
+        expect(host.textContent).toContain("Saved cards")
       }
       expect(stripe.push).not.toHaveBeenCalled()
     }
@@ -222,7 +223,7 @@ it.each(["challenge", "decline"])(
     }
     await renderCheckout()
     await click("Accept terms")
-    await click("pay-amount")
+    await click("Pay $2.50")
     if (result === "challenge") {
       await click("resume-payment-authentication")
       expect(stripe.push).toHaveBeenCalledWith("/payment/details/42")
@@ -232,7 +233,7 @@ it.each(["challenge", "decline"])(
           "stripe-declined-insufficient_funds",
         ),
       )
-      expect(host.textContent).toContain("saved-cards")
+      expect(host.textContent).toContain("Saved cards")
       expect(stripe.handleNextAction).not.toHaveBeenCalled()
       expect(stripe.push).not.toHaveBeenCalled()
     }
