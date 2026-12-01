@@ -6,6 +6,7 @@ import { NumericInputValue } from "../../../types/Input"
 import * as Currency from "../../currency"
 import Spinner from "../../Spinner"
 import VendingSharesPreview from "./VendingSharesPreview"
+import { paymentSettingsText } from "./PaymentSettings.messages"
 import { paymentSurface } from "../../payment/payment-styles"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AxiosError } from "axios"
@@ -119,7 +120,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           app_id: app.id,
         }),
       })
-      toast.success(t("app-vending-settings-confirmed"))
+      toast.success(paymentSettingsText("app-vending-settings-confirmed"))
     },
     onError: (error: AxiosError<{ status: string; error: string }>) => {
       if (error && error.response) {
@@ -164,13 +165,13 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
     vendingSetup.data.data.status === "ok" &&
     !vendingSetup.data.data.is_owner
   ) {
-    return <p>{t("app-management.payments-owner-only")}</p>
+    return <p>{paymentSettingsText("payments-owner-only")}</p>
   }
   if (!statusQuery.data.data || !statusQuery.data.data.details_submitted) {
     return (
       <div className="flex flex-col items-start gap-6">
         <p className="max-w-prose text-sm leading-relaxed text-foreground">
-          {t("app-management.payments-description")}
+          {paymentSettingsText("payments-description")}
         </p>
         <div className="flex w-full max-w-prose flex-wrap items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-3">
@@ -181,13 +182,13 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
             <div className="flex flex-col gap-1">
               <h3 className="text-sm font-semibold">Stripe Express</h3>
               <p className="text-sm text-muted-foreground">
-                {t("app-management.payment-account-status")}
+                {paymentSettingsText("payment-account-status")}
               </p>
             </div>
           </div>
           <Button asChild>
             <Link href="/developer-portal#accepting-payment">
-              {t("app-management.set-up-payments")}
+              {paymentSettingsText("set-up-payments")}
             </Link>
           </Button>
         </div>
@@ -205,7 +206,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 font-medium hover:bg-foreground/5"
           htmlFor="accept-payments"
         >
-          {t("enable-app-vending")}
+          {paymentSettingsText("enable-app-vending")}
           <Switch
             className="dark:[&>[data-slot=switch-thumb]]:bg-gray-100"
             id="accept-payments"
@@ -218,7 +219,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
             htmlFor="require-payment"
             className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 font-medium hover:bg-foreground/5"
           >
-            {t("require-payment")}
+            {paymentSettingsText("require-payment")}
             <Switch
               className="dark:[&>[data-slot=switch-thumb]]:bg-gray-100"
               id="require-payment"
@@ -236,7 +237,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
                 className="text-sm font-medium"
                 htmlFor="recommended-payment"
               >
-                {t("recommended-payment")}
+                {paymentSettingsText("recommended-payment")}
               </label>
               <Currency.Input
                 id="recommended-payment"
@@ -262,7 +263,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
                   className="text-sm font-medium"
                   htmlFor="minimum-payment"
                 >
-                  {t("minimum-payment")}
+                  {paymentSettingsText("minimum-payment")}
                 </label>
                 <Currency.Input
                   id="minimum-payment"
@@ -291,7 +292,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
             {requirePayment && (
               <details className="group mt-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-                  {t("minimum-payment-split")}
+                  {paymentSettingsText("minimum-payment-split")}
                   <ChevronDown
                     aria-hidden
                     className="size-4 shrink-0 group-open:rotate-180"
@@ -316,7 +317,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           disabled={vendingEnabled && !isValidState}
           type="submit"
         >
-          {t("confirm-settings")}
+          {paymentSettingsText("confirm-settings")}
         </Button>
       </div>
     </form>

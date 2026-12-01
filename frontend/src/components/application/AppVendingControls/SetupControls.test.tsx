@@ -70,7 +70,8 @@ vi.mock("@tanstack/react-query", async (original) => ({
     }
   },
 }))
-vi.mock("next-intl", () => ({
+vi.mock("next-intl", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next-intl")>()),
   useTranslations: () => (key: string) => key,
   useLocale: () => "en",
 }))

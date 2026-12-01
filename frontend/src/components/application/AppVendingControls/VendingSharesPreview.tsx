@@ -8,6 +8,7 @@ import { formatCurrency } from "src/utils/localize"
 import { computeAppShares, computeShares } from "src/utils/vending"
 import { formatRuntimeLabel } from "../../charts/statistics-chart-utils"
 import PaymentBreakdown from "../../payment/PaymentBreakdown"
+import { paymentSettingsText } from "./PaymentSettings.messages"
 
 interface Props {
   price: number
@@ -87,7 +88,7 @@ export default function VendingSharesPreview({
             <Slider.Track className="h-full grow" />
             <Slider.Thumb
               className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-gray-200"
-              aria-label={t("app-management.app-share-after-fees", {
+              aria-label={paymentSettingsText("app-share-after-fees", {
                 percentage: format.number(appShare / 100, { style: "percent" }),
               })}
             />
