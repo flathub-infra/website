@@ -5,7 +5,7 @@ import { ReactNode, useEffect } from "react"
 import type { GetUserinfoAuthUserinfoGet200 } from "src/codegen"
 import LoginGuard from "./login/LoginGuard"
 import { useUserContext } from "src/context/user-info"
-import { navigationGroups } from "./adminNavigation"
+import { hasAnyPermission, navigationGroups } from "./adminNavigation"
 import { Link, usePathname, useRouter } from "src/i18n/navigation"
 
 const AdminLayoutClient = ({
@@ -34,7 +34,7 @@ export function AdminWorkspace({ children }: { children: ReactNode }) {
     .map((group) => ({
       ...group,
       items: group.items.filter((item) =>
-        user.info?.permissions.includes(item.permission),
+        hasAnyPermission(user.info, item.permissions),
       ),
     }))
     .filter((group) => group.items.length > 0)

@@ -6,6 +6,27 @@ import {
   KeyIcon,
 } from "@heroicons/react/24/outline"
 
+const listingTranslationPermissions: Permission[] = [
+  Permission["manage-apps"],
+  Permission.moderation,
+  Permission["quality-moderation"],
+]
+
+export function hasAnyPermission(
+  user: GetUserinfoAuthUserinfoGet200 | undefined,
+  permissions: Permission[],
+) {
+  return permissions.some((permission) =>
+    user?.permissions?.includes(permission),
+  )
+}
+
+export function canTranslateListings(
+  user: GetUserinfoAuthUserinfoGet200 | undefined,
+) {
+  return hasAnyPermission(user, listingTranslationPermissions)
+}
+
 export const navigationGroups = [
   {
     name: "Review",
@@ -14,27 +35,27 @@ export const navigationGroups = [
       {
         name: "Moderation",
         href: "/admin/moderation",
-        permission: Permission.moderation,
+        permissions: [Permission.moderation],
       },
       {
         name: "Permission reviews",
         href: "/admin/moderation/permissions",
-        permission: Permission.moderation,
+        permissions: [Permission.moderation],
       },
       {
         name: "Permission rules",
         href: "/admin/moderation/permission-rules",
-        permission: Permission.moderation,
+        permissions: [Permission.moderation],
       },
       {
         name: "Maintenance Radar",
         href: "/admin/maintenance",
-        permission: Permission.moderation,
+        permissions: [Permission.moderation],
       },
       {
         name: "Permission statistics",
         href: "/admin/permission-statistics",
-        permission: Permission.moderation,
+        permissions: [Permission.moderation],
       },
     ],
   },
@@ -45,22 +66,22 @@ export const navigationGroups = [
       {
         name: "Quality moderation",
         href: "/admin/quality-moderation",
-        permission: Permission["quality-moderation"],
+        permissions: [Permission["quality-moderation"]],
       },
       {
         name: "App picks",
         href: "/admin/app-picks",
-        permission: Permission["quality-moderation"],
+        permissions: [Permission["quality-moderation"]],
       },
       {
         name: "Homepage selections",
         href: "/admin/homepage-selections",
-        permission: Permission["quality-moderation"],
+        permissions: [Permission["quality-moderation"]],
       },
       {
         name: "App translations",
         href: "/app-translations",
-        permission: Permission["manage-apps"],
+        permissions: listingTranslationPermissions,
       },
     ],
   },
@@ -71,22 +92,22 @@ export const navigationGroups = [
       {
         name: "Users",
         href: "/admin/users",
-        permission: Permission["view-users"],
+        permissions: [Permission["view-users"]],
       },
       {
         name: "Roles",
         href: "/admin/roles",
-        permission: Permission["view-users"],
+        permissions: [Permission["view-users"]],
       },
       {
         name: "Direct uploads",
         href: "/admin/direct-uploads",
-        permission: Permission["modify-users"],
+        permissions: [Permission["modify-users"]],
       },
       {
         name: "OIDC clients",
         href: "/admin/oidc-clients",
-        permission: Permission["manage-oidc-clients"],
+        permissions: [Permission["manage-oidc-clients"]],
       },
     ],
   },
@@ -100,6 +121,6 @@ export const hasAdminDestination = (
     group.items.some(
       (item) =>
         item.href.startsWith(prefix) &&
-        user?.permissions?.includes(item.permission),
+        hasAnyPermission(user, item.permissions),
     ),
   )

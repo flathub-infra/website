@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import { AdminWorkspace } from "src/components/AdminLayoutClient"
 import { useUserContext } from "src/context/user-info"
-import { Permission } from "src/codegen/model/permission"
+import { canTranslateListings } from "src/components/adminNavigation"
 
 export default function TranslationLayout({
   children,
@@ -11,7 +11,7 @@ export default function TranslationLayout({
   children: ReactNode
 }) {
   const user = useUserContext()
-  return user.info?.permissions.includes(Permission["manage-apps"]) ? (
+  return canTranslateListings(user.info) ? (
     <AdminWorkspace>{children}</AdminWorkspace>
   ) : (
     children

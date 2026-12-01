@@ -109,7 +109,7 @@ async function mounted(
   }
 }
 
-describe("admin-only listing translations", () => {
+describe("listing translation access", () => {
   it("restores a navigation draft without attaching it to a changed source", () => {
     const unit = {
       id: "summary",
@@ -254,7 +254,7 @@ describe("admin-only listing translations", () => {
       /<button\b[^>]*\bdisabled=""[^>]*>Dismiss saved translation<\/button>/,
     )
   })
-  it.each([[], ["moderation"], ["view-users"]])(
+  it.each([[], ["view-users"]])(
     "hides the editor and link for permissions %j",
     (...permissions: string[]) => {
       user.info.permissions = permissions
@@ -365,15 +365,25 @@ describe("admin-only listing translations", () => {
     }
   })
 
-  it("offers admins the language picker away from the app detail page", () => {
-    user.info.permissions = ["manage-apps"]
-    expect(render(<AppTranslations />)).toContain("queue-language")
-    expect(
-      render(<MetadataTranslationEditor appId="org.example.App" />),
-    ).toContain("Translate this listing")
-    expect(
-      render(<Links app={{ id: "org.example.App", urls: {} }} />),
-    ).not.toContain("/apps/org.example.App/translate")
+  it.each(["manage-apps", "moderation", "quality-moderation"])(
+    "offers the language picker and editor with %s",
+    (permission) => {
+      user.info.permissions = [permission]
+      const workspace = render(<AppTranslations />)
+      expect(workspace).toContain("queue-language")
+      expect(workspace.includes("/app-translations/index-status")).toBe(
+        permission === "manage-apps",
+      )
+      expect(
+        render(<MetadataTranslationEditor appId="org.example.App" />),
+      ).toContain("Translate this listing")
+      expect(
+        render(<Links app={{ id: "org.example.App", urls: {} }} />),
+      ).not.toContain("/apps/org.example.App/translate")
+    },
+  )
+
+  it("names the summary and shows the translated count", () => {
     expect(
       metadataTranslationText("translated-count", { count: 1, total: 3 }),
     ).toBe("1 of 3 translated")

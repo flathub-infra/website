@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
@@ -13,6 +13,7 @@ import { resolveTranslationLanguage } from "src/components/application/translati
 import { Link, useRouter } from "src/i18n/navigation"
 import { useUserContext } from "src/context/user-info"
 import { Permission } from "src/codegen/model/permission"
+import { canTranslateListings } from "src/components/adminNavigation"
 import type { QueueApp } from "src/codegen/model/queueApp"
 import { getTranslationQueueMetadataTranslationsQueueGet } from "src/codegen/metadata-translations/metadata-translations"
 import MetadataTranslationEditor from "src/components/application/MetadataTranslationEditor"
@@ -24,7 +25,9 @@ import {
 export default function AppTranslations({ language }: { language?: string }) {
   const router = useRouter()
   const locale = useLocale()
+  const t = useTranslations()
   const user = useUserContext()
+  const canTranslate = canTranslateListings(user.info)
   const canManageApps = user.info?.permissions.includes(
     Permission["manage-apps"],
   )
@@ -47,18 +50,18 @@ export default function AppTranslations({ language }: { language?: string }) {
     <main className="admin-page-content flex flex-col gap-6">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {language && canManageApps
+          {language && canTranslate
             ? `Translate into ${knownLanguage ? getLanguageName(knownLanguage) : language}`
             : "App translations"}
         </h1>
-        {canManageApps && language && (
+        {canTranslate && language && (
           <p className="max-w-prose text-muted-foreground">
             Translate the app names, summaries, and descriptions in this queue.
           </p>
         )}
       </header>
-      {!canManageApps ? (
-        !user.loading && <p>Only admins can translate app listings for now.</p>
+      {!canTranslate ? (
+        !user.loading && <p>{t("permission-denied")}</p>
       ) : language ? (
         <>
           <Link className="self-start underline" href="/app-translations">
