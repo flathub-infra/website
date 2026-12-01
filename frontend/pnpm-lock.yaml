@@ -272,8 +272,8 @@ importers:
         specifier: ^5.0.3
         version: 5.0.3(@vitest/browser@5.1.0)(vitest@4.1.11)
       chromatic:
-        specifier: ^18.15.1
-        version: 18.15.1
+        specifier: ^18.15.3
+        version: 18.15.3
       eslint:
         specifier: ^9.39.2
         version: 9.39.2(jiti@2.7.0)
@@ -4641,8 +4641,8 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
-  chromatic@18.15.1:
-    resolution: {integrity: sha512-h8wshAe1nvfBlCVnAoYno264pAF5CCwebpau6DzGUqBTZ6dIeDFl+LDMHkVfYthEDJp37XT9f0EFgh98jEFyfQ==}
+  chromatic@18.15.3:
+    resolution: {integrity: sha512-y5RaLkJb/4/pa7hX21kIY10498n6FuYkI8f1TlESAomzJsIa8joFIB+23RBtAIYOKxHb/1WmoJSQ89yrSnzn6A==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -7902,7 +7902,7 @@ snapshots:
   '@chromatic-com/storybook@5.6.0(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))':
     dependencies:
       '@neoconfetti/react': 1.0.0
-      chromatic: 18.15.1
+      chromatic: 18.15.3
       jsonfile: 6.2.1
       storybook: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
       strip-ansi: 7.2.0
@@ -11487,7 +11487,7 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
-  chromatic@18.15.1:
+  chromatic@18.15.3:
     dependencies:
       semver: 7.8.6
 
