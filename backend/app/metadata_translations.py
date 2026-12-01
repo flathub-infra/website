@@ -1,5 +1,6 @@
 """Read and edit translations in recipe-owned AppStream metainfo."""
 
+import codecs
 import copy
 import re
 from collections import defaultdict
@@ -12,6 +13,16 @@ from pydantic import BaseModel
 
 LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 MAX_XML_BYTES = 1_000_000
+# Translations never modify processing instructions, comments before the
+# component, or the component's own attributes.
+COMPONENT_OPENING = re.compile(
+    r"""(?:[ \t\r\n]++|<\?.*?\?>|<!--.*?-->)*+<component(?=[\s>])(?:[^>'"]++|'[^']*'|"[^"]*")*>""",
+    re.DOTALL | re.ASCII,
+)
+XML_MARKUP = re.compile(
+    r"""<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|<(?:[^>'\"]++|'[^']*'|\"[^\"]*\")*>""",
+    re.DOTALL,
+)
 LOCALE_PATTERN = r"^[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*(?:@[a-z]+)?$"
 INVALID_XML_CHARACTERS = re.compile(
     r"[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]"
@@ -396,13 +407,71 @@ class MetadataDocument:
                 entry.source.addnext(replacement)
         if not changed:
             raise MetadataError("no_changes")
-        result = etree.tostring(
-            self.tree,
-            encoding="UTF-8",
-            xml_declaration=self.content.lstrip().startswith(b"<?xml"),
+        return self._serialize()
+
+    def _serialize(self) -> bytes:
+        # lxml rewrites the declaration's quotes and spacing when it emits one.
+        encoding = self.tree.docinfo.encoding
+        prefix = b""
+        for bom, codec in (
+            (codecs.BOM_UTF32_LE, "UTF-32LE"),
+            (codecs.BOM_UTF32_BE, "UTF-32BE"),
+            (codecs.BOM_UTF16_LE, "UTF-16LE"),
+            (codecs.BOM_UTF16_BE, "UTF-16BE"),
+            (codecs.BOM_UTF8, "UTF-8"),
+        ):
+            if self.content.startswith(bom):
+                prefix, encoding = bom, codec
+                break
+            if self.content.startswith("<".encode(codec)) and codec != "UTF-8":
+                encoding = codec
+                break
+        # Inspect markup without asking Python to decode a libxml2 encoding
+        # alias. Latin-1 maps single bytes one-to-one, including UTF-8 bytes.
+        markup_codec = (
+            encoding if encoding.startswith(("UTF-16", "UTF-32")) else "latin-1"
         )
-        if self.content.endswith(b"\n") and not result.endswith(b"\n"):
-            result += b"\n"
+        source = self.content[len(prefix) :].decode(markup_codec)
+        rendered_body = etree.tostring(
+            self.tree, encoding=encoding, xml_declaration=False
+        ).decode(markup_codec)
+        text = rendered_body
+        original_opening = COMPONENT_OPENING.match(source)
+        rendered_opening = COMPONENT_OPENING.match(text)
+        if original_opening and rendered_opening:
+            text = original_opening[0] + text[rendered_opening.end() :]
+        newline = re.search(r"\r\n|[\r\n]", source)
+        if newline and not text.startswith(source[: newline.end()]):
+            # Locate the same boundary in libxml2 output. A newline inside a
+            # tag or a comment needs a marker after that whole markup token.
+            boundary = newline.end()
+            for token in XML_MARKUP.finditer(source):
+                if token.end() >= boundary:
+                    if token.start() < boundary:
+                        boundary = token.end()
+                        # Mark an empty element after its closing tag so the
+                        # marker doesn't change how libxml2 serializes it.
+                        closing = re.match(r"</[^>]+>", source[boundary:])
+                        if closing:
+                            boundary += closing.end()
+                    break
+            marker = "<?flathub-boundary?>"
+            while marker in source:
+                marker = marker[:-2] + "x?>"
+            marked = source[:boundary] + marker + source[boundary:]
+            parsed = etree.parse(
+                BytesIO(prefix + marked.encode(markup_codec)),
+                etree.XMLParser(resolve_entities=False, no_network=True),
+            )
+            normalized = etree.tostring(
+                parsed, encoding=encoding, xml_declaration=False
+            ).decode(markup_codec)
+            before, found, _ = normalized.partition(marker)
+            if found and rendered_body.startswith(before):
+                text = source[:boundary] + rendered_body[len(before) :]
+        if source.endswith("\n") and not text.endswith("\n"):
+            text += "\n"
+        result = prefix + text.encode(markup_codec)
         if len(result) > MAX_XML_BYTES:
             raise MetadataError("metadata_too_large")
         return result
