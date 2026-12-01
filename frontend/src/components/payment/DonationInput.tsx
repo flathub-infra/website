@@ -1,3 +1,4 @@
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { useLocale, useTranslations } from "next-intl"
 import React, { FormEvent, FunctionComponent, useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -117,7 +118,7 @@ const DonationInput: FunctionComponent<Props> = ({ org }) => {
         </Alert>
       )}
       <h4 className="m-0 text-lg font-semibold">
-        {t("select-donation-amount")}
+        {paymentFlowText("select-donation-amount")}
       </h4>
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 items-center justify-center gap-3">
         {presets}

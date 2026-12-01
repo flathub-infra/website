@@ -1,3 +1,4 @@
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { useLocale, useTranslations } from "next-intl"
 import { FunctionComponent } from "react"
 import { formatCurrency } from "../../../utils/localize"
@@ -109,7 +110,9 @@ const TransactionDetails: FunctionComponent<Props> = ({ transaction }) => {
           status === "success" &&
           pending?.missingAppIDs?.includes(transaction.summary.recipient) ? (
             <Button asChild>
-              <Link href="/purchase">{t("continue-installation")}</Link>
+              <Link href="/purchase">
+                {paymentFlowText("continue-installation")}
+              </Link>
             </Button>
           ) : (
             kind === "purchase" &&
@@ -119,7 +122,7 @@ const TransactionDetails: FunctionComponent<Props> = ({ transaction }) => {
                 <Link
                   href={`/apps/${encodeURIComponent(transaction.summary.recipient)}`}
                 >
-                  {t("back-to-app")}
+                  {paymentFlowText("back-to-app")}
                 </Link>
               </Button>
             )
@@ -172,11 +175,9 @@ const TransactionDetails: FunctionComponent<Props> = ({ transaction }) => {
               <>
                 <Alert className="flex flex-col gap-2 mt-6">
                   <AlertTitle>
-                    {t(
-                      status === "new"
-                        ? "awaiting-payment"
-                        : "transaction-went-wrong",
-                    )}
+                    {status === "new"
+                      ? paymentFlowText("awaiting-payment")
+                      : t("transaction-went-wrong")}
                   </AlertTitle>
                   <AlertDescription className="flex flex-wrap gap-3 justify-between">
                     <TransactionCancelButton
@@ -193,11 +194,9 @@ const TransactionDetails: FunctionComponent<Props> = ({ transaction }) => {
                     />
                     <Button asChild size="lg" className="flex-1">
                       <Link href={`/payment/${transaction.summary.id}`}>
-                        {t(
-                          status === "new"
-                            ? "continue-to-checkout"
-                            : "retry-checkout",
-                        )}
+                        {status === "new"
+                          ? paymentFlowText("continue-to-checkout")
+                          : t("retry-checkout")}
                       </Link>
                     </Button>
                   </AlertDescription>
@@ -207,7 +206,9 @@ const TransactionDetails: FunctionComponent<Props> = ({ transaction }) => {
           </div>
         </div>
         <div>
-          <h2 className="mb-3 text-lg font-semibold">{t("payment-split")}</h2>
+          <h2 className="mb-3 text-lg font-semibold">
+            {paymentFlowText("payment-split")}
+          </h2>
           <PaymentBreakdown
             rows={transaction.details.map((entry) => ({
               label: entry.recipient,

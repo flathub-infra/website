@@ -1,3 +1,4 @@
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
 import { useTranslations } from "next-intl"
 import { FormEvent, FunctionComponent, useState } from "react"
@@ -56,7 +57,9 @@ const PaymentForm: FunctionComponent<Props> = ({
       className="flex flex-col gap-5 rounded-xl bg-card p-5 sm:p-7"
       onSubmit={handleSubmit}
     >
-      <h2 className="text-xl font-semibold">{t("payment-details")}</h2>
+      <h2 className="text-xl font-semibold">
+        {paymentFlowText("payment-details")}
+      </h2>
       <PaymentElement />
       {mutation.isPending ? (
         <Spinner size="s" />
@@ -76,7 +79,7 @@ const PaymentForm: FunctionComponent<Props> = ({
                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 htmlFor="save-card"
               >
-                {t("save-card-for-reuse")}
+                {paymentFlowText("save-card-for-reuse")}
               </label>
             </div>
           </div>
@@ -99,7 +102,7 @@ const PaymentForm: FunctionComponent<Props> = ({
               type="submit"
               className="w-full sm:w-auto"
             >
-              {t("pay-amount", { amount: total })}
+              {paymentFlowText("pay-amount", { amount: total })}
             </Button>
           </div>
         </>

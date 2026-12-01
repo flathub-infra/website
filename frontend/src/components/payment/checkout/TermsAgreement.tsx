@@ -1,3 +1,4 @@
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { Button } from "@/components/ui/button"
 import { useTranslations } from "next-intl"
 import { FunctionComponent, useState } from "react"
@@ -27,7 +28,7 @@ const TermsAgreement: FunctionComponent<Props> = ({
           target="_blank"
           rel="noreferrer"
         >
-          {t("purchase-terms")}
+          {paymentFlowText("purchase-terms")}
         </Link>
       </h2>
       <div className="flex items-start gap-3">
@@ -44,7 +45,7 @@ const TermsAgreement: FunctionComponent<Props> = ({
             className="cursor-pointer text-sm leading-relaxed"
             htmlFor="purchase-terms-confirm"
           >
-            {t("purchase-terms-confirmation")}
+            {paymentFlowText("purchase-terms-confirmation")}
           </label>
         </div>
       </div>

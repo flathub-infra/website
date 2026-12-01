@@ -17,7 +17,10 @@ vi.mock("src/codegen", () => ({
 vi.mock("src/i18n/navigation", () => ({
   useRouter: () => ({ push: api.push }),
 }))
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }))
+vi.mock("next-intl", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next-intl")>()),
+  useTranslations: () => (key: string) => key,
+}))
 vi.mock("@/components/ui/checkbox", () => ({ Checkbox: () => null }))
 vi.mock("@stripe/react-stripe-js", () => ({
   PaymentElement: () => null,
@@ -29,7 +32,7 @@ vi.mock("./stripe", () => ({
   confirmWalletPayment: api.confirm,
 }))
 
-it.each(["transaction-cancel", "pay-amount"])(
+it.each(["transaction-cancel", "Pay $8.00"])(
   "only performs the selected new-card action: %s",
   async (action) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
@@ -61,8 +64,8 @@ it.each(["transaction-cancel", "pay-amount"])(
       expect(api.cancel).toHaveBeenCalledTimes(
         action === "transaction-cancel" ? 1 : 0,
       )
-      expect(api.token).toHaveBeenCalledTimes(action === "pay-amount" ? 1 : 0)
-      expect(api.confirm).toHaveBeenCalledTimes(action === "pay-amount" ? 1 : 0)
+      expect(api.token).toHaveBeenCalledTimes(action === "Pay $8.00" ? 1 : 0)
+      expect(api.confirm).toHaveBeenCalledTimes(action === "Pay $8.00" ? 1 : 0)
       expect(api.push).toHaveBeenCalledWith("/payment/details/123")
     } finally {
       await act(async () => root.unmount())

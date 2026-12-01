@@ -1,3 +1,4 @@
+import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { FunctionComponent, ReactNode } from "react"
@@ -23,7 +24,9 @@ const SavedCards: FunctionComponent = () => {
       <div className="rounded-2xl bg-flathub-white p-6 shadow-lg dark:bg-flathub-arsenic/80 border border-flathub-gainsborow/30 dark:border-flathub-granite-gray/20">
         <div className="flex items-center gap-3 mb-4">
           <CreditCardIcon className="size-6 text-flathub-celestial-blue" />
-          <h3 className="text-xl font-semibold">{t("saved-cards")}</h3>
+          <h3 className="text-xl font-semibold">
+            {paymentFlowText("saved-cards")}
+          </h3>
         </div>
         <CardInfoSkeleton />
       </div>
@@ -61,7 +64,9 @@ const SavedCards: FunctionComponent = () => {
     <div className="rounded-2xl bg-flathub-white p-6 shadow-lg dark:bg-flathub-arsenic/80 border border-flathub-gainsborow/30 dark:border-flathub-granite-gray/20">
       <div className="flex items-center gap-3 mb-4">
         <CreditCardIcon className="size-6 text-flathub-celestial-blue" />
-        <h3 className="text-xl font-semibold">{t("saved-cards")}</h3>
+        <h3 className="text-xl font-semibold">
+          {paymentFlowText("saved-cards")}
+        </h3>
       </div>
       {content}
     </div>
