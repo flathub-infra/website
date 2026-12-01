@@ -707,7 +707,7 @@ def test_shared_saves_compare_only_changed_fields_and_publish_together(
     save(43, summary.id, "Reconciled", exc.value.unit.version)
     batches.publish_translation_batches()
     repo.create_pull.assert_called_once()
-    assert repo.create_pull.call_args.kwargs["head"].startswith("translations/de/")
+    assert repo.create_pull.call_args.kwargs["head"].startswith("translations/")
     assert unit(document(saved.decoded_content), "summary").translation == "Reconciled"
     assert unit(document(saved.decoded_content), "name").translation == "Second"
     _, loaded, *_ = batches.read_saved_translation(repo, source, APP_ID, "de")
@@ -2929,7 +2929,7 @@ def test_submission_writes_only_branch_then_opens_pr(branch_name):
     result = submit_translation(target.open(github), APP_ID, "de", "a" * 40, changes)
     assert result["state"] == "open"
     branch = repo.update_file.call_args.kwargs["branch"]
-    assert branch.startswith("translations/de/")
+    assert branch.startswith("translations/")
     base = "master" if branch_name == "stable" else "branch/25.08"
     assert repo.get_branch.call_args_list[0].args == (base,)
     assert repo.create_git_ref.call_args.args == (f"refs/heads/{branch}", "a" * 40)
@@ -3257,6 +3257,7 @@ def test_retry_returns_existing_pr_without_writing():
             html_url="https://github.com/flathub/org.example.App/pull/1",
             number=1,
             base=SimpleNamespace(ref="master"),
+            head=SimpleNamespace(ref="translations/test"),
             state="open",
             merged=False,
         )
@@ -3320,10 +3321,10 @@ def saving_repo():
         return original_read(path, ref)
 
     repo.get_contents.side_effect = read
-    repo.get_pulls.side_effect = lambda *, state, head, base=None: [
+    repo.get_pulls.side_effect = lambda *, state, head=None, base=None: [
         p
         for p in reversed(pulls.values())
-        if p.head.label == head
+        if (head is None or p.head.label == head)
         and state in ("all", p.state)
         and (base is None or p.base.ref == base)
     ]
@@ -3348,7 +3349,9 @@ def saving_repo():
             number=number,
             base=SimpleNamespace(ref=kwargs["base"]),
             head=SimpleNamespace(
-                label=f"{repo.owner.login}:{kwargs['head']}", sha=f"pr-head-{number}"
+                label=f"{repo.owner.login}:{kwargs['head']}",
+                ref=kwargs["head"],
+                sha=f"pr-head-{number}",
             ),
             state="open",
             merged=False,
@@ -3455,6 +3458,53 @@ def test_metadata_file_change_does_not_reuse_old_pending_translations():
             repo, APP_ID, "de", "a" * 40, {unit(document(), "name").id: "Beispiel"}
         )
     repo.update_file.assert_not_called()
+
+
+def test_languages_share_the_open_pr_across_publications(batch_db, publishing_repo):
+    repo, _ = publishing_repo
+    revision = "a" * 40
+
+    def publish(locale, text):
+        key = unit(document(locale=locale), "summary").id
+        batches.queue_translation(repo, APP_ID, locale, revision, {key: text}, 42)
+        batches.publish_translation_batches()
+
+    publish("de", "Erste Fassung")
+    publish("fr", "Première version")
+    repo.create_pull.assert_called_once()
+    branch = repo.pulls[1].head.ref
+    content = repo.branches[branch].decoded_content
+    assert unit(document(content, "de"), "summary").translation == "Erste Fassung"
+    assert unit(document(content, "fr"), "summary").translation == "Première version"
+
+    repo.pulls[1].state = "closed"
+    repo.pulls[1].merged = True
+    publish("de", "Zweite Fassung")
+    publish("it", "Seconda versione")
+    assert repo.create_pull.call_count == 2
+    assert repo.pulls[2].head.ref != branch
+    content = repo.branches[repo.pulls[2].head.ref].decoded_content
+    assert unit(document(content, "de"), "summary").translation == "Zweite Fassung"
+    assert unit(document(content, "it"), "summary").translation == "Seconda versione"
+
+
+def test_new_language_joins_existing_per_language_branch():
+    repo, _ = saving_repo()
+    key = unit(document(), "summary").id
+    revision = "a" * 40
+    submit_translation(repo, APP_ID, "de", revision, {key: "Deutsch"})
+    head = repo.pulls[1].head
+    old_branch = head.ref
+    head.ref = old_branch.replace("translations/", "translations/de/")
+    head.label = f"{repo.owner.login}:{head.ref}"
+    repo.branches[head.ref] = repo.branches.pop(old_branch)
+
+    submit_translation(repo, APP_ID, "fr", revision, {key: "Français"})
+    repo.create_pull.assert_called_once()
+    assert repo.update_file.call_args.kwargs["branch"] == head.ref
+    content = repo.branches[head.ref].decoded_content
+    assert unit(document(content, "de"), "summary").translation == "Deutsch"
+    assert unit(document(content, "fr"), "summary").translation == "Français"
 
 
 def test_save_can_revert_previous_translation_to_original_value():

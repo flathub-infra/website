@@ -238,7 +238,12 @@ def test_published_branch_conflict_returns_recoverable_snapshot(monkeypatch, con
     )
     monkeypatch.setattr(routes.config.settings, "github_bot_token", "test-token")
     repo.get_pulls.return_value = [
-        SimpleNamespace(state="open", merged=False, base=SimpleNamespace(ref="master"))
+        SimpleNamespace(
+            state="open",
+            merged=False,
+            base=SimpleNamespace(ref="master"),
+            head=SimpleNamespace(ref="translations/test"),
+        )
     ]
     repo.get_pull.return_value = repo.get_pulls.return_value[0]
     repo.get_contents.return_value = SimpleNamespace(
