@@ -13,22 +13,35 @@ import { useTranslations } from "next-intl"
 import { GetVerificationStatusVerificationAppIdStatusGet200 } from "src/codegen"
 
 interface Props {
+  interactive?: boolean
   appId: string
   verificationStatus: GetVerificationStatusVerificationAppIdStatusGet200
 }
 
 const VerificationIcon: FunctionComponent<Props> = ({
+  interactive = true,
   appId,
   verificationStatus,
 }) => {
   const t = useTranslations()
 
   if (verificationStatus?.verified == true) {
+    if (!interactive) {
+      return (
+        <CheckBadgeIcon
+          role="img"
+          aria-label={t("app-is-verified")}
+          className="size-5 shrink-0 text-flathub-celestial-blue"
+        />
+      )
+    }
+
     return (
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild keepOpenOnTouch>
             <button
+              type="button"
               aria-label={t("app-is-verified")}
               className="inline-flex size-6 shrink-0 items-center justify-center align-middle"
             >

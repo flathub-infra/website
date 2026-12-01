@@ -95,11 +95,57 @@ export const ApplicationCard = ({
   priority = false,
   ...props
 }: Props) => {
+  return (
+    <Link
+      href={link ? link(application.id) : `/apps/${application.id}`}
+      passHref
+      aria-label={application.name}
+      aria-description={application.summary}
+      className={cn(cardVariants({ variant, size }), className)}
+      {...props}
+    >
+      <ApplicationCardContent
+        {...{ application, showId, showRuntime, endAdornment, priority }}
+      />
+    </Link>
+  )
+}
+
+export function ApplicationCardButton({
+  application,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"button"> & Pick<Props, "application">) {
+  return (
+    <button
+      type="button"
+      className={cn(cardVariants(), "w-full text-start", className)}
+      {...props}
+    >
+      <ApplicationCardContent
+        application={application}
+        interactiveBadges={false}
+        endAdornment={children}
+      />
+    </button>
+  )
+}
+
+function ApplicationCardContent({
+  application,
+  showId,
+  showRuntime,
+  endAdornment,
+  priority = false,
+  interactiveBadges = true,
+}: Pick<
+  Props,
+  "application" | "showId" | "showRuntime" | "endAdornment" | "priority"
+> & { interactiveBadges?: boolean }) {
   const t = useTranslations()
 
   const isVerified = application.metadata?.["flathub::verification::verified"]
-
-  const linkFunc = link ?? ((appid: string) => `/apps/${appid}`)
 
   const verificationStatus: GetVerificationStatusVerificationAppIdStatusGet200 =
     isVerified &&
@@ -127,14 +173,7 @@ export const ApplicationCard = ({
         }
 
   return (
-    <Link
-      href={linkFunc(application.id)}
-      passHref
-      aria-label={application.name}
-      aria-description={application.summary}
-      className={cn(cardVariants({ variant, size }), className)}
-      {...props}
-    >
+    <>
       <div className="relative flex h-[64px] w-[64px] shrink-0 flex-wrap items-center justify-center drop-shadow-md md:h-[96px] md:w-[96px]">
         <LogoImage
           iconUrl={application.icon}
@@ -152,6 +191,7 @@ export const ApplicationCard = ({
           <VerificationIcon
             appId={application.id}
             verificationStatus={verificationStatus}
+            interactive={interactiveBadges}
           />
         </div>
         {showId && application.id !== application.name && (
@@ -173,7 +213,7 @@ export const ApplicationCard = ({
       {endAdornment && (
         <div className="ml-auto shrink-0 self-start">{endAdornment}</div>
       )}
-    </Link>
+    </>
   )
 }
 
