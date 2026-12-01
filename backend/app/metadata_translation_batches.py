@@ -169,9 +169,7 @@ def _recorded_pull(repo, url: str):
 def _batch_pull(repo, batch):
     if batch.url:
         return _recorded_pull(repo, batch.url)
-    return translation_pull_request(
-        repo, _source(batch), batch.locale, batch.generation
-    )
+    return translation_pull_request(repo, _source(batch), batch.generation)
 
 
 def _saved_edits(previous, content, published_ids, *, exclude=()):
@@ -578,7 +576,13 @@ def _rebase_batch(repo, batch, app_id, locale, revision):
                 batch.error = None
                 batch.state = "queued" if batch.changes else "submitted"
                 return
-        generation = batch.generation + 1
+        generation = batch.generation
+        if pull is not None:
+            # This locale may have joined a later generation opened by another.
+            suffix = re.search(r"-(\d+)$", pull.head.ref)
+            if suffix:
+                generation = max(generation, int(suffix[1]))
+        generation += 1
     document = read_translation_document(repo, source, app_id, locale, generation)
     if not document.license:
         raise MetadataError("missing_license")

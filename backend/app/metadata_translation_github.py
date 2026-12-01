@@ -26,7 +26,6 @@ from .metadata_translations import (
     MAX_XML_BYTES,
     MetadataDocument,
     MetadataError,
-    normalize_locale,
 )
 
 SHARED_MODULES_PATH = "shared-modules"
@@ -873,20 +872,30 @@ def read_source(repo: Repository | RecipeRepository, app_id: str) -> MetadataSou
     return MetadataSource(revision, file.path, file.sha, file.decoded_content, target)
 
 
-def _translation_branch(
-    source: MetadataSource, locale: str, generation: int = 0
-) -> str:
+def _translation_branch(source: MetadataSource, generation: int = 0) -> str:
     identity = source.sha + source.path
     if source.base_branch != "master":
         identity += ":" + source.base_branch
     digest = hashlib.sha256(identity.encode()).hexdigest()[:20]
-    branch = f"translations/{normalize_locale(locale)}/{digest}"
+    branch = f"translations/{digest}"
     return f"{branch}-{generation}" if generation else branch
 
 
-def translation_pull_request(repo, source, locale, generation=0):
-    branch = _translation_branch(source, locale, generation)
+def translation_pull_request(repo, source, generation=0):
+    branch = _translation_branch(source, generation)
     pulls = list(repo.get_pulls(state="all", head=f"{repo.owner.login}:{branch}"))
+    if pulls and pulls[0].state == "open":
+        return pulls[0]
+    # Another language may already have restarted publication, or have an
+    # open PR on one of the older per-language branches.
+    digest = _translation_branch(source).removeprefix("translations/")
+    pattern = rf"translations/(?:[a-z]{{2,3}}[\w@-]*/)?{digest}(?:-(\d+))?"
+    for pull in repo.get_pulls(state="open", base=source.base_branch):
+        if pull.head.label != f"{repo.owner.login}:{pull.head.ref}":
+            continue
+        match = re.fullmatch(pattern, pull.head.ref)
+        if match and int(match[1] or 0) >= generation:
+            return pull
     return pulls[0] if pulls else None
 
 
@@ -916,17 +925,17 @@ def read_translation_document(
     pull=None,
 ) -> MetadataDocument:
     document = MetadataDocument(source.content, app_id, locale)
-    branch = _translation_branch(source, locale, generation)
     if pull is None:
         pull = (
             repo.get_pull(pull_number)
             if pull_number is not None
-            else translation_pull_request(repo, source, locale, generation)
+            else translation_pull_request(repo, source, generation)
         )
     if pull is not None and pull.base.ref != source.base_branch:
         raise MetadataError("source_changed")
     if pull is not None and pull.merged:
         return document
+    branch = pull.head.ref if pull else _translation_branch(source, generation)
     if pull is None:
         if not include_unpublished:
             return document
@@ -1007,16 +1016,16 @@ def submit_translation(
         if str(error) != "no_changes":
             raise
         source_unchanged = True
-    branch = _translation_branch(source, locale, generation)
     pull = (
         repo.get_pull(pull_number)
         if pull_number is not None
-        else translation_pull_request(repo, source, locale, generation)
+        else translation_pull_request(repo, source, generation)
     )
     if pull is not None and pull.base.ref != source.base_branch:
         raise MetadataError("source_changed")
     if pull is not None and pull.state != "open":
         raise ClosedTranslationPull(pull.html_url)
+    branch = pull.head.ref if pull else _translation_branch(source, generation)
     reused = False
     if pull is None:
         if source_unchanged:
@@ -1091,7 +1100,13 @@ def submit_translation(
                 branch=branch,
             )
         except GithubException as error:
+            # The worker retries GitHub conflicts against the latest shared
+            # file, reconciling its own locale before writing again.
             if error.status == 409:
+                if expected is not None:
+                    latest = repo.get_contents(source.path, ref=branch)
+                    if not isinstance(latest, list) and latest.sha != current.sha:
+                        raise
                 raise MetadataError("source_changed") from error
             raise
     if pull is not None:
@@ -1107,7 +1122,7 @@ def submit_translation(
     _check_branch_diff(repo, source, branch)
     try:
         pull = repo.create_pull(
-            title=title,
+            title="Update AppStream translations",
             body=(
                 "Translators edited this app listing on Flathub. "
                 "Merge to include their changes in the next build."
