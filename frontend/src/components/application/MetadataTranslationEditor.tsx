@@ -46,7 +46,7 @@ import {
 import type { TranslationSource } from "src/codegen/model/translationSource"
 import type { TranslationUnit } from "src/codegen/model/translationUnit"
 import type { SharedTranslationUnit } from "src/codegen/model/sharedTranslationUnit"
-import { Permission } from "src/codegen/model/permission"
+import { canTranslateListings } from "src/components/adminNavigation"
 import { useUserContext } from "src/context/user-info"
 import { Link } from "src/i18n/navigation"
 import LoginGuard from "../login/LoginGuard"
@@ -105,7 +105,7 @@ export default function MetadataTranslationEditor(props: EditorProps) {
 function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
   const uiLocale = useLocale()
   const user = useUserContext()
-  const isAdmin = user.info?.permissions?.includes(Permission["manage-apps"])
+  const canTranslate = canTranslateListings(user.info)
   const account = user.info?.default_account
   const userKey = account ? `${account.provider}:${account.login}` : ""
   const [language, setLanguage] = useState(
@@ -139,7 +139,7 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
         { locale: selectedLanguage },
         { withCredentials: true },
       ),
-    enabled: Boolean(selectedLanguage && isAdmin),
+    enabled: Boolean(selectedLanguage && canTranslate),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -148,9 +148,7 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
   return (
     <LoginGuard
       returnLanguage={initialLanguage}
-      condition={(info) =>
-        info.permissions?.includes(Permission["manage-apps"])
-      }
+      condition={canTranslateListings}
     >
       <section
         data-translation-workspace
