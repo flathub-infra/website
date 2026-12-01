@@ -87,7 +87,7 @@
     "@storybook/addon-themes": "^10.6.9",
     "@storybook/addon-vitest": "^10.6.9",
     "@storybook/nextjs-vite": "^10.6.9",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "@tanstack/eslint-plugin-query": "^5.105.1",
     "@tanstack/react-query-devtools": "^5.102.2",
