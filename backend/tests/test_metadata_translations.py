@@ -1743,6 +1743,7 @@ def test_only_latest_release_notes_are_translatable(latest_notes):
 def test_only_requested_locale_and_units_change():
     doc = document()
     output = doc.apply({unit(doc, "summary").id: "Texte lesen und schreiben"})
+    assert output.splitlines()[0] == XML.splitlines()[0]
     root = etree.fromstring(output)
     assert root.find(f"summary[@{LANG}='de']").text == "Texte lesen und schreiben"
     assert root.find(f"summary[@{LANG}='fr']").text == "Lire et écrire"
@@ -1751,6 +1752,77 @@ def test_only_requested_locale_and_units_change():
     original = etree.fromstring(XML)
     original.find(f"summary[@{LANG}='de']").text = "Texte lesen und schreiben"
     assert etree.tostring(root) == etree.tostring(original)
+
+
+def test_translating_a_caption_only_adds_the_translated_caption():
+    source = b"""<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>net.filebot.FileBot</id>
+  <metadata_license>CC0</metadata_license>
+  <screenshots>
+    <screenshot type="default">
+      <caption>FileBot :: Rename</caption>
+      <image type="source">https://example.org/rename.png</image>
+    </screenshot>
+  </screenshots>
+</component>
+"""
+    doc = MetadataDocument(source, "net.filebot.FileBot", "de")
+    output = doc.apply({unit(doc, "caption").id: "FileBot :: Umbenennen"})
+    assert output == source.replace(
+        b"</caption>",
+        b'</caption>\n      <caption xml:lang="de">FileBot :: Umbenennen</caption>',
+    )
+
+
+@pytest.mark.parametrize(
+    "declaration", [b"", b'<?xml version="1.0" encoding="MS-ANSI"?>']
+)
+@pytest.mark.parametrize(
+    "opening",
+    [
+        b"<component type='desktop'>",
+        b"<component\n  type='desktop'>",
+        b"<component><name\n translate='no'>Test</name>",
+        b"<component><custom\n attr='a'></custom>",
+    ],
+)
+def test_keep_opening_tag_on_first_line(declaration, opening):
+    source = (
+        declaration
+        + opening
+        + b"\r\n<id>"
+        + APP_ID.encode()
+        + b"</id><summary>Hello</summary></component>"
+    )
+    doc = document(source)
+    result = doc.apply({unit(doc, "summary").id: "Grüße"})
+    assert result.splitlines(keepends=True)[0] == source.splitlines(keepends=True)[0]
+    assert unit(document(result), "summary").translation == "Grüße"
+
+
+@pytest.mark.parametrize(
+    ("prefix", "encoding"),
+    [
+        ("", "utf-8"),
+        ('\ufeff<?xml version="1.0"?>\r\n', "utf-8"),
+        (
+            "<?xml version='1.0' encoding='ISO-8859-1' standalone='yes'?>\n\n",
+            "iso-8859-1",
+        ),
+        ('<?xml version="1.0" encoding="UTF-16"?>\n', "utf-16"),
+    ],
+)
+def test_keep_original_xml_prolog(prefix, encoding):
+    body = (
+        "<component><id>"
+        + APP_ID
+        + "</id><metadata_license>CC0</metadata_license><summary>Hello</summary></component>"
+    )
+    doc = document((prefix + body).encode(encoding))
+    result = doc.apply({unit(doc, "summary").id: "Grüße"})
+    assert result.startswith((prefix + "<component>").encode(encoding))
+    assert unit(document(result), "summary").translation == "Grüße"
 
 
 def test_add_region_locale_and_read_it_back():
