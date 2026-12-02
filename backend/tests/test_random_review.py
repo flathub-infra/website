@@ -3161,6 +3161,48 @@ def test_outdated_request_cannot_be_reviewed(monkeypatch):
     assert dispatches == []
 
 
+@pytest.mark.parametrize("pending", [True, False])
+def test_handled_review_redispatches_while_check_awaits_review(monkeypatch, pending):
+    db = EndpointDb()
+    db.session.requests[0].handled_at = datetime.now(UTC)
+    db.session.requests[0].is_approved = True
+    dispatches = []
+
+    @contextmanager
+    def get_db(db_type="replica"):
+        yield db
+
+    monkeypatch.setattr(moderation, "get_db", get_db)
+    monkeypatch.setattr(
+        moderation.worker.review_check, "send", lambda *args: dispatches.append(args)
+    )
+    monkeypatch.setattr(
+        moderation, "_review_check_pending", lambda build_id, job_id: pending
+    )
+    monkeypatch.setattr(
+        moderation.permission_publication, "advance_published", lambda *args: None
+    )
+
+    def call():
+        return moderation.submit_review(
+            1,
+            moderation.Review(approve=True),
+            SimpleNamespace(user=SimpleNamespace(id=9)),
+            SimpleNamespace(),
+            object(),
+        )
+
+    if pending:
+        call()
+        assert dispatches == [(7, "Passed", None, 42)]
+        return
+
+    with pytest.raises(HTTPException) as raised:
+        call()
+    assert raised.value.detail == "already_handled"
+    assert dispatches == []
+
+
 def test_review_handles_all_requests_from_the_build(monkeypatch):
     db = EndpointDb()
     db.session.requests.append(

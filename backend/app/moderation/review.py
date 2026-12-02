@@ -6,7 +6,7 @@ import re
 from collections.abc import Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from datetime import UTC, datetime
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, Literal, cast
 
 import gi
 import jwt
@@ -2026,6 +2026,43 @@ def _lock_review_requests(
     return request, requests
 
 
+def _stored_review_status(
+    requests: list[models.ModerationRequest],
+) -> Literal["Passed", "Failed"] | None:
+    if any(row.is_approved is False for row in requests):
+        return "Failed"
+    if all(row.is_approved for row in requests):
+        return "Passed"
+    return None
+
+
+def _review_check_pending(build_id: int, job_id: int) -> bool:
+    token = utils.create_flat_manager_token(
+        "review_check_status", ["build"], repos=["stable", "beta", "test"]
+    )
+    r = http_client.get(
+        f"{config.settings.flat_manager_api}/api/v1/build/{build_id}/extended",
+        headers={"Authorization": token},
+    )
+    r.raise_for_status()
+    return any(
+        check["job_id"] == job_id and check["status"] == 4
+        for check in r.json()["checks"]
+    )
+
+
+def _dispatch_review(
+    job_id: int, build_id: int, approved: bool, channel: str, app_ids: set[str]
+) -> None:
+    if approved:
+        worker.review_check.send(job_id, "Passed", None, build_id)
+        permission_publication.advance_published(build_id, channel, app_ids)
+    else:
+        worker.review_check.send(
+            job_id, "Failed", "The review was rejected by a moderator."
+        )
+
+
 @router.post(
     "/requests/{id}/review",
     status_code=200,
@@ -2070,15 +2107,6 @@ def submit_review(
             .all()
         )
 
-        if request.handled_at is not None:
-            raise HTTPException(status_code=400, detail="already_handled")
-
-        if request.is_outdated:
-            raise HTTPException(status_code=409, detail="outdated")
-
-        if login.user is None:
-            raise HTTPException(status_code=401, detail="not_logged_in")
-
         permissions = ModerationRequestType.PERMISSIONS
         actionable = [row for row in job_requests if not row.is_observation]
         job_app_ids = {row.appid for row in job_requests}
@@ -2090,6 +2118,31 @@ def submit_review(
             ),
             "stable",
         )
+
+        if request.handled_at is not None:
+            status = _stored_review_status(actionable)
+            if status is None or not _review_check_pending(
+                request.build_id, request.job_id
+            ):
+                raise HTTPException(status_code=400, detail="already_handled")
+            logger.info(
+                f"Re-dispatching {status} review check for job {request.job_id}"
+            )
+            _dispatch_review(
+                request.job_id,
+                request.build_id,
+                status == "Passed",
+                channel,
+                job_app_ids,
+            )
+            return None
+
+        if request.is_outdated:
+            raise HTTPException(status_code=409, detail="outdated")
+
+        if login.user is None:
+            raise HTTPException(status_code=401, detail="not_logged_in")
+
         requests = [
             row
             for row in actionable
@@ -2182,18 +2235,15 @@ def submit_review(
                 logger.info(
                     f"Triggering worker for job {job_id}, build {build_id} - all requests approved"
                 )
-                worker.review_check.send(job_id, "Passed", None, build_id)
+                _dispatch_review(job_id, build_id, True, channel, job_app_ids)
                 logger.info(f"Worker successfully queued for job {job_id}")
-                permission_publication.advance_published(build_id, channel, job_app_ids)
             else:
                 logger.info(
                     f"Worker not triggered for job {job_id} - still has pending requests"
                 )
         else:
             logger.info(f"Triggering worker for job {job_id} - request rejected")
-            worker.review_check.send(
-                job_id, "Failed", "The review was rejected by a moderator."
-            )
+            _dispatch_review(job_id, build_id, False, channel, job_app_ids)
             logger.info(f"Worker successfully queued for rejected job {job_id}")
     except Exception:
         logger.exception("Failed to dispatch worker for job %s", job_id)

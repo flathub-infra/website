@@ -940,6 +940,9 @@ def held(db, publish, monkeypatch):
     monkeypatch.setattr(
         moderation_review, "create_github_build_issue", lambda *args, **kwargs: None
     )
+    monkeypatch.setattr(
+        moderation_review, "_review_check_pending", lambda build_id, job_id: False
+    )
 
     def review(request, approve):
         moderation_review.submit_review(
