@@ -3190,6 +3190,25 @@ def test_save_during_publication_keeps_newer_wording(
     repo.create_pull.assert_called_once()
 
 
+def test_rejected_publication_closes_created_pull(batch_db, publishing_repo):
+    repo, _ = publishing_repo
+    key = unit(document(), "summary").id
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {key: "First"}, 42)
+    update = repo.update_file.side_effect
+
+    def bump_generation(*args, **kwargs):
+        with batch_db() as db:
+            db.query(MetadataTranslationBatch).one().generation += 1
+        return update(*args, **kwargs)
+
+    repo.update_file.side_effect = bump_generation
+    batches.publish_translation_batches()
+    repo.create_pull.assert_called_once()
+    assert repo.pulls[1].state == "closed"
+    with batch_db() as db:
+        assert db.query(MetadataTranslationBatch).one().url is None
+
+
 @pytest.mark.parametrize("reviewed", [False, True])
 @pytest.mark.parametrize(
     "field, first", [("summary", "First"), ("keywords", "First\n\n keyword")]

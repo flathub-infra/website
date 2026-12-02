@@ -997,6 +997,7 @@ def publish_translation_batches():
         ) as batch:
             if batch is None:
                 continue
+            created = None
             try:
                 target = RecipeTarget.saved(app_id, batch.recipe_target)
                 repo = target.open(github)
@@ -1111,6 +1112,7 @@ def publish_translation_batches():
                 )
             else:
                 batch.url = result["url"]
+                created = repo, batch.url
                 batch.published_ids = sorted(
                     set(batch.published_ids).union(batch.changes)
                 )
@@ -1119,3 +1121,12 @@ def publish_translation_batches():
                 batch.changes = {}
                 batch.publication_base = {}
                 batch.next_review_check = None
+        if created:
+            created_repo, created_url = created
+            with get_db("writer") as db:
+                stored = _query(db, app_id, locale).first()
+                kept = stored is not None and stored.url == created_url
+            if not kept:
+                pull = _recorded_pull(created_repo, created_url)
+                if pull is not None and pull.state == "open":
+                    pull.edit(state="closed")
