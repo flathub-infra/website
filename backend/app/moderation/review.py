@@ -2035,6 +2035,7 @@ def _lock_review_requests(
         401: {"description": "Unauthorized"},
         403: {"description": "Forbidden - moderator required"},
         404: {"description": "Moderation request not found"},
+        409: {"description": "Moderation request is outdated"},
         422: {"description": "Validation error"},
         500: {"description": "Internal server error"},
     },
@@ -2071,6 +2072,9 @@ def submit_review(
 
         if request.handled_at is not None:
             raise HTTPException(status_code=400, detail="already_handled")
+
+        if request.is_outdated:
+            raise HTTPException(status_code=409, detail="outdated")
 
         if login.user is None:
             raise HTTPException(status_code=401, detail="not_logged_in")

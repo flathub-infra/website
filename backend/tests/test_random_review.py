@@ -3133,6 +3133,34 @@ def test_observations_do_not_block_remaining_approval_count(monkeypatch):
     assert review_dispatches == [(7, "Passed", None, 42)]
 
 
+def test_outdated_request_cannot_be_reviewed(monkeypatch):
+    db = EndpointDb()
+    db.session.requests[0].is_outdated = True
+    dispatches = []
+
+    @contextmanager
+    def get_db(db_type="replica"):
+        yield db
+
+    monkeypatch.setattr(moderation, "get_db", get_db)
+    monkeypatch.setattr(
+        moderation.worker.review_check, "send", lambda *args: dispatches.append(args)
+    )
+
+    with pytest.raises(HTTPException) as raised:
+        moderation.submit_review(
+            1,
+            moderation.Review(approve=True),
+            SimpleNamespace(user=SimpleNamespace(id=9)),
+            SimpleNamespace(),
+            object(),
+        )
+
+    assert raised.value.status_code == 409
+    assert db.session.requests[0].handled_at is None
+    assert dispatches == []
+
+
 def test_review_handles_all_requests_from_the_build(monkeypatch):
     db = EndpointDb()
     db.session.requests.append(
