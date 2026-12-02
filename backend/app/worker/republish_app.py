@@ -68,4 +68,6 @@ def review_check(
             json={},
             headers={"Authorization": token},
         )
-        r.raise_for_status()
+        state = r.json().get("current-state") if r.status_code == 400 else None
+        if state not in ("publishing", "published"):
+            r.raise_for_status()
