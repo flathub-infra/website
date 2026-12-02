@@ -1012,6 +1012,26 @@ def test_publication_advances_baseline(
     assert baseline(db, channel) == expected
 
 
+def test_older_build_does_not_replace_newer_baseline(db):
+    values = {
+        "channel": "stable",
+        "flatpak_branch": "stable",
+        "repository_url": "https://dl.flathub.org/repo",
+        "canonicalization_version": CANONICALIZATION_VERSION,
+        "artifacts": [{"ref_name": REF, "arch": "x86_64", "commit": "c"}],
+        "runtime": None,
+    }
+    for build_id, snap, fingerprint in ((10, SNAP, FP), (9, OLD_SNAP, OLD_FP)):
+        with db() as session:
+            publication.advance_baseline(
+                session,
+                APP,
+                build_id,
+                {**values, "snapshot": snap, "fingerprint": fingerprint},
+            )
+    assert baseline(db) == ("approved", FP)
+
+
 GROUPED = 'filesystems.group(["home", "host"], ["home:ro", "host:ro"], ["unchanged"])'
 
 

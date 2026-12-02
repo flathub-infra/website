@@ -4,7 +4,7 @@ from dataclasses import asdict
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
 from .. import models
@@ -29,14 +29,23 @@ def _refs(build_extended: dict[str, Any]) -> list[list[str]]:
     return [p for p in parts if len(p) == 4 and p[0] == "app"]
 
 
-def advance_baseline(session, app_id: str, values: dict[str, Any]) -> None:
-    values = {**values, "source": "approved", "captured_at": func.now()}
+def advance_baseline(
+    session, app_id: str, build_id: int, values: dict[str, Any]
+) -> None:
+    values = {
+        **values,
+        "build_id": build_id,
+        "source": "approved",
+        "captured_at": func.now(),
+    }
+    baseline = models.PermissionBaseline
     session.execute(
-        insert(models.PermissionBaseline)
+        insert(baseline)
         .values(app_id=app_id, **values)
         .on_conflict_do_update(
             index_elements=["app_id", "channel", "flatpak_branch"],
             set_={**values, "created_at": func.now()},
+            where=or_(baseline.build_id.is_(None), baseline.build_id <= build_id),
         )
     )
 
@@ -95,7 +104,7 @@ def advance_published(build_id: int, channel: str, app_ids: set[str]) -> None:
             )
             with get_db("writer") as db:
                 advance_baseline(
-                    db.session, app_id, _baseline_values(channel, candidate)
+                    db.session, app_id, build_id, _baseline_values(channel, candidate)
                 )
         except Exception:
             logger.exception("Could not advance permission baseline: %s", app_id)

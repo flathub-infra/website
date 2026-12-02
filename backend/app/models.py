@@ -2817,6 +2817,7 @@ class PermissionBaseline(Base):
     snapshot = mapped_column(JSONB, nullable=False)
     fingerprint = mapped_column(String, nullable=False)
     runtime = mapped_column(String)
+    build_id = mapped_column(Integer)
 
     __table_args__ = (
         CheckConstraint(
