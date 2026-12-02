@@ -1865,7 +1865,12 @@ def test_description_markup_and_keywords_roundtrip():
         "Nutze <em>Example</em> mit <code>{name}</code>."
     )
     assert unit(updated, "keywords").translation == "Schreiben\nDokumente"
-    assert len(etree.fromstring(output).findall("keywords")) == 2
+    root = etree.fromstring(output)
+    assert not root.xpath("keywords[@xml:lang]")
+    assert root.xpath('keywords/keyword[@xml:lang="de"]/text()') == [
+        "Schreiben",
+        "Dokumente",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -1940,6 +1945,29 @@ def test_localized_keyword_children_do_not_block_other_listing_fields():
     doc = MetadataDocument(xml, APP_ID, "de")
     assert [u.field for u in doc.units()] == ["summary"]
     assert keywords in doc.apply({unit(doc, "summary").id: "Hallo"})
+
+
+def test_keyword_edits_preserve_source_and_other_languages():
+    xml = f"""<component><id>{APP_ID}</id><keywords>
+    <keyword>file transfer</keyword><keyword xml:lang="fr">transfert</keyword>
+    </keywords></component>""".encode()
+    doc = document(xml)
+    keywords = unit(doc, "keywords")
+    assert (keywords.source, keywords.translation) == ("file transfer", "")
+    translated = doc.with_pending(doc.apply({keywords.id: "Dateitransfer\nFTP"}))
+    assert unit(translated, "keywords").translation == "Dateitransfer\nFTP"
+    assert translated.missing_counts() == {
+        "*": 1,
+        "de": 0,
+        "fr": 0,
+        "en": 0,
+        "en_US": 0,
+    }
+    cleared = document(translated.apply({keywords.id: ""}))
+    assert unit(cleared, "keywords").source == "file transfer"
+    assert not unit(cleared, "keywords").translation
+    assert unit(document(cleared.content, "fr"), "keywords").translation == "transfert"
+    assert not etree.fromstring(cleared.content).xpath("keywords[@xml:lang]")
 
 
 def test_xml_external_entities_and_wrong_component_rejected():

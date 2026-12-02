@@ -100,11 +100,23 @@ def _inner_xml(node) -> str:
     )
 
 
+def _keywords(node, locale):
+    return [
+        child
+        for child in node.iterfind("keyword")
+        if (_locale_key(lang) if (lang := child.get(LANG)) else None) == locale
+    ]
+
+
+def _keyword_text(children):
+    return "\n".join(child.text or "" for child in children)
+
+
 def _value(node, field: str, markup: bool) -> str:
     if node is None:
         return ""
     if field == "keywords":
-        return "\n".join(child.text or "" for child in node.findall("keyword"))
+        return _keyword_text(_keywords(node, None))
     return _inner_xml(node).strip() if markup else (node.text or "").strip()
 
 
@@ -207,7 +219,7 @@ class MetadataDocument:
                 field = "caption"
                 context = str(list(parent.getparent()).index(parent) + 1)
             elif node.tag == "keywords" and parent is root:
-                if any(child.get(LANG) or not _translatable(child) for child in node):
+                if not _keywords(node, None):
                     continue
                 field = "keywords"
             elif node.tag == "name" and parent.tag == "agreement_section":
@@ -250,12 +262,19 @@ class MetadataDocument:
             ):
                 continue
             key = self.tree.getpath(node)
+            translation = _value(translated, field, markup)
+            if field == "keywords" and self.locale:
+                children = _keywords(node, self.locale)
+                if children:
+                    translation = "\n".join(
+                        filter(None, (translation, _keyword_text(children)))
+                    )
             unit = TranslationUnit(
                 id=key,
                 field=field,
                 context=context,
                 source=_value(node, field, markup),
-                translation=_value(translated, field, markup),
+                translation=translation,
                 markup=markup,
             )
             self.nodes[key] = UnitNode(unit, node, translated)
@@ -267,6 +286,7 @@ class MetadataDocument:
         for entry in self.nodes.values():
             included = fields is None or entry.unit.field in fields
             total += included
+            present = set()
             for locale, node in (
                 self.siblings[entry.source.getparent()].get(entry.source, {}).items()
             ):
@@ -278,7 +298,18 @@ class MetadataDocument:
                     any(not _translatable(child) for child in node.iter())
                     or _value(node, entry.unit.field, entry.unit.markup).strip()
                 ):
-                    counts[locale] = counts.get(locale, 0) - 1
+                    present.add(locale)
+            if included and entry.unit.field == "keywords":
+                for child in entry.source.iterfind("keyword"):
+                    lang = child.get(LANG)
+                    if (
+                        lang
+                        and re.fullmatch(LOCALE_PATTERN, lang)
+                        and (child.text or "").strip()
+                    ):
+                        present.add(_locale_key(lang))
+            for locale in present:
+                counts[locale] = counts.get(locale, 0) - 1
         counts = {locale: total + delta for locale, delta in counts.items()}
         counts["*"] = total
         counts.update(dict.fromkeys(blocked, 0))
@@ -341,9 +372,25 @@ class MetadataDocument:
         for key, value in changes.items():
             entry = self.nodes[key]
             value = value.strip()
-            if value == entry.unit.translation:
+            keywords = entry.unit.field == "keywords"
+            if value == entry.unit.translation and not (
+                keywords and entry.translated is not None
+            ):
                 continue
             changed = True
+            if keywords:
+                words = [line.strip() for line in value.splitlines() if line.strip()]
+                if len(words) != len(set(words)):
+                    raise MetadataError("invalid_keywords")
+                for child in _keywords(entry.source, self.locale):
+                    entry.source.remove(child)
+                if entry.translated is not None:
+                    entry.source.getparent().remove(entry.translated)
+                for word in words:
+                    child = etree.SubElement(entry.source, "keyword")
+                    child.set(LANG, self.locale)
+                    child.text = word
+                continue
             replacement = None
             if value:
                 replacement = copy.deepcopy(entry.source)
@@ -351,15 +398,7 @@ class MetadataDocument:
                     replacement.remove(child)
                 replacement.text = None
                 replacement.set(LANG, self.locale)
-                if entry.unit.field == "keywords":
-                    keywords = [
-                        line.strip() for line in value.splitlines() if line.strip()
-                    ]
-                    if not keywords or len(keywords) != len(set(keywords)):
-                        raise MetadataError("invalid_keywords")
-                    for keyword in keywords:
-                        etree.SubElement(replacement, "keyword").text = keyword
-                elif entry.unit.markup:
+                if entry.unit.markup:
                     try:
                         fragment = etree.fromstring(
                             f"<translation>{value}</translation>".encode(),
