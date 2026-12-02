@@ -124,8 +124,6 @@
   "transaction-history": "Transaktionsverlauf",
   "user-wallet": "Benutzer-Wallet",
   "no-saved-payment-methods": "Keine gespeicherten Zahlungsmethoden vorhanden.",
-  "save-card-for-reuse": "Karte für weiteren Gebrauch speichern",
-  "saved-cards": "Gespeicherte Karten",
   "submit-payment": "Zahlung abschließen",
   "transaction-summary": "Transaktionsübersicht",
   "transaction-went-wrong": "Etwas ging schief bei dieser Transaktion.",
@@ -133,7 +131,6 @@
   "stripe-error-expired_card": "Die Karte ist abgelaufen. Überprüfe das Ablaufdatum oder verwende eine andere Karte.",
   "view-wallet": "Wallet anschauen",
   "checkout": "Zur Kasse gehen",
-  "select-donation-amount": "Wähle eine Spendensumme aus",
   "stripe-error-incorrect_cvc": "Der Sicherheitscode der Karte ist falsch. Überprüfe den Sicherheitscode oder verwende eine andere Karte.",
   "stripe-validation-error": "Ein ungültiges Kartendetail wurde eingegeben.",
   "stripe-error-incorrect_number": "Die Kartennummer stimmt nicht. Überprüfe die Kartennummer oder verwende eine andere Karte.",
@@ -154,7 +151,6 @@
   "terms-and-conditions": "Nutzungsbedingungen",
   "terms-and-conditions-description": "Durch die Nutzung dieser Website stimmst du den Allgemeinen Nutzungsbedingungen zu.",
   "continue": "Fortsetzen",
-  "purchase-terms-confirmation": "Ich bestätige, dass ich die Allgemeinen Nutzungsbedingungen von Flathub gelesen habe und stimme zu, auf die 14-tägige Bedenkzeit für diesen digitalen Download zu verzichten.",
   "vending-onboard": "Ein Stripe Express-Konto erstellen",
   "accepting-payment": "Genehmigung der Zahlung",
   "vending-dashboard": "Gehe zu deinem Stripe Express-Konto",
@@ -171,20 +167,13 @@
   "education": "Bildung",
   "system": "System",
   "developer-settings": "Entwicklereinstellungen",
-  "recommended-payment": "Empfohlene Summe",
   "owned-apps": "Eigene Apps",
-  "confirm-settings": "Einstellungen bestätigen",
   "select-purchase-amount": "Gebe den Betrag ein, den du zahlen möchtest",
   "unauthorized-to-view": "Du bist nicht befugt, dir diesen Inhalt anzuschauen.",
   "payment-provider-error": "Bei unserem Bezahlanbieter ist ein Fehler aufgetreten. Versuche es später wieder.",
   "status-redeemed": "Eingelöst",
-  "minimum-payment": "Mindestsumme",
-  "app-vending-settings-confirmed": "Einstellungen für den Verkauf von App bestätigt",
-  "app-payment-information": "Der App-Entwickler hat eine Mindestzahlung von {minvalue} und eine bevorzugte Zahlung von {recvalue} festgelegt.",
   "value-at-least": "Du musst einen Wert von mindestens {value} eingeben",
   "value-at-most": "Du musst einen Wert von höchstens {value} eingeben",
-  "enable-app-vending": "Appverkauf aktivieren",
-  "require-payment": "Zahlung verlangen",
   "permission-denied": "Du hast nicht die Befugnis dies zu tun.",
   "ownership-tokens": "Besitz-Token",
   "redeem-token": "Token einlösen",
@@ -322,7 +311,6 @@
   "invites": "Einladungen",
   "accept": "Annehmen",
   "invite-code": "Dein Einladungscode lautet:",
-  "invite-developer-description": "Gib den Einladungscode des Entwicklers ein, um ihn einzuladen, ein Entwickler dieser App zu werden. Du findest den Code im Tab <developerstabtitle>{developersTab}</developerstabtitle> deiner Kontoseite.",
   "remove": "Entfernen",
   "invite-code-hint": "Gib diesen Code an einen anderen Entwickler weiter, damit dieser dich zu seiner App einladen kann.",
   "primary-developer": "Hauptentwickler",
@@ -678,7 +666,6 @@
   "set-as-default": "Als Standard festlegen",
   "default-account-changed": "Standard Account erfolgreich festgelegt",
   "or-enter-custom-amount": "Oder gib einen eigenen Betrag ein",
-  "payment-details": "Zahlungsdaten",
   "special-code-description": "Diese App wird unter einer speziellen Lizenz entwickelt. Der Quellcode kann öffentlich sein oder auch nicht.",
   "year-in-review": {
     "title": "Jahresrückblick {year}",
@@ -830,7 +817,6 @@
   "dns-token-not-present": "Die TXT-Einträge unter {record} enthalten kein Verifizierungstoken.",
   "app-is-currently-verified-by-dns": "Ihre App ist derzeit durch eine DNS-Überprüfung von <domain></domain> verifiziert",
   "dns-verification": "DNS-Verifizierung",
-  "moderation-random-review": "Zufällig zur Überprüfung ausgewählt",
   "dns-verification-main-instruction": "Verifiziere dein Recht, die App-ID <bold>{id}</bold> zu verwenden, indem du einen DNS-TXT-Eintrag für <bold>{domain}</bold> veröffentlichst.",
   "dns-lookup-failed": "Die Abfrage der TXT-Einträge für {record} ist fehlgeschlagen.",
   "verified-dns-tooltip": "Der Besitz der App-Kennung <appid></appid> wurde durch die DNS-Kontrolle von <domain></domain> verifiziert",
@@ -966,5 +952,21 @@
   "moderation-permissions-title": "Berechtigungen",
   "moderation-permissions-pull-request": "Pull-Request",
   "moderation-permissions-compared-with": "Verglichen mit: {source}",
-  "moderation-permissions-changed-count": "{count, plural, one {# geänderte Berechtigung} other {# geänderte Berechtigungen}}"
+  "moderation-permissions-changed-count": "{count, plural, one {# geänderte Berechtigung} other {# geänderte Berechtigungen}}",
+  "read-more": "Weiterlesen",
+  "country-downloads": {
+    "no-country-data": "Noch keine Länderdaten.",
+    "country": "Land",
+    "lower": "Weniger",
+    "higher": "Mehr",
+    "per-100000": "Pro 100.000 Personen",
+    "x-total": "{x} insgesamt"
+  },
+  "country-installs": {
+    "title": "Installationen nach Land",
+    "total-installs": "Gesamtzahl der Installationen"
+  },
+  "app-maintenance": {
+    "title": "Wartung"
+  }
 }

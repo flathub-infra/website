@@ -150,7 +150,6 @@
   "kind-purchase-app": "Prenañ {appName}",
   "kind-donate-app": "Ober un donezon da {appName}",
   "make-donation": "Ober un donezon",
-  "saved-cards": "Kartennoù enrollet",
   "status-retry": "Klask en-dro",
   "transaction-summary-created": "Krouet:",
   "transaction-summary-type": "Rizh:",
@@ -297,7 +296,6 @@
   "email-login-with-email": "Kevreañ gant ur postel",
   "moderation-approved": "Aotreet",
   "app-management": {
-    "payments": "Paemantoù",
     "manage-app": "Merañ an arload"
   },
   "country-downloads": {
