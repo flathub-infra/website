@@ -52,9 +52,11 @@ pending queue to `stripetransferdelivery`, so an older worker cannot resend them
 `confirmed` records contain the provider transfer ID. `retry` means Stripe
 rejected the payment for insufficient funds; the worker retries after one hour.
 For `rejected`, correct the cause and mark the delivery `retry` only after
-confirming non-delivery. Monitor `unconfirmed` records: a crash or timeout can
-leave this state even after payment. Reconcile against `flathub_transfer_id`
-provider metadata before recording confirmation or scheduling another attempt.
+confirming non-delivery. The worker retries `unconfirmed` records after one
+hour. Before every repeat attempt it looks for a provider transfer with the
+matching `flathub_transfer_id` metadata and records that transfer as
+`confirmed` instead of sending another. Monitor `unconfirmed` records that
+persist: they mean Stripe was unreachable.
 Stop all workers and reconcile and archive delivery history before downgrading
 the schema. Never copy confirmed or unresolved deliveries into the pending queue.
 

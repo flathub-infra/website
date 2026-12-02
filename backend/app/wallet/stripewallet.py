@@ -767,7 +767,9 @@ class StripeWallet(WalletBase):
                     delivery = (
                         db.query(models.StripeTransferDelivery)
                         .filter(
-                            models.StripeTransferDelivery.outcome == "retry",
+                            models.StripeTransferDelivery.outcome.in_(
+                                ["retry", "unconfirmed"]
+                            ),
                             models.StripeTransferDelivery.claimed_at
                             < utcnow() - timedelta(hours=1),
                         )
@@ -789,7 +791,20 @@ class StripeWallet(WalletBase):
 
             provider_id = None
             try:
-                result = stripe.Transfer.create(
+                existing = None
+                if attempt > 1:
+                    existing = next(
+                        (
+                            found
+                            for found in stripe.Transfer.list(
+                                destination=destination, limit=100
+                            ).auto_paging_iter()
+                            if found.to_dict()["metadata"].get("flathub_transfer_id")
+                            == str(transfer_id)
+                        ),
+                        None,
+                    )
+                result = existing or stripe.Transfer.create(
                     amount=amount,
                     currency=currency,
                     destination=destination,

@@ -152,8 +152,7 @@ def test_webhook_ignores_stripe_transaction_for_different_payment_intent(
     db.session.commit.assert_not_called()
 
 
-@pytest.mark.parametrize("outcome", ["confirmed", "unconfirmed", "retry", "rejected"])
-def test_payout_claim_survives_restart(monkeypatch, stripewallet_module, outcome):
+def _payout_writer(*, delivery=None):
     from app import models
     from app.db_session import DBSession
     from app.utils import utcnow
@@ -186,16 +185,26 @@ def test_payout_claim_survives_restart(monkeypatch, stripewallet_module, outcome
             )
         )
         db.add(models.StripeTransaction(id=2, transaction=1, stripe_pi="pi-fixture"))
-        db.add(
-            models.StripePendingTransfer(
-                id=3,
-                stripe_transaction=2,
-                amount=200,
-                currency="usd",
-                recipient="fixture",
+        if delivery is None:
+            db.add(
+                models.StripePendingTransfer(
+                    id=3,
+                    stripe_transaction=2,
+                    amount=200,
+                    currency="usd",
+                    recipient="fixture",
+                )
             )
-        )
+        else:
+            db.add(delivery)
+    return writer
 
+
+@pytest.mark.parametrize("outcome", ["confirmed", "unconfirmed", "retry", "rejected"])
+def test_payout_claim_survives_restart(monkeypatch, stripewallet_module, outcome):
+    from app import models
+
+    writer = _payout_writer()
     provider = MagicMock(return_value=SimpleNamespace(id="transfer-fixture"))
     monkeypatch.setattr(stripewallet_module, "get_db", writer)
     monkeypatch.setattr(stripewallet_module.stripe.Transfer, "create", provider)
@@ -228,10 +237,65 @@ def test_payout_claim_survives_restart(monkeypatch, stripewallet_module, outcome
             row.claimed_at -= timedelta(hours=2)
     if outcome == "retry":
         provider.side_effect = None
+        monkeypatch.setattr(
+            stripewallet_module.stripe.Transfer,
+            "list",
+            lambda **_: SimpleNamespace(auto_paging_iter=lambda: iter([])),
+        )
         wallet.perform_pending_transfers()
         assert provider.call_args.kwargs["idempotency_key"] == "flathub-transfer-3-2"
         with writer("writer") as db:
             assert db.get(models.StripeTransferDelivery, 3).outcome == "confirmed"
+
+
+@pytest.mark.parametrize("created", [True, False])
+def test_unconfirmed_transfer_is_reconciled_before_retry(
+    monkeypatch, stripewallet_module, created
+):
+    from datetime import timedelta
+
+    from app import models
+    from app.utils import utcnow
+
+    writer = _payout_writer(
+        delivery=models.StripeTransferDelivery(
+            id=3,
+            stripe_transaction=2,
+            recipient="fixture",
+            currency="usd",
+            amount=200,
+            claimed_at=utcnow() - timedelta(hours=2),
+            outcome="unconfirmed",
+            attempts=1,
+        )
+    )
+    transfer = stripewallet_module.stripe.Transfer.construct_from
+    other = transfer(
+        {"id": "transfer-other", "metadata": {"flathub_transfer_id": "4"}}, None
+    )
+    ours = transfer(
+        {"id": "transfer-ours", "metadata": {"flathub_transfer_id": "3"}}, None
+    )
+    listed = MagicMock(
+        return_value=SimpleNamespace(
+            auto_paging_iter=lambda: iter([other, ours] if created else [other])
+        )
+    )
+    provider = MagicMock(return_value=SimpleNamespace(id="transfer-new"))
+    monkeypatch.setattr(stripewallet_module, "get_db", writer)
+    monkeypatch.setattr(stripewallet_module.stripe.Transfer, "list", listed)
+    monkeypatch.setattr(stripewallet_module.stripe.Transfer, "create", provider)
+
+    stripewallet_module.StripeWallet().perform_pending_transfers()
+
+    assert listed.call_args.kwargs["destination"] == "fixture"
+    assert provider.call_count == int(not created)
+    with writer("writer") as db:
+        row = db.get(models.StripeTransferDelivery, 3)
+        assert row.outcome == "confirmed"
+        assert row.stripe_transfer_id == (
+            "transfer-ours" if created else "transfer-new"
+        )
 
 
 def test_invalid_signature_rejected_before_lookup(monkeypatch, stripewallet_module):
