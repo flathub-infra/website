@@ -129,3 +129,66 @@ def test_main_starts_and_shuts_down_scheduler(monkeypatch):
     assert started["called"] is True
     assert wait_called["called"] is True
     assert shutdown["called"] is True
+
+
+def test_revoke_stale_upload_tokens_keeps_failed_revocations_for_next_run(monkeypatch):
+    from contextlib import contextmanager
+    from types import ModuleType
+
+    from fastapi import HTTPException
+
+    from app import login_info, models
+
+    worker = _import_real_worker()
+    module = importlib.import_module("app.worker.revoke_stale_upload_tokens")
+
+    users = {
+        1: SimpleNamespace(login_disabled=True),
+        2: SimpleNamespace(login_disabled=False),
+        3: SimpleNamespace(login_disabled=False),
+    }
+    pairs = [
+        (1, "org.a.App"),
+        (1, "org.b.App"),
+        (2, "org.a.App"),
+        (2, "org.github.App"),
+        (3, "org.a.App"),
+    ]
+    query = SimpleNamespace(
+        filter=lambda *a: query,
+        distinct=lambda: query,
+        all=lambda: pairs,
+    )
+    db = SimpleNamespace(session=SimpleNamespace(query=lambda *a: query))
+
+    @contextmanager
+    def fake_get_db(role):
+        assert role == "writer"
+        yield db
+
+    revoked = []
+
+    def fake_revoke(user_id, app_id=None):
+        revoked.append((user_id, app_id))
+        if user_id == 1:
+            raise HTTPException(status_code=500)
+
+    routes = ModuleType("app.routes")
+    upload_tokens = ModuleType("app.routes.upload_tokens")
+    upload_tokens.revoke_user_upload_tokens = fake_revoke
+    monkeypatch.setitem(sys.modules, "app.routes", routes)
+    monkeypatch.setitem(sys.modules, "app.routes.upload_tokens", upload_tokens)
+    monkeypatch.setattr(module, "get_db", fake_get_db)
+    monkeypatch.setattr(models.FlathubUser, "by_id", lambda db, uid: users[uid])
+    monkeypatch.setattr(
+        login_info, "can_manage_app", lambda db, user, app_id: user is users[3]
+    )
+    monkeypatch.setattr(
+        models.DirectUploadApp,
+        "by_app_id",
+        lambda db, app_id: None if app_id == "org.github.App" else object(),
+    )
+
+    worker.revoke_stale_upload_tokens.fn()
+
+    assert revoked == [(1, None), (2, "org.a.App")]
