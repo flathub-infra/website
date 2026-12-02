@@ -3010,29 +3010,30 @@ class QualityModeration(Base):
         """
         Insert or update a quality moderation
         """
-        quality = (
-            db.session.query(QualityModeration)
-            .filter(QualityModeration.app_id == app_id)
-            .filter(QualityModeration.guideline_id == guideline_id)
-            .first()
+        insert = pg_insert(QualityModeration).values(
+            app_id=app_id,
+            guideline_id=guideline_id,
+            updated_by=updated_by,
+            passed=passed,
+            comment=None,
         )
-
-        if quality:
-            if quality.passed == passed:
-                return
-            quality.passed = passed
-            quality.updated_by = updated_by
-            quality.updated_at = utils.utcnow()
-        else:
-            quality = QualityModeration(
-                app_id=app_id,
-                guideline_id=guideline_id,
-                updated_by=updated_by,
-                passed=passed,
-                comment=None,
+        update_where = QualityModeration.passed != insert.excluded.passed
+        if updated_by is None:
+            update_where = update_where & QualityModeration.updated_by.is_(None)
+        db.session.execute(
+            insert.on_conflict_do_update(
+                index_elements=[
+                    QualityModeration.app_id,
+                    QualityModeration.guideline_id,
+                ],
+                set_={
+                    "passed": insert.excluded.passed,
+                    "updated_by": insert.excluded.updated_by,
+                    "updated_at": utils.utcnow(),
+                },
+                where=update_where,
             )
-            db.session.add(quality)
-
+        )
         db.session.commit()
 
     @classmethod

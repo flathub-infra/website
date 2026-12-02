@@ -5,7 +5,7 @@ from typing import Literal, cast, overload
 from fastapi import APIRouter, FastAPI, HTTPException, Path
 from pydantic import BaseModel, Field
 
-from .. import cache
+from .. import cache, models
 from ..database import get_db, get_json_key
 from ..login_info import QualityModeratorDep, QualityModeratorOrAppAuthorDep
 from ..models import (
@@ -352,6 +352,7 @@ def get_quality_moderation_for_app_as_moderator(
         401: {"description": "Unauthorized"},
         403: {"description": "Forbidden - quality moderator required"},
         404: {"description": "App not found"},
+        409: {"description": "Guideline is read-only"},
         422: {"description": "Validation error"},
         500: {"description": "Internal server error"},
     },
@@ -369,6 +370,9 @@ def set_quality_moderation_for_app(
 ) -> QualityModerationModeratorResponse:
     with get_db("writer") as db:
         app = App.by_appid(db, app_id)
+        guideline = db.session.get(models.Guideline, body.guideline_id)
+        if guideline and guideline.read_only:
+            raise HTTPException(status_code=409, detail="Guideline is read-only")
         if app and app.excluded_from_app_picks:
             raise HTTPException(status_code=404, detail="App excluded from app picks")
         QualityModeration.upsert(
