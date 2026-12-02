@@ -15,6 +15,7 @@ from typing import (
     get_origin,
     get_type_hints,
 )
+from uuid import uuid4
 
 import orjson
 from fastapi import Response
@@ -25,6 +26,11 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from . import database
 
 logger = logging.getLogger(__name__)
+
+_RELEASE_LOCK_SCRIPT = (
+    "if redis.call('get', KEYS[1]) == ARGV[1] "
+    "then return redis.call('del', KEYS[1]) else return 0 end"
+)
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -186,7 +192,10 @@ def cached(
 
                     if isinstance(cache_entry, dict) and "value" in cache_entry:
                         try:
-                            if await redis.set(refresh_lock_key, "1", ex=10, nx=True):
+                            lock_token = uuid4().hex
+                            if await redis.set(
+                                refresh_lock_key, lock_token, ex=10, nx=True
+                            ):
                                 try:
                                     fresh_result = await func(*args, **kwargs)
                                     response_obj = _get_response_from_args(
@@ -204,7 +213,12 @@ def cached(
                                     _limit_response_ttl(ttl)
                                     return fresh_result
                                 finally:
-                                    await redis.delete(refresh_lock_key)
+                                    await redis.eval(
+                                        _RELEASE_LOCK_SCRIPT,
+                                        1,
+                                        refresh_lock_key,
+                                        lock_token,
+                                    )
                         except Exception:
                             logger.exception("Cache refresh error for %s", func_name)
 

@@ -68,6 +68,25 @@ def test_valid_stale_model_is_returned_when_refresh_fails(redis):
     assert asyncio.run(item()) == CachedItem(name="Existing")
 
 
+def test_refresh_lock_is_released_with_its_own_token(redis):
+    redis.get.return_value = orjson.dumps(
+        {"value": {"name": "Existing"}, "created_at": 1, "is_stale": True}
+    )
+    redis.set.return_value = True
+
+    @cache.cached()
+    async def item() -> CachedItem:
+        return CachedItem(name="Fresh")
+
+    asyncio.run(item())
+
+    redis.delete.assert_not_awaited()
+    script, numkeys, key, token = redis.eval.call_args.args
+    assert script == cache._RELEASE_LOCK_SCRIPT
+    assert (numkeys, key) == (1, redis.set.call_args.args[0])
+    assert token == redis.set.call_args.args[1]
+
+
 def test_cached_forward_annotation_is_resolved(redis):
     redis.get.return_value = orjson.dumps(
         {"value": {"name": "Existing"}, "created_at": time.time()}
