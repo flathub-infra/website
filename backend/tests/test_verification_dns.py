@@ -227,14 +227,19 @@ def test_confirm_dns_verification_persists_expected_effects(monkeypatch, new_app
     verification_module = _load_verification_module(monkeypatch)
 
     class FakeSession:
-        def merge(self, merged_verification):
-            assert merged_verification is pending
-            events.append("merge")
-
         def commit(self):
             events.append("commit")
 
-        def query(self, *args, **kwargs):
+        def query(self, model, *args, **kwargs):
+            if model is verification_module.models.AppVerification:
+
+                def lock():
+                    events.append("lock")
+                    return SimpleNamespace(first=lambda: pending)
+
+                return SimpleNamespace(
+                    filter_by=lambda **kw: SimpleNamespace(with_for_update=lock)
+                )
             return SimpleNamespace(
                 filter_by=lambda **kw: SimpleNamespace(first=lambda: None)
             )
@@ -305,7 +310,7 @@ def test_confirm_dns_verification_persists_expected_effects(monkeypatch, new_app
     assert pending.verified is True
     assert pending.verified_timestamp is not None
     common_events = [
-        "merge",
+        "lock",
         ("cleanup", "org.example.App", 42),
         "commit",
     ]
