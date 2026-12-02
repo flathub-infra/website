@@ -36,9 +36,7 @@ def revoke_stale_upload_tokens():
                 if user_id not in disabled_users:
                     disabled_users.add(user_id)
                     revocations.append((user_id, None))
-            elif models.DirectUploadApp.by_app_id(
-                db, app_id
-            ) is not None and not can_manage_app(db, user, app_id):
+            elif not can_manage_app(db, user, app_id):
                 revocations.append((user_id, app_id))
 
     for user_id, app_id in revocations:

@@ -183,12 +183,7 @@ def test_revoke_stale_upload_tokens_keeps_failed_revocations_for_next_run(monkey
     monkeypatch.setattr(
         login_info, "can_manage_app", lambda db, user, app_id: user is users[3]
     )
-    monkeypatch.setattr(
-        models.DirectUploadApp,
-        "by_app_id",
-        lambda db, app_id: None if app_id == "org.github.App" else object(),
-    )
 
     worker.revoke_stale_upload_tokens.fn()
 
-    assert revoked == [(1, None), (2, "org.a.App")]
+    assert revoked == [(1, None), (2, "org.a.App"), (2, "org.github.App")]
