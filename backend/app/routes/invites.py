@@ -3,6 +3,7 @@ from enum import StrEnum
 
 from fastapi import APIRouter, FastAPI, HTTPException, Path, Request
 from pydantic import BaseModel
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from .. import audit_log, cache, worker
 from ..database import get_db, get_json_key
@@ -176,12 +177,14 @@ def invite_developer(
         if existing_invite is not None:
             raise HTTPException(status_code=400, detail=ErrorDetail.ALREADY_INVITED)
 
-        invite = DirectUploadAppInvite(
-            app_id=app.id,
-            developer_id=invited_user.id,
-        )
-
-        db_session.add(invite)
+        invite_id = db_session.execute(
+            pg_insert(DirectUploadAppInvite)
+            .values(app_id=app.id, developer_id=invited_user.id)
+            .on_conflict_do_nothing(index_elements=["app_id", "developer_id"])
+            .returning(DirectUploadAppInvite.id)
+        ).scalar_one_or_none()
+        if invite_id is None:
+            raise HTTPException(status_code=400, detail=ErrorDetail.ALREADY_INVITED)
         db_session.commit()
 
         audit_log.enqueue_audit_log(
@@ -189,7 +192,7 @@ def invite_developer(
             login.user.id,
             AuditEventType.INVITE_SENT,
             target_user_id=invited_user.id,
-            details={"app_id": app.app_id, "invite_id": invite.id},
+            details={"app_id": app.app_id, "invite_id": invite_id},
         )
 
         if app_metadata := get_json_key(f"apps:{app.app_id}"):
@@ -202,7 +205,7 @@ def invite_developer(
             subject = f"You have been invited to be a developer of {app.app_id}"
 
         payload = {
-            "messageId": f"{app.app_id}/{invite.id}/invited",
+            "messageId": f"{app.app_id}/{invite_id}/invited",
             "creation_timestamp": datetime.now(UTC).timestamp(),
             "userId": invited_user.id,
             "subject": subject,

@@ -1817,6 +1817,10 @@ class DirectUploadAppInvite(Base):
         Integer, ForeignKey(FlathubUser.id), nullable=False, index=True
     )
 
+    __table_args__ = (
+        Index("direct_upload_app_invite_unique", "app_id", "developer_id", unique=True),
+    )
+
     @staticmethod
     def by_id(db, id: int) -> Optional["DirectUploadAppInvite"]:
         return db.session.query(DirectUploadAppInvite).get(id)
@@ -2030,9 +2034,7 @@ class Transaction(Base):
             return
         db.session.execute(
             pg_insert(UserOwnedApp)
-            .values(
-                app_id=row.recipient, account=self.user_id, created=utils.utcnow()
-            )
+            .values(app_id=row.recipient, account=self.user_id, created=utils.utcnow())
             .on_conflict_do_nothing(
                 index_elements=[UserOwnedApp.account, UserOwnedApp.app_id]
             )
