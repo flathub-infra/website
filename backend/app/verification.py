@@ -1121,6 +1121,27 @@ def _get_or_create_domain_verification(
     return verification
 
 
+def _mark_domain_verified(
+    db,
+    app_id: str,
+    user: models.FlathubUser,
+    token: str,
+    method: Literal["website", "dns"],
+):
+    locked = (
+        db.session.query(models.AppVerification)
+        .filter_by(app_id=app_id, account=user.id)
+        .with_for_update()
+        .first()
+    )
+    if locked is None or locked.token != token:
+        raise HTTPException(status_code=400, detail=ErrorDetail.MUST_SET_UP_FIRST)
+
+    locked.method = method
+    locked.verified = True
+    locked.verified_timestamp = func.now()
+
+
 @router.post(
     "/{app_id}/setup-website-verification",
     status_code=200,
@@ -1203,16 +1224,12 @@ async def confirm_website_verification(
     result = check(app_id, verification.token)
 
     if result.verified:
-        verification.method = "website"
-        verification.verified = True
-        verification.verified_timestamp = func.now()
-
         if new_app:
             _create_direct_upload_app(login.user, app_id)
 
         with get_db("writer") as db:
             require_oauth_upgrade(db, login.user)
-            db.session.merge(verification)
+            _mark_domain_verified(db, app_id, login.user, verification.token, "website")
             _cleanup_stale_verifications(db, app_id, login.user.id)
             db.session.commit()
 
@@ -1308,16 +1325,12 @@ async def confirm_dns_verification(
     result = await check(app_id, verification.token)
 
     if result.verified:
-        verification.method = "dns"
-        verification.verified = True
-        verification.verified_timestamp = func.now()
-
         if new_app:
             _create_direct_upload_app(login.user, app_id)
 
         with get_db("writer") as db:
             require_oauth_upgrade(db, login.user)
-            db.session.merge(verification)
+            _mark_domain_verified(db, app_id, login.user, verification.token, "dns")
             _cleanup_stale_verifications(db, app_id, login.user.id)
             db.session.commit()
 

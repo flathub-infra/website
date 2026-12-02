@@ -1250,8 +1250,21 @@ def test_verification_confirm_website_cleans_stale_records(monkeypatch):
         def __init__(self, events):
             self.events = events
 
-        def merge(self, _verification):
-            self.events.append("merge")
+        def query(self, _model):
+            events = self.events
+
+            class FakeQuery:
+                def filter_by(self, **_kwargs):
+                    return self
+
+                def with_for_update(self):
+                    events.append("lock")
+                    return self
+
+                def first(self):
+                    return verification
+
+            return FakeQuery()
 
         def commit(self):
             self.events.append("commit")
@@ -1312,12 +1325,79 @@ def test_verification_confirm_website_cleans_stale_records(monkeypatch):
     assert result == WebsiteVerificationResult(verified=True)
     assert verification.verified is True
     assert events == [
-        "merge",
+        "lock",
         ("cleanup", "org.gnome.Maps", 42),
         "commit",
         ("republish", "org.gnome.Maps"),
         ("cache", "cache:endpoint:get_verification_status:*"),
     ]
+
+
+def test_verification_confirm_website_deleted_row_is_not_recreated(monkeypatch):
+    import asyncio
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException
+
+    verification_module = _load_verification_module(monkeypatch)
+    WebsiteVerificationResult = verification_module.WebsiteVerificationResult
+    confirm_website_verification = verification_module.confirm_website_verification
+
+    class FakeQuery:
+        def filter_by(self, **_kwargs):
+            return self
+
+        def with_for_update(self):
+            return self
+
+        def first(self):
+            return None
+
+    class FakeSession:
+        def __init__(self, events):
+            self.events = events
+
+        def query(self, _model):
+            return FakeQuery()
+
+        def merge(self, _verification):
+            self.events.append("merge")
+
+        def commit(self):
+            self.events.append("commit")
+
+    events = []
+    verification = SimpleNamespace(method="website", token="token", verified=False)
+    writer_db = SimpleNamespace(session=FakeSession(events))
+
+    @contextmanager
+    def fake_get_db(db_type="replica"):
+        yield writer_db if db_type == "writer" else SimpleNamespace()
+
+    monkeypatch.setattr(verification_module, "_check_app_id", lambda *args: None)
+    monkeypatch.setattr(verification_module, "get_db", fake_get_db)
+    monkeypatch.setattr(
+        verification_module, "require_oauth_upgrade", lambda _db, _user: None
+    )
+    monkeypatch.setattr(
+        verification_module.models.AppVerification,
+        "by_app_and_user",
+        lambda _db, _app_id, _user: verification,
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        asyncio.run(
+            confirm_website_verification(
+                login=SimpleNamespace(user=SimpleNamespace(id=42)),
+                app_id="org.gnome.Maps",
+                new_app=False,
+                check=lambda _app_id, _token: WebsiteVerificationResult(verified=True),
+            )
+        )
+
+    assert exc_info.value.status_code == 400
+    assert events == []
 
 
 def test_verification_login_provider_cleans_stale_records(monkeypatch):
