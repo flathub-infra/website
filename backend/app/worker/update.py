@@ -1,13 +1,34 @@
+import logging
 from datetime import UTC, datetime
 
 import dramatiq
+import redis
 
-from .. import apps, exceptions, models, search, summary, utils
+from .. import apps, config, exceptions, models, search, summary, utils
 from ..database import get_db, get_json_key
+
+logger = logging.getLogger(__name__)
+
+redis_conn = redis.Redis(
+    host=config.settings.redis_state_host,
+    port=config.settings.redis_state_port,
+    db=config.settings.redis_state_db,
+)
 
 
 @dramatiq.actor(queue_name="slow")
 def update():
+    lock = redis_conn.lock("update:lock", timeout=3_600, blocking_timeout=0)
+    if not lock.acquire():
+        logger.info("Skipping update, another update is running")
+        return
+    try:
+        _update()
+    finally:
+        lock.release()
+
+
+def _update():
     with get_db("writer") as db:
         apps.load_appstream(db)
         summary.update(db)
