@@ -532,8 +532,6 @@ class StripeWallet(WalletBase):
                 raise WalletError(error="bad transaction status")
         stripe_pi = self._get_transaction(user, txn)
         try:
-            pi_data = stripe.PaymentIntent.retrieve(stripe_pi)
-
             with get_db("writer") as db:
                 user = db.session.merge(user)
                 txn = models.Transaction.by_user_and_id(
@@ -544,6 +542,8 @@ class StripeWallet(WalletBase):
 
                 if txn.status not in ["new", "retry", "pending"]:
                     return
+
+                pi_data = stripe.PaymentIntent.retrieve(stripe_pi)
 
                 if pi_data["status"] == "succeeded":
                     self._apply_intent(txn, pi_data, db)

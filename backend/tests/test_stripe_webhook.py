@@ -298,6 +298,41 @@ def test_unconfirmed_transfer_is_reconciled_before_retry(
         )
 
 
+def test_cancel_retrieves_intent_under_row_lock(monkeypatch, stripewallet_module):
+    wallet = stripewallet_module.StripeWallet()
+    txn = SimpleNamespace(id=42, status="new", reason="", updated=None)
+    locked = []
+
+    @contextmanager
+    def get_db(_db_type):
+        yield SimpleNamespace(session=MagicMock())
+
+    def by_user_and_id(_db, _user, _id, lock=False):
+        locked.append(lock)
+        return txn
+
+    def retrieve(_pi):
+        assert locked[-1] is True
+        txn.status = "success"
+        return {"status": "succeeded"}
+
+    monkeypatch.setattr(stripewallet_module, "get_db", get_db)
+    monkeypatch.setattr(
+        stripewallet_module.models.Transaction, "by_user_and_id", by_user_and_id
+    )
+    monkeypatch.setattr(wallet, "_get_transaction", lambda *_: "pi-1")
+    monkeypatch.setattr(stripewallet_module.stripe.PaymentIntent, "retrieve", retrieve)
+    apply_intent = MagicMock()
+    monkeypatch.setattr(wallet, "_apply_intent", apply_intent)
+    cancel = MagicMock()
+    monkeypatch.setattr(stripewallet_module.stripe.PaymentIntent, "cancel", cancel)
+
+    wallet.cancel_transaction(MagicMock(), SimpleNamespace(id=1), "42")
+
+    apply_intent.assert_called_once()
+    cancel.assert_not_called()
+
+
 def test_invalid_signature_rejected_before_lookup(monkeypatch, stripewallet_module):
     get_db = MagicMock()
     monkeypatch.setattr(stripewallet_module, "get_db", get_db)
