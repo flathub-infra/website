@@ -971,10 +971,16 @@ def submit_review_request(
             build_extended=build_extended,
             build_log_url=build_log_url,
         )
-        beta_emails = _email_requests(beta_requests)
+        beta_emails = []
         if beta_requests:
             with get_db("writer") as db:
-                db.session.add_all(beta_requests)
+                beta_requests, existing = models.ModerationRequest.add_unique(
+                    db.session, beta_requests
+                )
+                beta_held = beta_held or any(
+                    row.is_approved is not True for row in existing
+                )
+                beta_emails = _email_requests(beta_requests)
                 db.session.commit()
         if config.settings.moderation_observe_only:
             return ReviewRequestResponse(requires_review=False)

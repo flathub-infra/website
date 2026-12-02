@@ -380,24 +380,24 @@ def test_settings_reject_non_positive_ostree_manifest_timeout(timeout_seconds):
 
 def test_beta_permission_hold_sends_held_email(monkeypatch):
     harness = CallbackHarness(monkeypatch, target_repo="beta")
-    harness.db.session.add_all = lambda requests: [
-        harness.db.session.add(request) for request in requests
-    ]
-    request = models.ModerationRequest(
-        appid="org.example.App",
-        request_type=ModerationRequestType.PERMISSIONS,
-        request_data=json.dumps({"channel": "beta"}),
-        is_new_submission=False,
-        build_log_url="https://logs.example/build",
-    )
-    monkeypatch.setattr(
-        moderation.permission_publication,
-        "check_build",
-        lambda **kwargs: ([request], {"org.example.App"}, False),
-    )
+
+    def check_build(**kwargs):
+        request = models.ModerationRequest(
+            appid="org.example.App",
+            build_id=kwargs["build_id"],
+            job_id=kwargs["job_id"],
+            request_type=ModerationRequestType.PERMISSIONS,
+            request_data=json.dumps({"channel": "beta"}),
+            is_new_submission=False,
+            build_log_url="https://logs.example/build",
+        )
+        return [request], {"org.example.App"}, False
+
+    monkeypatch.setattr(moderation.permission_publication, "check_build", check_build)
 
     assert harness.call().requires_review is True
-    assert harness.db.session.persisted == [request]
+    assert harness.call().requires_review is True
+    assert len(harness.db.session.persisted) == 1
     assert [email["subject"] for email in harness.emails] == ["Review of build #42"]
 
 
