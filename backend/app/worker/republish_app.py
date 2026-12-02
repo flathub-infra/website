@@ -5,6 +5,7 @@ import httpx
 
 from .. import http_client, utils
 from ..config import settings
+from ..moderation import permission_publication
 from ..vending import VendingError
 
 
@@ -50,6 +51,7 @@ def review_check(
     reason: str | None,
     build_id: int | None = None,
     channel: str = "stable",
+    app_ids: T.Sequence[str] = (),
 ):
     token = utils.create_flat_manager_token("review_check", ["reviewcheck"])
     r = http_client.post(
@@ -71,3 +73,4 @@ def review_check(
         state = r.json().get("current-state") if r.status_code == 400 else None
         if state not in ("publishing", "published"):
             r.raise_for_status()
+        permission_publication.advance_published(build_id, channel, set(app_ids))

@@ -324,7 +324,7 @@ def test_discussion_keeps_build_pending_until_approval(discussion_api):
 
     response = api.client.post("/moderation/requests/2/review", json={"approve": True})
     assert response.status_code == 200
-    assert api.calls.reviews == [(7, "Passed", None, 42, "stable")]
+    assert api.calls.reviews == [(7, "Passed", None, 42, "stable", ["org.example.App"])]
     rows = api.rows()
     assert [(rows[i].is_approved, rows[i].discussion_url) for i in (1, 2)] == [
         (True, url),

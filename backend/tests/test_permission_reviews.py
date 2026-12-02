@@ -1,3 +1,4 @@
+import importlib
 import json
 import os
 import runpy
@@ -8,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
+import httpx
 import pytest
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
@@ -956,15 +958,20 @@ def held(db, publish, monkeypatch):
     return permissions, appdata, review
 
 
-def test_baseline_advances_only_when_held_build_publishes(db, held):
+def test_baseline_advances_only_when_held_build_publishes(db, held, monkeypatch):
     permissions, appdata, review = held
     review(permissions, True)
     assert baseline(db) == ("initialized", OLD_FP)
     moderation_review.worker.review_check.send.assert_not_called()
     review(appdata, True)
-    moderation_review.worker.review_check.send.assert_called_once_with(
-        5, "Passed", None, 9, "stable"
-    )
+    send = moderation_review.worker.review_check.send
+    send.assert_called_once_with(5, "Passed", None, 9, "stable", [APP])
+    assert baseline(db) == ("initialized", OLD_FP)
+
+    worker = importlib.import_module("app.worker.republish_app")
+    response = httpx.Response(200, request=httpx.Request("POST", "http://fm"))
+    monkeypatch.setattr(worker.http_client, "post", lambda *a, **k: response)
+    worker.review_check(*send.call_args.args)
     assert baseline(db) == ("approved", FP)
 
 
