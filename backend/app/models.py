@@ -2028,10 +2028,15 @@ class Transaction(Base):
             # Nothing to do, the user already owns the application, so perhaps
             # this is an additional donation
             return
-        app = UserOwnedApp(
-            app_id=row.recipient, account=self.user_id, created=utils.utcnow()
+        db.session.execute(
+            pg_insert(UserOwnedApp)
+            .values(
+                app_id=row.recipient, account=self.user_id, created=utils.utcnow()
+            )
+            .on_conflict_do_nothing(
+                index_elements=[UserOwnedApp.account, UserOwnedApp.app_id]
+            )
         )
-        db.session.add(app)
         db.session.flush()
 
 

@@ -36,9 +36,10 @@ def test_successful_purchase_grants_ownership():
         transaction.update_app_ownership(db)
 
     owns_app.assert_called_once_with(db, 42, "org.example.App")
-    added = db.session.add.call_args.args[0]
-    assert added.app_id == "org.example.App"
-    assert added.account == 42
+    statement = db.session.execute.call_args.args[0]
+    assert statement.table.name == "userownedapp"
+    assert statement.compile().params["app_id"] == "org.example.App"
+    assert statement.compile().params["account"] == 42
 
 
 @pytest.mark.parametrize("status", ["new", "retry", "pending", "cancelled"])
@@ -50,7 +51,7 @@ def test_non_success_transaction_does_not_grant_ownership(status):
         transaction.update_app_ownership(db)
 
     owns_app.assert_not_called()
-    db.session.add.assert_not_called()
+    db.session.execute.assert_not_called()
 
 
 def test_donation_does_not_grant_ownership():
@@ -65,7 +66,7 @@ def test_donation_does_not_grant_ownership():
         transaction.update_app_ownership(db)
 
     owns_app.assert_not_called()
-    db.session.add.assert_not_called()
+    db.session.execute.assert_not_called()
 
 
 def test_successful_transaction_without_rows_is_ignored():
@@ -79,4 +80,4 @@ def test_successful_transaction_without_rows_is_ignored():
         transaction.update_app_ownership(db)
 
     owns_app.assert_not_called()
-    db.session.add.assert_not_called()
+    db.session.execute.assert_not_called()
