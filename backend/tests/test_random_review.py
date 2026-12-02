@@ -2610,7 +2610,7 @@ def test_manifest_gate_records_repository_origin(
     [
         (None, None, True),
         ("handled", True, False),
-        ("handled", False, False),
+        ("handled", False, True),
     ],
 )
 def test_identical_manifest_callback_reuses_request(

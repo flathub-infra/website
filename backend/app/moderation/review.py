@@ -1776,10 +1776,7 @@ def submit_review_request(
             elif existing_matches:
                 reused_request = existing_manifest_requests[0]
                 manifest_reused_app_ids.add(app_id)
-                reuse_requires_review = (
-                    reused_request.handled_at is None
-                    or reused_request.is_approved is None
-                )
+                reuse_requires_review = reused_request.is_approved is not True
                 manifest_reuse_requires_review = (
                     manifest_reuse_requires_review or reuse_requires_review
                 )
@@ -1799,9 +1796,9 @@ def submit_review_request(
                 )
                 if not preserved_request.is_observation:
                     manifest_reused_app_ids.add(app_id)
-                    manifest_reuse_requires_review = manifest_reuse_requires_review or (
-                        preserved_request.handled_at is None
-                        or preserved_request.is_approved is None
+                    manifest_reuse_requires_review = (
+                        manifest_reuse_requires_review
+                        or preserved_request.is_approved is not True
                     )
             elif selected_manifest_data is not None:
                 logger.error(
