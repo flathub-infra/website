@@ -160,6 +160,9 @@ class FakeSession:
         self.add_calls += 1
         self.pending.append(request)
 
+    def execute(self, *args):
+        pass
+
     def commit(self):
         self.commit_calls += 1
         self.persisted.extend(self.pending)
@@ -1364,6 +1367,16 @@ def test_callback_retry_keeps_queued_summary_review(monkeypatch):
     monkeypatch.setattr(moderation.http_client, "post", post)
 
     assert harness.call().requires_review is True
+    [request] = [
+        request
+        for request in harness.db.session.persisted
+        if isinstance(request, models.ModerationRequest)
+    ]
+
+    request.handled_at = datetime.now(UTC)
+    request.is_approved = True
+    assert harness.call().requires_review is False
+    assert len(harness.db.session.persisted) == 1
 
 
 def test_approved_summary_keeps_permission_review(monkeypatch):

@@ -2495,6 +2495,37 @@ class ModerationRequest(Base):
         ),
     )
 
+    @classmethod
+    def add_unique(
+        cls, session, requests: list["ModerationRequest"]
+    ) -> tuple[list["ModerationRequest"], list["ModerationRequest"]]:
+        keys = sorted(
+            {(r.appid, r.build_id, r.job_id, r.request_type) for r in requests}
+        )
+        for key in keys:
+            session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
+                {"key": json.dumps(["moderationrequest", *key])},
+            )
+        added, existing = [], []
+        for request in requests:
+            match = (
+                session.query(cls)
+                .filter_by(
+                    appid=request.appid,
+                    build_id=request.build_id,
+                    job_id=request.job_id,
+                    request_type=request.request_type,
+                )
+                .first()
+            )
+            if match is None:
+                session.add(request)
+                added.append(request)
+            else:
+                existing.append(match)
+        return added, existing
+
 
 class AppdataDecision(Base):
     __tablename__ = "appdatadecision"

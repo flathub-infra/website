@@ -1845,8 +1845,6 @@ def submit_review_request(
             findings=findings,
         )
 
-    email_requests = _email_requests(new_requests + manifest_newly_actionable_requests)
-
     # A newer build only supersedes requests whose app refs it fully replaces.
     # Separate architecture/branch uploads must remain visible for review. Outdated
     # requests are hidden by default.
@@ -1881,7 +1879,15 @@ def submit_review_request(
 
         for request in persisted_requests:
             request.app_refs = sorted(build_refs_by_app.get(request.appid, ())) or None
-            db.session.add(request)
+        new_requests, existing_requests = models.ModerationRequest.add_unique(
+            db.session, persisted_requests
+        )
+        existing_requires_review = any(
+            row.is_approved is not True for row in existing_requests
+        )
+        email_requests = _email_requests(
+            new_requests + manifest_newly_actionable_requests
+        )
         for decision in appdata_decision_records:
             db.session.add(decision)
         _upsert_manifest_analysis_observations(
@@ -1900,7 +1906,10 @@ def submit_review_request(
         return ReviewRequestResponse(requires_review=False)
 
     requires_review = (
-        bool(new_requests) or permission_held or manifest_reuse_requires_review
+        bool(new_requests)
+        or permission_held
+        or manifest_reuse_requires_review
+        or existing_requires_review
     )
     if not requires_review:
         permission_publication.advance_published(
