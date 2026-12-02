@@ -48,7 +48,8 @@
       "text": "<text>Pour terminer l'installation, redémarrez votre système. Il ne vous reste plus qu'à <link>installer des applications</link> !</text>"
     },
     "install-bazaar": {
-      "name": "Installer Bazaar"
+      "name": "Installer Bazaar",
+      "text": "<text>Avec Flathub activé, installez Bazaar directement depuis Flathub en exécutant :</text> <code></code> <text>Lancez-le ensuite depuis votre bureau pour installer graphiquement les applications Flatpak. </text>"
     }
   },
   "mx_linux": {
@@ -154,7 +155,8 @@
       "text": "<text>Pour terminer l'installation, redémarrez votre système. Il ne vous reste plus qu'à <link>installer des applications</link> !</text>"
     },
     "install-bazaar": {
-      "name": "Installer Bazaar"
+      "name": "Installer Bazaar",
+      "text": "<text>Avec Flathub activé, installez Bazaar directement depuis Flathub en exécutant :</text> <code></code> <text>Lancez-le ensuite depuis votre bureau pour installer graphiquement les applications Flatpak. </text>"
     }
   },
   "alt_linux": {
@@ -259,7 +261,8 @@
       "text": "<text>Flathub est le meilleur endroit pour obtenir des apps Flatpak. Pour le permettre, exécutez :</text><code></code>"
     },
     "install-bazaar": {
-      "name": "Installer Bazaar"
+      "name": "Installer Bazaar",
+      "text": "<text>Avec Flathub activé, installez Bazaar directement depuis Flathub en exécutant :</text> <code></code> <text>Lancez-le ensuite depuis votre bureau pour installer graphiquement les applications Flatpak. </text>"
     }
   },
   "solus": {
@@ -278,7 +281,8 @@
     },
     "introduction": "<text>La prise en charge de Flatpak est intégrée à Solus 4.7 et versions ultérieures ; aucune configuration n’est requise ! Les apps Flatpak peuvent être installées à l’aide de Bazaar.</text> <text>Si Flatpak n’est pas installé, suivez les instructions ci-dessous pour commencer. </text>",
     "install-bazaar": {
-      "name": "Installer Bazaar"
+      "name": "Installer Bazaar",
+      "text": "<text>Avec Flathub activé, installez Bazaar directement depuis Flathub en exécutant :</text> <code></code> <text>Lancez-le ensuite depuis votre bureau pour installer graphiquement les applications Flatpak. </text>"
     }
   },
   "alpine": {
@@ -296,7 +300,8 @@
       "name": "Redémarrer"
     },
     "install-bazaar": {
-      "name": "Installer Bazaar"
+      "name": "Installer Bazaar",
+      "text": "<text>Avec Flathub activé, installez Bazaar directement depuis Flathub en exécutant :</text> <code></code> <text>Lancez-le ensuite depuis votre bureau pour installer graphiquement les applications Flatpak. </text>"
     }
   },
   "openmandriva_lx": {

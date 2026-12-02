@@ -42,7 +42,7 @@
   "apps-by-developer": "Aplikacione nga {developer}",
   "moderation-pending-reviews": "Shqyrtime Pezull",
   "moderation-no-review-requests": "S’ka shqyrtime për shfaqje për këtë aplikacion.",
-  "moderation-dev-description": "Disa ndryshime te tejtëdhëna të ndonjë aplikacioni, fjala vjen, emri apo përshkrimi i tij, është e nevojshme të shqyrtohen nga ekipi i Flathub-it. Këtu mundeni të shihni gjendjen e kërkesave të tanishme dhe të dikurshme.",
+  "moderation-dev-description": "Flathub-i shqyrton ca nga ndryshimet te zëri për aplikacionin tuaj, përfshi ndryshime të emrit apo përshkrimit për të.",
   "moderation-rejected-by": "Hedhur poshtë nga {handledBy} më {handledAt} ({handledAtRel})",
   "moderation-build-id": "ID Montimi",
   "categories": "Kategori",
@@ -69,9 +69,6 @@
   "no-saved-payment-methods": "S’ka metoda të ruajtura pagesash për shfaqje.",
   "remove-saved-card": "Hiqe kartën e ruajtur",
   "retry-checkout": "Riprovoni pagesën",
-  "save-card-for-reuse": "Ruaje kartë, për ripërdorim",
-  "saved-cards": "Karta të Ruajtura",
-  "select-donation-amount": "Përzgjidhni një sasi për dhurim",
   "status-cancelled": "E anuluar",
   "status-pending": "Pezull",
   "transaction-cancel": "Anuloje transaksionin",
@@ -97,7 +94,6 @@
   "consultants-description": "Shërbime këshillimore për parashtrim aplikacionesh në Flathub.",
   "payment-provider-error": "Shërbimi ynë i pagesave hasi një gabim. Riprovoni më vonë.",
   "contribute-languages": "Krejt këto përkthime janë dhënë nga bashkësia. Nëse doni të ndihmoni të përkthehet Flathub-i, ju lutemi, <link>bëhuni pjesë e ekipit të përkthimit të Flathub-it</link>.",
-  "recommended-payment": "Pagesë e Rekomanduar",
   "unauthorized-to-view": "Jeni i paautorizuar të shihni këtë lëndë.",
   "no-apps": "S’ka aplikacione për shfaqje.",
   "science": "Shkencë",
@@ -130,7 +126,6 @@
   "invite-code": "Kodi i ftesës tuaj është:",
   "invite-code-hint": "Jepjani këtë kod zhvilluesit tjetër, për t’i lejuar t’ju ftojë te aplikacioni i tyre.",
   "invite-developer": "Ftoni zhvillues",
-  "invite-developer-description": "Jepni kodin e ftesës së zhvilluesit, për ta ftuar të bëhet një zhvillues i këtij aplikacioni. Kodin mund ta gjejë te skeda <developerstabtitle>{developersTab}</developerstabtitle> e faqes së llogarisë së vet.",
   "remove-developer-confirmation": "Jeni i sigurt se doni të hiqet {developer} nga {app}?",
   "leave-confirmation": "Jeni i sigurt se doni të braktiset {app}?",
   "leave": "Braktiseni",
@@ -242,7 +237,9 @@
     "branding": "Aplikim marke",
     "light": "E çelët",
     "dark": "E errët",
-    "failing-x-checks": "Të dështuar {count, plural, one {# kontroll} other {# kontrolle}}"
+    "failing-x-checks": "Të dështuar {count, plural, one {# kontroll} other {# kontrolle}}",
+    "last-edited": "Përpunuar nga {editor} · {time}",
+    "system-editor": "Sistem"
   },
   "developers": "Zhvillues",
   "publish-your-app": "Publikoni Aplikacionin Tuaj",
@@ -327,17 +324,11 @@
   "terms-and-conditions-description": "Duke përdorur këtë sajt, pajtoheni me Termat dhe Kushtet.",
   "continue": "Vazhdoni",
   "developer-settings": "Rregullime Zhvilluesi",
-  "minimum-payment": "Pagesë Minimum",
-  "app-vending-settings-confirmed": "Rregullimet për shitje aplikacionesh u ripohuan",
-  "confirm-settings": "Ripohoni rregullime",
   "select-purchase-amount": "Jepni sasinë që doni të paguani",
-  "app-payment-information": "Zhvilluesi i aplikacionit ka caktuar një minimum pagese prej {minvalue} dhe një vlerë të parapëlqyer prej {recvalue}.",
   "value-at-least": "Duhet të jepni një vlerë të paktën {value}",
   "value-at-most": "Duhet të jepni një vlerë e shumta {value}",
   "education": "Edukim",
   "system": "Sistem",
-  "enable-app-vending": "Aktivizo shitje aplikacioni",
-  "require-payment": "Lyp Pagesë",
   "ownership-tokens": "Token-ë Pronësie",
   "token-cancelled": "Token-i u anulua me sukses",
   "token-redeem-placeholder": "Jepni token pronësie",
@@ -499,7 +490,6 @@
   "rss-feeds": "Prurje RSS",
   "authored-apps": "Aplikacione të krijuar",
   "productivity": "Prodhimtari",
-  "purchase-terms-confirmation": "Ripohoj se kam lexuar Terma & Kushte Flathub-i dhe pranoj të heq dorë nga periudha prej 14 ditësh për anulim me këtë shkarkim dixhital.",
   "redeem-token": "Përdoreni Token-in",
   "status-redeemed": "U përdor",
   "status-unredeemed": "I papërdorur",
@@ -515,7 +505,9 @@
   "moderation-appstream-changes": "Ndryshime Appstream",
   "news": "Lajme",
   "developer-portal": {
-    "title": "Portal Zhvilluesish"
+    "title": "Portal Zhvilluesish",
+    "downloads-last-month": "Shkarkime muajin e fundit",
+    "downloads-last-month-count": "Shkarkime muajin e fundit: {count}"
   },
   "tuner": "Radio",
   "not-onboarded": "Ju lutemi, së pari kryeni hapat e mirëseardhjes",
@@ -644,7 +636,12 @@
   "socket-may-allow-extra-permissions": "Përdor një “socket” që lejon përfitim lejesh ekstra",
   "download": {
     "install-x": "Instalo “{x}”",
-    "fallback-instructions": "<opening>Po hapet “{name}” me përgjegjësin tuaj të software-it…</opening><support>Nëse s’ndodh gjë, ndoshta sistemi juaj s’mbulon url-ra <i>flatpak+https</i>.</support><listPrefix>Në atë rast mundeni të:</listPrefix><ol><li>Shkarkoni paketën <link>.flatpakref</link></li><li>Mandej xhirojeni që nga përgjegjësi juaj i kartelave</li></ol><setupLine><linkSetup>Udhëzime si të instalohet Flatpak-u</linkSetup></setupLine>"
+    "fallback-instructions": "<opening>Po hapet “{name}” me përgjegjësin tuaj të software-it…</opening><support>Nëse s’ndodh gjë, ndoshta sistemi juaj s’mbulon url-ra <i>flatpak+https</i>.</support><listPrefix>Në atë rast mundeni të:</listPrefix><ol><li>Shkarkoni paketën <link>.flatpakref</link></li><li>Mandej xhirojeni që nga përgjegjësi juaj i kartelave</li></ol><setupLine><linkSetup>Udhëzime si të instalohet Flatpak-u</linkSetup></setupLine>",
+    "open-again": "Hape në përgjegjës software-i",
+    "file-description": "Hapeni kartelën nga dosja juaj e shkarkimeve, te përgjegjësi juaj i software-it, mandej zgjidhni Instaloje.",
+    "download-file": "Shkarko .flatpakref",
+    "open-file": "Kartela .flatpakref shpie te aplikacioni. Shkarkimi i saj nuk përbën instalim të tij.",
+    "terminal-instructions": "Pas ujdisjes, ngjiteni këtë te një terminal në kompjuterin tuaj Linux dhe shtypni tastin Enter."
   },
   "uses-non-portal-service": "Përdor shërbime jopostare",
   "can-talk-to-non-portal-service": "Mund të kërkojë të dhëna nga shërbime jopostare dhe të përfitojë leje shtesë",
@@ -660,7 +657,6 @@
   "default-account-changed": "Llogaria parazgjedhje u ndryshua me sukses",
   "special-code-description": "Ky aplikacion zhvillohet sipas një licence speciale. Kodi burim mund të jetë, ose jo publik.",
   "or-enter-custom-amount": "Ose jepni një sasi vetjake",
-  "payment-details": "Hollësi Pagese",
   "year-in-review": {
     "title": "Viti {year} në Retrospektivë",
     "description": "Kremtim i një viti rritjeje dhe risish në Flathub",
@@ -690,7 +686,14 @@
     "hidden-gems": "Xhevahire të Fshehura",
     "platform-downloads": "Shkarkime sipas platformash",
     "category-highlights": "Në Pah Për Kategorinë",
-    "hidden-gems-description": "Ca pak aplikacione që mund t’i keni humbur këtë vit."
+    "hidden-gems-description": "Ca pak aplikacione që mund t’i keni humbur këtë vit.",
+    "all-categories": "Shfaqi krejt kategoritë",
+    "award-guide": "Si i zgjedhim fituesit",
+    "more-downloads": "{count, number} shkarkime më tepër",
+    "meet-arrivals": "Mes tyre:",
+    "previous-rank": "#{rank, number} në {year}",
+    "annual-growth": "Rritje vjetore",
+    "x-growth-formatted": "{percentage} rritje"
   },
   "year-in-review-banner": {
     "title": "Shqyrtim i Vitit {year} për Flathub-in",
@@ -740,5 +743,176 @@
   "upload-token-create-failed": "S’u arrit të krijohej token ngarkimesh. Ju lutemi, riprovoni.",
   "os-flatpak-version-distribution": "Version Flatpak sipas OS-i (30 ditët e fundit)",
   "founding-supporters": "Përkrahës Themelues",
-  "manage": "Administrojeni"
+  "manage": "Administrojeni",
+  "country-downloads": {
+    "summary": "Shkarkime, jo përdorues.",
+    "no-country-data": "Ende pa të dhëna vendi.",
+    "population-source": "Të dhëna popullsie {year}",
+    "description": "Shkarkime, jo përdorues.",
+    "country": "Vend",
+    "lower": "Më pak",
+    "higher": "Më tepër",
+    "total-downloads": "Shkarkime gjithsej",
+    "per-100000": "Për 100000 vetë",
+    "per-capita-map-label": "Shkarkime për 100000 vetë në çdo vend",
+    "x-per-100000": "{x} shkarkime për 100000 vetë",
+    "x-total": "{x} gjithsej",
+    "population-unavailable": "Të dhëna popullsie jo të passhme"
+  },
+  "country-installs": {
+    "title": "Instalime sipas vendesh",
+    "total-installs": "Instalime gjithsej",
+    "per-capita-map-label": "Instalime për 100000 vetë në secilin vend",
+    "x-per-100000": "{x} instalime për 100000 vetë"
+  },
+  "app-maintenance": {
+    "title": "Mirëmbajtje",
+    "builds": "Montime",
+    "view-builds": "Shihni përfundime montimi",
+    "view-manifest": "Shihni manifest paketimi",
+    "checker-docs": "Udhërrëfyes formësimesh",
+    "view-repository": "Depo paketimi"
+  },
+  "app-management": {
+    "manage-app": "Administroni aplikacionin",
+    "uploads": "Ngarkoni token-ë",
+    "switch-upload-method": "Ndërroni metodë ngarkimi",
+    "reviews": "Shqyrtime",
+    "review-history": "Përfshi shqyrtime të kaluara",
+    "no-pending-reviews": "S’ka ndryshime në pritje të shqyrtimit"
+  },
+  "read-more": "Lexoni më tepër",
+  "category": "Kategori",
+  "platform-support": {
+    "adaptive": "Që përshtatet",
+    "appname-works-on-most-devices": "{appName} funksionon në shumicën e pajisjeve",
+    "appname-works-best-on-specific-hardware": "{appName} funksionon më mirë me “hardware” specifik",
+    "appname-hardware-support": "Hollësi mbulimi hardware-i për {appName}",
+    "mobile-support": "Mbulim në celular",
+    "desktop-support": "Mbulim në desktop",
+    "desktop-support-unknown": "Mbulim Për Desktop i Panjohur",
+    "mobile-only": "Vetëm Celular",
+    "desktop-only": "Vetëm Desktop",
+    "works-well-on-large-screens": "Funksionon mirë në ekrane të mëdhenj",
+    "works-well-on-mobile": "Funksionon mirë në pajisje celulare",
+    "may-not-work-well-on-mobile": "Mund të mos punojë mirë në pajisje celulare",
+    "may-not-work-well-on-large-screens": "Mund të mos funksionojë mirë në ekrane të mëdhenj",
+    "keyboard-support": "Mbulim tastiere",
+    "keyboards": "tastiera",
+    "mouse-support": "Mbulim miu",
+    "control-required": "Lyp {device}",
+    "control-recommended": "Rekomandon {device}",
+    "control-supported": "Mbulon {device}",
+    "control-unknown": "S’dihet mbulimi për {device}"
+  },
+  "contribute-flathub": "Jepni ndihmesë në Flathub",
+  "copy-success": "U kopjua në të papastër",
+  "copy-failed": "S’u kopjua dot automatikisht. Përzgjidhni tekstin dhe kopjojeni dorazi.",
+  "login-failed": "Dështoi hyrja",
+  "login-failed-try-again": "S’u bë dot hyrje. Ju lutemi, riprovoni.",
+  "open-login-provider": "Hap {provider}",
+  "back-to-login": "Mbrapsht te hyrja",
+  "view-builds": "Shihni montime",
+  "curated-app-selection-themes": {
+    "new-year-new-workflows": {
+      "header": "Vit i Ri, Rrjedha të Reja Punësh"
+    },
+    "free-software-favorites": {
+      "header": "Zgjedhje të Stafit",
+      "description": "Aplikacione që i duam tani"
+    },
+    "spring-creativity": {
+      "header": "Bëhuni Krijues",
+      "description": "Merruni me figura, audio, video, etj"
+    },
+    "staying-connected": {
+      "header": "Mbani Lidhje"
+    },
+    "summer-travel": {
+      "header": "Gati për Pushime"
+    },
+    "back-to-learning": {
+      "header": "Çdo Ditë e Më të Mençur"
+    },
+    "tools-for-developers": {
+      "header": "Thelbësore për Zhvillues Web"
+    },
+    "take-better-notes": {
+      "header": "Mbani Shënime Më Mirë"
+    },
+    "get-to-work": {
+      "description": "Aplikacione që ju ndihmojnë të mbaroni punë"
+    }
+  },
+  "moderation-manifest-source-origin": "Ndryshime burimi manifesti",
+  "moderation-manifest-added": "Të shtuar",
+  "moderation-manifest-removed": "Të hequr",
+  "quality-metadata-changed": "Ndryshuan tejtëdhënat më {time}",
+  "quality-metadata-changed-since-review": "Ka ndryshuar që prej shqyrtimit të cilësisë",
+  "moderation-approved": "I miratuar",
+  "moderation-rejected": "I hedhur tej",
+  "moderation-approved-on": "Miratuar më {handledAt} ({handledAtRel})",
+  "moderation-rejected-on": "Hedhur poshtë më {handledAt} ({handledAtRel})",
+  "moderation-build-log": "Regjistër montimesh",
+  "moderation-view-discussion": "Shihni diskutimin",
+  "moderation-discussion-opened-by": "Diskutim i hapur nga {openedBy}",
+  "moderation-permissions-title": "Leje",
+  "moderation-permissions-compared-with": "Krahasuar me: {source}",
+  "user-id": "ID Përdoruesi Flathub",
+  "display-name": "Emër në ekran",
+  "display-name-updated": "U përditësua emri në ekran",
+  "save": "Ruaje",
+  "unverified-app-disclaimer-unknown-developer": "zhvilluesi i aplikacionit",
+  "could-not-find-match-with-filters": "S’gjetëm dot ndonjë përkim të përshtatshëm me këta filtra.",
+  "clear-filters": "Spastroji filtrat",
+  "resume-payment-authentication": "Vazhdo me mirëfilltësimin e pagesës",
+  "transaction-cancelled-description": "Ky transaksion u anulua. S’u plotësua ndonjë pagesë.",
+  "transaction-successful": "Pagesë e plotësuar",
+  "transaction-successful-description": "Pagesa juaj u plotësua me sukses. Hollësitë e transaksionit vijojnë më poshtë.",
+  "login-to-bookmark": "Që të faqeruani këtë aplikacion, bëni hyrjen",
+  "bookmark-count": "{count, plural, one {# faqerojtës} other {# faqerojtës}}",
+  "remove-bookmark": "Hiqe faqerojtësin",
+  "remove-from-favorites": "Hiqe {app} nga faqerojtësit",
+  "x-installs": "{x} instalime",
+  "dns-record-value": "Vlerë",
+  "developer-invite-code": "Kod ftese zhvilluesi",
+  "dns-verification": "Verifikim DNS",
+  "no-network-access-description": "Ky aplikacion s’ka hyrje në rrjet.",
+  "danger-zone-confirmation": {
+    "switch": {
+      "warning-title": "Ky ndryshim s’mund të zhbëhet"
+    }
+  },
+  "email-login-with-email": "Regjistrohuni me email",
+  "email-account": "Email",
+  "user-login-heading": "Bëni hyrjen në Flathub",
+  "user-login-unavailable": "Hyrjet me email janë hëpërhë të pamundshme. Ju lutemi, riprovoni më vonë.",
+  "developer-login-title": "Hyrje zhvilluesi",
+  "email-login-other-methods": "Metoda të tjera hyrjesh",
+  "email-login-email-address": "Adresë email",
+  "email-login-send-link": "Dërgomëni me email një lidhje hyrjeje",
+  "email-login-sending": "Po dërgohet…",
+  "email-login-sign-in": "Hyni",
+  "email-login-rate-limited": "Shumë përpjekje. Ju lutemi, pritni një minutë dhe riprovoni.",
+  "login-with-passkey": "Hyni me një kyçkalim",
+  "passkey-unavailable": "Fjalëkyçet janë përkohësisht jo të passhëm. Ju lutemi, riprovoni më vonë.",
+  "passkeys": "Kyçkalime",
+  "passkeys-empty": "S’keni shtuar ende ndonjë kyçkalim.",
+  "passkey-name": "Emër kyçkalimi",
+  "passkey-add": "Shtoni kyçkalim",
+  "passkey-added": "Kyçkalimi u shtua.",
+  "passkey-rename": "Riemërtojeni",
+  "passkey-renamed": "Kyçkalimi u riemërtua.",
+  "passkey-removed": "Kyçkalimi u hoq.",
+  "passkey-created-at": "Shtuar më {time}",
+  "passkey-last-used-at": "Përdorur së fundi më {time}",
+  "passkey-never-used": "Ende i papërdorur për hyrje",
+  "passkey-canceled": "Kërkesa për kyçkalim u anulua, ose i mbaroi koha. Riprovoni.",
+  "passkey-already-registered": "Ky kyçkalim është i regjistruar tashmë.",
+  "passkey-name-invalid": "Jepni një emër kyçkalimi deri në 100 shenja.",
+  "passkey-action-failed": "Kyçkalimi s’u ruajt dot. Riprovoni.",
+  "reauth-title": "Ripohoni se jeni ju",
+  "reauth-method-email": "Dërgomëni me email një lidhje hyrjeje",
+  "reauth-sign-out": "Dilni nga llogaria dhe rihyni",
+  "passkey-remove-prompt": "Të hiqet kyçkalimi “{name}”?"
 }
