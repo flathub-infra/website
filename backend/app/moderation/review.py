@@ -2055,7 +2055,7 @@ def _dispatch_review(
     job_id: int, build_id: int, approved: bool, channel: str, app_ids: set[str]
 ) -> None:
     if approved:
-        worker.review_check.send(job_id, "Passed", None, build_id)
+        worker.review_check.send(job_id, "Passed", None, build_id, channel)
         permission_publication.advance_published(build_id, channel, app_ids)
     else:
         worker.review_check.send(

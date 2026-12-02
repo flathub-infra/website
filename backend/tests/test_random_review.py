@@ -3130,7 +3130,7 @@ def test_observations_do_not_block_remaining_approval_count(monkeypatch):
         object(),
     )
 
-    assert review_dispatches == [(7, "Passed", None, 42)]
+    assert review_dispatches == [(7, "Passed", None, 42, "stable")]
 
 
 def test_outdated_request_cannot_be_reviewed(monkeypatch):
@@ -3194,7 +3194,7 @@ def test_handled_review_redispatches_while_check_awaits_review(monkeypatch, pend
 
     if pending:
         call()
-        assert dispatches == [(7, "Passed", None, 42)]
+        assert dispatches == [(7, "Passed", None, 42, "stable")]
         return
 
     with pytest.raises(HTTPException) as raised:
@@ -3254,7 +3254,7 @@ def test_review_handles_all_requests_from_the_build(monkeypatch):
         "Reviewed together",
         "Reviewed together",
     ]
-    assert review_dispatches == [(7, "Passed", None, 42)]
+    assert review_dispatches == [(7, "Passed", None, 42, "stable")]
     assert len(emails) == 1
 
 
@@ -3302,7 +3302,7 @@ def test_separate_architecture_builds_can_be_reviewed_and_published_independentl
     moderation.submit_review(
         1, moderation.Review(approve=True), login, SimpleNamespace(), object()
     )
-    assert dispatches == [(7, "Passed", None, 42)]
+    assert dispatches == [(7, "Passed", None, 42, "stable")]
     assert requests[1].handled_at is None
     assert requests[1].is_approved is None
     assert requests[1].is_outdated is False
@@ -3310,7 +3310,10 @@ def test_separate_architecture_builds_can_be_reviewed_and_published_independentl
     moderation.submit_review(
         2, moderation.Review(approve=True), login, SimpleNamespace(), object()
     )
-    assert dispatches == [(7, "Passed", None, 42), (8, "Passed", None, 43)]
+    assert dispatches == [
+        (7, "Passed", None, 42, "stable"),
+        (8, "Passed", None, 43, "stable"),
+    ]
 
 
 @pytest.mark.parametrize("approve", [True, False])

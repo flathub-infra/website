@@ -49,6 +49,7 @@ def review_check(
     status: T.Literal["Passed", "Failed"],
     reason: str | None,
     build_id: int | None = None,
+    channel: str = "stable",
 ):
     token = utils.create_flat_manager_token("review_check", ["reviewcheck"])
     r = http_client.post(
@@ -60,7 +61,7 @@ def review_check(
 
     if status == "Passed" and build_id:
         token = utils.create_flat_manager_token(
-            "review_check_publish_approved", ["publish"], repos=["stable"]
+            "review_check_publish_approved", ["publish"], repos=[channel]
         )
         r = http_client.post(
             f"{settings.flat_manager_api}/api/v1/build/{build_id}/publish",

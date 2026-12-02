@@ -963,7 +963,7 @@ def test_baseline_advances_only_when_held_build_publishes(db, held):
     moderation_review.worker.review_check.send.assert_not_called()
     review(appdata, True)
     moderation_review.worker.review_check.send.assert_called_once_with(
-        5, "Passed", None, 9
+        5, "Passed", None, 9, "stable"
     )
     assert baseline(db) == ("approved", FP)
 
