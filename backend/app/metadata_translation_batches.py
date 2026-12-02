@@ -39,7 +39,7 @@ from .metadata_translations import (
     TranslationUnit,
     normalize_locale,
 )
-from .models import MetadataTranslationBatch
+from .models import MetadataTranslationBatch, MetadataTranslationOrphanPull
 
 logger = logging.getLogger(__name__)
 
@@ -1111,8 +1111,7 @@ def publish_translation_batches():
                     batch.error,
                 )
             else:
-                batch.url = result["url"]
-                created = repo, batch.url
+                batch.url = created = result["url"]
                 batch.published_ids = sorted(
                     set(batch.published_ids).union(batch.changes)
                 )
@@ -1122,11 +1121,27 @@ def publish_translation_batches():
                 batch.publication_base = {}
                 batch.next_review_check = None
         if created:
-            created_repo, created_url = created
             with get_db("writer") as db:
                 stored = _query(db, app_id, locale).first()
-                kept = stored is not None and stored.url == created_url
-            if not kept:
-                pull = _recorded_pull(created_repo, created_url)
+                if stored is None or stored.url != created:
+                    db.merge(MetadataTranslationOrphanPull(url=created))
+    _close_orphaned_pulls(github)
+
+
+def _close_orphaned_pulls(github):
+    with get_db("writer") as db:
+        urls = [orphan.url for orphan in db.query(MetadataTranslationOrphanPull)]
+    for url in urls:
+        with get_db("writer") as db:
+            referenced = db.query(MetadataTranslationBatch).filter_by(url=url).first()
+        if referenced is None:
+            try:
+                owner, name = urlsplit(url).path.split("/")[1:3]
+                pull = _recorded_pull(github.get_repo(f"{owner}/{name}"), url)
                 if pull is not None and pull.state == "open":
                     pull.edit(state="closed")
+            except GithubException:
+                logger.warning("Could not close orphaned translation pull %s", url)
+                continue
+        with get_db("writer") as db:
+            db.query(MetadataTranslationOrphanPull).filter_by(url=url).delete()

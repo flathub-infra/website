@@ -146,6 +146,11 @@ class MetadataTranslationBatch(Base):
     url: Mapped[str | None] = mapped_column(String)
 
 
+class MetadataTranslationOrphanPull(Base):
+    __tablename__ = "metadatatranslationorphanpull"
+    url: Mapped[str] = mapped_column(String, primary_key=True)
+
+
 ConnectedAccountResult = Union[
     "GithubAccountResult",
     "GitlabAccountResult",

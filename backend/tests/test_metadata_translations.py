@@ -29,7 +29,7 @@ from app.metadata_translations import (
     MetadataDocument,
     MetadataError,
 )
-from app.models import MetadataTranslationBatch
+from app.models import MetadataTranslationBatch, MetadataTranslationOrphanPull
 
 APP_ID = "org.example.App"
 XML = b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -63,6 +63,7 @@ XML = b"""<?xml version="1.0" encoding="UTF-8"?>
 def batch_db(monkeypatch):
     engine = create_engine("sqlite://")
     MetadataTranslationBatch.__table__.create(engine)
+    MetadataTranslationOrphanPull.__table__.create(engine)
     with engine.begin() as conn:
         conn.exec_driver_sql(
             "CREATE TABLE apps (app_id text PRIMARY KEY, type text, appstream json, summary json)"
@@ -3190,7 +3191,9 @@ def test_save_during_publication_keeps_newer_wording(
     repo.create_pull.assert_called_once()
 
 
-def test_rejected_publication_closes_created_pull(batch_db, publishing_repo):
+def test_rejected_publication_closes_created_pull_once_github_answers(
+    batch_db, publishing_repo
+):
     repo, _ = publishing_repo
     key = unit(document(), "summary").id
     batches.queue_translation(repo, APP_ID, "de", "a" * 40, {key: "First"}, 42)
@@ -3201,12 +3204,39 @@ def test_rejected_publication_closes_created_pull(batch_db, publishing_repo):
             db.query(MetadataTranslationBatch).one().generation += 1
         return update(*args, **kwargs)
 
+    def orphans():
+        with batch_db() as db:
+            return [orphan.url for orphan in db.query(MetadataTranslationOrphanPull)]
+
     repo.update_file.side_effect = bump_generation
+    repo.get_pull.side_effect = GithubException(502, {"message": "Bad gateway"})
     batches.publish_translation_batches()
     repo.create_pull.assert_called_once()
-    assert repo.pulls[1].state == "closed"
+    assert repo.pulls[1].state == "open"
+    assert orphans() == [repo.pulls[1].html_url]
     with batch_db() as db:
         assert db.query(MetadataTranslationBatch).one().url is None
+
+    repo.get_pull.side_effect = repo.pulls.__getitem__
+    batches._close_orphaned_pulls(SimpleNamespace(get_repo=lambda _: repo))
+    assert repo.pulls[1].state == "closed"
+    assert orphans() == []
+
+
+def test_orphan_cleanup_keeps_pull_used_by_another_batch(batch_db, publishing_repo):
+    repo, _ = publishing_repo
+    key = unit(document(), "summary").id
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {key: "First"}, 42)
+    batches.publish_translation_batches()
+    url = repo.pulls[1].html_url
+    with batch_db() as db:
+        db.add(MetadataTranslationOrphanPull(url=url))
+
+    batches._close_orphaned_pulls(SimpleNamespace(get_repo=lambda _: repo))
+
+    assert repo.pulls[1].state == "open"
+    with batch_db() as db:
+        assert db.query(MetadataTranslationOrphanPull).count() == 0
 
 
 @pytest.mark.parametrize("reviewed", [False, True])
