@@ -1,6 +1,7 @@
 "use client"
 
 import { useFormatter } from "next-intl"
+import { appCardBase } from "@/components/ui/card"
 import { useGetIndexStatusMetadataTranslationsIndexStatusGet } from "src/codegen/metadata-translations/metadata-translations"
 import { Permission } from "src/codegen/model/permission"
 import { useUserContext } from "src/context/user-info"
@@ -49,7 +50,7 @@ export default function IndexStatus() {
             {data ? (
               <section
                 aria-labelledby="index-progress"
-                className="space-y-5 rounded-xl border bg-card p-5"
+                className={`${appCardBase} space-y-5 p-5`}
               >
                 <div className="space-y-3">
                   <h2 id="index-progress" className="text-xl font-semibold">
@@ -80,7 +81,7 @@ export default function IndexStatus() {
                     to translate.
                   </p>
                 </div>
-                <dl className="divide-y border-y">
+                <dl className="space-y-2 rounded-lg bg-flathub-gainsborow/40 px-4 py-3 dark:bg-flathub-dark-gunmetal">
                   {[
                     {
                       label: "Waiting for a first check",
@@ -93,7 +94,7 @@ export default function IndexStatus() {
                   ].map(({ label, count }) => (
                     <div
                       key={label}
-                      className="flex items-baseline justify-between gap-3 py-2"
+                      className="flex items-baseline justify-between gap-3"
                     >
                       <dt>{label}</dt>
                       <dd className="text-lg font-semibold tabular-nums">

@@ -136,7 +136,7 @@ export default function ListingLookup() {
         </p>
       </div>
       <form
-        className="grid items-end gap-3 sm:grid-cols-2 [&_select]:h-12"
+        className="grid items-end gap-3 sm:grid-cols-2"
         onSubmit={(event) => {
           event.preventDefault()
           const chosen = resolveTranslationLanguage(language)
@@ -163,6 +163,7 @@ export default function ListingLookup() {
           <label htmlFor="lookup-language">Language</label>
           <TranslationLanguageSelect
             id="lookup-language"
+            className="h-12"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
           />
