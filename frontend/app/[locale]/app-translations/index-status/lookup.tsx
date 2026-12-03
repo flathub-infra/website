@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useFormatter, useLocale } from "next-intl"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import TranslationLanguageSelect from "src/components/application/TranslationLanguageSelect"
 import { resolveTranslationLanguage } from "src/components/application/translationLanguages"
@@ -68,10 +69,7 @@ function LookupResult({
     reason = "Waiting for a first check."
   }
   return (
-    <div
-      role="status"
-      className="space-y-2 border-s-4 border-primary bg-card px-4 py-3"
-    >
+    <div role="status" className={`${appCardBase} space-y-2 px-4 py-3`}>
       <h3 className="break-words font-semibold [overflow-wrap:anywhere]">
         {appId}
       </h3>

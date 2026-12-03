@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
 import { appCardBase } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import TranslationLanguageSelect from "./TranslationLanguageSelect"
@@ -765,14 +766,7 @@ export function TranslationForm({
         <TranslationError code={errorCode(dismissal.error)} appId={appId} />
       )}
       {!!source.previous_translations?.length && (
-        <details className={`${appCardBase} group min-w-0 overflow-hidden`}>
-          <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4 font-semibold hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            {t("previous-translations")}
-            <ChevronDownIcon
-              aria-hidden="true"
-              className="size-4 shrink-0 text-muted-foreground group-open:rotate-180"
-            />
-          </summary>
+        <DisclosureCard title={t("previous-translations")}>
           <p className="px-5 text-sm text-muted-foreground">
             {t("previous-help")}
           </p>
@@ -818,7 +812,7 @@ export function TranslationForm({
               </div>
             ))}
           </div>
-        </details>
+        </DisclosureCard>
       )}
       <div
         className={`${appCardBase} grid min-w-0 overflow-hidden md:grid-cols-[15rem_minmax(0,1fr)]`}

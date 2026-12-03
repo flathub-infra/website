@@ -5,6 +5,7 @@ import {
   type ListPipelinesApiPipelinesGetParams,
 } from "src/codegen-pipeline"
 import { BuildTable } from "./build-table"
+import { BuildRequestNotice } from "./build-request-notice"
 import { Button } from "@/components/ui/button"
 import { appCardBase } from "@/components/ui/card"
 import { Activity, Clock, CheckCircle2 } from "lucide-react"
@@ -106,24 +107,22 @@ function DashboardGroup({
           <h2 className="text-lg font-semibold">{labels[group]}</h2>
         </div>
       </div>
-      {query.isError && (
-        <div
-          role="alert"
-          className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5 text-sm`}
+      {query.isRefetchError && pipelines && (
+        <BuildRequestNotice
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
         >
-          {pipelines ? (
-            <p className="text-muted-foreground">
-              Refresh failed; showing the last loaded page.
-            </p>
-          ) : (
-            <p className="font-medium text-red-700 dark:text-red-300">
-              Could not load {labels[group].toLowerCase()} builds.
-            </p>
-          )}
-          <Button variant="secondary" onClick={() => query.refetch()}>
-            Retry
-          </Button>
-        </div>
+          Refresh failed; showing the last loaded page.
+        </BuildRequestNotice>
+      )}
+      {query.isError && !pipelines && (
+        <BuildRequestNotice
+          kind="initial"
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
+          Could not load {labels[group].toLowerCase()} builds.
+        </BuildRequestNotice>
       )}
       <div>
         {query.isPending && (

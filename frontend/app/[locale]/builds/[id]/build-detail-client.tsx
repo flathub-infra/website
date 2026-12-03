@@ -1,5 +1,6 @@
 "use client"
 
+import { BuildRequestNotice } from "@/components/build/build-request-notice"
 import { Button } from "../../../../@/components/ui/button"
 import { Link } from "src/i18n/navigation"
 import { ArrowLeftIcon } from "@radix-ui/react-icons"
@@ -9,7 +10,7 @@ import { formatDistanceStrict, formatDistanceToNow } from "date-fns"
 import { UTCDate } from "@date-fns/utc"
 import { buildDuration } from "src/builds/pipeline-duration"
 import { BuildStatus } from "@/components/build/build-status"
-import { BuildDisclosure } from "@/components/build/build-disclosure"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
 import {
   BuildNavigation,
   BuildPageHeader,
@@ -74,6 +75,33 @@ function getReprocheckResult(
       typeof reprocheckResult.result_url === "string"
         ? reprocheckResult.result_url
         : undefined,
+  }
+}
+
+function describeReprocheck(code?: string) {
+  switch (code) {
+    case "0":
+      return { label: "Reproducible" }
+    case "42":
+      return {
+        label: "Unreproducible",
+        failed: true,
+        hasDiff: true,
+        explanation:
+          "The rebuilt app differs from the published app. Review the diffoscope output to see which files changed.",
+      }
+    case "1":
+      return {
+        label: "Failed to rebuild",
+        failed: true,
+        explanation:
+          "The app could not be rebuilt. Check the workflow logs for the cause.",
+      }
+    default:
+      return {
+        label: "Unknown",
+        explanation: "No conclusive reproducibility result is available.",
+      }
   }
 }
 
@@ -180,7 +208,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
     )
   }
 
-  if (query.isError || !query.data?.data) {
+  if (!pipeline) {
     return (
       <div className="build-page">
         <BuildNavigation />
@@ -195,16 +223,21 @@ export default function BuildDetailClient({ pipelineId }: Props) {
               {query.error?.message || "Unknown error"}
             </p>
           </div>
-          <Button variant="secondary" asChild>
-            <Link href="/builds">
-              <ArrowLeftIcon
-                aria-hidden="true"
-                data-icon="inline-start"
-                className="rtl:rotate-180"
-              />
-              Back to Dashboard
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => query.refetch()} disabled={query.isFetching}>
+              Retry
+            </Button>
+            <Button variant="secondary" asChild>
+              <Link href="/builds">
+                <ArrowLeftIcon
+                  aria-hidden="true"
+                  data-icon="inline-start"
+                  className="rtl:rotate-180"
+                />
+                Back to Dashboard
+              </Link>
+            </Button>
+          </div>
         </section>
       </div>
     )
@@ -251,6 +284,56 @@ export default function BuildDetailClient({ pipelineId }: Props) {
     : null
   const failureUrl = getPipelineFailureUrl(pipeline)
 
+  const reproStatus = describeReprocheck(reprocheckResult?.status_code)
+  const jobLinks = [
+    {
+      label: "Build logs",
+      href:
+        status === "failed" && failureUrl && failureUrl !== log_url
+          ? log_url
+          : null,
+    },
+    ...[
+      { label: "Commit job", id: commit_job_id },
+      { label: "Publish job", id: publish_job_id },
+      { label: "Update-repo job", id: update_repo_job_id },
+    ]
+      .filter((job) => job.id != null)
+      .map((job) => ({
+        label: job.label,
+        href: `https://hub.flathub.org/status/${job.id}`,
+      })),
+  ].filter((link) => link.href)
+  const relatedEntries = jobLinks.map((link) => (
+    <a
+      key={link.label}
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-primary hover:underline"
+    >
+      {link.label}
+    </a>
+  ))
+  if (repro_pipeline_id) {
+    relatedEntries.push(
+      <Link
+        key="reprocheck"
+        href={`/builds/${repro_pipeline_id}`}
+        className="text-primary hover:underline"
+      >
+        Reprocheck pipeline
+      </Link>,
+    )
+  }
+  if (build_id != null) {
+    relatedEntries.push(
+      <span key="build-id" className="text-muted-foreground">
+        Build ID {build_id}
+      </span>,
+    )
+  }
+
   return (
     <div className="build-page">
       <BuildNavigation
@@ -296,6 +379,14 @@ export default function BuildDetailClient({ pipelineId }: Props) {
           )
         }
       />
+      {query.isRefetchError && (
+        <BuildRequestNotice
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
+          Refresh failed; showing cached build details.
+        </BuildRequestNotice>
+      )}
       <section
         className={`${appCardBase} flex flex-col gap-5 p-5 sm:p-6`}
         aria-label="Build summary"
@@ -375,24 +466,14 @@ export default function BuildDetailClient({ pipelineId }: Props) {
           </h2>
           <div>
             <p
-              className={`text-lg font-semibold ${["1", "42"].includes(reprocheckResult.status_code ?? "") ? "text-red-700 dark:text-red-300" : ""}`}
+              className={`text-lg font-semibold ${reproStatus.failed ? "text-red-700 dark:text-red-300" : ""}`}
             >
-              {reprocheckResult.status_code === "0"
-                ? "Reproducible"
-                : reprocheckResult.status_code === "42"
-                  ? "Unreproducible"
-                  : reprocheckResult.status_code === "1"
-                    ? "Failed to rebuild"
-                    : "Unknown"}
+              {reproStatus.label}
               {reprocheckResult.message && `: ${reprocheckResult.message}`}
             </p>
-            {reprocheckResult.status_code !== "0" && (
+            {reproStatus.explanation && (
               <p className="mt-2 text-sm text-muted-foreground">
-                {reprocheckResult.status_code === "42"
-                  ? "The rebuilt app differs from the published app. Review the diffoscope output to see which files changed."
-                  : reprocheckResult.status_code === "1"
-                    ? "The app could not be rebuilt. Check the workflow logs for the cause."
-                    : "No conclusive reproducibility result is available."}
+                {reproStatus.explanation}
               </p>
             )}
           </div>
@@ -431,7 +512,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
 
           {reprocheckResult.result_url && (
             <div className="flex flex-wrap gap-3">
-              {reprocheckResult.status_code === "42" && (
+              {reproStatus.hasDiff && (
                 <Button asChild>
                   <a
                     href={`https://builds.flathub.org/diffoscope/${pipelineId}`}
@@ -487,12 +568,21 @@ export default function BuildDetailClient({ pipelineId }: Props) {
                 Could not load GitHub Actions job details.
               </p>
               <p className="text-sm text-muted-foreground">
-                Open the build logs to inspect the failed workflow run.
+                {githubJobsQuery.isRefetchError
+                  ? "Showing the last job details."
+                  : "Open the build logs to inspect the failed workflow run."}
               </p>
+              <Button
+                variant="secondary"
+                disabled={githubJobsQuery.isFetching}
+                onClick={() => githubJobsQuery.refetch()}
+              >
+                Retry
+              </Button>
             </div>
           )}
 
-          {githubJobsQuery.isSuccess && problemJobs.length === 0 && (
+          {githubJobsQuery.data && problemJobs.length === 0 && (
             <p className="text-sm text-muted-foreground">
               No failed jobs were reported by GitHub Actions. Open the build
               logs for the full workflow details.
@@ -688,70 +778,25 @@ export default function BuildDetailClient({ pipelineId }: Props) {
         </section>
       )}
 
-      <BuildDisclosure title="Related jobs and logs">
-        <div className="flex flex-col gap-2 px-5 pb-5 text-sm">
-          {log_url &&
-            status === "failed" &&
-            failureUrl &&
-            failureUrl !== log_url && (
-              <a
-                href={log_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                Build logs
-              </a>
-            )}
-          {commit_job_id != null && (
-            <a
-              href={`https://hub.flathub.org/status/${commit_job_id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              Commit job
-            </a>
-          )}
-          {publish_job_id != null && (
-            <a
-              href={`https://hub.flathub.org/status/${publish_job_id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              Publish job
-            </a>
-          )}
-          {update_repo_job_id != null && (
-            <a
-              href={`https://hub.flathub.org/status/${update_repo_job_id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              Update-repo job
-            </a>
-          )}
-          {repro_pipeline_id && (
-            <Link
-              href={`/builds/${repro_pipeline_id}`}
-              className="text-primary hover:underline"
-            >
-              Reprocheck pipeline
-            </Link>
-          )}
-          {build_id != null && (
-            <span className="text-muted-foreground">Build ID {build_id}</span>
-          )}
-        </div>
-      </BuildDisclosure>
+      {relatedEntries.length > 0 && (
+        <DisclosureCard
+          title="Related jobs and logs"
+          count={relatedEntries.length.toLocaleString("en")}
+        >
+          <div className="flex flex-col gap-2 px-5 pb-5 text-sm">
+            {relatedEntries}
+          </div>
+        </DisclosureCard>
+      )}
       {params && (
-        <BuildDisclosure title="Build parameters">
+        <DisclosureCard
+          title="Build parameters"
+          count={Object.keys(params).length.toLocaleString("en")}
+        >
           <pre className="mx-5 mb-5 max-h-80 overflow-auto rounded-lg bg-flathub-gainsborow/40 p-4 font-mono text-sm dark:bg-flathub-dark-gunmetal">
             {JSON.stringify(params, null, 2)}
           </pre>
-        </BuildDisclosure>
+        </DisclosureCard>
       )}
     </div>
   )

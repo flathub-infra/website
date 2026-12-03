@@ -24,20 +24,13 @@ import { Input } from "../../../@/components/ui/input"
 import { Button } from "../../../@/components/ui/button"
 import { appCardBase } from "@/components/ui/card"
 import Spinner from "src/components/Spinner"
+import { buildDateInput, buildDateRange } from "src/builds/build-date-range"
 
 const repos: Record<PipelineRepoWithAll, true> = {
   all: true,
   stable: true,
   beta: true,
   test: true,
-}
-
-function utcDate(value: string): string | undefined {
-  if (!value) {
-    return undefined
-  }
-  const date = new Date(`${value}Z`)
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
 }
 
 function BuildsContent() {
@@ -51,8 +44,8 @@ function BuildsContent() {
     Object.hasOwn(repos, repoValue) ? repoValue : "all"
   ) as PipelineRepoWithAll
   const status = isPipelineStatusWithAll(statusValue) ? statusValue : "all"
-  const dateFrom = searchParams.get("dateFrom") || ""
-  const dateTo = searchParams.get("dateTo") || ""
+  const dateFrom = buildDateInput(searchParams.get("dateFrom") || "")
+  const dateTo = buildDateInput(searchParams.get("dateTo") || "")
   const [searchInput, setSearchInput] = useState(appId)
   const [fromInput, setFromInput] = useState(dateFrom)
   const [toInput, setToInput] = useState(dateTo)
@@ -74,16 +67,8 @@ function BuildsContent() {
     }
     router.push(params.size ? `${pathname}?${params}` : pathname)
   }
-  const from = utcDate(fromInput)
-  const to = utcDate(toInput)
-  const invalidDate = Boolean(
-    (fromInput && !from) || (toInput && !to) || (from && to && from > to),
-  )
-  const invalidUrlDate = Boolean(
-    (dateFrom && !utcDate(dateFrom)) ||
-    (dateTo && !utcDate(dateTo)) ||
-    (dateFrom && dateTo && utcDate(dateFrom)! > utcDate(dateTo)!),
-  )
+  const { invalid: invalidDate } = buildDateRange(fromInput, toInput)
+  const appliedDates = buildDateRange(dateFrom, dateTo)
   const hasFilters = Boolean(
     appId ||
     searchInput ||
@@ -243,7 +228,7 @@ function BuildsContent() {
           )}
         </div>
       </section>
-      {invalidUrlDate ? (
+      {appliedDates.invalid ? (
         <div
           role="alert"
           className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
@@ -267,8 +252,8 @@ function BuildsContent() {
           appId={appId || undefined}
           repoFilter={repo}
           statusFilter={status}
-          dateFrom={dateFrom ? utcDate(dateFrom) : undefined}
-          dateTo={dateTo ? utcDate(dateTo) : undefined}
+          dateFrom={appliedDates.from}
+          dateTo={appliedDates.to}
         />
       )}
     </div>

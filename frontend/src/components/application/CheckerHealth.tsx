@@ -12,8 +12,10 @@ import {
   RefreshCw,
   CircleAlert,
 } from "lucide-react"
+import { NativePicker } from "@/components/ui/native-picker"
 import { Button } from "@/components/ui/button"
 import { appCardBase } from "@/components/ui/card"
+import { DisclosureCount } from "@/components/ui/disclosure-card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -46,16 +48,12 @@ function DisclosureTitle({
   count,
 }: {
   children: ReactNode
-  count?: number
+  count?: string
 }) {
   return (
     <summary className={disclosureClass}>
       <span className="min-w-0 flex-1">{children}</span>
-      {count !== undefined && (
-        <span className="text-sm font-normal text-muted-foreground tabular-nums">
-          {count.toLocaleString()}
-        </span>
-      )}
+      {count !== undefined && <DisclosureCount>{count}</DisclosureCount>}
       <ChevronDown
         className="size-4 shrink-0 text-muted-foreground"
         aria-hidden
@@ -570,13 +568,13 @@ function SourceList({
             }}
           />
         </div>
-        <div className="relative w-full sm:hidden">
+        <div className="w-full sm:hidden">
           <label htmlFor={`${id}-filter`} className="sr-only">
             {t("filter-status")}
           </label>
-          <select
+          <NativePicker
             id={`${id}-filter`}
-            className="h-11 w-full appearance-none rounded-lg bg-current/15 ps-3 pe-10 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="text-sm"
             value={filter}
             onChange={(event) => {
               setFilter(event.target.value)
@@ -591,11 +589,7 @@ function SourceList({
                 {t(`filter-${group}`)} ({format.number(counts[group])})
               </option>
             ))}
-          </select>
-          <ChevronDown
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4"
-          />
+          </NativePicker>
         </div>
         {showFilters && (
           <ToggleGroup.Root
@@ -813,11 +807,12 @@ function SubmoduleUpdates({ updates }: { updates?: Submodule[] | null }) {
 
 function ReportDetails({ data }: { data: Health }) {
   const date = useCheckDate()
+  const format = useFormatter()
   return (
     <div className={`${appCardBase} divide-y divide-border/60 px-5`}>
       {!!data.diagnostics?.length && (
         <details className={detailsClass}>
-          <DisclosureTitle count={data.diagnostics.length}>
+          <DisclosureTitle count={format.number(data.diagnostics.length)}>
             <span className="font-medium">{t("diagnostics")}</span>
           </DisclosureTitle>
           <div className="flex flex-col gap-4 pb-5">

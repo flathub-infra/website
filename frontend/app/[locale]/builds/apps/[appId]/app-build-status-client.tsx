@@ -12,7 +12,7 @@ import { useLocale } from "next-intl"
 import { getLangDir } from "rtl-detect"
 import { getIntlLocale } from "src/localize"
 import { toDurationSeries } from "src/builds/pipeline-history"
-import { Button } from "@/components/ui/button"
+import { BuildRequestNotice } from "@/components/build/build-request-notice"
 import { BuildGroup } from "@/components/build/build-group"
 import { BuildTimeChart } from "@/components/build/build-time-chart"
 import { BuildStatusBanner } from "@/components/build/build-status-banner"
@@ -74,19 +74,13 @@ function RepoHistory({
         </p>
       ) : null}
       {query.isError && !builds ? (
-        <div
-          className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
+        <BuildRequestNotice
+          kind="initial"
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
         >
-          <p
-            role="alert"
-            className="text-sm font-medium text-red-700 dark:text-red-300"
-          >
-            Could not load {repo} builds.
-          </p>
-          <Button variant="secondary" onClick={() => query.refetch()}>
-            Retry
-          </Button>
-        </div>
+          Could not load {repo} builds.
+        </BuildRequestNotice>
       ) : null}
       {hasChart && (
         <Card className={appCardBase}>
@@ -111,9 +105,12 @@ function RepoHistory({
         />
       )}
       {builds && query.isRefetchError && (
-        <p role="alert" className="text-destructive text-sm">
+        <BuildRequestNotice
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
           Refresh failed for {repo}; showing cached builds.
-        </p>
+        </BuildRequestNotice>
       )}
     </div>
   )
