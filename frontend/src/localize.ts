@@ -49,6 +49,8 @@ import {
   eu,
   ms,
   sl,
+  lv,
+  uz,
 } from "date-fns/locale"
 
 export type Language =
@@ -111,6 +113,8 @@ export type Language =
   | "brh"
   | "ms"
   | "sl"
+  | "lv"
+  | "uz"
 
 export const languages: Language[] = [
   "en",
@@ -172,6 +176,8 @@ export const languages: Language[] = [
   "brh",
   "ms",
   "sl",
+  "lv",
+  "uz",
 ]
 
 export function getDateFnsLocale(language?: string): Locale {
@@ -294,6 +300,10 @@ export function getDateFnsLocale(language?: string): Locale {
       return sl
     case "brh":
       return enGB // date-fns has no Brahui locale
+    case "lv":
+      return lv
+    case "uz":
+      return uz
 
     default:
       return enGB
@@ -414,6 +424,10 @@ export function bcpToPosixLocale(language?: string): string {
       return "eu_ES"
     case "sk":
       return "sk_SK"
+    case "lv":
+      return "lv_LV"
+    case "uz":
+      return "uz_UZ"
 
     default:
       return "en_US"
@@ -540,6 +554,10 @@ export function getLanguageFlag(language: Language): string {
       return "🇲🇾"
     case "sl":
       return "🇸🇮"
+    case "lv":
+      return "🇱🇻"
+    case "uz":
+      return "🇺🇿"
   }
 }
 
@@ -685,6 +703,10 @@ export function getIntlLocale(language?: string): Intl.Locale {
       return new Intl.Locale("eu")
     case "sk":
       return new Intl.Locale("sk")
+    case "lv":
+      return new Intl.Locale("lv")
+    case "uz":
+      return new Intl.Locale("uz")
 
     default:
       return new Intl.Locale("en")
