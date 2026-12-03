@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Filter } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { PipelineStatus } from "src/codegen-pipeline"
 
@@ -63,12 +63,15 @@ export function BuildStatusFilter({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="outline"
-          aria-label="Status filter"
-          className={cn("flex gap-2", className)}
+          variant="secondary"
+          aria-label={`Status: ${statusLabels[selectedStatus]}`}
+          className={cn(
+            "gap-2 bg-current/15 px-3 shadow-none hover:bg-current/20",
+            className,
+          )}
         >
-          <Filter className="h-4 w-4" />
-          <span>Status Filter</span>
+          <span>{statusLabels[selectedStatus]}</span>
+          <ChevronDown aria-hidden="true" className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

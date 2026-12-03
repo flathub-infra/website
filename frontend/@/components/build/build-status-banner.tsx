@@ -1,7 +1,8 @@
 "use client"
 
 import { useStatusBannerApiApiStatusBannerGet } from "src/codegen-pipeline"
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
+import { appCardBase } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 
 export function BuildStatusBanner() {
   const query = useStatusBannerApiApiStatusBannerGet({
@@ -10,31 +11,37 @@ export function BuildStatusBanner() {
   const banner = query.data?.data
   if (query.isError && !banner) {
     return (
-      <Alert>
-        <AlertDescription>
-          <p>
-            Could not load service status.{" "}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => query.refetch()}
-            >
-              Retry
-            </button>
-          </p>
-        </AlertDescription>
-      </Alert>
+      <div
+        role="alert"
+        className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
+      >
+        <p className="text-sm font-medium text-red-700 dark:text-red-300">
+          Could not load service status.
+        </p>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => query.refetch()}
+        >
+          Retry
+        </Button>
+      </div>
     )
   }
   if (!banner) return null
   return (
-    <Alert variant={banner.severity === "error" ? "destructive" : "default"}>
-      <AlertTitle>{banner.label}</AlertTitle>
-      <AlertDescription>
+    <div role="alert" className={`${appCardBase} space-y-2 p-5`}>
+      <h2
+        className={`font-semibold ${banner.severity === "error" ? "text-red-700 dark:text-red-300" : ""}`}
+      >
+        {banner.label}
+      </h2>
+      <div className="space-y-1 text-sm leading-relaxed">
         <p>
-          {banner.summary_status} —{" "}
+          {banner.summary_status}
+          {" · "}
           <a
-            className="underline"
+            className="text-primary underline"
             href={banner.status_url}
             target="_blank"
             rel="noopener noreferrer"
@@ -46,7 +53,7 @@ export function BuildStatusBanner() {
           <p key={issue.permalink}>
             <span>{issue.system}: </span>
             <a
-              className="underline"
+              className="text-primary underline"
               href={issue.permalink}
               target="_blank"
               rel="noopener noreferrer"
@@ -56,9 +63,11 @@ export function BuildStatusBanner() {
           </p>
         ))}
         {query.isRefetchError && (
-          <p>Could not refresh service status; showing the last report.</p>
+          <p className="text-muted-foreground">
+            Could not refresh service status; showing the last report.
+          </p>
         )}
-      </AlertDescription>
-    </Alert>
+      </div>
+    </div>
   )
 }

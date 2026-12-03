@@ -1,6 +1,7 @@
 import { PipelineSummary, type PipelineStatus } from "src/codegen-pipeline"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import { Link } from "src/i18n/navigation"
 import {
   Clock,
@@ -231,8 +232,8 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
       </tr>
 
       {/* Mobile view */}
-      <tr className="md:hidden border rounded-lg bg-card">
-        <td className="px-4 py-4 col-span-1 w-full">
+      <tr className={`${appCardBase} block md:hidden`}>
+        <td className="block p-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               {destination ? (
@@ -353,7 +354,7 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
 export function BuildTable({ pipelines }: BuildTableProps) {
   if (pipelines.length === 0) {
     return (
-      <div className="text-center py-12 border rounded-lg bg-muted/30">
+      <div className={`${appCardBase} py-12 text-center`}>
         <Package className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
         <p className="text-lg font-medium text-muted-foreground">
           No builds found
@@ -368,7 +369,7 @@ export function BuildTable({ pipelines }: BuildTableProps) {
   return (
     <div className="w-full">
       {/* Desktop table */}
-      <div className="hidden md:block overflow-hidden border rounded-xl bg-card">
+      <div className={`${appCardBase} hidden overflow-hidden md:block`}>
         <div className="overflow-x-auto">
           <table className="build-data-table">
             <thead>

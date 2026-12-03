@@ -9,6 +9,7 @@ import { formatDistanceStrict, formatDistanceToNow } from "date-fns"
 import { UTCDate } from "@date-fns/utc"
 import { buildDuration } from "src/builds/pipeline-duration"
 import { BuildStatus } from "@/components/build/build-status"
+import { BuildDisclosure } from "@/components/build/build-disclosure"
 import {
   BuildNavigation,
   BuildPageHeader,
@@ -16,12 +17,7 @@ import {
 import Spinner from "../../../../src/components/Spinner"
 import { getRepoBadgeVariant } from "../../../../@/components/build/build-card"
 import { Badge } from "../../../../@/components/ui/badge"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../../../@/components/ui/card"
+import { appCardBase } from "../../../../@/components/ui/card"
 import {
   Repeat2,
   ExternalLink,
@@ -188,15 +184,28 @@ export default function BuildDetailClient({ pipelineId }: Props) {
     return (
       <div className="build-page">
         <BuildNavigation />
-        <Button variant="ghost" className="w-fit" asChild>
-          <Link href="/builds">
-            <ArrowLeftIcon className="h-4 w-4 me-2" />
-            Back to Dashboard
-          </Link>
-        </Button>
-        <p className="text-red-500">
-          Error loading build details: {query.error?.message || "Unknown error"}
-        </p>
+        <section
+          className={`${appCardBase} flex flex-wrap items-center justify-between gap-4 p-5`}
+        >
+          <div role="alert" className="min-w-0 space-y-1">
+            <h1 className="font-semibold text-red-700 dark:text-red-300">
+              Could not load build details
+            </h1>
+            <p className="text-sm break-words text-muted-foreground">
+              {query.error?.message || "Unknown error"}
+            </p>
+          </div>
+          <Button variant="secondary" asChild>
+            <Link href="/builds">
+              <ArrowLeftIcon
+                aria-hidden="true"
+                data-icon="inline-start"
+                className="rtl:rotate-180"
+              />
+              Back to Dashboard
+            </Link>
+          </Button>
+        </section>
       </div>
     )
   }
@@ -288,7 +297,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
         }
       />
       <section
-        className="flex flex-col gap-5 rounded-xl border bg-card p-5 sm:p-6"
+        className={`${appCardBase} flex flex-col gap-5 p-5 sm:p-6`}
         aria-label="Build summary"
       >
         <BuildStatus pipelineSummary={pipeline} />
@@ -350,239 +359,233 @@ export default function BuildDetailClient({ pipelineId }: Props) {
         </dl>
       </section>
       {reprocheckResult && (
-        <Card
-          className={
-            ["1", "42"].includes(reprocheckResult.status_code ?? "")
-              ? "border-2 border-red-200 bg-red-50/60 dark:border-red-900/70 dark:bg-red-950/20"
-              : "border-2"
-          }
+        <section
+          aria-labelledby="reproducibility-heading"
+          className={`${appCardBase} flex flex-col gap-5 p-5 sm:p-6`}
         >
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-muted p-2">
-                <Repeat2 className="h-5 w-5" />
-              </div>
-              <CardTitle className="text-2xl font-bold">
-                Reproducibility
-              </CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-6 pt-6">
-            <div>
-              <p className="text-lg font-semibold">
-                {reprocheckResult.status_code === "0"
-                  ? "Reproducible"
-                  : reprocheckResult.status_code === "42"
-                    ? "Unreproducible"
-                    : reprocheckResult.status_code === "1"
-                      ? "Failed to rebuild"
-                      : "Unknown"}
-                {reprocheckResult.message && `: ${reprocheckResult.message}`}
+          <h2
+            id="reproducibility-heading"
+            className="flex items-center gap-3 font-semibold"
+          >
+            <Repeat2
+              aria-hidden="true"
+              className="size-5 text-muted-foreground"
+            />
+            Reproducibility
+          </h2>
+          <div>
+            <p
+              className={`text-lg font-semibold ${["1", "42"].includes(reprocheckResult.status_code ?? "") ? "text-red-700 dark:text-red-300" : ""}`}
+            >
+              {reprocheckResult.status_code === "0"
+                ? "Reproducible"
+                : reprocheckResult.status_code === "42"
+                  ? "Unreproducible"
+                  : reprocheckResult.status_code === "1"
+                    ? "Failed to rebuild"
+                    : "Unknown"}
+              {reprocheckResult.message && `: ${reprocheckResult.message}`}
+            </p>
+            {reprocheckResult.status_code !== "0" && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {reprocheckResult.status_code === "42"
+                  ? "The rebuilt app differs from the published app. Review the diffoscope output to see which files changed."
+                  : reprocheckResult.status_code === "1"
+                    ? "The app could not be rebuilt. Check the workflow logs for the cause."
+                    : "No conclusive reproducibility result is available."}
               </p>
-              {reprocheckResult.status_code !== "0" && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {reprocheckResult.status_code === "42"
-                    ? "The rebuilt app differs from the published app. Review the diffoscope output to see which files changed."
-                    : reprocheckResult.status_code === "1"
-                      ? "The app could not be rebuilt. Check the workflow logs for the cause."
-                      : "No conclusive reproducibility result is available."}
-                </p>
-              )}
-            </div>
+            )}
+          </div>
 
-            <div className="grid gap-3 md:grid-cols-3">
+          {(reprocheckResult.status_code ||
+            reprocheckResult.timestamp ||
+            buildPipelineId) && (
+            <dl className="build-metadata lg:grid-cols-3 [overflow-wrap:anywhere]">
               {reprocheckResult.status_code && (
-                <div className="rounded-lg border border-red-200 bg-background/80 p-4 dark:border-red-900/70">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Status code
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">
-                    {reprocheckResult.status_code}
-                  </p>
+                <div>
+                  <dt>Status code</dt>
+                  <dd>{reprocheckResult.status_code}</dd>
                 </div>
               )}
               {reprocheckResult.timestamp && (
-                <div className="rounded-lg border border-red-200 bg-background/80 p-4 dark:border-red-900/70">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Checked at
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">
-                    {formatTimestamp(reprocheckResult.timestamp)}
-                  </p>
+                <div>
+                  <dt>Checked at</dt>
+                  <dd>{formatTimestamp(reprocheckResult.timestamp)}</dd>
                 </div>
               )}
               {buildPipelineId && (
-                <div className="rounded-lg border border-red-200 bg-background/80 p-4 dark:border-red-900/70">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Original build
-                  </p>
-                  <Link
-                    href={`/builds/${buildPipelineId}`}
-                    className="mt-1 block truncate text-sm font-semibold text-primary hover:underline"
-                  >
-                    {buildPipelineId}
-                  </Link>
+                <div>
+                  <dt>Original build</dt>
+                  <dd>
+                    <Link
+                      href={`/builds/${buildPipelineId}`}
+                      className="text-primary hover:underline"
+                    >
+                      {buildPipelineId}
+                    </Link>
+                  </dd>
                 </div>
               )}
-            </div>
+            </dl>
+          )}
 
+          {reprocheckResult.result_url && (
             <div className="flex flex-wrap gap-3">
-              {reprocheckResult.status_code === "42" &&
-                reprocheckResult.result_url && (
-                  <Button variant="destructive" asChild>
-                    <a
-                      href={`https://builds.flathub.org/diffoscope/${pipelineId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="gap-2"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      Open Diffoscope
-                    </a>
-                  </Button>
-                )}
-              {reprocheckResult.result_url && (
-                <Button variant="outline" asChild>
+              {reprocheckResult.status_code === "42" && (
+                <Button asChild>
                   <a
-                    href={reprocheckResult.result_url}
+                    href={`https://builds.flathub.org/diffoscope/${pipelineId}`}
                     target="_blank"
                     rel="noreferrer"
                     className="gap-2"
                   >
-                    <Download className="h-4 w-4" />
-                    Download Result
+                    <ExternalLink className="h-4 w-4" />
+                    Open Diffoscope
                   </a>
                 </Button>
               )}
+              <Button variant="secondary" asChild>
+                <a
+                  href={reprocheckResult.result_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  Download Result
+                </a>
+              </Button>
             </div>
-          </CardContent>
-        </Card>
+          )}
+        </section>
       )}
 
       {shouldFetchGitHubJobs && (
-        <Card className="border-2 border-red-200 bg-red-50/60 dark:border-red-900/70 dark:bg-red-950/20">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-red-200 p-2 dark:bg-red-900/50">
-                <ListChecks className="h-5 w-5 text-red-700 dark:text-red-300" />
-              </div>
-              <CardTitle className="text-2xl font-bold">
-                GitHub Actions Failure
-              </CardTitle>
+        <section
+          aria-labelledby="github-actions-heading"
+          className={`${appCardBase} flex flex-col gap-5 p-5 sm:p-6 [overflow-wrap:anywhere]`}
+        >
+          <h2
+            id="github-actions-heading"
+            className="flex items-center gap-3 font-semibold"
+          >
+            <ListChecks
+              aria-hidden="true"
+              className="size-5 text-muted-foreground"
+            />
+            GitHub Actions Failure
+          </h2>
+          {githubJobsQuery.isLoading && (
+            <p className="text-sm text-muted-foreground">
+              Loading GitHub Actions job details...
+            </p>
+          )}
+
+          {githubJobsQuery.isError && (
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-red-700 dark:text-red-300">
+                Could not load GitHub Actions job details.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Open the build logs to inspect the failed workflow run.
+              </p>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-6 pt-6">
-            {githubJobsQuery.isLoading && (
-              <p className="text-sm text-muted-foreground">
-                Loading GitHub Actions job details...
+          )}
+
+          {githubJobsQuery.isSuccess && problemJobs.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No failed jobs were reported by GitHub Actions. Open the build
+              logs for the full workflow details.
+            </p>
+          )}
+
+          {primaryProblemJob && (
+            <div className="space-y-2">
+              <p className="text-lg leading-snug font-semibold text-red-700 dark:text-red-300">
+                {primaryProblemJob.conclusion === "failure"
+                  ? "Build failed"
+                  : "Build stopped"}{" "}
+                in {primaryProblemJob.name}
+                {primaryProblemStep ? ` during ${primaryProblemStep.name}` : ""}
               </p>
-            )}
-
-            {githubJobsQuery.isError && (
-              <div className="space-y-2">
-                <p className="text-sm font-semibold text-red-900 dark:text-red-100">
-                  Could not load GitHub Actions job details.
-                </p>
-                <p className="text-sm text-red-800/80 dark:text-red-200/80">
-                  Open the build logs to inspect the failed workflow run.
-                </p>
-              </div>
-            )}
-
-            {githubJobsQuery.isSuccess && problemJobs.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No failed jobs were reported by GitHub Actions. Open the build
-                logs for the full workflow details.
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                GitHub Actions reports the failed job and step, but not the
+                final log lines. Open the failed job for the detailed build
+                output.
               </p>
-            )}
+            </div>
+          )}
 
-            {primaryProblemJob && (
-              <div className="space-y-2">
-                <p className="text-base leading-snug font-semibold text-red-900 sm:text-lg dark:text-red-100">
-                  {primaryProblemJob.conclusion === "failure"
-                    ? "Build failed"
-                    : "Build stopped"}{" "}
-                  in {primaryProblemJob.name}
-                  {primaryProblemStep
-                    ? ` during ${primaryProblemStep.name}`
-                    : ""}
-                </p>
-                <p className="text-sm leading-relaxed text-red-800/80 dark:text-red-200/80">
-                  GitHub Actions reports the failed job and step, but not the
-                  final log lines. Open the failed job for the detailed build
-                  output.
-                </p>
-              </div>
-            )}
+          {problemJobs.length > 0 && (
+            <div className="space-y-3">
+              {problemJobs.map((job) => {
+                const problemStep = getProblemStep(job)
+                const jobDuration = formatDuration(
+                  job.started_at,
+                  job.completed_at,
+                )
+                const stepDuration = formatDuration(
+                  problemStep?.started_at,
+                  problemStep?.completed_at,
+                )
 
-            {problemJobs.length > 0 && (
-              <div className="space-y-3">
-                {problemJobs.map((job) => {
-                  const problemStep = getProblemStep(job)
-                  const jobDuration = formatDuration(
-                    job.started_at,
-                    job.completed_at,
-                  )
-                  const stepDuration = formatDuration(
-                    problemStep?.started_at,
-                    problemStep?.completed_at,
-                  )
-
-                  return (
-                    <div key={job.id} className="rounded-lg border p-3">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-baseline gap-3">
-                            <p className="leading-none font-semibold">
-                              {job.name}
-                            </p>
-                            <Badge
-                              variant={
-                                job.conclusion === "failure"
-                                  ? "destructive"
-                                  : "outline"
-                              }
-                              className="-translate-y-px"
-                            >
-                              {job.conclusion}
-                            </Badge>
-                          </div>
-                          {problemStep && (
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                              Failed step: {problemStep.name}
-                              {stepDuration ? ` (${stepDuration})` : ""}
-                            </p>
-                          )}
-                          {jobDuration && (
-                            <p className="text-xs text-muted-foreground">
-                              Job duration: {jobDuration}
-                            </p>
-                          )}
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          asChild
-                          className="w-full sm:w-auto"
-                        >
-                          <a
-                            href={job.html_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="gap-2"
+                return (
+                  <div
+                    key={job.id}
+                    className="rounded-lg bg-flathub-gainsborow/40 p-4 dark:bg-flathub-dark-gunmetal"
+                  >
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-3">
+                          <p className="leading-none font-semibold">
+                            {job.name}
+                          </p>
+                          <Badge
+                            variant={
+                              job.conclusion === "failure"
+                                ? "destructive"
+                                : "static"
+                            }
+                            className="-translate-y-px"
                           >
-                            <ExternalLink className="h-4 w-4" />
-                            Open Job
-                          </a>
-                        </Button>
+                            {job.conclusion}
+                          </Badge>
+                        </div>
+                        {problemStep && (
+                          <p className="text-sm leading-relaxed text-muted-foreground">
+                            Failed step: {problemStep.name}
+                            {stepDuration ? ` (${stepDuration})` : ""}
+                          </p>
+                        )}
+                        {jobDuration && (
+                          <p className="text-xs text-muted-foreground">
+                            Job duration: {jobDuration}
+                          </p>
+                        )}
                       </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        asChild
+                        className="w-fit shrink-0"
+                      >
+                        <a
+                          href={job.html_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="gap-2"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          Open Job
+                        </a>
+                      </Button>
                     </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </section>
       )}
 
       {(sourceRepo ||
@@ -591,112 +594,102 @@ export default function BuildDetailClient({ pipelineId }: Props) {
         targetBranch ||
         action ||
         buildType) && (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="text-muted-foreground">
-                <GitPullRequest className="size-5" />
-              </div>
-              <CardTitle>Build source</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-3 md:grid-cols-3">
-              {sourceRepo && (
-                <div className="rounded-lg border bg-muted/40 p-4">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Repository
-                  </p>
+        <section
+          aria-labelledby="build-source-heading"
+          className={`${appCardBase} flex flex-col gap-5 p-5 sm:p-6`}
+        >
+          <h2
+            id="build-source-heading"
+            className="flex items-center gap-3 font-semibold"
+          >
+            <GitPullRequest
+              aria-hidden="true"
+              className="size-5 text-muted-foreground"
+            />
+            Build source
+          </h2>
+          <dl className="build-metadata lg:grid-cols-3 [overflow-wrap:anywhere]">
+            {sourceRepo && (
+              <div>
+                <dt>Repository</dt>
+                <dd>
                   {sourceRepoUrl ? (
                     <a
                       href={sourceRepoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 block truncate text-sm font-semibold text-primary hover:underline"
+                      className="text-primary hover:underline"
                     >
                       {sourceRepo}
                     </a>
                   ) : (
-                    <p className="mt-1 truncate text-sm font-semibold">
-                      {sourceRepo}
-                    </p>
+                    sourceRepo
                   )}
-                </div>
-              )}
-              {prNumber && (
-                <div className="rounded-lg border bg-muted/40 p-4">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Pull request
-                  </p>
+                </dd>
+              </div>
+            )}
+            {prNumber && (
+              <div>
+                <dt>Pull request</dt>
+                <dd>
                   {prUrl ? (
                     <a
                       href={prUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 block text-sm font-semibold text-primary hover:underline"
+                      className="text-primary hover:underline"
                     >
                       PR #{prNumber}
                     </a>
                   ) : (
-                    <p className="mt-1 text-sm font-semibold">#{prNumber}</p>
+                    `#${prNumber}`
                   )}
-                </div>
-              )}
-              {sha && (
-                <div className="rounded-lg border bg-muted/40 p-4">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Commit
-                  </p>
+                </dd>
+              </div>
+            )}
+            {sha && (
+              <div>
+                <dt>Commit</dt>
+                <dd className="font-mono">
                   {commitUrl ? (
                     <a
                       href={commitUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 block font-mono text-sm font-semibold text-primary hover:underline"
+                      className="text-primary hover:underline"
                     >
                       {sha.slice(0, 12)}
                     </a>
                   ) : (
-                    <p className="mt-1 font-mono text-sm font-semibold">
-                      {sha.slice(0, 12)}
-                    </p>
+                    sha.slice(0, 12)
                   )}
-                </div>
-              )}
-              {targetBranch && (
-                <div className="rounded-lg border bg-muted/40 p-4">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Target branch
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">{targetBranch}</p>
-                </div>
-              )}
-              {buildType && (
-                <div className="rounded-lg border bg-muted/40 p-4">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Build type
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">{buildType}</p>
-                </div>
-              )}
-              {action && (
-                <div className="rounded-lg border bg-muted/40 p-4">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Trigger action
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">{action}</p>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                </dd>
+              </div>
+            )}
+            {targetBranch && (
+              <div>
+                <dt>Target branch</dt>
+                <dd>{targetBranch}</dd>
+              </div>
+            )}
+            {buildType && (
+              <div>
+                <dt>Build type</dt>
+                <dd>{buildType}</dd>
+              </div>
+            )}
+            {action && (
+              <div>
+                <dt>Trigger action</dt>
+                <dd>{action}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
       )}
 
-      <details className="rounded-lg border bg-card">
-        <summary className="cursor-pointer px-4 py-3 font-semibold">
-          Related jobs and logs
-        </summary>
-        <div className="flex flex-col gap-2 border-t px-4 py-3 text-sm">
+      <BuildDisclosure title="Related jobs and logs">
+        <div className="flex flex-col gap-2 px-5 pb-5 text-sm">
           {log_url &&
             status === "failed" &&
             failureUrl &&
@@ -752,18 +745,13 @@ export default function BuildDetailClient({ pipelineId }: Props) {
             <span className="text-muted-foreground">Build ID {build_id}</span>
           )}
         </div>
-      </details>
+      </BuildDisclosure>
       {params && (
-        <details className="rounded-lg border bg-card">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
-            Build Parameters
-          </summary>
-          <div className="m-4 overflow-hidden rounded-xl border bg-muted/50">
-            <pre className="max-h-80 overflow-auto p-6 font-mono text-sm">
-              {JSON.stringify(params, null, 2)}
-            </pre>
-          </div>
-        </details>
+        <BuildDisclosure title="Build parameters">
+          <pre className="mx-5 mb-5 max-h-80 overflow-auto rounded-lg bg-flathub-gainsborow/40 p-4 font-mono text-sm dark:bg-flathub-dark-gunmetal">
+            {JSON.stringify(params, null, 2)}
+          </pre>
+        </BuildDisclosure>
       )}
     </div>
   )

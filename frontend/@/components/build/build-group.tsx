@@ -1,5 +1,11 @@
 import { PipelineSummary, type PipelineStatus } from "src/codegen-pipeline"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  appCardBase,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Link } from "src/i18n/navigation"
@@ -75,7 +81,7 @@ export function BuildGroup({
   const displayBuilds = builds.slice(0, limit)
   if (compactEmpty && builds.length === 0) {
     return (
-      <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
+      <p className={`${appCardBase} px-4 py-3 text-sm text-muted-foreground`}>
         No {repo} builds in the last {limit} fetched builds
       </p>
     )
@@ -83,7 +89,7 @@ export function BuildGroup({
 
   if (builds.length === 0) {
     return (
-      <Card>
+      <Card className={appCardBase}>
         <CardHeader>
           <CardTitle>{title}</CardTitle>
         </CardHeader>
@@ -95,7 +101,7 @@ export function BuildGroup({
   }
 
   return (
-    <Card>
+    <Card className={appCardBase}>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>{title}</CardTitle>
@@ -109,7 +115,7 @@ export function BuildGroup({
       <CardContent>
         <div className="overflow-x-auto">
           <table className="build-data-table">
-            <thead className="border-b">
+            <thead>
               <tr>
                 <th className="px-4 py-3 text-start font-semibold">Status</th>
                 <th className="px-4 py-3 text-start font-semibold">Commit</th>
