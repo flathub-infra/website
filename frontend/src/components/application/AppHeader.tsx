@@ -226,7 +226,7 @@ export function AppHeader({
             <Button
               onClick={donateClicked}
               asChild
-              className={`${actionPill} bg-flathub-sunset-pink/10 text-rose-800 hover:bg-flathub-sunset-pink/20 dark:text-rose-200`}
+              className={`${actionPill} bg-flathub-sunset-pink/10 text-rose-800 hover:bg-flathub-sunset-pink/20 dark:text-rose-200 dark:hover:bg-flathub-sunset-pink/20`}
               variant="ghost"
               size="sm"
             >
