@@ -25,6 +25,8 @@ import {
 } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
+import { appCardBase } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import TranslationLanguageSelect from "./TranslationLanguageSelect"
 import {
@@ -226,7 +228,7 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
                     setSelectedLanguage(language)
                   }
                 }}
-                className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5"
+                className={`${appCardBase} flex flex-col gap-3 p-4 sm:p-5`}
               >
                 <Field>
                   <FieldLabel htmlFor="translation-language">
@@ -235,12 +237,12 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
                   <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                     <TranslationLanguageSelect
                       id="translation-language"
+                      className="h-10"
                       value={language}
                       onChange={(event) => setLanguage(event.target.value)}
                     />
                     <Button
                       type="submit"
-                      variant="outline"
                       size="lg"
                       disabled={query.isFetching || isDismissing || isSaving}
                     >
@@ -764,14 +766,11 @@ export function TranslationForm({
         <TranslationError code={errorCode(dismissal.error)} appId={appId} />
       )}
       {!!source.previous_translations?.length && (
-        <details className="rounded-xl border bg-card p-4">
-          <summary className="cursor-pointer font-semibold">
-            {t("previous-translations")}
-          </summary>
-          <p className="mt-3 text-sm text-muted-foreground">
+        <DisclosureCard title={t("previous-translations")}>
+          <p className="px-5 text-sm text-muted-foreground">
             {t("previous-help")}
           </p>
-          <div className="mt-4 flex flex-col gap-4">
+          <div className="mx-5 my-4 flex flex-col gap-4">
             {source.previous_translations.map((item, index) => (
               <div
                 key={`${item.id}:${index}`}
@@ -792,7 +791,7 @@ export function TranslationForm({
                 </p>
                 <Button
                   className="mt-2"
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   disabled={
                     !onDismissed ||
@@ -813,20 +812,25 @@ export function TranslationForm({
               </div>
             ))}
           </div>
-        </details>
+        </DisclosureCard>
       )}
-      <div className="grid min-w-0 overflow-hidden rounded-xl border bg-card md:grid-cols-[15rem_minmax(0,1fr)]">
-        <div className="min-w-0 border-b border-border bg-muted/40 md:border-e md:border-b-0">
+      <div
+        className={`${appCardBase} grid min-w-0 overflow-hidden md:grid-cols-[15rem_minmax(0,1fr)]`}
+      >
+        <div className="min-w-0">
           <div className="p-4 md:hidden">
             <Button
-              variant={onNextApp ? "secondary" : "outline"}
+              variant="secondary"
               className="w-full"
               onClick={() => setShowList(!showList)}
               aria-expanded={showList}
               aria-controls="translation-unit-navigation"
             >
               {t("browse-fields")}
-              <ChevronDownIcon data-icon="inline-end" />
+              <ChevronDownIcon
+                data-icon="inline-end"
+                className={showList ? "rotate-180" : undefined}
+              />
             </Button>
           </div>
           <nav
@@ -845,7 +849,7 @@ export function TranslationForm({
                   <li key={item.id}>
                     <button
                       type="button"
-                      className="flex w-full items-start gap-3 rounded-lg border-s-[3px] border-s-transparent px-3 py-3 text-start text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-[current=true]:border-s-primary aria-[current=true]:bg-card"
+                      className="flex w-full items-start gap-3 rounded-lg px-3 py-3 text-start text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-[current=true]:bg-primary/10"
                       aria-current={selected === index ? "true" : undefined}
                       disabled={mutation.isPending}
                       onClick={() => selectUnit(index)}
@@ -1133,7 +1137,7 @@ export function TranslationForm({
                   </Button>
                   <Button
                     type="button"
-                    variant={preview ? "selected" : "outline"}
+                    variant={preview ? "default" : "secondary"}
                     className="sm:ms-auto"
                     aria-pressed={preview}
                     onClick={() => setPreview(!preview)}

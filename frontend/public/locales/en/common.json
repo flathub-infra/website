@@ -692,6 +692,7 @@
   "no-file-system-access": "No file system access",
   "no-user-device-access": "No user device access",
   "add-ons": "Add-ons",
+  "view-all-add-ons": "View all add-ons",
   "addon-install-info": "How to install add-ons",
   "addon-install-info-text": "Please use the flatpak manager supplied by your distribution to install add-ons.",
   "proprietary-explanation": "This app is not developed in the open, so only its developers know how it works. It may be insecure in ways that are hard to detect, and it may change without oversight.",

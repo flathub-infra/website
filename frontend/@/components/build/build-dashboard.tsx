@@ -5,13 +5,16 @@ import {
   type ListPipelinesApiPipelinesGetParams,
 } from "src/codegen-pipeline"
 import { BuildTable } from "./build-table"
+import { BuildRequestNotice } from "./build-request-notice"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import { Activity, Clock, CheckCircle2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { PipelineRepoWithAll } from "./build-repo-filter"
 import type { PipelineStatusWithAll } from "./build-status-filter"
 
 const PAGE_SIZE = 50
+const categoryMessageClass = `${appCardBase} px-6 py-8 text-center text-sm text-muted-foreground`
 type StatusGroup = "in-progress" | "awaiting-publishing" | "completed"
 const groups: StatusGroup[] = [
   "in-progress",
@@ -104,23 +107,32 @@ function DashboardGroup({
           <h2 className="text-lg font-semibold">{labels[group]}</h2>
         </div>
       </div>
-      {query.isError && (
-        <div role="alert" className="px-6 py-3 text-destructive">
-          {pipelines
-            ? "Refresh failed; showing the last loaded page."
-            : `Could not load ${labels[group].toLowerCase()} builds.`}{" "}
-          <Button variant="outline" onClick={() => query.refetch()}>
-            Retry
-          </Button>
-        </div>
+      {query.isRefetchError && pipelines && (
+        <BuildRequestNotice
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
+          Refresh failed; showing the last loaded page.
+        </BuildRequestNotice>
+      )}
+      {query.isError && !pipelines && (
+        <BuildRequestNotice
+          kind="initial"
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
+          Could not load {labels[group].toLowerCase()} builds.
+        </BuildRequestNotice>
       )}
       <div>
-        {query.isPending && <p className="px-6 py-8">Loading builds...</p>}
+        {query.isPending && (
+          <p className={categoryMessageClass}>Loading builds...</p>
+        )}
         {pipelines &&
           (pipelines.length ? (
             <BuildTable pipelines={pipelines} />
           ) : (
-            <p className="px-6 py-8 text-center rounded-lg bg-card border">
+            <p className={categoryMessageClass}>
               {offset > 0
                 ? "No builds on this page"
                 : "No builds in this category"}
@@ -129,7 +141,7 @@ function DashboardGroup({
         {pipelines && (offset > 0 || pipelines.length >= PAGE_SIZE) && (
           <div className="flex items-center justify-end gap-2 mt-3">
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={
                 offset === 0 || query.isFetching || query.isPlaceholderData
               }
@@ -141,7 +153,7 @@ function DashboardGroup({
               Page {displayOffset / PAGE_SIZE + 1}
             </span>
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={
                 pipelines.length < PAGE_SIZE ||
                 query.isFetching ||

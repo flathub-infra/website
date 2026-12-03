@@ -12,11 +12,12 @@ import { useLocale } from "next-intl"
 import { getLangDir } from "rtl-detect"
 import { getIntlLocale } from "src/localize"
 import { toDurationSeries } from "src/builds/pipeline-history"
-import { Button } from "@/components/ui/button"
+import { BuildRequestNotice } from "@/components/build/build-request-notice"
 import { BuildGroup } from "@/components/build/build-group"
 import { BuildTimeChart } from "@/components/build/build-time-chart"
 import { BuildStatusBanner } from "@/components/build/build-status-banner"
 import {
+  appCardBase,
   Card,
   CardContent,
   CardHeader,
@@ -68,22 +69,21 @@ function RepoHistory({
   return (
     <div className="space-y-4">
       {query.isPending ? (
-        <Card>
-          <CardContent className="py-8">Loading {repo} builds...</CardContent>
-        </Card>
+        <p className={`${appCardBase} px-5 py-5 text-sm text-muted-foreground`}>
+          Loading {repo} builds...
+        </p>
       ) : null}
       {query.isError && !builds ? (
-        <Card>
-          <CardContent className="py-8 text-destructive">
-            Could not load {repo} builds.{" "}
-            <Button variant="outline" onClick={() => query.refetch()}>
-              Retry
-            </Button>
-          </CardContent>
-        </Card>
+        <BuildRequestNotice
+          kind="initial"
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
+          Could not load {repo} builds.
+        </BuildRequestNotice>
       ) : null}
       {hasChart && (
-        <Card>
+        <Card className={appCardBase}>
           <CardHeader>
             <CardTitle>Build duration</CardTitle>
             <CardDescription>
@@ -105,9 +105,12 @@ function RepoHistory({
         />
       )}
       {builds && query.isRefetchError && (
-        <p role="alert" className="text-destructive text-sm">
+        <BuildRequestNotice
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
           Refresh failed for {repo}; showing cached builds.
-        </p>
+        </BuildRequestNotice>
       )}
     </div>
   )
@@ -168,7 +171,11 @@ export default function AppBuildStatusClient({ appId }: { appId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList className="w-fit" aria-label="Build repository">
             {repos.map(({ key }) => (
-              <TabsTrigger key={key} value={key}>
+              <TabsTrigger
+                key={key}
+                value={key}
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+              >
                 {key === "stable" ? "Stable" : key === "beta" ? "Beta" : "Test"}
               </TabsTrigger>
             ))}

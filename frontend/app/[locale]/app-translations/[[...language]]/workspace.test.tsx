@@ -64,6 +64,14 @@ vi.mock("src/context/user-info", () => ({
   }),
 }))
 
+function expectChooserCount(host: HTMLElement, count: number) {
+  const labels = host.querySelectorAll("summary > span")
+  expect(Array.from(labels, (label) => label.textContent)).toEqual([
+    "Choose an app",
+    String(count),
+  ])
+}
+
 it("explains a partial queue and adds apps when indexing progresses", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   vi.useFakeTimers()
@@ -122,7 +130,7 @@ it("explains a partial queue and adds apps when indexing progresses", async () =
     ),
   )
   await act(async () => vi.advanceTimersByTimeAsync(100))
-  expect(host.querySelector("summary")?.textContent).toBe("Choose an app (5)")
+  expectChooserCount(host, 5)
   const statuses = () =>
     Array.from(host.querySelectorAll('[role="status"]'), (node) =>
       node.textContent?.trim(),
@@ -130,11 +138,11 @@ it("explains a partial queue and adds apps when indexing progresses", async () =
   expect(statuses()).toContain("Flathub is still checking other apps.")
 
   await act(async () => vi.advanceTimersByTimeAsync(60_000))
-  expect(host.querySelector("summary")?.textContent).toBe("Choose an app (5)")
+  expectChooserCount(host, 5)
   expect(host.querySelector("h2")?.textContent).toBe("Alpha")
 
   await act(async () => vi.advanceTimersByTimeAsync(60_000))
-  expect(host.querySelector("summary")?.textContent).toBe("Choose an app (6)")
+  expectChooserCount(host, 6)
   expect(statuses()).not.toContain("Flathub is still checking other apps.")
   expect(host.querySelector("h2")?.textContent).toBe("Alpha")
 
@@ -358,9 +366,7 @@ it.each(["Neuer Entwurf", ""])(
     })
     if (laterEdit) {
       await waitForEditor("Gamma")
-      expect(host.querySelector("summary")?.textContent).toBe(
-        "Choose an app (2)",
-      )
+      expectChooserCount(host, 2)
     } else {
       await vi.waitFor(() => expect(field().value).toBe(""))
       expect(host.querySelector("h2")?.textContent).toBe("Alpha")

@@ -1,9 +1,9 @@
 import clsx from "clsx"
 import { useMemo, useState, useRef, useEffect } from "react"
-import { useTranslations } from "next-intl"
 import { formatDescription } from "./format-description"
 import { DesktopAppstream } from "src/codegen"
 import { UnverifiedAppDisclaimer } from "./UnverifiedAppDisclaimer"
+import { ShowMoreButton } from "./ShowMoreButton"
 
 export const Description = ({
   app,
@@ -16,7 +16,6 @@ export const Description = ({
   isQualityModalOpen: boolean
   isVerified: boolean
 }) => {
-  const t = useTranslations()
   const collapsedHeight = 1000
 
   const description = useMemo(
@@ -80,11 +79,10 @@ export const Description = ({
       </div>
 
       {showCollapseButton && (
-        <button onClick={() => setIsExpanded(!isExpanded)}>
-          <span className="m-0 w-full rounded-xl border border-flathub-gainsborow bg-flathub-white px-6 py-2 font-semibold shadow-sm transition hover:cursor-pointer hover:shadow-md hover:bg-flathub-lotion dark:border-flathub-granite-gray/50 dark:bg-flathub-arsenic/80 dark:hover:bg-flathub-arsenic">
-            {isExpanded ? t(`show-less`) : t(`show-more`)}
-          </span>
-        </button>
+        <ShowMoreButton
+          expanded={isExpanded}
+          onClick={() => setIsExpanded((value) => !value)}
+        />
       )}
     </>
   )

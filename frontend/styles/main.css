@@ -53,16 +53,12 @@
     @apply size-4;
   }
 
-  .build-filter-panel {
-    @apply flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5;
-  }
-
   .build-data-table {
     @apply w-full text-sm;
   }
 
   .build-data-table thead {
-    @apply border-b bg-muted;
+    @apply border-b;
   }
 
   .build-data-table th {
@@ -82,7 +78,7 @@
   }
 
   .build-metadata {
-    @apply grid grid-cols-2 gap-x-6 gap-y-5 border-t pt-5 sm:grid-cols-3 lg:grid-cols-6;
+    @apply grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg bg-flathub-gainsborow/40 p-4 sm:grid-cols-3 lg:grid-cols-6 dark:bg-flathub-dark-gunmetal;
   }
 
   .build-metadata dt {

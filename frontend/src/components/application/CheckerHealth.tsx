@@ -12,7 +12,10 @@ import {
   RefreshCw,
   CircleAlert,
 } from "lucide-react"
+import { NativePicker } from "@/components/ui/native-picker"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
+import { DisclosureCount } from "@/components/ui/disclosure-card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -40,10 +43,17 @@ function useCheckDate() {
     })
 }
 
-function DisclosureTitle({ children }: { children: ReactNode }) {
+function DisclosureTitle({
+  children,
+  count,
+}: {
+  children: ReactNode
+  count?: string
+}) {
   return (
     <summary className={disclosureClass}>
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 flex-1">{children}</span>
+      {count !== undefined && <DisclosureCount>{count}</DisclosureCount>}
       <ChevronDown
         className="size-4 shrink-0 text-muted-foreground"
         aria-hidden
@@ -558,13 +568,13 @@ function SourceList({
             }}
           />
         </div>
-        <div className="flex w-full flex-col gap-1.5 sm:hidden">
+        <div className="w-full sm:hidden">
           <label htmlFor={`${id}-filter`} className="sr-only">
             {t("filter-status")}
           </label>
-          <select
+          <NativePicker
             id={`${id}-filter`}
-            className="h-11 max-w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+            className="text-sm"
             value={filter}
             onChange={(event) => {
               setFilter(event.target.value)
@@ -579,7 +589,7 @@ function SourceList({
                 {t(`filter-${group}`)} ({format.number(counts[group])})
               </option>
             ))}
-          </select>
+          </NativePicker>
         </div>
         {showFilters && (
           <ToggleGroup.Root
@@ -592,7 +602,7 @@ function SourceList({
               }
             }}
             aria-label={t("filter-status")}
-            className="hidden flex-wrap gap-1 sm:flex"
+            className="hidden max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1 sm:flex"
           >
             {[
               "all",
@@ -603,7 +613,7 @@ function SourceList({
               <ToggleGroup.Item
                 key={group}
                 value={group}
-                className="inline-flex min-h-11 items-center gap-2 rounded-sm border-b-2 border-transparent px-3 text-sm text-muted-foreground hover:bg-muted data-[state=on]:border-primary data-[state=on]:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
               >
                 {t(`filter-${group}`)}
                 <span className="tabular-nums">
@@ -659,7 +669,9 @@ function SourceList({
                   </p>
                 )}
               </div>
-              <ul className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground">
+              <ul
+                className={`${appCardBase} overflow-hidden text-card-foreground`}
+              >
                 {group.items.map(({ item, key }) => (
                   <Source
                     key={key}
@@ -676,10 +688,14 @@ function SourceList({
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-start gap-3 py-4">
-          <p role="status">{t("no-matches")}</p>
+        <div
+          className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
+        >
+          <p role="status" className="text-muted-foreground">
+            {t("no-matches")}
+          </p>
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={() => {
               setSearch("")
               setFilter("all")
@@ -691,7 +707,7 @@ function SourceList({
       )}
       {matches.length > limit && (
         <Button
-          variant="outline"
+          variant="secondary"
           className="min-h-11 self-start"
           onClick={() => setLimit((value) => value + 20)}
         >
@@ -791,15 +807,13 @@ function SubmoduleUpdates({ updates }: { updates?: Submodule[] | null }) {
 
 function ReportDetails({ data }: { data: Health }) {
   const date = useCheckDate()
+  const format = useFormatter()
   return (
-    <div className="divide-y divide-border border-t border-border">
+    <div className={`${appCardBase} divide-y divide-border/60 px-5`}>
       {!!data.diagnostics?.length && (
         <details className={detailsClass}>
-          <DisclosureTitle>
+          <DisclosureTitle count={format.number(data.diagnostics.length)}>
             <span className="font-medium">{t("diagnostics")}</span>
-            <span className="ms-2 text-muted-foreground">
-              ({data.diagnostics.length})
-            </span>
           </DisclosureTitle>
           <div className="flex flex-col gap-4 pb-5">
             <p className="max-w-prose text-muted-foreground">
@@ -1009,12 +1023,14 @@ export default function CheckerHealth({ appId }: { appId: string }) {
           <Skeleton className="h-20 w-full" />
         </div>
       ) : query.isError ? (
-        <div className="flex flex-col items-start gap-3">
+        <div
+          className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
+        >
           <p className="max-w-prose" role="status">
             {t("unavailable")}
           </p>
           <Button
-            variant="outline"
+            variant="secondary"
             className="min-h-11"
             disabled={query.isFetching}
             onClick={() => void query.refetch()}
@@ -1025,17 +1041,16 @@ export default function CheckerHealth({ appId }: { appId: string }) {
         </div>
       ) : !data?.last_report_at ? (
         !data?.selection?.decision && (
-          <div className="flex max-w-prose flex-col gap-3">
-            <p role="status">{t("unknown")}</p>
-            <p className="text-muted-foreground">{t("unknown-next-step")}</p>
-            <a
-              className="inline-flex min-h-11 items-center self-start underline underline-offset-4"
-              href="https://github.com/flathub/flathub/actions"
-              target="_blank"
-              rel="noreferrer"
-            >
+          <div className={`${appCardBase} flex flex-col items-start gap-3 p-5`}>
+            <p className="max-w-prose" role="status">
+              {t("unknown")}
+            </p>
+            <p className="max-w-prose text-muted-foreground">
+              {t("unknown-next-step")}
+            </p>
+            <RunLink prominent url="https://github.com/flathub/flathub/actions">
               {t("browse-runs")}
-            </a>
+            </RunLink>
           </div>
         )
       ) : (
@@ -1078,7 +1093,9 @@ export default function CheckerHealth({ appId }: { appId: string }) {
               reportAt={data.last_report_at}
             />
           ) : (
-            <p>{t("no-sources")}</p>
+            <p role="status" className={`${appCardBase} p-5`}>
+              {t("no-sources")}
+            </p>
           )}
           <ReportDetails data={data} />
         </>

@@ -1,4 +1,3 @@
-import { Disclosure } from "@headlessui/react"
 import { useTranslations } from "next-intl"
 import { FunctionComponent, ReactElement, useState } from "react"
 import Spinner from "../../../Spinner"
@@ -72,16 +71,12 @@ const TokenList: FunctionComponent<Props> = ({ app, canManage }) => {
       {tokens.length > 0 && (
         <div className="flex w-full flex-col gap-2">
           {tokens.map((token) => (
-            <Disclosure key={token.id}>
-              {({ open }) => (
-                <TokenListItem
-                  open={open}
-                  token={token}
-                  appId={app.id}
-                  canManage={canManage}
-                />
-              )}
-            </Disclosure>
+            <TokenListItem
+              key={token.id}
+              token={token}
+              appId={app.id}
+              canManage={canManage}
+            />
           ))}
         </div>
       )}

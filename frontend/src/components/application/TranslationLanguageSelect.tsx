@@ -1,15 +1,18 @@
+import { NativePicker } from "@/components/ui/native-picker"
 import { useLocale } from "next-intl"
 import type { ComponentProps } from "react"
 import { getLanguageName } from "src/localize"
 import { translationLanguages } from "./translationLanguages"
 
-export default function TranslationLanguageSelect(
-  props: ComponentProps<"select">,
-) {
+export default function TranslationLanguageSelect({
+  className,
+  ...props
+}: ComponentProps<"select">) {
   const locale = useLocale()
   return (
-    <select
-      className="min-h-10 min-w-0 flex-1 rounded-md border bg-card px-3 text-foreground"
+    <NativePicker
+      wrapperClassName="sm:flex-1"
+      className={className}
       required
       {...props}
     >
@@ -25,6 +28,6 @@ export default function TranslationLanguageSelect(
             {getLanguageName(language)}
           </option>
         ))}
-    </select>
+    </NativePicker>
   )
 }

@@ -137,67 +137,67 @@ const Links: FunctionComponent<Props> = ({ app }) => {
     name: t("manifest"),
   })
 
-  return (
-    <>
-      {links && links.length > 0 && (
-        <>
-          <div className="flex flex-col divide-y divide-flathub-gainsborow dark:divide-flathub-granite-gray">
-            {links.map((link) => {
-              if (!link.content.text) {
-                return null
-              }
-              const linkClicked = () => {
-                trackEvent({
-                  category: "App",
-                  action: link.content.trackAsEvent,
-                  name: app.id,
-                })
-              }
+  const visibleLinks = links.filter((link) => link.content.text)
+  const middle = Math.ceil(visibleLinks.length / 2)
 
-              return (
-                <a
-                  href={link.content.text}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={linkClicked}
-                  title={t("open-in-new-tab")}
-                  className={clsx(
-                    "px-4",
-                    "text-flathub-dark-gunmetal dark:text-flathub-gainsborow flex items-center text-start",
-                    "hover:bg-flathub-gainsborow/20 active:bg-flathub-gainsborow/50 dark:hover:bg-flathub-gainsborow/20 dark:active:bg-flathub-gainsborow/30 transition",
-                    "last:rounded-b-xl",
-                  )}
-                  key={link.name}
-                >
-                  {React.createElement(
-                    link.icon.type,
-                    {
-                      className: clsx(
-                        "shrink-0 w-6 h-6 text-flathub-granite-gray dark:text-flathub-spanish-gray",
-                      ),
-                    },
-                    null,
-                  )}
-                  <div className="flex flex-col px-4 py-3 break-all">
-                    <div>
-                      <span className="font-medium">{link.name}</span>
+  return (
+    <div className="@container">
+      <div className="grid items-start rounded-xl bg-flathub-white shadow-md dark:bg-flathub-arsenic @3xl:grid-cols-2 @3xl:gap-4 @3xl:bg-transparent @3xl:shadow-none dark:@3xl:bg-transparent">
+        {[visibleLinks.slice(0, middle), visibleLinks.slice(middle)].map(
+          (group) => (
+            <div
+              key={group[0]?.content.trackAsEvent}
+              className="overflow-hidden divide-y divide-foreground/10 first:rounded-t-xl last:rounded-b-xl not-first:border-t not-first:border-foreground/10 @3xl:rounded-xl @3xl:bg-flathub-white @3xl:shadow-md @3xl:not-first:border-0 dark:@3xl:bg-flathub-arsenic"
+            >
+              {group.map((link) => {
+                const linkClicked = () => {
+                  trackEvent({
+                    category: "App",
+                    action: link.content.trackAsEvent,
+                    name: app.id,
+                  })
+                }
+
+                return (
+                  <a
+                    key={link.name}
+                    href={link.content.text}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={linkClicked}
+                    title={t("open-in-new-tab")}
+                    className={clsx(
+                      "flex items-center gap-3 px-4 py-3 text-start text-flathub-dark-gunmetal dark:text-flathub-gainsborow",
+                      "hover:bg-foreground/5 active:bg-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    )}
+                  >
+                    {React.createElement(
+                      link.icon.type,
+                      {
+                        className: clsx(
+                          "shrink-0 w-6 h-6 text-flathub-granite-gray dark:text-flathub-spanish-gray",
+                        ),
+                      },
+                      null,
+                    )}
+                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <span className="block font-semibold">{link.name}</span>
+                      <span className="block text-sm leading-5 text-flathub-granite-gray dark:text-flathub-spanish-gray">
+                        {link.content.text.replace(
+                          /^(?:https?:\/\/|mailto:)/i,
+                          "",
+                        )}
+                      </span>
                     </div>
-                    <span
-                      className={clsx(
-                        "text-sm dark:text-flathub-spanish-gray leading-none text-flathub-granite-gray",
-                      )}
-                    >
-                      {link.content.text}
-                    </span>
-                  </div>
-                  <ExternalLinkIcon className="rtl:-rotate-90 shrink-0 w-5 h-5 ms-auto text-flathub-granite-gray dark:text-flathub-spanish-gray" />
-                </a>
-              )
-            })}
-          </div>
-        </>
-      )}
-    </>
+                    <ExternalLinkIcon className="ms-auto size-5 shrink-0 text-flathub-granite-gray rtl:-rotate-90 dark:text-flathub-spanish-gray" />
+                  </a>
+                )
+              })}
+            </div>
+          ),
+        )}
+      </div>
+    </div>
   )
 }
 

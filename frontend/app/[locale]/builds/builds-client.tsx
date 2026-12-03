@@ -22,21 +22,15 @@ import {
 import { BuildStatusBanner } from "../../../@/components/build/build-status-banner"
 import { Input } from "../../../@/components/ui/input"
 import { Button } from "../../../@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import Spinner from "src/components/Spinner"
+import { buildDateInput, buildDateRange } from "src/builds/build-date-range"
 
 const repos: Record<PipelineRepoWithAll, true> = {
   all: true,
   stable: true,
   beta: true,
   test: true,
-}
-
-function utcDate(value: string): string | undefined {
-  if (!value) {
-    return undefined
-  }
-  const date = new Date(`${value}Z`)
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
 }
 
 function BuildsContent() {
@@ -50,8 +44,8 @@ function BuildsContent() {
     Object.hasOwn(repos, repoValue) ? repoValue : "all"
   ) as PipelineRepoWithAll
   const status = isPipelineStatusWithAll(statusValue) ? statusValue : "all"
-  const dateFrom = searchParams.get("dateFrom") || ""
-  const dateTo = searchParams.get("dateTo") || ""
+  const dateFrom = buildDateInput(searchParams.get("dateFrom") || "")
+  const dateTo = buildDateInput(searchParams.get("dateTo") || "")
   const [searchInput, setSearchInput] = useState(appId)
   const [fromInput, setFromInput] = useState(dateFrom)
   const [toInput, setToInput] = useState(dateTo)
@@ -73,16 +67,8 @@ function BuildsContent() {
     }
     router.push(params.size ? `${pathname}?${params}` : pathname)
   }
-  const from = utcDate(fromInput)
-  const to = utcDate(toInput)
-  const invalidDate = Boolean(
-    (fromInput && !from) || (toInput && !to) || (from && to && from > to),
-  )
-  const invalidUrlDate = Boolean(
-    (dateFrom && !utcDate(dateFrom)) ||
-    (dateTo && !utcDate(dateTo)) ||
-    (dateFrom && dateTo && utcDate(dateFrom)! > utcDate(dateTo)!),
-  )
+  const { invalid: invalidDate } = buildDateRange(fromInput, toInput)
+  const appliedDates = buildDateRange(dateFrom, dateTo)
   const hasFilters = Boolean(
     appId ||
     searchInput ||
@@ -101,7 +87,7 @@ function BuildsContent() {
         title="Build activity"
         description="Follow builds, inspect results, and track what’s shipping across every repository."
         actions={
-          <Button variant="outline" asChild>
+          <Button variant="secondary" asChild>
             <Link href="/builds/reproducible">
               <Repeat2 data-icon="inline-start" />
               Reproducibility
@@ -111,7 +97,7 @@ function BuildsContent() {
       />
       <BuildStatusBanner />
       <section
-        className="build-filter-panel"
+        className={`${appCardBase} flex flex-col gap-4 p-4 sm:p-5`}
         aria-label="Search and filter builds"
       >
         <div className="flex flex-wrap items-center gap-3">
@@ -191,9 +177,13 @@ function BuildsContent() {
             />
           </Button>
         </div>
-        <div id="builds-date-range" hidden={!datesExpanded}>
+        <div
+          id="builds-date-range"
+          hidden={!datesExpanded}
+          className="space-y-3 dark:rounded-lg dark:bg-flathub-dark-gunmetal dark:p-4"
+        >
           <FieldGroup className="flex-wrap gap-3 sm:flex-row sm:items-end">
-            <Field className="sm:w-auto" data-invalid={invalidDate}>
+            <Field className="sm:w-auto">
               <FieldLabel htmlFor="builds-date-from">From (UTC)</FieldLabel>
               <Input
                 id="builds-date-from"
@@ -201,10 +191,11 @@ function BuildsContent() {
                 value={fromInput}
                 onChange={(e) => setFromInput(e.target.value)}
                 aria-invalid={invalidDate}
+                aria-describedby={invalidDate ? "builds-date-error" : undefined}
                 className="h-9 sm:w-56"
               />
             </Field>
-            <Field className="sm:w-auto" data-invalid={invalidDate}>
+            <Field className="sm:w-auto">
               <FieldLabel htmlFor="builds-date-to">To (UTC)</FieldLabel>
               <Input
                 id="builds-date-to"
@@ -212,11 +203,12 @@ function BuildsContent() {
                 value={toInput}
                 onChange={(e) => setToInput(e.target.value)}
                 aria-invalid={invalidDate}
+                aria-describedby={invalidDate ? "builds-date-error" : undefined}
                 className="h-9 sm:w-56"
               />
             </Field>
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={
                 invalidDate || (fromInput === dateFrom && toInput === dateTo)
               }
@@ -225,24 +217,43 @@ function BuildsContent() {
               Apply dates
             </Button>
           </FieldGroup>
+          {invalidDate && (
+            <p
+              id="builds-date-error"
+              role="alert"
+              className="text-sm text-red-700 dark:text-red-300"
+            >
+              Enter valid UTC dates with From no later than To.
+            </p>
+          )}
         </div>
-        {invalidDate && (
-          <p role="alert" className="text-destructive text-sm">
-            Enter valid UTC dates with From no later than To.
-          </p>
-        )}
       </section>
-      {invalidUrlDate ? (
-        <p role="alert" className="text-destructive">
-          Invalid date filter. Clear filters to load builds.
-        </p>
+      {appliedDates.invalid ? (
+        <div
+          role="alert"
+          className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
+        >
+          <p className="text-sm font-medium text-red-700 dark:text-red-300">
+            Cannot load builds with an invalid date range.
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setFromInput("")
+              setToInput("")
+              update({ dateFrom: "", dateTo: "" })
+            }}
+          >
+            Clear dates
+          </Button>
+        </div>
       ) : (
         <BuildDashboard
           appId={appId || undefined}
           repoFilter={repo}
           statusFilter={status}
-          dateFrom={dateFrom ? utcDate(dateFrom) : undefined}
-          dateTo={dateTo ? utcDate(dateTo) : undefined}
+          dateFrom={appliedDates.from}
+          dateTo={appliedDates.to}
         />
       )}
     </div>

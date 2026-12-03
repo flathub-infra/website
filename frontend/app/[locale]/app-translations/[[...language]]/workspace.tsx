@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
+import { appCardBase } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { isValidAppId } from "@/lib/helpers"
 import { getLanguageName, languages } from "src/localize"
@@ -75,7 +77,7 @@ export default function AppTranslations({ language }: { language?: string }) {
         </>
       ) : (
         <form
-          className="max-w-3xl space-y-4 rounded-xl border bg-card p-5 sm:p-7"
+          className={`${appCardBase} max-w-3xl space-y-4 p-5 sm:p-7`}
           onSubmit={(e) => {
             e.preventDefault()
             router.push(`/app-translations/${choice}`)
@@ -87,13 +89,15 @@ export default function AppTranslations({ language }: { language?: string }) {
           >
             Choose a translation language
           </label>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center [&>select]:flex-1">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <TranslationLanguageSelect
               id="queue-language"
               value={choice}
               onChange={(e) => setChoice(e.target.value)}
             />
-            <Button type="submit">Open translation queue</Button>
+            <Button type="submit" className="h-11">
+              Open translation queue
+            </Button>
           </div>
         </form>
       )}
@@ -132,6 +136,7 @@ function AppPicker({
 }) {
   const [filter, setFilter] = useState("")
   const [choosing, setChoosing] = useState(false)
+  const locale = useLocale()
   const search = filter.trim().toLowerCase()
   const matching = choosing
     ? groups
@@ -144,16 +149,16 @@ function AppPicker({
         .filter(({ apps }) => apps.length)
     : []
   return (
-    <details
+    <DisclosureCard
+      title="Choose an app"
+      count={groups
+        .reduce((count, group) => count + group.apps.length, 0)
+        .toLocaleString(locale)}
       onToggle={(event) => setChoosing(event.currentTarget.open)}
-      className="rounded-xl border bg-card p-4"
+      summaryClassName="px-4 py-3"
     >
-      <summary className="cursor-pointer font-semibold">
-        Choose an app (
-        {groups.reduce((count, group) => count + group.apps.length, 0)})
-      </summary>
       {choosing && (
-        <div className="mt-4 space-y-3">
+        <div className="space-y-3 px-4 pb-4">
           <Input
             aria-label="Find an app by name or ID"
             placeholder="Find an app by name or ID"
@@ -174,7 +179,7 @@ function AppPicker({
                         scroll={false}
                         href={`/app-translations/${language}?app=${encodeURIComponent(a.app_id)}`}
                         aria-current={a.app_id === appId ? "page" : undefined}
-                        className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-md px-2 py-2 hover:bg-muted aria-[current=page]:bg-muted"
+                        className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-md px-2 py-2 hover:bg-foreground/5 aria-[current=page]:bg-foreground/10 aria-[current=page]:font-semibold"
                       >
                         <span>{a.name}</span>
                         <span className="break-all text-sm text-muted-foreground">
@@ -190,7 +195,7 @@ function AppPicker({
           </div>
         </div>
       )}
-    </details>
+    </DisclosureCard>
   )
 }
 
@@ -362,7 +367,7 @@ function Queue({ language, account }: { language: string; account: string }) {
         </div>
       ) : (
         <div
-          className="max-w-3xl space-y-3 rounded-xl border bg-card p-6"
+          className={`${appCardBase} max-w-3xl space-y-4 p-5 sm:p-7`}
           role="status"
         >
           {skipped.length > 0 ? (
@@ -370,18 +375,23 @@ function Queue({ language, account }: { language: string; account: string }) {
           ) : !queue.data.first_checks_pending ? (
             <p>No more apps in this queue.</p>
           ) : null}
-          <Button
-            variant="secondary"
-            disabled={queue.isFetching}
-            onClick={refreshQueue}
-          >
-            Refresh queue
-          </Button>
-          {skipped.length > 0 && (
-            <Button variant="secondary" onClick={() => setPass(emptyPass)}>
-              Revisit skipped apps ({skipped.length})
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {skipped.length > 0 && (
+              <Button
+                className="[--primary:var(--flathub-celestial-blue-dark)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)]"
+                onClick={() => setPass(emptyPass)}
+              >
+                Revisit skipped apps ({skipped.length})
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              disabled={queue.isFetching}
+              onClick={refreshQueue}
+            >
+              Refresh queue
             </Button>
-          )}
+          </div>
         </div>
       )}
       {queue.data.attention.length > 0 && (

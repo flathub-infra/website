@@ -1,17 +1,6 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Filter } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { BuildFilterMenu } from "./build-filter-menu"
 import type { PipelineStatus } from "src/codegen-pipeline"
 
 export type PipelineStatusWithAll = PipelineStatus | "all"
@@ -60,33 +49,13 @@ export function BuildStatusFilter({
   className?: string
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          aria-label="Status filter"
-          className={cn("flex gap-2", className)}
-        >
-          <Filter className="h-4 w-4" />
-          <span>Status Filter</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>Filter by Status</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup
-          value={selectedStatus}
-          onValueChange={(value) => {
-            if (isPipelineStatusWithAll(value)) setSelectedStatus(value)
-          }}
-        >
-          {statuses.map((status) => (
-            <DropdownMenuRadioItem key={status} value={status}>
-              {statusLabels[status]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <BuildFilterMenu
+      label="Status"
+      options={statuses}
+      labels={statusLabels}
+      value={selectedStatus}
+      onChange={setSelectedStatus}
+      className={className}
+    />
   )
 }

@@ -12,6 +12,9 @@ import { useMatomo } from "@mitresthen/matomo-tracker-react"
 import CodeCopy from "./CodeCopy"
 import { useTranslations } from "next-intl"
 
+const installPanelClassName =
+  "z-20 mt-2 w-[min(450px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[1.375rem] bg-flathub-white px-4 pb-4 shadow-md [--anchor-padding:1rem] dark:bg-flathub-arsenic"
+
 export default function InstallButton({
   appId,
   type = "normal",
@@ -48,7 +51,7 @@ export default function InstallButton({
 
   if (type === "addon") {
     return (
-      <div className="inline-flex justify-end w-52 basis-1/2 rounded-md sm:w-32 md:w-40">
+      <div className="inline-flex justify-end">
         <Popover as="div" className={clsx("block", "sm:relative")}>
           <PopoverBackdrop className="fixed inset-0 z-10 bg-black opacity-30" />
           <PopoverButton
@@ -69,12 +72,7 @@ export default function InstallButton({
             leaveFrom="transform opacity-100 scale-100"
             leaveTo="transform opacity-0 scale-95"
           >
-            <PopoverPanel
-              anchor="bottom end"
-              className={clsx(
-                "z-20 mt-2 rounded-[1.375rem] bg-flathub-white px-4 pb-4 shadow-md dark:bg-flathub-arsenic sm:w-[450px]",
-              )}
-            >
+            <PopoverPanel anchor="bottom end" className={installPanelClassName}>
               <h3 className="my-4 text-xl font-semibold">
                 {t("addon-install-info")}
               </h3>
@@ -141,12 +139,7 @@ export default function InstallButton({
           leaveFrom="transform opacity-100 scale-100"
           leaveTo="transform opacity-0 scale-95"
         >
-          <PopoverPanel
-            anchor="bottom end"
-            className={clsx(
-              "z-20 mt-2 w-[min(450px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[1.375rem] bg-flathub-white px-4 pb-4 shadow-md [--anchor-padding:1rem] dark:bg-flathub-arsenic",
-            )}
-          >
+          <PopoverPanel anchor="bottom end" className={installPanelClassName}>
             <h3 className="my-4 text-xl font-semibold">
               {t("manual-install")}
             </h3>

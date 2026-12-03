@@ -19,6 +19,7 @@ import { useUserDispatch } from "src/context/user-info"
 import { useRouter } from "src/i18n/navigation"
 import { isBackendRedirect, isInternalRedirect } from "src/utils/security"
 import Spinner from "../Spinner"
+import { loginMethodSurface } from "./login-method-styles"
 
 import type { JSX } from "react"
 
@@ -127,15 +128,11 @@ const PasskeyButton = ({
     <div className="flex w-full flex-col gap-2">
       <button
         type="button"
-        className={
-          compact
-            ? clsx(
-                "flex w-full flex-row items-center justify-start gap-4 rounded-xl border border-flathub-sonic-silver/20 p-4 font-bold shadow-md dark:border-flathub-gainsborow/15",
-                "bg-flathub-white transition-colors hover:cursor-pointer hover:bg-flathub-gainsborow dark:bg-flathub-arsenic dark:hover:bg-flathub-sonic-silver",
-                "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue disabled:cursor-not-allowed disabled:opacity-40",
-              )
-            : "flex w-full flex-row items-center justify-center gap-2 rounded-xl bg-flathub-white p-3.5 font-bold text-flathub-arsenic ring-1 ring-inset ring-flathub-sonic-silver/40 transition-colors hover:bg-flathub-gainsborow dark:bg-flathub-arsenic dark:text-flathub-white dark:ring-flathub-gainsborow/25 dark:hover:bg-flathub-sonic-silver focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue disabled:cursor-not-allowed disabled:opacity-40"
-        }
+        className={clsx(
+          loginMethodSurface,
+          "flex w-full items-center font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue disabled:cursor-not-allowed disabled:opacity-40",
+          compact ? "justify-start gap-4 p-4" : "justify-center gap-2 p-3.5",
+        )}
         onClick={() => void signIn()}
         disabled={!supported || state === "busy"}
         aria-describedby={statusId}

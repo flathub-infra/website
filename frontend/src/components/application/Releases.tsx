@@ -10,6 +10,7 @@ import { Summary } from "src/types/Summary"
 import { UTCDate } from "@date-fns/utc"
 import { ExternalLinkIcon } from "lucide-react"
 import { Release } from "src/codegen"
+import { ShowMoreButton } from "./ShowMoreButton"
 import {
   Tooltip,
   TooltipContent,
@@ -93,13 +94,8 @@ const Releases: FunctionComponent<Props> = ({
     <>
       {latestRelease && (
         <div className="rounded-xl bg-flathub-white shadow-md dark:bg-flathub-arsenic dark:shadow-none">
-          <div>
-            <div
-              className={clsx(
-                "flex flex-col gap-2 px-4 pt-4",
-                (!showCollapseButton || isExpanded) && "pb-4",
-              )}
-            >
+          <div className="flex flex-col">
+            <div className="flex flex-col gap-2 p-4">
               <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h3 className="my-0 text-lg font-semibold">
                   {t("changes-in-version", {
@@ -177,16 +173,11 @@ const Releases: FunctionComponent<Props> = ({
               )}
             </div>
             {showCollapseButton && (
-              <button
-                className="w-full rounded-bl-xl rounded-br-xl rounded-tl-none rounded-tr-none border-t border-flathub-gainsborow dark:border-flathub-granite-gray px-0 py-3 font-semibold transition hover:cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"
-                onClick={() => setIsExpanded(!isExpanded)}
-              >
-                {isExpanded ? (
-                  <span>{t("less")}</span>
-                ) : (
-                  <span>{t("more")}</span>
-                )}
-              </button>
+              <ShowMoreButton
+                expanded={isExpanded}
+                onClick={() => setIsExpanded((value) => !value)}
+                className="mb-4"
+              />
             )}
           </div>
         </div>

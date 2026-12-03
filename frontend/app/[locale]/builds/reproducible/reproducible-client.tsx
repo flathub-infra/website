@@ -1,6 +1,7 @@
 "use client"
 
 import { Suspense, useEffect, useState } from "react"
+import { useFormatter } from "next-intl"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import {
   useReproducibleApiApiReproducibleGet,
@@ -10,7 +11,11 @@ import {
 } from "src/codegen-pipeline"
 import { Link } from "src/i18n/navigation"
 import { BuildStatusBanner } from "@/components/build/build-status-banner"
+import { NativePicker } from "@/components/ui/native-picker"
+import { BuildRequestNotice } from "@/components/build/build-request-notice"
 import { Button } from "@/components/ui/button"
+import { appCardBase, appCardSurface } from "@/components/ui/card"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
 import { Input } from "@/components/ui/input"
 import {
   BuildNavigation,
@@ -19,7 +24,7 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field"
 import {
   Search,
-  ArrowUpRight,
+  Check,
   CheckCircle2,
   CircleHelp,
   CircleX,
@@ -51,19 +56,15 @@ function FleetCategory({
   expanded: boolean
   unreproducible: boolean
 }) {
+  const format = useFormatter()
   return (
-    <details
+    <DisclosureCard
       open={expanded}
       key={`${title}:${expanded}`}
-      className="overflow-hidden rounded-xl border bg-card"
+      title={title}
+      count={format.number(entries.length)}
     >
-      <summary className="cursor-pointer px-5 py-4 font-semibold hover:bg-muted/60">
-        {title}{" "}
-        <span className="ms-2 font-mono text-sm font-normal text-muted-foreground">
-          {entries.length.toLocaleString()}
-        </span>
-      </summary>
-      <div className="overflow-x-auto border-t">
+      <div className="overflow-x-auto">
         {entries.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">
             No apps in this category
@@ -166,11 +167,12 @@ function FleetCategory({
           </table>
         )}
       </div>
-    </details>
+    </DisclosureCard>
   )
 }
 
 function FleetContent() {
+  const format = useFormatter()
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -235,17 +237,17 @@ function FleetContent() {
                   })
                 }
                 aria-pressed={status === category.filter}
-                className="group flex flex-col gap-5 rounded-xl border bg-card p-4 text-start transition-colors hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/5 sm:p-5"
+                className={`${appCardSurface} group flex flex-col gap-5 p-4 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary aria-pressed:ring-2 aria-pressed:ring-primary sm:p-5`}
               >
                 <span className="flex items-center justify-between gap-2 text-muted-foreground">
                   <Icon aria-hidden="true" className="size-5" />
-                  <ArrowUpRight
+                  <Check
                     aria-hidden="true"
-                    className="size-4 transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+                    className="invisible size-5 text-primary group-aria-pressed:visible"
                   />
                 </span>
                 <span className="font-mono text-3xl tracking-tight tabular-nums">
-                  {data[category.key].length.toLocaleString()}
+                  {format.number(data[category.key].length)}
                 </span>
                 <span className="text-sm font-medium">{category.label}</span>
               </button>
@@ -254,7 +256,7 @@ function FleetContent() {
         </section>
       )}
       <section
-        className="build-filter-panel"
+        className={`${appCardBase} p-4 sm:p-5`}
         aria-label="Filter reproducibility results"
       >
         <div className="flex flex-wrap items-center gap-3">
@@ -280,9 +282,10 @@ function FleetContent() {
             <Search data-icon="inline-start" />
             Search
           </Button>
-          <select
+          <NativePicker
+            wrapperClassName="max-w-full"
             aria-label="Reproducibility status"
-            className="h-9 max-w-full rounded-lg border bg-background px-3 text-sm"
+            className="h-9 text-sm"
             value={status || ""}
             onChange={(event) => update({ status: event.target.value })}
           >
@@ -292,7 +295,7 @@ function FleetContent() {
                 {category.label}
               </option>
             ))}
-          </select>
+          </NativePicker>
           <Button
             variant="ghost"
             disabled={!draft && !status && !appId}
@@ -307,31 +310,40 @@ function FleetContent() {
       </section>
       {query.isPending && <Spinner size="m" />}
       {query.isError && !data && (
-        <p role="alert" className="text-destructive">
-          Could not load reproducibility data.{" "}
-          <Button variant="outline" onClick={() => query.refetch()}>
-            Retry
-          </Button>
-        </p>
+        <BuildRequestNotice
+          kind="initial"
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
+          Could not load reproducibility data.
+        </BuildRequestNotice>
       )}
       {data && query.isRefetchError && (
-        <p role="alert" className="text-destructive">
+        <BuildRequestNotice
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
+        >
           Refresh failed; showing the last report.
-        </p>
+        </BuildRequestNotice>
       )}
       {data &&
-        categories.every((category) => data[category.key].length === 0) && (
-          <p>No matching apps</p>
-        )}
-      {data &&
-        categories.map((category) => (
-          <FleetCategory
-            key={category.key}
-            title={category.label}
-            entries={data[category.key]}
-            expanded={Boolean(appId || status)}
-            unreproducible={category.key === "unreproducible"}
-          />
+        (categories.every((category) => data[category.key].length === 0) ? (
+          <p
+            role="status"
+            className={`${appCardBase} px-6 py-8 text-center text-sm text-muted-foreground`}
+          >
+            No matching apps
+          </p>
+        ) : (
+          categories.map((category) => (
+            <FleetCategory
+              key={category.key}
+              title={category.label}
+              entries={data[category.key]}
+              expanded={Boolean(appId || status)}
+              unreproducible={category.key === "unreproducible"}
+            />
+          ))
         ))}
     </div>
   )
