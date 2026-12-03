@@ -112,9 +112,7 @@ const Details: FunctionComponent<Props> = ({
 
           <div>
             <h2 className="mb-3 text-lg font-semibold">{t("links")}</h2>
-            <div className="rounded-xl bg-flathub-white shadow-md dark:bg-flathub-arsenic dark:shadow-none overflow-hidden">
-              <Links app={app} />
-            </div>
+            <Links app={app} />
           </div>
 
           {developerApps && developerApps.totalHits > 0 && (

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl"
 import { formatDescription } from "./format-description"
 import { DesktopAppstream } from "src/codegen"
 import { UnverifiedAppDisclaimer } from "./UnverifiedAppDisclaimer"
+import { Button } from "@/components/ui/button"
 
 export const Description = ({
   app,
@@ -80,11 +81,15 @@ export const Description = ({
       </div>
 
       {showCollapseButton && (
-        <button onClick={() => setIsExpanded(!isExpanded)}>
-          <span className="m-0 w-full rounded-xl border border-flathub-gainsborow bg-flathub-white px-6 py-2 font-semibold shadow-sm transition hover:cursor-pointer hover:shadow-md hover:bg-flathub-lotion dark:border-flathub-granite-gray/50 dark:bg-flathub-arsenic/80 dark:hover:bg-flathub-arsenic">
-            {isExpanded ? t(`show-less`) : t(`show-more`)}
-          </span>
-        </button>
+        <Button
+          variant="secondary"
+          size="lg"
+          className="min-w-32 self-center"
+          aria-expanded={isExpanded}
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          {isExpanded ? t("show-less") : t("show-more")}
+        </Button>
       )}
     </>
   )
