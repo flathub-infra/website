@@ -72,10 +72,7 @@ export default function InstallButton({
             leaveFrom="transform opacity-100 scale-100"
             leaveTo="transform opacity-0 scale-95"
           >
-            <PopoverPanel
-              anchor="bottom end"
-              className={installPanelClassName}
-            >
+            <PopoverPanel anchor="bottom end" className={installPanelClassName}>
               <h3 className="my-4 text-xl font-semibold">
                 {t("addon-install-info")}
               </h3>
@@ -142,10 +139,7 @@ export default function InstallButton({
           leaveFrom="transform opacity-100 scale-100"
           leaveTo="transform opacity-0 scale-95"
         >
-          <PopoverPanel
-            anchor="bottom end"
-            className={installPanelClassName}
-          >
+          <PopoverPanel anchor="bottom end" className={installPanelClassName}>
             <h3 className="my-4 text-xl font-semibold">
               {t("manual-install")}
             </h3>

@@ -20,7 +20,9 @@ function parseBuildDate(value: string): string | undefined {
   const pattern = buildDateFormats.find(
     (pattern) => pattern.length === input.length,
   )
-  if (!pattern) return undefined
+  if (!pattern) {
+    return undefined
+  }
   const date = parse(input, pattern, 0, { in: utc })
   return isValid(date) && format(date, pattern) === input
     ? date.toISOString()
