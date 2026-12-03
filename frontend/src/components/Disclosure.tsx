@@ -12,9 +12,12 @@ export const FlathubDisclosure: FunctionComponent<{
   children: ReactElement | ReactElement[]
 }> = ({ buttonItems, children }): ReactElement => {
   return (
-    <Disclosure as="div" className="min-w-0 rounded-lg border border-border">
+    <Disclosure
+      as="div"
+      className="min-w-0 rounded-xl bg-flathub-gainsborow/40 dark:bg-flathub-gainsborow/10"
+    >
       <h3>
-        <DisclosureButton className="group flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-4 py-3 text-start text-base font-semibold hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring">
+        <DisclosureButton className="group flex min-h-12 w-full items-center justify-between gap-4 rounded-xl px-4 py-3 text-start text-base font-semibold hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           {buttonItems}
           <ChevronDownIcon
             aria-hidden
@@ -27,7 +30,7 @@ export const FlathubDisclosure: FunctionComponent<{
         enterFrom="opacity-0"
         enterTo="opacity-100"
       >
-        <DisclosurePanel className="space-y-3 border-t border-border p-4 [overflow-wrap:anywhere]">
+        <DisclosurePanel className="space-y-3 px-4 pb-4 [overflow-wrap:anywhere]">
           {children}
         </DisclosurePanel>
       </Transition>

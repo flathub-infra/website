@@ -2,8 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
 import TokenListItem from "./TokenListItem"
 import { faker } from "@faker-js/faker"
-import { Disclosure } from "@headlessui/react"
-import React from "react"
+import { userEvent, within } from "storybook/test"
 
 const meta = {
   component: TokenListItem,
@@ -19,7 +18,6 @@ export const Default: Story = {
   args: {
     appId: "tv.kodi.Kodi",
     canManage: true,
-    open: false,
     token: {
       id: "1",
       changed: faker.date.recent().toISOString(),
@@ -29,9 +27,7 @@ export const Default: Story = {
       token: "165165",
     },
   },
-  render: (args) => (
-    <Disclosure defaultOpen>
-      {({ open }) => <TokenListItem {...args} open={open} />}
-    </Disclosure>
-  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button"))
+  },
 }
