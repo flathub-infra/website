@@ -2,6 +2,7 @@
 
 import { useStatusBannerApiApiStatusBannerGet } from "src/codegen-pipeline"
 import { appCardBase } from "@/components/ui/card"
+import { BuildRequestNotice } from "./build-request-notice"
 import { Button } from "@/components/ui/button"
 
 export function BuildStatusBanner() {
@@ -11,21 +12,15 @@ export function BuildStatusBanner() {
   const banner = query.data?.data
   if (query.isError && !banner) {
     return (
-      <div
-        role="alert"
-        className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
+      <BuildRequestNotice
+        kind={query.isRefetchError ? "refresh" : "initial"}
+        isFetching={query.isFetching}
+        onRetry={() => query.refetch()}
       >
-        <p className="text-sm font-medium text-red-700 dark:text-red-300">
-          Could not load service status.
-        </p>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => query.refetch()}
-        >
-          Retry
-        </Button>
-      </div>
+        {query.isRefetchError
+          ? "Could not refresh service status."
+          : "Could not load service status."}
+      </BuildRequestNotice>
     )
   }
   if (!banner) return null
@@ -37,9 +32,8 @@ export function BuildStatusBanner() {
         {banner.label}
       </h2>
       <div className="space-y-1 text-sm leading-relaxed">
-        <p>
-          {banner.summary_status}
-          {" · "}
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span>{banner.summary_status}</span>
           <a
             className="text-primary underline"
             href={banner.status_url}
@@ -63,9 +57,18 @@ export function BuildStatusBanner() {
           </p>
         ))}
         {query.isRefetchError && (
-          <p className="text-muted-foreground">
-            Could not refresh service status; showing the last report.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground">
+              Could not refresh service status; showing the last report.
+            </p>
+            <Button
+              variant="secondary"
+              disabled={query.isFetching}
+              onClick={() => query.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
         )}
       </div>
     </div>

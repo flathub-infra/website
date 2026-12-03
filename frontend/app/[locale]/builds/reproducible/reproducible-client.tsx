@@ -1,6 +1,7 @@
 "use client"
 
 import { Suspense, useEffect, useState } from "react"
+import { useFormatter } from "next-intl"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import {
   useReproducibleApiApiReproducibleGet,
@@ -10,9 +11,11 @@ import {
 } from "src/codegen-pipeline"
 import { Link } from "src/i18n/navigation"
 import { BuildStatusBanner } from "@/components/build/build-status-banner"
+import { NativePicker } from "@/components/ui/native-picker"
+import { BuildRequestNotice } from "@/components/build/build-request-notice"
 import { Button } from "@/components/ui/button"
 import { appCardBase, appCardSurface } from "@/components/ui/card"
-import { BuildDisclosure } from "@/components/build/build-disclosure"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
 import { Input } from "@/components/ui/input"
 import {
   BuildNavigation,
@@ -23,7 +26,6 @@ import {
   Search,
   Check,
   CheckCircle2,
-  ChevronDown,
   CircleHelp,
   CircleX,
   TriangleAlert,
@@ -54,12 +56,13 @@ function FleetCategory({
   expanded: boolean
   unreproducible: boolean
 }) {
+  const format = useFormatter()
   return (
-    <BuildDisclosure
+    <DisclosureCard
       open={expanded}
       key={`${title}:${expanded}`}
       title={title}
-      count={entries.length}
+      count={format.number(entries.length)}
     >
       <div className="overflow-x-auto">
         {entries.length === 0 ? (
@@ -164,11 +167,12 @@ function FleetCategory({
           </table>
         )}
       </div>
-    </BuildDisclosure>
+    </DisclosureCard>
   )
 }
 
 function FleetContent() {
+  const format = useFormatter()
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -243,7 +247,7 @@ function FleetContent() {
                   />
                 </span>
                 <span className="font-mono text-3xl tracking-tight tabular-nums">
-                  {data[category.key].length.toLocaleString()}
+                  {format.number(data[category.key].length)}
                 </span>
                 <span className="text-sm font-medium">{category.label}</span>
               </button>
@@ -278,25 +282,20 @@ function FleetContent() {
             <Search data-icon="inline-start" />
             Search
           </Button>
-          <div className="relative max-w-full">
-            <select
-              aria-label="Reproducibility status"
-              className="h-9 max-w-full appearance-none rounded-lg bg-current/15 ps-3 pe-10 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              value={status || ""}
-              onChange={(event) => update({ status: event.target.value })}
-            >
-              <option value="">All statuses</option>
-              {categories.map((category) => (
-                <option key={category.key} value={category.filter}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4"
-            />
-          </div>
+          <NativePicker
+            wrapperClassName="max-w-full"
+            aria-label="Reproducibility status"
+            className="h-9 text-sm"
+            value={status || ""}
+            onChange={(event) => update({ status: event.target.value })}
+          >
+            <option value="">All statuses</option>
+            {categories.map((category) => (
+              <option key={category.key} value={category.filter}>
+                {category.label}
+              </option>
+            ))}
+          </NativePicker>
           <Button
             variant="ghost"
             disabled={!draft && !status && !appId}
@@ -311,25 +310,21 @@ function FleetContent() {
       </section>
       {query.isPending && <Spinner size="m" />}
       {query.isError && !data && (
-        <div
-          role="alert"
-          className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
+        <BuildRequestNotice
+          kind="initial"
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
         >
-          <p className="text-sm font-medium text-red-700 dark:text-red-300">
-            Could not load reproducibility data.
-          </p>
-          <Button variant="secondary" onClick={() => query.refetch()}>
-            Retry
-          </Button>
-        </div>
+          Could not load reproducibility data.
+        </BuildRequestNotice>
       )}
       {data && query.isRefetchError && (
-        <p
-          role="alert"
-          className={`${appCardBase} p-5 text-sm text-muted-foreground`}
+        <BuildRequestNotice
+          isFetching={query.isFetching}
+          onRetry={() => query.refetch()}
         >
           Refresh failed; showing the last report.
-        </p>
+        </BuildRequestNotice>
       )}
       {data &&
         (categories.every((category) => data[category.key].length === 0) ? (

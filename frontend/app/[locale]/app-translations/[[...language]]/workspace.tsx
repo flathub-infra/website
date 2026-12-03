@@ -4,8 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
-import { ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
 import { appCardBase } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { isValidAppId } from "@/lib/helpers"
@@ -136,6 +136,7 @@ function AppPicker({
 }) {
   const [filter, setFilter] = useState("")
   const [choosing, setChoosing] = useState(false)
+  const locale = useLocale()
   const search = filter.trim().toLowerCase()
   const matching = choosing
     ? groups
@@ -148,20 +149,14 @@ function AppPicker({
         .filter(({ apps }) => apps.length)
     : []
   return (
-    <details
+    <DisclosureCard
+      title="Choose an app"
+      count={groups
+        .reduce((count, group) => count + group.apps.length, 0)
+        .toLocaleString(locale)}
       onToggle={(event) => setChoosing(event.currentTarget.open)}
-      className={`${appCardBase} group min-w-0 overflow-hidden`}
+      summaryClassName="px-4 py-3"
     >
-      <summary className="flex cursor-pointer items-center gap-3 px-4 py-3 font-semibold hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-        <span className="flex-1">Choose an app</span>
-        <span className="text-sm font-normal text-muted-foreground tabular-nums">
-          {groups.reduce((count, group) => count + group.apps.length, 0)}
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground group-open:rotate-180"
-        />
-      </summary>
       {choosing && (
         <div className="space-y-3 px-4 pb-4">
           <Input
@@ -200,7 +195,7 @@ function AppPicker({
           </div>
         </div>
       )}
-    </details>
+    </DisclosureCard>
   )
 }
 
@@ -382,7 +377,10 @@ function Queue({ language, account }: { language: string; account: string }) {
           ) : null}
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {skipped.length > 0 && (
-              <Button onClick={() => setPass(emptyPass)}>
+              <Button
+                className="[--primary:var(--flathub-celestial-blue-dark)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)]"
+                onClick={() => setPass(emptyPass)}
+              >
                 Revisit skipped apps ({skipped.length})
               </Button>
             )}
