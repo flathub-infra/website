@@ -62,6 +62,8 @@ LANGUAGES = [
     "brh",
     "ms",
     "sl",
+    "lv",
+    "uz",
 ]
 
 
