@@ -10,6 +10,7 @@ import { GnomeLogo } from "./GnomeLogo"
 import { GitlabLogo } from "./GitlabLogo"
 import { GithubLogo } from "./GithubLogo"
 import { KdeLogo } from "./KdeLogo"
+import { loginMethodSurface } from "./login-method-styles"
 import { clsx } from "clsx"
 import { usePathname, useRouter } from "src/i18n/navigation"
 import { LoginMethod } from "src/codegen"
@@ -103,11 +104,9 @@ const ProviderLink: FunctionComponent<Props> = ({
       className={clsx(
         "flex w-full flex-row items-center justify-start gap-3 font-bold",
         "transition-colors hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue",
-        compact
-          ? "gap-4 border border-flathub-sonic-silver/20 p-4 dark:border-flathub-gainsborow/15"
-          : "p-5",
-        inACard
-          ? "bg-flathub-gainsborow/40 hover:bg-flathub-gainsborow/70 dark:bg-flathub-gainsborow/10 dark:hover:bg-flathub-gainsborow/20 rounded-lg"
+        compact ? "gap-4 p-4" : "p-5",
+        inACard || compact
+          ? loginMethodSurface
           : "bg-flathub-white hover:bg-flathub-gainsborow dark:bg-flathub-arsenic dark:hover:bg-flathub-sonic-silver rounded-xl shadow-md",
       )}
       onClick={onClick}
