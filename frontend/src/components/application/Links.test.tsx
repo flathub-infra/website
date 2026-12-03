@@ -32,5 +32,6 @@ it("keeps repository fallbacks and accepts mail links only for contact", () => {
     'href="https://github.com/flathub/org.example.App/issues"',
   )
   expect(html).toContain('href="mailto:contact@example.org"')
+  expect(html).toContain(">contact@example.org<")
   expect(html).not.toContain("mailto:homepage@example.org")
 })

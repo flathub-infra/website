@@ -183,7 +183,10 @@ const Links: FunctionComponent<Props> = ({ app }) => {
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <span className="block font-semibold">{link.name}</span>
                       <span className="block text-sm leading-5 text-flathub-granite-gray dark:text-flathub-spanish-gray">
-                        {link.content.text.replace(/^https?:\/\//i, "")}
+                        {link.content.text.replace(
+                          /^(?:https?:\/\/|mailto:)/i,
+                          "",
+                        )}
                       </span>
                     </div>
                     <ExternalLinkIcon className="ms-auto size-5 shrink-0 text-flathub-granite-gray rtl:-rotate-90 dark:text-flathub-spanish-gray" />
