@@ -10,7 +10,7 @@ import { Summary } from "src/types/Summary"
 import { UTCDate } from "@date-fns/utc"
 import { ExternalLinkIcon } from "lucide-react"
 import { Release } from "src/codegen"
-import { Button } from "@/components/ui/button"
+import { ShowMoreButton } from "./ShowMoreButton"
 import {
   Tooltip,
   TooltipContent,
@@ -173,15 +173,11 @@ const Releases: FunctionComponent<Props> = ({
               )}
             </div>
             {showCollapseButton && (
-              <Button
-                variant="secondary"
-                size="lg"
-                className="mb-4 min-w-32 self-center"
-                aria-expanded={isExpanded}
-                onClick={() => setIsExpanded(!isExpanded)}
-              >
-                {isExpanded ? t("show-less") : t("show-more")}
-              </Button>
+              <ShowMoreButton
+                expanded={isExpanded}
+                onClick={() => setIsExpanded((value) => !value)}
+                className="mb-4"
+              />
             )}
           </div>
         </div>

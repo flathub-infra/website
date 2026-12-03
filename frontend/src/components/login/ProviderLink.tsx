@@ -11,7 +11,7 @@ import { GitlabLogo } from "./GitlabLogo"
 import { GithubLogo } from "./GithubLogo"
 import { KdeLogo } from "./KdeLogo"
 import { loginMethodSurface } from "./login-method-styles"
-import { clsx } from "clsx"
+import { cn } from "@/lib/utils"
 import { usePathname, useRouter } from "src/i18n/navigation"
 import { LoginMethod } from "src/codegen"
 
@@ -101,13 +101,12 @@ const ProviderLink: FunctionComponent<Props> = ({
 
   return (
     <button
-      className={clsx(
+      className={cn(
         "flex w-full flex-row items-center justify-start gap-3 font-bold",
         "transition-colors hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue",
         compact ? "gap-4 p-4" : "p-5",
-        inACard || compact
-          ? loginMethodSurface
-          : "bg-flathub-white hover:bg-flathub-gainsborow dark:bg-flathub-arsenic dark:hover:bg-flathub-sonic-silver rounded-xl shadow-md",
+        loginMethodSurface,
+        !inACard && !compact && "rounded-xl shadow-md",
       )}
       onClick={onClick}
     >
