@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { appCardBase } from "@/components/ui/card"
 import { MagnifyingGlassIcon } from "@heroicons/react/20/solid"
 
 export default function SetupLoading() {
@@ -25,7 +26,7 @@ export default function SetupLoading() {
         {Array.from({ length: 21 }).map((_, index) => (
           <div
             key={index}
-            className="flex min-w-0 items-center gap-4 rounded-xl bg-flathub-white px-8 py-6 shadow-md dark:bg-flathub-arsenic/70"
+            className={`${appCardBase} flex min-w-0 items-center gap-4 px-8 py-6`}
           >
             {/* Distro Logo Skeleton */}
             <Skeleton className="size-24 rounded-lg flex-shrink-0" />
