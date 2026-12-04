@@ -36,6 +36,9 @@ import { getLangDir } from "rtl-detect"
 import SearchBarWithSuspense from "./SearchBarWithSuspense"
 import HeaderLoginLink from "./HeaderLoginLink"
 
+const accountMenuItemClassName =
+  "block rounded-md px-3 py-2 text-sm text-flathub-dark-gunmetal transition-colors hover:bg-black/5 data-focus:bg-black/5 dark:text-flathub-white dark:hover:bg-white/5 dark:data-focus:bg-white/5"
+
 const MobileMenuButton = ({ open }) => {
   const t = useTranslations()
 
@@ -55,7 +58,6 @@ const Header = () => {
   const t = useTranslations()
   const locale = useLocale()
   const user = useUserContext()
-  const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null)
   const [clickedLogout, setClickedLogout] = useState(false)
   const dispatch = useUserDispatch()
   const [isScrolled, setIsScrolled] = useState(false)
@@ -127,14 +129,6 @@ const Header = () => {
 
     logoutMutation.mutate()
   }
-
-  useEffect(() => {
-    if (user.info) {
-      const avatarUrl = user.info.default_account.avatar
-
-      setUserAvatarUrl(avatarUrl)
-    }
-  }, [user.info])
 
   useEffect(() => {
     document.dir = getLangDir(locale)
@@ -275,7 +269,7 @@ const Header = () => {
                           <span className="sr-only">{t("open-user-menu")}</span>
                           <Avatar
                             userName={displayNameWithFallback}
-                            avatarUrl={userAvatarUrl}
+                            avatarUrl={user.info.default_account.avatar}
                           />
                         </MenuButton>
                       </div>
@@ -287,7 +281,7 @@ const Header = () => {
                         leaveFrom="transform opacity-100 scale-100"
                         leaveTo="transform opacity-0 scale-95"
                       >
-                        <MenuItems className="absolute end-0 z-10 mt-2 w-48 origin-top-right rounded-xl bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-hidden dark:border dark:border-flathub-granite-gray dark:bg-flathub-arsenic">
+                        <MenuItems className="absolute end-0 z-10 mt-2 w-48 origin-top-right rounded-xl bg-flathub-white p-1 shadow-md focus:outline-hidden dark:bg-flathub-arsenic">
                           {userNavigation
                             .filter(
                               (nav) =>
@@ -295,35 +289,24 @@ const Header = () => {
                             )
                             .map((item) => (
                               <MenuItem key={item.name}>
-                                {({ focus }) => (
-                                  <Link
-                                    href={item.href}
-                                    className={clsx(
-                                      focus
-                                        ? "bg-flathub-gainsborow/50 dark:bg-flathub-granite-gray"
-                                        : "",
-                                      "block px-4 py-2 text-sm text-flathub-dark-gunmetal transition first:rounded-t-md hover:opacity-75 dark:bg-flathub-arsenic dark:text-flathub-white",
-                                    )}
-                                  >
-                                    {item.name}
-                                  </Link>
-                                )}
+                                <Link
+                                  href={item.href}
+                                  className={accountMenuItemClassName}
+                                >
+                                  {item.name}
+                                </Link>
                               </MenuItem>
                             ))}
                           <MenuItem key="logout">
-                            {({ focus }) => (
-                              <button
-                                onClick={onLogout}
-                                className={clsx(
-                                  focus
-                                    ? "bg-flathub-gainsborow/50 dark:bg-flathub-granite-gray"
-                                    : "",
-                                  "block w-full rounded-b-md px-4 py-2 text-start text-sm font-normal text-flathub-dark-gunmetal transition hover:opacity-75 dark:bg-flathub-arsenic dark:text-flathub-white",
-                                )}
-                              >
-                                {t("log-out")}
-                              </button>
-                            )}
+                            <button
+                              onClick={onLogout}
+                              className={clsx(
+                                accountMenuItemClassName,
+                                "w-full text-start font-normal",
+                              )}
+                            >
+                              {t("log-out")}
+                            </button>
                           </MenuItem>
                         </MenuItems>
                       </Transition>
@@ -399,15 +382,9 @@ const Header = () => {
                     <div className="border-t border-gray-200 pb-3 pt-4 dark:border-zinc-600">
                       <div className="mx-auto flex max-w-3xl items-center px-4 sm:px-6">
                         <div className="shrink-0">
-                          <Image
-                            className="rounded-full"
-                            src={user.info.default_account.avatar}
-                            width="38"
-                            height="38"
-                            alt={t("user-avatar", {
-                              user: displayNameWithFallback,
-                            })}
-                            priority
+                          <Avatar
+                            userName={displayNameWithFallback}
+                            avatarUrl={user.info.default_account.avatar}
                           />
                         </div>
                         <div className="ms-3">
