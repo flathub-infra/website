@@ -1,12 +1,13 @@
 "use client"
 
-import Image from "next/image"
+import DistroLogo from "src/components/setup/DistroLogo"
 import { useTranslations } from "next-intl"
 import clsx from "clsx"
 import type { DistroSetup } from "../../../src/distro-setup"
 import { memo, useDeferredValue, useMemo, useState } from "react"
 import { MagnifyingGlassIcon } from "@heroicons/react/20/solid"
 import { Input } from "../../../@/components/ui/input"
+import { appCardSurface } from "@/components/ui/card"
 import { Link } from "src/i18n/navigation"
 import { motion, LayoutGroup, useReducedMotion } from "framer-motion"
 
@@ -120,30 +121,20 @@ const DistroGrid = memo(function DistroGrid({
               instruction.slug ?? instruction.name,
             )}`}
             className={clsx(
-              "flex min-w-0 items-center gap-4 rounded-xl bg-flathub-white px-4 shadow-md duration-500 dark:bg-flathub-arsenic/70",
-              "no-underline hover:cursor-pointer hover:bg-flathub-gainsborow/20 hover:shadow-xl dark:hover:bg-flathub-arsenic/90",
+              appCardSurface,
+              "flex min-w-0 items-center gap-4 px-8 py-6 no-underline duration-500 hover:cursor-pointer",
               "active:bg-flathub-gainsborow/40 active:shadow-xs focus-visible:ring-2 focus-visible:ring-flathub-celestial-blue focus-visible:ring-offset-2 dark:active:bg-flathub-arsenic",
-              "px-8 py-6",
             )}
           >
-            <motion.picture
+            <DistroLogo
               layoutId={`distro-logo-${instruction.name.replaceAll("/", "").replaceAll(" ", "-")}`}
-            >
-              <source
-                srcSet={instruction.logo_dark}
-                media="(prefers-color-scheme: dark)"
-              />
-              <Image
-                className="size-24"
-                src={instruction.logo}
-                width={96}
-                height={96}
-                priority={index < 7}
-                alt={t("app-logo", {
-                  app_name: instruction.translatedName,
-                })}
-              />
-            </motion.picture>
+              className="size-24"
+              src={instruction.logo}
+              darkSrc={instruction.logo_dark}
+              size={96}
+              priority={index < 7}
+              alt={t("app-logo", { app_name: instruction.translatedName })}
+            />
             <motion.span
               className="text-lg font-semibold text-flathub-dark-gunmetal dark:text-flathub-gainsborow"
               layoutId={`distro-name-${instruction.name.replaceAll("/", "").replaceAll(" ", "-")}`}
