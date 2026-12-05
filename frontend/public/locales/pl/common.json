@@ -1038,5 +1038,6 @@
   "bookmark-count": "{count, plural, one {# zakładka} few {# zakładki} many {# zakładek} other {# zakładki}}",
   "developer-invite-code-help": "Poproś dewelopera o kod z <portal>Portalu dla deweloperów</portal>.",
   "developer-invite-code": "Kod zaproszenia dewelopera",
-  "read-more": "Czytaj więcej"
+  "read-more": "Czytaj więcej",
+  "view-all-add-ons": "Wyświetl wszystkie dodatki"
 }

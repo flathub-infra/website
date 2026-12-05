@@ -1038,5 +1038,6 @@
   "reauth-method-email": "Skicka en inloggningslänk till min e-postadress",
   "reauth-sign-out": "Logga ut och logga in igen",
   "passkey-remove-prompt": "Ta bort inloggningsnyckeln ”{name}”?",
-  "passkey-remove-description": "Du kommer inte längre att kunna logga in med den här nyckeln. Du loggas ut från alla sessioner där du har använt den för att logga in."
+  "passkey-remove-description": "Du kommer inte längre att kunna logga in med den här nyckeln. Du loggas ut från alla sessioner där du har använt den för att logga in.",
+  "view-all-add-ons": "Visa alla tillägg"
 }

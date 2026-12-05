@@ -288,7 +288,7 @@
   "can-acquire-arbitrary-permissions": "Võib saada suvalisi õigusi",
   "software-developer-verified": "Tarkvaraarendaja on verifitseeritud",
   "no-user-device-access": "Puudub ligipääs kasutaja seadmetele",
-  "add-ons": "Lisandmoodulid",
+  "add-ons": "Lisamoodulid",
   "no-permissions": "Ei vaja õigusi",
   "has-network-access": "Rakendus kasutab võrguühendust",
   "uses-system-services": "Rakendus kasutab süsteemseid teenuseid",
@@ -300,7 +300,7 @@
   "appname-is-safety-rating-3": "{appName} võib olla ebaturvaline",
   "appname-is-safety-rating-4": "{appName} pole turvaline",
   "no-file-system-access": "Puudub ligipääs failisüsteemile",
-  "addon-install-info": "Kuidas saad paigaldada lisandmooduleid",
+  "addon-install-info": "Kuidas saad paigaldada lisamooduleid",
   "can-read-all-data-on-file-system": "Võib lugeda kõiki andmeid kogu failisüsteemist",
   "can-access-some-specific-files": "Võib omada ligipääsu mõnedele spetsiifilistele failidele",
   "can-read-write-all-data-on-file-system": "Võib lugeda ja kirjutada kõiki andmeid kogu failisüsteemis",
@@ -1038,5 +1038,6 @@
   "bookmark-count": "{count, plural, one {# järjehoidja} other {# järjehoidjat}}",
   "developer-invite-code": "Arendaja kutsekood",
   "developer-invite-code-help": "<portal>Arendajate portaalist</portal> saad küsida rakenduse arendajalt kutsekoodi.",
-  "read-more": "Loe lisaks"
+  "read-more": "Loe lisaks",
+  "view-all-add-ons": "Vaata kõiki lisamooduleid"
 }
