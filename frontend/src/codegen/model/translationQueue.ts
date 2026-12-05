@@ -4,11 +4,12 @@
  * Flathub API
  * OpenAPI spec version: 0.1.0
  */
+import type { AttentionApp } from "./attentionApp"
 import type { QueueApp } from "./queueApp"
 
 export interface TranslationQueue {
   apps: QueueApp[]
-  attention: QueueApp[]
+  attention: AttentionApp[]
   indexing: boolean
   first_checks_pending: boolean
 }

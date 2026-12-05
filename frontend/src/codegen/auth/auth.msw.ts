@@ -56,7 +56,10 @@ export const getConfirmEmailLoginAuthEmailConfirmPostResponseMock = (
   ...overrideResponse,
 })
 
-export const getGetLoginMethodsAuthLoginGetResponseMock = (): LoginMethod[] =>
+export const getGetLoginMethodsAuthLoginGetResponseMock = (
+  overrideResponse?: LoginMethod[],
+): LoginMethod[] =>
+  overrideResponse ??
   Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,

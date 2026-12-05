@@ -20,41 +20,43 @@ import type {
   OidcClientResult,
 } from "../model"
 
-export const getListOidcClientsAdminOidcClientsGetResponseMock =
-  (): OidcClientResult[] =>
-    Array.from(
+export const getListOidcClientsAdminOidcClientsGetResponseMock = (
+  overrideResponse?: OidcClientResult[],
+): OidcClientResult[] =>
+  overrideResponse ??
+  Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    client_id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    redirect_uris: Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
-    ).map(() => ({
-      client_id: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      description: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      redirect_uris: Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-      allowed_scopes: Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-      enabled: faker.datatype.boolean(),
-      refresh_tokens_enabled: faker.datatype.boolean(),
-      require_pkce: faker.datatype.boolean(),
-      trusted: faker.datatype.boolean(),
-      created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
-      updated_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      secret_rotated_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      active_token_count: faker.number.int(),
-    }))
+    ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+    allowed_scopes: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+    enabled: faker.datatype.boolean(),
+    refresh_tokens_enabled: faker.datatype.boolean(),
+    require_pkce: faker.datatype.boolean(),
+    trusted: faker.datatype.boolean(),
+    created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    updated_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    secret_rotated_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    active_token_count: faker.number.int(),
+  }))
 
 export const getCreateOidcClientAdminOidcClientsPostResponseMock = (
   overrideResponse: Partial<Extract<OidcClientCreated, object>> = {},

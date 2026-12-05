@@ -167,6 +167,7 @@ export type GetFavoriteRecommendationsFavoritesAppIdRecommendationsGetQueryResul
 export type GetFavoriteRecommendationsFavoritesAppIdRecommendationsGetQueryError =
   AxiosError<HTTPValidationError>
 
+/** @summary Get Favorite Recommendations */
 export function useGetFavoriteRecommendationsFavoritesAppIdRecommendationsGet<
   TData = Awaited<
     ReturnType<
@@ -213,6 +214,7 @@ export function useGetFavoriteRecommendationsFavoritesAppIdRecommendationsGet<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
+/** @summary Get Favorite Recommendations */
 export function useGetFavoriteRecommendationsFavoritesAppIdRecommendationsGet<
   TData = Awaited<
     ReturnType<
@@ -257,6 +259,7 @@ export function useGetFavoriteRecommendationsFavoritesAppIdRecommendationsGet<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
+/** @summary Get Favorite Recommendations */
 export function useGetFavoriteRecommendationsFavoritesAppIdRecommendationsGet<
   TData = Awaited<
     ReturnType<
@@ -285,10 +288,7 @@ export function useGetFavoriteRecommendationsFavoritesAppIdRecommendationsGet<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
-/**
- * @summary Get Favorite Recommendations
- */
-
+/** @summary Get Favorite Recommendations */
 export function useGetFavoriteRecommendationsFavoritesAppIdRecommendationsGet<
   TData = Awaited<
     ReturnType<

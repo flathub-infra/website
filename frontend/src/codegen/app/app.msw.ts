@@ -67,7 +67,10 @@ export const getGetEolMessageAppidEolMessageAppIdGetResponseMock =
       null,
     ])
 
-export const getListAppstreamAppstreamGetResponseMock = (): string[] =>
+export const getListAppstreamAppstreamGetResponseMock = (
+  overrideResponse?: string[],
+): string[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, () =>
     faker.word.sample(),
   )
@@ -1560,12 +1563,18 @@ export const getGetPlatformsPlatformsGetResponseMock =
     },
   })
 
-export const getGetAddonsAddonAppIdGetResponseMock = (): string[] =>
+export const getGetAddonsAddonAppIdGetResponseMock = (
+  overrideResponse?: string[],
+): string[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, () =>
     faker.word.sample(),
   )
 
-export const getGetFavoritesFavoritesGetResponseMock = (): FavoriteApp[] =>
+export const getGetFavoritesFavoritesGetResponseMock = (
+  overrideResponse?: FavoriteApp[],
+): FavoriteApp[] =>
+  overrideResponse ??
   Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,

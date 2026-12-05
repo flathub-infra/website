@@ -158,40 +158,44 @@ export const getGetRedeemableTokensVendingappAppIdTokensGetResponseMock = (
   ...overrideResponse,
 })
 
-export const getCreateTokensVendingappAppIdTokensPostResponseMock =
-  (): TokenModel[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      state: faker.helpers.arrayElement([
-        "unredeemed",
-        "redeemed",
-        "cancelled",
-      ] as const),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      token: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      created: faker.date.past().toISOString().slice(0, 19) + "Z",
-      changed: faker.date.past().toISOString().slice(0, 19) + "Z",
-    }))
+export const getCreateTokensVendingappAppIdTokensPostResponseMock = (
+  overrideResponse?: TokenModel[],
+): TokenModel[] =>
+  overrideResponse ??
+  Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    state: faker.helpers.arrayElement([
+      "unredeemed",
+      "redeemed",
+      "cancelled",
+    ] as const),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    token: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    created: faker.date.past().toISOString().slice(0, 19) + "Z",
+    changed: faker.date.past().toISOString().slice(0, 19) + "Z",
+  }))
 
-export const getCancelTokensVendingappAppIdTokensCancelPostResponseMock =
-  (): TokenCancellation[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      token: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      status: faker.helpers.arrayElement([
-        "invalid",
-        "cancelled",
-        "error",
-      ] as const),
-    }))
+export const getCancelTokensVendingappAppIdTokensCancelPostResponseMock = (
+  overrideResponse?: TokenCancellation[],
+): TokenCancellation[] =>
+  overrideResponse ??
+  Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    token: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      "invalid",
+      "cancelled",
+      "error",
+    ] as const),
+  }))
 
 export const getRedeemTokenVendingappAppIdTokensRedeemTokenPostResponseMock = (
   overrideResponse: Partial<Extract<RedemptionResult, object>> = {},

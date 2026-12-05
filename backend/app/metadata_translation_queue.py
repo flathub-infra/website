@@ -247,9 +247,13 @@ class QueueApp(BaseModel):
     name: str
 
 
+class AttentionApp(QueueApp):
+    reasons: list[str]
+
+
 class TranslationQueue(BaseModel):
     apps: list[QueueApp]
-    attention: list[QueueApp]
+    attention: list[AttentionApp]
     indexing: bool
     first_checks_pending: bool
 
@@ -344,6 +348,17 @@ def language_queue(locale: str) -> TranslationQueue:
         return queue
 
 
+def _attention_reasons(batch, pending_reason=None):
+    reasons = []
+    if batch.error and (batch.error != "pull_request_closed" or batch.pending):
+        reasons.append(batch.error)
+    if batch.pending and pending_reason and pending_reason not in reasons:
+        reasons.append(pending_reason)
+    if batch.recovered:
+        reasons.append("previous_translations")
+    return reasons
+
+
 def _language_queue(db, locale, lookup_id=None):
     queue = TranslationQueue(
         apps=[], attention=[], indexing=False, first_checks_pending=False
@@ -389,19 +404,22 @@ def _language_queue(db, locale, lookup_id=None):
         if listing_counts is None:
             queue.indexing = True
         counts = previous_counts if listing_counts is None else listing_counts
-        if batch and (
-            batch.error
-            or batch.recovered
-            or (
-                batch.pending
-                and (sha is not None or counts is not None)
-                and batch.source_sha != sha
-            )
-        ):
-            queue.attention.append(item)
-            continue
+        if batch:
+            changed = (
+                sha is not None or counts is not None
+            ) and batch.source_sha != sha
+            reasons = _attention_reasons(batch, "source_changed" if changed else None)
+            if reasons:
+                queue.attention.append(
+                    AttentionApp(app_id=app_id, name=item.name, reasons=reasons)
+                )
+                continue
         needs_work = counts and counts.get(locale, counts.get("*", 0))
-        if batch and (batch.source_sha == sha or counts is None):
+        if (
+            batch
+            and batch.error != "pull_request_closed"
+            and (batch.source_sha == sha or counts is None)
+        ):
             if batch.missing_listing_texts is not None:
                 needs_work = batch.missing_listing_texts
             elif batch.missing_texts is not None:
@@ -414,8 +432,12 @@ def _language_queue(db, locale, lookup_id=None):
         if lookup_id is not None and isinstance(needs_work, int):
             missing = needs_work
     queue.attention.extend(
-        QueueApp(app_id=b.app_id, name=b.app_id)
+        AttentionApp(
+            app_id=b.app_id,
+            name=b.app_id,
+            reasons=reasons,
+        )
         for b in batches.values()
-        if b.pending or b.recovered or b.error
+        if (reasons := _attention_reasons(b, "outside_queue"))
     )
     return queue, missing

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
-import { useQuery } from "@tanstack/react-query"
+import { ArrowRightIcon, LanguagesIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DisclosureCard } from "@/components/ui/disclosure-card"
 import { appCardBase } from "@/components/ui/card"
@@ -17,8 +17,12 @@ import { useUserContext } from "src/context/user-info"
 import { Permission } from "src/codegen/model/permission"
 import { canTranslateListings } from "src/components/adminNavigation"
 import type { QueueApp } from "src/codegen/model/queueApp"
-import { getTranslationQueueMetadataTranslationsQueueGet } from "src/codegen/metadata-translations/metadata-translations"
+import {
+  translationAccountKey,
+  useTranslationQueue,
+} from "src/components/application/useTranslationQueue"
 import MetadataTranslationEditor from "src/components/application/MetadataTranslationEditor"
+import { attentionReason } from "src/components/application/MetadataTranslationEditor.messages"
 import {
   readPreference,
   writePreference,
@@ -33,7 +37,7 @@ export default function AppTranslations({ language }: { language?: string }) {
   const canManageApps = user.info?.permissions.includes(
     Permission["manage-apps"],
   )
-  const account = user.info?.default_account
+  const account = translationAccountKey(user.info?.default_account)
   const knownLanguage = languages.find((l) => l === language)
   const [choice, setChoice] = useState<string>(() => {
     const last = readPreference("app-translations.language")
@@ -49,32 +53,38 @@ export default function AppTranslations({ language }: { language?: string }) {
     }
   }, [language])
   return (
-    <main className="admin-page-content flex flex-col gap-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {language && canTranslate
-            ? `Translate into ${knownLanguage ? getLanguageName(knownLanguage) : language}`
-            : "App translations"}
-        </h1>
+    <main className="admin-page-content flex flex-col gap-6 [--muted-foreground:var(--flathub-granite-gray)] dark:[--muted-foreground:var(--flathub-gray-x11)] [&_p]:mb-0">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {language && canTranslate
+              ? `Translate into ${knownLanguage ? getLanguageName(knownLanguage) : language}`
+              : "App translations"}
+          </h1>
+          {canTranslate && language && (
+            <p className="max-w-prose text-muted-foreground">
+              Translate the app names, summaries, and descriptions in this
+              queue.
+            </p>
+          )}
+        </div>
         {canTranslate && language && (
-          <p className="max-w-prose text-muted-foreground">
-            Translate the app names, summaries, and descriptions in this queue.
-          </p>
+          <Button variant="secondary" asChild>
+            <Link href="/app-translations">
+              <LanguagesIcon className="size-4" aria-hidden />
+              Change language
+            </Link>
+          </Button>
         )}
       </header>
       {!canTranslate ? (
         !user.loading && <p>{t("permission-denied")}</p>
       ) : language ? (
-        <>
-          <Link className="self-start underline" href="/app-translations">
-            Change language
-          </Link>
-          <Queue
-            key={`${account?.provider}:${account?.login}:${language}`}
-            language={language}
-            account={`${account?.provider}:${account?.login}`}
-          />
-        </>
+        <Queue
+          key={`${account}:${language}`}
+          language={language}
+          account={account}
+        />
       ) : (
         <form
           className={`${appCardBase} max-w-3xl space-y-4 p-5 sm:p-7`}
@@ -124,6 +134,24 @@ export default function AppTranslations({ language }: { language?: string }) {
 type Pass = { current: string; skipped: string[] }
 const emptyPass: Pass = { current: "", skipped: [] }
 type AppGroup = { title: string; apps: QueueApp[] }
+
+function editorHref(appId: string, language: string, review = false) {
+  const params = new URLSearchParams({ language })
+  if (review) {
+    params.set("review", "1")
+  }
+  return `/apps/${appId}/translate?${params}`
+}
+
+function reviewReasons(reasons: string[] | undefined) {
+  return reasons?.length
+    ? reasons.map((reason) => (
+        <span className="block" key={reason}>
+          {attentionReason(reason)}
+        </span>
+      ))
+    : "Open the editor to review this app."
+}
 
 function AppPicker({
   groups,
@@ -216,20 +244,7 @@ function Queue({ language, account }: { language: string; account: string }) {
     }
   })
   const [finished, setFinished] = useState<string[]>([])
-  const queue = useQuery({
-    queryKey: ["app-translation-queue", account, language],
-    queryFn: async () =>
-      (
-        await getTranslationQueueMetadataTranslationsQueueGet(
-          { locale: language },
-          { withCredentials: true },
-        )
-      ).data,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    refetchInterval: (query) => (query.state.data?.indexing ? 60_000 : false),
-    retry: false,
-  })
+  const queue = useTranslationQueue(language, account)
   async function refreshQueue() {
     if ((await queue.refetch()).isSuccess) {
       setFinished([])
@@ -296,6 +311,7 @@ function Queue({ language, account }: { language: string; account: string }) {
     return <p role="status">Loading translations…</p>
   }
   const skipped = ordered.filter((a) => pass.skipped.includes(a.app_id))
+  const flagged = queue.data.attention.find((a) => a.app_id === requested)
   function finish(id: string) {
     setFinished((previous) => [...previous, id])
     setPass((previous) => ({
@@ -315,102 +331,138 @@ function Queue({ language, account }: { language: string; account: string }) {
           Flathub is still checking other apps.
         </p>
       )}
-      {ordered.length > 0 && (
-        <AppPicker groups={groups} language={language} appId={appId} />
-      )}
-      {app ? (
-        <MetadataTranslationEditor
-          key={app.app_id}
-          appId={app.app_id}
-          queue={{
-            language,
-            name: app.name,
-            finishInBackground: () => {
-              if (activeApp.current !== app.app_id) {
-                finish(app.app_id)
-              }
-            },
-            advance: (skip) => {
-              const stillActive = activeApp.current === app.app_id
-              if (stillActive) {
-                updateAddress()
-              }
-              if (skip) {
-                setPass((previous) => ({
-                  current: stillActive ? "" : previous.current,
-                  skipped: [...new Set([...previous.skipped, app.app_id])],
-                }))
-              } else {
-                finish(app.app_id)
-              }
-            },
-          }}
-        />
-      ) : requested ? (
-        <div role="status" className="space-y-2">
-          <p className="break-words">
-            {requested} is not in this translation queue.
-          </p>
-          {isValidAppId(requested) && (
-            <p>
-              <Link
-                className="underline"
-                href={`/apps/${requested}/translate?language=${encodeURIComponent(language)}`}
-              >
-                Open the translation editor for {requested}
-              </Link>
-            </p>
+      <div
+        className={
+          !app && queue.data.attention.length
+            ? "grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(20rem,2fr)]"
+            : "flex flex-col gap-6"
+        }
+      >
+        <div className="flex min-w-0 flex-col gap-4">
+          {ordered.length > 0 && (
+            <AppPicker groups={groups} language={language} appId={appId} />
           )}
-          <Button variant="secondary" onClick={() => updateAddress()}>
-            Return to queue
-          </Button>
-        </div>
-      ) : (
-        <div
-          className={`${appCardBase} max-w-3xl space-y-4 p-5 sm:p-7`}
-          role="status"
-        >
-          {skipped.length > 0 ? (
-            <p>You skipped the remaining apps in this queue.</p>
-          ) : !queue.data.first_checks_pending ? (
-            <p>No more apps in this queue.</p>
-          ) : null}
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            {skipped.length > 0 && (
-              <Button
-                className="[--primary:var(--flathub-celestial-blue-dark)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)]"
-                onClick={() => setPass(emptyPass)}
-              >
-                Revisit skipped apps ({skipped.length})
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              disabled={queue.isFetching}
-              onClick={refreshQueue}
+          {app ? (
+            <MetadataTranslationEditor
+              key={app.app_id}
+              appId={app.app_id}
+              queue={{
+                language,
+                name: app.name,
+                finishInBackground: () => {
+                  if (activeApp.current !== app.app_id) {
+                    finish(app.app_id)
+                  }
+                },
+                advance: (skip) => {
+                  const stillActive = activeApp.current === app.app_id
+                  if (stillActive) {
+                    updateAddress()
+                  }
+                  if (skip) {
+                    setPass((previous) => ({
+                      current: stillActive ? "" : previous.current,
+                      skipped: [...new Set([...previous.skipped, app.app_id])],
+                    }))
+                  } else {
+                    finish(app.app_id)
+                  }
+                },
+              }}
+            />
+          ) : requested ? (
+            <div
+              className={`${appCardBase} flex flex-wrap items-center justify-between gap-4 p-5`}
             >
-              Refresh queue
-            </Button>
-          </div>
-        </div>
-      )}
-      {queue.data.attention.length > 0 && (
-        <details>
-          <summary>Needs attention ({queue.data.attention.length})</summary>
-          <ul>
-            {queue.data.attention.map((a) => (
-              <li key={a.app_id}>
-                <Link
-                  className="underline"
-                  href={`/apps/${a.app_id}/translate?language=${encodeURIComponent(language)}`}
+              <div role="status">
+                <h2 className="text-xl font-semibold wrap-anywhere">
+                  {flagged?.name ?? requested}
+                </h2>
+                <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">
+                  {flagged
+                    ? reviewReasons(flagged.reasons)
+                    : "This app is not in the translation queue for this language."}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="secondary" onClick={() => updateAddress()}>
+                  Return to queue
+                </Button>
+                {isValidAppId(requested) && (
+                  <Link
+                    className="text-sm underline underline-offset-4"
+                    href={editorHref(requested, language, !!flagged)}
+                  >
+                    {flagged ? "Review translations" : "Open editor"}
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div
+              className={`${appCardBase} max-w-3xl space-y-4 p-5 sm:p-7`}
+              role="status"
+            >
+              {skipped.length > 0 ? (
+                <p>You skipped the remaining apps in this queue.</p>
+              ) : !queue.data.first_checks_pending ? (
+                <p>No more apps in this queue.</p>
+              ) : null}
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                {skipped.length > 0 && (
+                  <Button
+                    className="[--primary:var(--flathub-celestial-blue-dark)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)]"
+                    onClick={() => setPass(emptyPass)}
+                  >
+                    Revisit skipped apps ({skipped.length})
+                  </Button>
+                )}
+                <Button
+                  variant="secondary"
+                  disabled={queue.isFetching}
+                  onClick={refreshQueue}
                 >
-                  {a.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+                  Refresh queue
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+        {queue.data.attention.length > 0 && (
+          <DisclosureCard
+            open
+            title="Needs attention"
+            count={String(queue.data.attention.length)}
+          >
+            <ul className="divide-y border-t">
+              {queue.data.attention.map((a) => (
+                <li key={a.app_id}>
+                  <Link
+                    className="group/row flex items-center justify-between gap-4 px-5 py-3 text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                    href={editorHref(a.app_id, language, true)}
+                  >
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="font-semibold wrap-anywhere">
+                        {a.name}
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {reviewReasons(a.reasons)}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-sm font-medium group-hover/row:underline">
+                      Review{" "}
+                      <ArrowRightIcon
+                        className="size-4 rtl:rotate-180"
+                        aria-hidden
+                      />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </DisclosureCard>
+        )}
+      </div>
     </>
   )
 }

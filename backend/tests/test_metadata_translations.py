@@ -888,21 +888,21 @@ def test_closed_pull_request_can_restart_without_losing_saved_fields(
     )
     batches.publish_translation_batches()
     pull = repo.pulls[1]
-    pull.state = "closed"
-    _, loaded, state, error, _, _ = batches.read_saved_translation(
-        repo, read_source(repo, APP_ID), APP_ID, "de"
-    )
-    assert (state, error) == ("failed", "pull_request_closed")
-    assert unit(loaded, "summary").translation == "Published"
     if queued_edit:
         batches.queue_translation(
             repo, APP_ID, "de", "a" * 40, {name.id: "Queued name"}, 42
         )
+    pull.state = "closed"
+    if queued_edit:
         batches.publish_translation_batches()
     if unrelated_commit:
         repo.get_branch.return_value.commit.sha = "b" * 40
-    source, _, _, _, _, _ = batches.read_saved_translation(
+    source, _, state, error, url, _ = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    assert url == pull.html_url
+    assert (state, error) == (
+        ("failed", "pull_request_closed") if queued_edit else ("closed", None)
     )
     batches.rebase_translation(repo, APP_ID, "de", source.revision)
     batches.rebase_translation(repo, APP_ID, "de", source.revision)
@@ -938,6 +938,75 @@ def test_closed_pull_request_can_restart_without_losing_saved_fields(
     batches.publish_translation_batches()
     assert repo.create_pull.call_count == 2
     assert unit(document(saved.decoded_content), "summary").translation == "Published"
+
+
+@pytest.mark.parametrize("changed_source", [False, True])
+def test_new_save_after_closed_submission_uses_current_listing(
+    batch_db, publishing_repo, changed_source
+):
+    repo, _ = publishing_repo
+    summary = unit(document(), "summary")
+    batches.queue_translation(
+        repo, APP_ID, "de", "a" * 40, {summary.id: "Rejected"}, 42
+    )
+    batches.publish_translation_batches()
+    repo.pulls[1].state = "closed"
+    repo.pulls[1].base.ref = "other-branch"
+    batches.prune_translation_snapshots()
+    with batch_db() as db:
+        assert db.query(MetadataTranslationBatch).one().error == "pull_request_closed"
+    submit_translation(
+        repo, APP_ID, "fr", "a" * 40, {summary.id: "Autre"}, generation=1
+    )
+    repo.pulls[2].state = "closed"
+    del repo.branches[repo.pulls[2].head.ref]
+    if changed_source:
+        metadata = repo.get_contents("", ref="a" * 40)[0]
+        metadata.sha = "new-sha"
+        metadata.decoded_content = XML.replace(b"Read &amp; write", b"Read books")
+        repo.get_branch.return_value.commit.sha = "b" * 40
+    current = read_source(repo, APP_ID)
+    source, loaded, state, error, url, _ = batches.read_saved_translation(
+        repo, current, APP_ID, "de"
+    )
+    assert source == current
+    assert (state, error, url) == ("closed", None, repo.pulls[1].html_url)
+    assert unit(loaded, "summary").translation == summary.translation
+    name = unit(loaded, "name")
+    batches.queue_translation(
+        repo,
+        APP_ID,
+        "de",
+        source.revision,
+        {name.id: "New name"},
+        42,
+        versions={name.id: name.version},
+    )
+    batches.publish_translation_batches()
+    _, loaded, state, error, url, _ = batches.read_saved_translation(
+        repo, current, APP_ID, "de"
+    )
+    assert (state, error, url) == ("submitted", None, repo.pulls[3].html_url)
+    assert unit(loaded, "summary").translation == summary.translation
+    assert unit(loaded, "name").translation == "New name"
+
+
+def test_first_edit_skips_another_languages_closed_pull(batch_db, publishing_repo):
+    repo, _ = publishing_repo
+    key = unit(document(), "summary").id
+    submit_translation(repo, APP_ID, "fr", "a" * 40, {key: "Autre"})
+    repo.pulls[1].state = "closed"
+    del repo.branches[repo.pulls[1].head.ref]
+    source, loaded, _, error, url, _ = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    assert error is None and url is None
+    assert (
+        unit(loaded, "summary").translation == unit(document(), "summary").translation
+    )
+    batches.queue_translation(repo, APP_ID, "de", source.revision, {key: "Neu"}, 42)
+    batches.publish_translation_batches()
+    assert repo.pulls[2].state == "open"
 
 
 def test_recovery_clears_transient_publication_conflict(batch_db, publishing_repo):

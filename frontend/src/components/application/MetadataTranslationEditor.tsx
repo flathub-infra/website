@@ -50,10 +50,18 @@ import type { TranslationUnit } from "src/codegen/model/translationUnit"
 import type { SharedTranslationUnit } from "src/codegen/model/sharedTranslationUnit"
 import { canTranslateListings } from "src/components/adminNavigation"
 import { useUserContext } from "src/context/user-info"
+import {
+  translationAccountKey,
+  translationQueueKey,
+  useTranslationQueue,
+} from "./useTranslationQueue"
 import { Link } from "src/i18n/navigation"
 import LoginGuard from "../login/LoginGuard"
 import Spinner from "../Spinner"
-import { metadataTranslationText as t } from "./MetadataTranslationEditor.messages"
+import {
+  attentionReason,
+  metadataTranslationText as t,
+} from "./MetadataTranslationEditor.messages"
 import {
   type Draft,
   discardTranslationDrafts,
@@ -105,11 +113,12 @@ export default function MetadataTranslationEditor(props: EditorProps) {
 }
 
 function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
+  const review =
+    useSearchParams()?.get("review") === "1" && !queue && !!initialLanguage
   const uiLocale = useLocale()
   const user = useUserContext()
   const canTranslate = canTranslateListings(user.info)
-  const account = user.info?.default_account
-  const userKey = account ? `${account.provider}:${account.login}` : ""
+  const userKey = translationAccountKey(user.info?.default_account)
   const [language, setLanguage] = useState(
     initialLanguage ?? (isTranslationLanguage(uiLocale) ? uiLocale : ""),
   )
@@ -122,6 +131,11 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
     (!dirty && !hasTranslationDrafts(draftKey)) ||
     window.confirm(t("discard-unsaved"))
   const queryClient = useQueryClient()
+  const refreshQueue = () =>
+    queryClient.invalidateQueries({
+      queryKey: translationQueueKey(selectedLanguage, userKey),
+      exact: true,
+    })
   const queryKey = ["listing-translations", appId, selectedLanguage, userKey]
   const dismissalKey = ["dismiss-listing-translation", ...queryKey]
   const saveKey = ["save-listing-translation", ...queryKey]
@@ -146,6 +160,27 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   })
+  const languageControls = (
+    <Field className={review ? "px-5 pb-4" : undefined}>
+      <FieldLabel htmlFor="translation-language">{t("language")}</FieldLabel>
+      <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <TranslationLanguageSelect
+          id="translation-language"
+          className="h-10"
+          value={language}
+          onChange={(event) => setLanguage(event.target.value)}
+        />
+        <Button
+          type="submit"
+          size="lg"
+          disabled={query.isFetching || isDismissing || isSaving}
+        >
+          <LanguagesIcon data-icon="inline-start" />
+          {t("load")}
+        </Button>
+      </div>
+    </Field>
+  )
 
   return (
     <LoginGuard
@@ -193,21 +228,33 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
         ) : (
           <>
             <Link
-              href={`/apps/${appId}`}
+              href={
+                review && initialLanguage
+                  ? `/app-translations/${initialLanguage}`
+                  : `/apps/${appId}`
+              }
               className="flex items-center gap-2 self-start break-all text-sm underline-offset-4 hover:underline"
             >
               <ArrowLeftIcon
                 className="size-4 shrink-0 rtl:rotate-180"
                 aria-hidden
               />
-              {appId}
+              {review && initialLanguage ? "Back to translation queue" : appId}
             </Link>
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
               <header className="flex max-w-2xl flex-col gap-3">
                 <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                  {t("title")}
+                  {review ? "Review saved translations" : t("title")}
                 </h1>
-                <p className="text-muted-foreground">{t("intro")}</p>
+                <p className="wrap-anywhere text-muted-foreground">
+                  {review ? (
+                    <Link className="underline" href={`/apps/${appId}`}>
+                      {appId}
+                    </Link>
+                  ) : (
+                    t("intro")
+                  )}
+                </p>
               </header>
               <form
                 onSubmit={(event) => {
@@ -221,6 +268,9 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
                   discardTranslationDrafts(draftKey)
                   const url = new URL(window.location.href)
                   url.searchParams.set("language", language)
+                  if (language !== selectedLanguage) {
+                    url.searchParams.delete("review")
+                  }
                   window.history.replaceState(null, "", url)
                   if (language === selectedLanguage) {
                     void query.refetch()
@@ -228,29 +278,15 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
                     setSelectedLanguage(language)
                   }
                 }}
-                className={`${appCardBase} flex flex-col gap-3 p-4 sm:p-5`}
+                className={review ? undefined : `${appCardBase} p-4 sm:p-5`}
               >
-                <Field>
-                  <FieldLabel htmlFor="translation-language">
-                    {t("language")}
-                  </FieldLabel>
-                  <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-                    <TranslationLanguageSelect
-                      id="translation-language"
-                      className="h-10"
-                      value={language}
-                      onChange={(event) => setLanguage(event.target.value)}
-                    />
-                    <Button
-                      type="submit"
-                      size="lg"
-                      disabled={query.isFetching || isDismissing || isSaving}
-                    >
-                      <LanguagesIcon data-icon="inline-start" />
-                      {t("load")}
-                    </Button>
-                  </div>
-                </Field>
+                {review ? (
+                  <DisclosureCard title="Change language">
+                    {languageControls}
+                  </DisclosureCard>
+                ) : (
+                  languageControls
+                )}
               </form>
             </div>
           </>
@@ -259,9 +295,18 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
         {query.error && (
           <TranslationError code={errorCode(query.error)} appId={appId} />
         )}
+        {review && (
+          <QueueReviewStatus
+            appId={appId}
+            language={selectedLanguage}
+            account={userKey}
+            source={query.data?.data}
+          />
+        )}
         {queue &&
         query.data &&
         !query.data.data.batch_error &&
+        !query.data.data.previous_translations?.length &&
         !query.data.data.units.some((u) =>
           missingQueueText(u, query.data?.data.queue_fields),
         ) &&
@@ -280,14 +325,18 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
               appId={appId}
               draftKey={draftKey}
               source={query.data.data}
+              review={review}
               onNextApp={queue && (() => queue.advance(false))}
               dismissalKey={dismissalKey}
               saveKey={saveKey}
               savingFields={savingFields}
               isReloading={query.isFetching}
-              onRecovered={() => query.refetch()}
+              onRecovered={() => Promise.all([query.refetch(), refreshQueue()])}
               onDirtyChange={setDirty}
               onSharedSave={async (result, revision) => {
+                if (review || query.data.data.batch_error) {
+                  await refreshQueue()
+                }
                 await queryClient.cancelQueries({ queryKey, exact: true })
                 const current =
                   queryClient.getQueryData<AxiosResponse<TranslationSource>>(
@@ -339,12 +388,72 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
                       queryClient.getQueryState(queryKey)?.dataUpdatedAt,
                   },
                 )
+                await refreshQueue()
               }}
             />
           )
         )}
       </section>
     </LoginGuard>
+  )
+}
+
+function QueueReviewStatus({
+  appId,
+  language,
+  account,
+  source,
+}: {
+  appId: string
+  language: string
+  account: string
+  source?: TranslationSource
+}) {
+  const queue = useTranslationQueue(language, account)
+  if (queue.isError && !queue.data) {
+    return (
+      <p role="status">
+        Could not load the latest queue check.{" "}
+        <Button variant="link" onClick={() => queue.refetch()}>
+          Try again
+        </Button>
+      </p>
+    )
+  }
+  const reasons =
+    queue.data?.attention.find((app) => app.app_id === appId)?.reasons ?? []
+  const additional = reasons.filter(
+    (reason) =>
+      reason !== source?.batch_error &&
+      !(
+        reason === "previous_translations" &&
+        source?.previous_translations?.length
+      ),
+  )
+  if (additional.length) {
+    return (
+      <section>
+        <h2 className="font-semibold">Last queue check</h2>
+        <ul className="text-sm text-muted-foreground">
+          {additional.map((reason) => (
+            <li key={reason}>{attentionReason(reason)}</li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  if (!source || source.batch_error || source.previous_translations?.length) {
+    return null
+  }
+  if (queue.isPending) {
+    return null
+  }
+  return (
+    <p role="status">
+      {source.batch_state === "queued"
+        ? "Saved translations are waiting to be sent to GitHub."
+        : "There are no saved translations to review in the current listing."}
+    </p>
   )
 }
 
@@ -375,6 +484,7 @@ function TranslationError({ code, appId }: { code: string; appId: string }) {
 }
 
 export function TranslationForm({
+  review,
   draftKey,
   onNextApp,
   appId,
@@ -390,6 +500,7 @@ export function TranslationForm({
 }: {
   appId: string
   source: TranslationSource
+  review?: boolean
   draftKey?: string
   onNextApp?: () => void
   onRecovered?: () => Promise<unknown>
@@ -676,6 +787,13 @@ export function TranslationForm({
     )
   }
 
+  const recoveryDisabled =
+    !onRecovered ||
+    isReloading ||
+    recovery.isPending ||
+    mutation.isPending ||
+    dismissal.isPending ||
+    (unsaved && !draftKey)
   return (
     <section
       data-translation-workspace
@@ -702,10 +820,31 @@ export function TranslationForm({
             className="flex items-center gap-2 text-sm underline underline-offset-4"
           >
             <GitPullRequestIcon className="size-4" aria-hidden />
-            {t("view-contribution")}
+            {source.batch_state === "closed"
+              ? "Closed without merging"
+              : t("view-contribution")}
           </a>
         )}
       </div>
+      {source.batch_state === "closed" && (
+        <details className="text-sm">
+          <summary className="w-fit cursor-pointer">
+            Resubmit these translations
+          </summary>
+          <p className="mt-2 text-muted-foreground">
+            No newer edits are waiting to be sent. Prepare a new pull request
+            only if you want to submit these translations again.
+          </p>
+          <Button
+            className="mt-3"
+            variant="secondary"
+            disabled={recoveryDisabled}
+            onClick={() => recovery.mutate()}
+          >
+            {t("restart")}
+          </Button>
+        </details>
+      )}
       {unmatched.map(([id, draft]) => (
         <div key={id}>
           <p>Draft for a changed text</p>
@@ -716,15 +855,11 @@ export function TranslationForm({
           </Button>
         </div>
       ))}
-      {(source.batch_error === "source_changed" ||
-        source.batch_error === "pull_request_closed") && (
-        <Alert>
+      {source.batch_error === "source_changed" ||
+      source.batch_error === "pull_request_closed" ? (
+        <Alert variant="warning">
           <AlertTitle role="heading" aria-level={2}>
-            {t(
-              source.batch_error === "pull_request_closed"
-                ? "pull-request-closed"
-                : "source-changed",
-            )}
+            {attentionReason(source.batch_error)}
           </AlertTitle>
           <AlertDescription>
             <p>
@@ -736,15 +871,9 @@ export function TranslationForm({
             </p>
             {unsaved && <p>{t("recovery-unsaved")}</p>}
             <Button
+              className="mt-3"
               variant="outline"
-              disabled={
-                (unsaved && !draftKey) ||
-                mutation.isPending ||
-                isReloading ||
-                recovery.isPending ||
-                dismissal.isPending ||
-                !onRecovered
-              }
+              disabled={recoveryDisabled}
               onClick={() => recovery.mutate()}
             >
               {t(
@@ -755,9 +884,18 @@ export function TranslationForm({
             </Button>
           </AlertDescription>
         </Alert>
-      )}
-      {source.batch_error === "source_unavailable" && (
+      ) : source.batch_error === "source_unavailable" ? (
         <TranslationError code="source_unavailable" appId={appId} />
+      ) : (
+        source.batch_error &&
+        !mutation.isSuccess && (
+          <Alert variant="warning">
+            <AlertTitle>{t("batch-failed")}</AlertTitle>
+            <AlertDescription>
+              {attentionReason(source.batch_error)}
+            </AlertDescription>
+          </Alert>
+        )
       )}
       {recovery.error && (
         <TranslationError code={errorCode(recovery.error)} appId={appId} />
@@ -766,9 +904,12 @@ export function TranslationForm({
         <TranslationError code={errorCode(dismissal.error)} appId={appId} />
       )}
       {!!source.previous_translations?.length && (
-        <DisclosureCard title={t("previous-translations")}>
+        <DisclosureCard
+          open={review || undefined}
+          title={t("previous-translations")}
+        >
           <p className="px-5 text-sm text-muted-foreground">
-            {t("previous-help")}
+            {attentionReason("previous_translations")} {t("previous-help")}
           </p>
           <div className="mx-5 my-4 flex flex-col gap-4">
             {source.previous_translations.map((item, index) => (
@@ -941,21 +1082,21 @@ export function TranslationForm({
                 }}
                 className="flex flex-col gap-6 p-5 sm:p-8"
               >
-                <div className="flex flex-col gap-1.5 border-s-2 border-primary/50 ps-4">
-                  <span className="text-sm text-muted-foreground">
+                <figure className="flex min-w-0 flex-col gap-2 rounded-lg bg-primary/5 px-4 py-3">
+                  <figcaption className="text-sm font-medium text-muted-foreground">
                     {t("original-text")}
-                  </span>
+                  </figcaption>
                   {isKeywords ? (
                     <ul
                       id="translation-original"
                       lang="en"
                       dir="ltr"
-                      className="flex flex-wrap gap-2"
+                      className="flex flex-wrap gap-1.5"
                     >
                       {unit.source.split("\n").map((term, index) => (
                         <li
                           key={index}
-                          className="max-w-full break-words rounded-lg bg-muted px-2 py-1"
+                          className="max-w-full rounded-full border bg-background px-3 py-1 text-sm wrap-anywhere"
                         >
                           {term}
                         </li>
@@ -964,14 +1105,14 @@ export function TranslationForm({
                   ) : (
                     <p
                       id="translation-original"
-                      className="max-w-prose whitespace-pre-wrap break-words text-xl leading-snug font-medium"
+                      className="max-w-prose text-lg leading-relaxed wrap-anywhere whitespace-pre-wrap"
                       lang="en"
                       dir="ltr"
                     >
                       {unit.source}
                     </p>
                   )}
-                </div>
+                </figure>
                 <FieldGroup>
                   <Field data-disabled={mutation.isPending}>
                     {conflicts[unit.id] && (
@@ -1168,20 +1309,6 @@ export function TranslationForm({
                     </div>
                   </div>
                 )}
-                {source.batch_error &&
-                  source.batch_error !== "source_unavailable" &&
-                  !mutation.isSuccess && (
-                    <Alert variant="destructive" className="text-foreground">
-                      <AlertTitle role="heading" aria-level={2}>
-                        {t("batch-failed")}
-                      </AlertTitle>
-                      <AlertDescription>
-                        {t.has(`errors.${source.batch_error}`)
-                          ? t(`errors.${source.batch_error}`)
-                          : t("errors.request_failed")}
-                      </AlertDescription>
-                    </Alert>
-                  )}
                 {mutation.error && !conflicts[unit.id] && (
                   <TranslationError
                     code={errorCode(mutation.error)}

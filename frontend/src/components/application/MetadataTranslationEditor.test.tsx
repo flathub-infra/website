@@ -170,6 +170,12 @@ describe("listing translation access", () => {
   it("cancels a stale reload before updating recovery history", async () => {
     const client = new QueryClient()
     const key = ["listing-translations", "org.example.App", "", ""]
+    const queueKey = ["/metadata-translations/queue", { locale: "" }, ""]
+    client.setQueryData(queueKey, {
+      attention: [
+        { app_id: "org.example.App", reasons: ["previous_translations"] },
+      ],
+    })
     const item = {
       id: "summary",
       field: "summary",
@@ -213,6 +219,7 @@ describe("listing translation access", () => {
       data: { ...previous.data, previous_translations: [] },
     })
     expect(client.getQueryState(key)?.dataUpdatedAt).toBe(100)
+    expect(client.getQueryState(queueKey)?.isInvalidated).toBe(true)
   })
   it.each([
     ["source_changed", "Use current source"],
@@ -307,7 +314,7 @@ describe("listing translation access", () => {
       name,
     }))
     query.mockImplementation(({ queryKey }) =>
-      queryKey[0] === "app-translation-queue"
+      queryKey[0] === "/metadata-translations/queue"
         ? { data: { apps, attention: [] }, refetch }
         : { data: { data: { units: [] } } },
     )
@@ -337,13 +344,28 @@ describe("listing translation access", () => {
       data: {
         apps: [],
         indexing: false,
-        attention: [{ app_id: "org.example.Reader", name: "Reader" }],
+        attention: [
+          {
+            app_id: "org.example.Reader",
+            name: "Reader",
+            reasons: ["pull_request_closed", "previous_translations"],
+          },
+        ],
       },
     })
     const html = render(<AppTranslations language="de" />)
     expect(html).toContain("No more apps in this queue.")
     expect(html).toContain("Refresh queue")
-    expect(html).toContain("Needs attention (1)")
+    expect(html).toContain("Needs attention")
+    expect(html).toContain(
+      "Flathub could not carry over some saved translations.",
+    )
+    expect(html).toContain(
+      "The closed pull request can’t receive the pending edits",
+    )
+    expect(html).toContain(
+      'href="/apps/org.example.Reader/translate?language=de&amp;review=1"',
+    )
   })
 
   it("opens the linked listing ahead of the first app in the queue", () => {
@@ -362,6 +384,83 @@ describe("listing translation access", () => {
       expect(html).not.toContain('href="/apps/org.example.First"')
     } finally {
       searchParams.delete("app")
+    }
+  })
+
+  it("explains a publishing failure on review even without editable texts", () => {
+    user.info.permissions = ["manage-apps"]
+    searchParams.set("language", "de")
+    searchParams.set("review", "1")
+    const source = { locale: "de", units: [] }
+    try {
+      query.mockReturnValueOnce({
+        data: { data: { ...source, batch_error: "github_unavailable" } },
+      })
+      const editor = () =>
+        render(<MetadataTranslationEditor appId="org.example.Reader" />)
+      const html = editor()
+      expect(html).toContain("Review saved translations")
+      expect(html).toContain(
+        "Flathub could not send the saved translations to GitHub.",
+      )
+      expect(html).toContain('href="/app-translations/de"')
+      query.mockReturnValueOnce({ data: { data: source } })
+      expect(editor()).toContain("There are no saved translations to review")
+      query
+        .mockReturnValueOnce({
+          data: { data: { ...source, batch_state: "queued" } },
+        })
+        .mockReturnValueOnce({
+          data: {
+            attention: [
+              { app_id: "org.example.Reader", reasons: ["outside_queue"] },
+            ],
+          },
+        })
+      expect(editor()).toContain(
+        "This app has saved changes but is no longer in the translation queue.",
+      )
+      query
+        .mockReturnValueOnce({
+          data: { data: { ...source, batch_error: "source_changed" } },
+        })
+        .mockReturnValueOnce({
+          data: {
+            attention: [
+              {
+                app_id: "org.example.Reader",
+                reasons: ["pull_request_closed", "source_changed"],
+              },
+            ],
+          },
+        })
+      const changed = editor()
+      expect(changed).toContain("The source text changed")
+      expect(changed).toContain(
+        "The closed pull request can’t receive the pending edits",
+      )
+      query
+        .mockReturnValueOnce({ error: new Error("offline") })
+        .mockReturnValueOnce({
+          data: {
+            attention: [
+              {
+                app_id: "org.example.Reader",
+                reasons: ["outside_queue", "previous_translations"],
+              },
+            ],
+          },
+        })
+      const unavailable = editor()
+      expect(unavailable).toContain(
+        "This app has saved changes but is no longer in the translation queue.",
+      )
+      expect(unavailable).toContain(
+        "Flathub could not carry over some saved translations.",
+      )
+    } finally {
+      searchParams.delete("review")
+      searchParams.delete("language")
     }
   })
 
