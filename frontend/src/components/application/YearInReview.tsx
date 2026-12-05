@@ -18,8 +18,15 @@ import {
   Trophy,
 } from "lucide-react"
 import clsx from "clsx"
+import { cn } from "@/lib/utils"
 import LogoImage from "../LogoImage"
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import {
+  appCardBase,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/ui/card"
 import type {
   YearInReviewMostPopularApp,
   YearInReviewCategoryApp,
@@ -34,6 +41,8 @@ import { categoryToName, stringToCategory } from "../../types/Category"
 import PopulationSource from "src/components/charts/PopulationSource"
 import PopulationToggle from "src/components/charts/PopulationToggle"
 import ReactCountryFlag from "react-country-flag"
+
+const reviewCard = `${appCardBase} print:bg-white print:shadow-none`
 
 const categoryOrder: MainCategory[] = [
   MainCategory.office,
@@ -120,38 +129,36 @@ export function YearStatsGrid({
     ["app-updates", compact.format(updatesCount), RefreshCw],
   ] as const
   return (
-    <div className="overflow-hidden rounded-b-[18px] border border-t-0 border-[var(--line)] bg-[var(--paper)]">
-      <dl className="grid grid-cols-3 divide-x divide-[var(--line)] py-[26px] max-sm:py-4">
-        {metrics.map(([key, value, Icon]) => (
-          <div
-            key={key}
-            className="min-w-0 px-[clamp(12px,2.5vw,40px)] wrap-anywhere"
-          >
-            <dt className="flex items-center gap-2 text-sm font-semibold text-[var(--subtle)] max-sm:block max-sm:text-[13px] max-sm:hyphens-auto">
-              <Icon
-                className="shrink-0 max-sm:mb-1"
-                size={17}
-                aria-hidden="true"
-              />
-              {t(`year-in-review.${key}`)}
-            </dt>
-            <dd className="mt-2 text-[clamp(36px,3.5vw,56px)] leading-[1.1] font-[760] tracking-[-.055em] max-sm:text-[clamp(21px,5vw,32px)]">
-              {value}
-              {key === "total-downloads" &&
-                hasPreviousYear &&
-                comparison !== null && (
-                  <small className="mt-1.5 block text-[13px] leading-snug font-medium tracking-normal text-[var(--subtle)]">
-                    {t("year-in-review.downloads-vs-previous-year", {
-                      year: year - 1,
-                    })}
-                    : {comparison}
-                  </small>
-                )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className="grid grid-cols-3 divide-x divide-[var(--line)] py-[26px] max-sm:py-4">
+      {metrics.map(([key, value, Icon]) => (
+        <div
+          key={key}
+          className="min-w-0 px-[clamp(12px,2.5vw,40px)] wrap-anywhere"
+        >
+          <dt className="flex items-center gap-2 text-sm font-semibold text-[var(--subtle)] max-sm:block max-sm:text-[13px] max-sm:hyphens-auto">
+            <Icon
+              className="shrink-0 max-sm:mb-1"
+              size={17}
+              aria-hidden="true"
+            />
+            {t(`year-in-review.${key}`)}
+          </dt>
+          <dd className="mt-2 text-[clamp(36px,3.5vw,56px)] leading-[1.1] font-[760] tracking-[-.055em] max-sm:text-[clamp(21px,5vw,32px)]">
+            {value}
+            {key === "total-downloads" &&
+              hasPreviousYear &&
+              comparison !== null && (
+                <small className="mt-1.5 block text-[13px] leading-snug font-medium tracking-normal text-[var(--subtle)]">
+                  {t("year-in-review.downloads-vs-previous-year", {
+                    year: year - 1,
+                  })}
+                  : {comparison}
+                </small>
+              )}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -226,10 +233,7 @@ export function TopAppsSection({
       {charts.map(
         ([apps, key]) =>
           apps?.length > 0 && (
-            <section
-              key={key}
-              className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--paper)]"
-            >
+            <section key={key} className={`${reviewCard} overflow-hidden`}>
               <h2 className="border-b border-[var(--line)] px-[22px] py-[18px] text-[26px] font-[750] tracking-[-.045em] dark:bg-muted/30 print:bg-white">
                 {t(`year-in-review.${key}`)}
               </h2>
@@ -309,7 +313,7 @@ export function GeographicInsightsSection({
   }
 
   return (
-    <Card className="gap-3 rounded-2xl border border-[var(--line)] bg-[var(--paper)] shadow-none">
+    <Card className={`${reviewCard} gap-3`}>
       <CardHeader className="px-4 sm:px-6">
         <CardTitle className="text-xl font-black flex items-center gap-2">
           <h2 className="flex items-center gap-2">
@@ -544,7 +548,9 @@ export function CategoryHighlightsSection({
   const awardLabel =
     "flex items-center gap-1.5 [&_svg]:shrink-0 [&_svg]:text-[var(--chart-1)]"
   return (
-    <section className="min-w-0 rounded-2xl bg-[linear-gradient(120deg,color-mix(in_oklab,var(--paper)_80%,var(--chart-1)),color-mix(in_oklab,var(--paper)_86%,var(--chart-4))_72%,color-mix(in_oklab,var(--paper)_88%,var(--chart-7)))] p-[clamp(16px,2.5vw,32px)] [--divider:color-mix(in_srgb,currentColor_22%,transparent)] print:bg-none">
+    <section
+      className={`${reviewCard} min-w-0 bg-[linear-gradient(120deg,color-mix(in_oklab,var(--paper)_80%,var(--chart-1)),color-mix(in_oklab,var(--paper)_86%,var(--chart-4))_72%,color-mix(in_oklab,var(--paper)_88%,var(--chart-7)))] p-[clamp(16px,2.5vw,32px)] [--divider:color-mix(in_srgb,currentColor_22%,transparent)] print:bg-none`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--divider)] pb-[18px]">
         <h2 className="text-[clamp(28px,3vw,42px)] font-[750] tracking-[-.045em]">
           {t("year-in-review.category-highlights")}
@@ -733,7 +739,12 @@ export function HiddenGemsSection({ hiddenGems }: { hiddenGems: HiddenGem[] }) {
   }
 
   return (
-    <section className="rounded-[18px] bg-[#e7eddf] p-[clamp(20px,3vw,40px)] text-[#213e34] dark:bg-[#2d3930] dark:text-[#e3f0df] print:bg-white print:text-black">
+    <section
+      className={cn(
+        reviewCard,
+        "bg-[#e7eddf] p-[clamp(20px,3vw,40px)] text-[#213e34] dark:bg-[#2d3930] dark:text-[#e3f0df] print:text-black",
+      )}
+    >
       <h2 className="text-[clamp(32px,3.5vw,49px)] leading-[1.15] font-[750] tracking-[-.045em]">
         {t("year-in-review.hidden-gems")}
       </h2>
@@ -778,8 +789,7 @@ export function HiddenGemsSection({ hiddenGems }: { hiddenGems: HiddenGem[] }) {
   )
 }
 
-const reportPanel =
-  "min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-[clamp(16px,2.5vw,32px)]"
+const reportPanel = `${reviewCard} min-w-0 p-[clamp(16px,2.5vw,32px)]`
 const meterStyle =
   "h-3.5 w-full accent-[var(--chart-1)] [&::-webkit-meter-optimum-value]:bg-[var(--chart-1)] dark:[&::-webkit-meter-bar]:border-0 dark:[&::-webkit-meter-bar]:bg-muted"
 export function PlatformDiversitySection({
@@ -1069,17 +1079,17 @@ export function YearInReview({
   return (
     <div className="text-card-foreground [--paper:oklch(var(--card))] [--line:oklch(var(--border))] [--subtle:oklch(var(--muted-foreground))] dark:[--paper:color-mix(in_oklab,oklch(var(--card))_74%,oklch(var(--muted)))] dark:[--line:color-mix(in_oklab,var(--paper)_65%,oklch(var(--border)))] dark:[--subtle:color-mix(in_oklab,oklch(var(--muted-foreground))_70%,oklch(var(--card-foreground)))] dark:scheme-dark print:scheme-light print:[--paper:white] print:[--subtle:#444] print:[--line:#bbb] print:text-black [&_:is(a,button,select,summary):focus-visible]:outline-2 [&_:is(a,button,select,summary):focus-visible]:outline-ring [&_:is(a,button,select,summary):focus-visible]:-outline-offset-3">
       <div>
-        <header className="rounded-t-[22px] border border-[#d9d7e7] bg-[linear-gradient(115deg,#d9eff4,#e3e2fa_58%,#f6deee)] p-[clamp(26px,4vw,60px)] text-[#28223e] dark:border-[#49445b] dark:bg-[linear-gradient(115deg,#173c48,#302f52_58%,#492d48)] dark:text-[#f2effa] print:bg-none print:text-black">
-          <div className="min-w-0">
-            <h1 className="text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
-              {t("year-in-review.title", { year })}
-            </h1>
-            <div className="mt-[18px] max-w-[60ch] text-pretty text-base leading-[1.45]">
-              {t("year-in-review.description")}
+        <section className={`${reviewCard} mb-10 overflow-hidden`}>
+          <header className="bg-[linear-gradient(115deg,#d9eff4,#e3e2fa_58%,#f6deee)] p-[clamp(26px,4vw,60px)] text-[#28223e] dark:bg-[linear-gradient(115deg,#173c48,#302f52_58%,#492d48)] dark:text-[#f2effa] print:bg-none print:text-black">
+            <div className="min-w-0">
+              <h1 className="text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
+                {t("year-in-review.title", { year })}
+              </h1>
+              <div className="mt-[18px] max-w-[60ch] text-pretty text-base leading-[1.45]">
+                {t("year-in-review.description")}
+              </div>
             </div>
-          </div>
-        </header>
-        <section className="mb-10">
+          </header>
           <YearStatsGrid
             year={year}
             totalDownloads={totalDownloads}
@@ -1104,7 +1114,9 @@ export function YearInReview({
         </section>
 
         <div className="grid gap-[clamp(24px,3vw,44px)]">
-          <section className="grid grid-cols-[minmax(90px,145px)_minmax(0,1fr)] items-center gap-[clamp(16px,3vw,42px)] rounded-2xl border border-[var(--line)] bg-[var(--paper)] px-[clamp(18px,3vw,40px)] py-5 max-md:grid-cols-[90px_minmax(0,1fr)] max-md:gap-4">
+          <section
+            className={`${reviewCard} grid grid-cols-[minmax(90px,145px)_minmax(0,1fr)] items-center gap-[clamp(16px,3vw,42px)] px-[clamp(18px,3vw,40px)] py-5 max-md:grid-cols-[90px_minmax(0,1fr)] max-md:gap-4`}
+          >
             <div className="min-w-0 only:col-span-full">
               <h2 className="text-start text-[clamp(18px,2vw,25px)] leading-tight font-semibold">
                 {t("year-in-review.arrivals", { count: newAppsCount, year })}

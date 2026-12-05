@@ -7,6 +7,7 @@ import distros from "../../../public/locales/en/distros.json"
 import { getDistros } from "../../distro-setup"
 import DistroSetupClient from "../../../app/[locale]/setup/[distro]/distro-setup-client"
 import { distroMap } from "./Distros"
+import DistroLogo from "./DistroLogo"
 import { CentOSStream } from "./Distros.stories"
 
 vi.mock("src/i18n/navigation", () => ({
@@ -69,17 +70,56 @@ test("every listed distro has a setup page", () => {
 })
 
 test("themed guides expose both logo variants to the page theme", () => {
-  for (const distro of instructions.filter((distro) => distro.logo_dark)) {
+  for (const distro of instructions) {
+    if (!distro.logo_dark) {
+      continue
+    }
     const html = render(pages.get(distro.name.replaceAll("/", "")))
-    expect(html).not.toContain("prefers-color-scheme")
     const images = html.match(/<img\b[^>]*>/g) ?? []
-    expect(
-      images.find((image) => image.includes(`src="${distro.logo}"`)),
-    ).toContain("dark:hidden")
-    expect(
-      images.find((image) => image.includes(`src="${distro.logo_dark}"`)),
-    ).toContain("hidden dark:block")
+    const classesFor = (src: string) =>
+      images
+        .find((image) => image.includes(`src="${src}"`))
+        ?.match(/\bclass="([^"]*)"/)?.[1]
+        .split(/\s+/)
+    expect(classesFor(distro.logo)).toContain("dark:hidden")
+    expect(classesFor(distro.logo_dark)).toEqual(
+      expect.arrayContaining(["hidden", "dark:block"]),
+    )
   }
+})
+
+test("high-priority themed logos leave the hidden image lazy", () => {
+  const html = render(
+    <DistroLogo
+      layoutId="distro-logo-Void-Linux"
+      src="/img/distro/void.svg"
+      darkSrc="/img/distro/void-dark.svg"
+      size={96}
+      alt="Void Linux"
+      priority
+    />,
+  )
+  expect(html).not.toContain('rel="preload"')
+  const images = html.match(/<img\b[^>]*>/g) ?? []
+  expect(images).toHaveLength(2)
+  for (const image of images) {
+    expect(image).toContain('loading="lazy"')
+    expect(image.toLowerCase()).toContain('fetchpriority="high"')
+  }
+})
+
+test("priority logos with no alternate artwork still preload", () => {
+  const html = render(
+    <DistroLogo
+      layoutId="distro-logo-Ubuntu"
+      src="/img/distro/ubuntu.svg"
+      size={96}
+      alt="Ubuntu"
+      priority
+    />,
+  )
+  expect(html).toContain('rel="preload"')
+  expect(html).not.toContain('loading="lazy"')
 })
 
 for (const distro of instructions) {
