@@ -106,7 +106,8 @@ export const getGetAppPickRecommendationsQualityModerationAppPickRecommendations
   })
 
 export const getGetQualityModerationStatsQualityModerationFailedByGuidelineGetResponseMock =
-  (): FailedByGuideline[] =>
+  (overrideResponse?: FailedByGuideline[]): FailedByGuideline[] =>
+    overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
@@ -116,7 +117,8 @@ export const getGetQualityModerationStatsQualityModerationFailedByGuidelineGetRe
     }))
 
 export const getGetQualityModerationStatsByCategoryQualityModerationStatsByCategoryGetResponseMock =
-  (): GuidelineStatsByCategory[] =>
+  (overrideResponse?: GuidelineStatsByCategory[]): GuidelineStatsByCategory[] =>
+    overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,

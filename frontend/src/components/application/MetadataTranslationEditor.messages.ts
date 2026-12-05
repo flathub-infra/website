@@ -13,7 +13,8 @@ export const metadataTranslationText = createTranslator({
     "discard-unsaved": "Discard your unsaved edits?",
     "source-changed": "The source text changed",
     recover: "Use current source",
-    "pull-request-closed": "The previous pull request is closed",
+    "pull-request-closed":
+      "The closed pull request can’t receive the pending edits",
     restart: "Prepare a new pull request",
     "restart-help":
       "Flathub will send your saved translations in a new pull request at the next run.",
@@ -22,7 +23,7 @@ export const metadataTranslationText = createTranslator({
     "recovery-unsaved": "Using this button keeps your unsaved drafts.",
     "previous-translations": "Saved translations to review",
     "previous-help":
-      "Compare these saved copies with the current text. Copy anything you want to keep.",
+      "Compare each saved copy with the current listing. Copy any wording you want to keep, then dismiss the saved copy.",
     "removed-translation": "Translation removed",
     "dismiss-recovered": "Dismiss saved translation",
     "dismiss-recovered-confirm": "Permanently delete this saved copy?",
@@ -120,3 +121,22 @@ export const metadataTranslationText = createTranslator({
     } as Record<string, string>,
   },
 })
+
+export function attentionReason(reason: string) {
+  switch (reason) {
+    case "source_changed":
+      return metadataTranslationText("source-changed")
+    case "pull_request_closed":
+      return metadataTranslationText("pull-request-closed")
+    case "previous_translations":
+      return "Flathub could not carry over some saved translations."
+    case "outside_queue":
+      return "This app has saved changes but is no longer in the translation queue."
+    case "github_unavailable":
+      return "Flathub could not send the saved translations to GitHub. Try again later."
+    default:
+      return metadataTranslationText.has(`errors.${reason}`)
+        ? metadataTranslationText(`errors.${reason}`)
+        : "Review the saved changes in the translation editor."
+  }
+}

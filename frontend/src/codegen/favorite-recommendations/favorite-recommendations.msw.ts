@@ -7,13 +7,14 @@
 import { faker } from "@faker-js/faker"
 
 import { HttpResponse, http } from "msw"
-import type { RequestHandlerOptions } from "msw"
+import type { HttpResponseResolver, RequestHandlerOptions } from "msw"
 
 import { ConnectedAccountProvider } from "../model"
 import type { RecommendedApp } from "../model"
 
 export const getGetFavoriteRecommendationsFavoritesAppIdRecommendationsGetResponseMock =
-  (): RecommendedApp[] =>
+  (overrideResponse?: RecommendedApp[]): RecommendedApp[] =>
+    overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
@@ -70,13 +71,13 @@ export const getGetFavoriteRecommendationsFavoritesAppIdRecommendationsGetMockHa
     overrideResponse?:
       | RecommendedApp[]
       | ((
-          info: Parameters<Parameters<typeof http.get>[1]>[0],
+          info: Parameters<HttpResponseResolver<{ appId: string }>>[0],
         ) => Promise<RecommendedApp[]> | RecommendedApp[]),
     options?: RequestHandlerOptions,
   ) => {
-    return http.get(
+    return http.get<{ appId: string }>(
       "*/favorites/:appId/recommendations",
-      async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      async (info: Parameters<HttpResponseResolver<{ appId: string }>>[0]) => {
         return HttpResponse.json(
           overrideResponse !== undefined
             ? typeof overrideResponse === "function"

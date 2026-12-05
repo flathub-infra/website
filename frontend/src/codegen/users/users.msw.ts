@@ -685,7 +685,10 @@ export const getUsersUsersGetResponseMock = (
   ...overrideResponse,
 })
 
-export const getRolesUsersRolesGetResponseMock = (): string[] =>
+export const getRolesUsersRolesGetResponseMock = (
+  overrideResponse?: string[],
+): string[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, () =>
     faker.word.sample(),
   )
@@ -2345,7 +2348,10 @@ export const getDeleteUserRoleUsersUserIdRoleDeleteResponseMock = (
   ...overrideResponse,
 })
 
-export const getRoleUsersUsersRolesRoleNameGetResponseMock = (): UserResult[] =>
+export const getRoleUsersUsersRolesRoleNameGetResponseMock = (
+  overrideResponse?: UserResult[],
+): UserResult[] =>
+  overrideResponse ??
   Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,

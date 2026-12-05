@@ -93,11 +93,39 @@ def test_queue_reads_shared_saves_before_publication_and_separates_recovery(
     assert result.first_checks_pending
     assert not result.attention
     batch.error = "source_changed"
-    assert [a.app_id for a in queue.language_queue("fr").attention] == [app_id]
+    assert queue.language_queue("fr").attention == [
+        queue.AttentionApp(app_id=app_id, name="Example", reasons=["source_changed"])
+    ]
     batch.error = None
     batch.source_sha = "old-sha"
     rows[0] = (app_id, "Example", "sha", None, None, False)
-    assert [a.app_id for a in queue.language_queue("fr").attention] == [app_id]
+    assert queue.language_queue("fr").attention[0].reasons == ["source_changed"]
+    batch.recovered = True
+    assert queue.language_queue("fr").attention[0].reasons == [
+        "source_changed",
+        "previous_translations",
+    ]
+    batch.error = "github_unavailable"
+    assert queue.language_queue("fr").attention[0].reasons == [
+        "github_unavailable",
+        "source_changed",
+        "previous_translations",
+    ]
+    rows.pop(0)
+    batch.recovered = False
+    batch.error = None
+    assert queue.language_queue("fr").attention[0].reasons == ["outside_queue"]
+    batch.error = "pull_request_closed"
+    assert queue.language_queue("fr").attention[0].reasons == [
+        "pull_request_closed",
+        "outside_queue",
+    ]
+    batch.pending = False
+    assert not queue.language_queue("fr").attention
+    rows.append((app_id, "Example", "sha", None, None, False))
+    assert not queue.language_queue("fr").attention
+    batch.recovered = True
+    assert queue.language_queue("fr").attention[0].reasons == ["previous_translations"]
 
 
 def test_language_queue_filters_addon_hosts_and_orders_by_update_then_id(monkeypatch):

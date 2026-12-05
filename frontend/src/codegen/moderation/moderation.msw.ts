@@ -717,23 +717,25 @@ export const getDecidePermissionReviewModerationPermissionReviewsAssessmentIdDec
     ...overrideResponse,
   })
 
-export const getListPermissionRulesModerationPermissionRulesGetResponseMock =
-  (): PermissionRuleEntry[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      decision: faker.helpers.arrayElement(["approved", "rejected"] as const),
-      expression: faker.string.alpha({ length: { min: 1, max: 20 } }),
-      rationale: faker.string.alpha({ length: { min: 1, max: 20 } }),
-      enabled: faker.datatype.boolean(),
-      id: faker.number.int(),
-      updated_at: faker.date.past().toISOString().slice(0, 19) + "Z",
-      updated_by_name: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-    }))
+export const getListPermissionRulesModerationPermissionRulesGetResponseMock = (
+  overrideResponse?: PermissionRuleEntry[],
+): PermissionRuleEntry[] =>
+  overrideResponse ??
+  Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    decision: faker.helpers.arrayElement(["approved", "rejected"] as const),
+    expression: faker.string.alpha({ length: { min: 1, max: 20 } }),
+    rationale: faker.string.alpha({ length: { min: 1, max: 20 } }),
+    enabled: faker.datatype.boolean(),
+    id: faker.number.int(),
+    updated_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    updated_by_name: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+  }))
 
 export const getCreatePermissionRuleModerationPermissionRulesPostResponseMock =
   (
@@ -798,7 +800,8 @@ export const getPreviewPermissionRulesModerationPermissionRulesPreviewPostRespon
   })
 
 export const getApplyPermissionRulesModerationPermissionRulesApplyPostResponseMock =
-  (): PermissionRuleMatch[] =>
+  (overrideResponse?: PermissionRuleMatch[]): PermissionRuleMatch[] =>
+    overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,

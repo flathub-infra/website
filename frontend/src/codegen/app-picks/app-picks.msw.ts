@@ -100,7 +100,8 @@ export const getGetAppOfTheWeekAdminAppPicksAdminAppsOfTheWeekDateGetResponseMoc
   })
 
 export const getGetCuratedAppSelectionThemesAdminAppPicksAdminCuratedAppSelectionThemesGetResponseMock =
-  (): SelectionTheme[] =>
+  (overrideResponse?: SelectionTheme[]): SelectionTheme[] =>
+    overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
@@ -112,7 +113,8 @@ export const getGetCuratedAppSelectionThemesAdminAppPicksAdminCuratedAppSelectio
     }))
 
 export const getGetCuratedAppSelectionsAdminAppPicksAdminCuratedAppSelectionsGetResponseMock =
-  (): ScheduledSelectionAdmin[] =>
+  (overrideResponse?: ScheduledSelectionAdmin[]): ScheduledSelectionAdmin[] =>
+    overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,

@@ -20,7 +20,10 @@ import type {
   MeilisearchResponseAppsIndex,
 } from "../model"
 
-export const getGetCategoriesCollectionCategoryGetResponseMock = (): string[] =>
+export const getGetCategoriesCollectionCategoryGetResponseMock = (
+  overrideResponse?: string[],
+): string[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, () =>
     faker.word.sample(),
   )

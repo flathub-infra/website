@@ -36,6 +36,10 @@ export const getGetTranslationQueueMetadataTranslationsQueueGetResponseMock = (
   ).map(() => ({
     app_id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    reasons: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
   })),
   indexing: faker.datatype.boolean(),
   first_checks_pending: faker.datatype.boolean(),
@@ -71,8 +75,8 @@ export const getGetListingCheckMetadataTranslationsIndexStatusAppIdGetResponseMo
         "no_editable_metadata",
         "verification_failed",
         "github_error",
-        "ambiguous_translations",
       ] as const),
+      "ambiguous_translations",
       null,
     ]),
     http_status: faker.helpers.arrayElement([faker.number.int(), null]),
@@ -88,6 +92,13 @@ export const getGetListingCheckMetadataTranslationsIndexStatusAppIdGetResponseMo
 export const getGetTranslationSourceMetadataTranslationsAppIdGetResponseMock = (
   overrideResponse: Partial<Extract<TranslationSource, object>> = {},
 ): TranslationSource => ({
+  queue_fields: faker.helpers.arrayElement([
+    Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+    undefined,
+  ]),
   revision: faker.string.alpha({ length: { min: 10, max: 20 } }),
   path: faker.string.alpha({ length: { min: 10, max: 20 } }),
   source_url: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -162,7 +173,8 @@ export const getSaveListingTranslationsMetadataTranslationsAppIdPostResponseMock
   })
 
 export const getDismissRecoveredTranslationMetadataTranslationsAppIdDismissPostResponseMock =
-  (): TranslationUnit[] =>
+  (overrideResponse?: TranslationUnit[]): TranslationUnit[] =>
+    overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,

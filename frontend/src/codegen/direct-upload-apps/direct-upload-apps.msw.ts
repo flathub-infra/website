@@ -21,45 +21,47 @@ import type {
   UpdateScopeRequest,
 } from "../model"
 
-export const getListDirectUploadAppsDirectUploadAppsGetResponseMock =
-  (): ManagedAppResponse[] =>
-    Array.from(
+export const getListDirectUploadAppsDirectUploadAppsGetResponseMock = (
+  overrideResponse?: ManagedAppResponse[],
+): ManagedAppResponse[] =>
+  overrideResponse ??
+  Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    app_id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    archived: faker.datatype.boolean(),
+    created_at: faker.number.int(),
+    first_seen_at: faker.helpers.arrayElement([faker.number.int(), null]),
+    maintainers: Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
     ).map(() => ({
-      app_id: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      archived: faker.datatype.boolean(),
-      created_at: faker.number.int(),
-      first_seen_at: faker.helpers.arrayElement([faker.number.int(), null]),
-      maintainers: Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => ({
-        id: faker.number.int(),
-        display_name: faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        is_primary: faker.datatype.boolean(),
-      })),
-      scope: faker.helpers.arrayElement([
-        {
-          prefixes: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-          extra_ids: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-          repos: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-        },
+      id: faker.number.int(),
+      display_name: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
-    }))
+      is_primary: faker.datatype.boolean(),
+    })),
+    scope: faker.helpers.arrayElement([
+      {
+        prefixes: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+        extra_ids: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+        repos: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      },
+      null,
+    ]),
+  }))
 
 export const getSwitchToDirectUploadDirectUploadAppsPostResponseMock = (
   overrideResponse: Partial<Extract<ManagedAppResponse, object>> = {},

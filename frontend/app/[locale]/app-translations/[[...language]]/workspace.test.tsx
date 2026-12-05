@@ -1,18 +1,23 @@
 // @vitest-environment jsdom
 import { act, type ComponentProps } from "react"
 import { createRoot } from "react-dom/client"
+import axios from "axios"
 import {
   notifyManager,
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query"
-import { expect, it, onTestFinished, vi } from "vitest"
+import { beforeEach, expect, it, onTestFinished, vi } from "vitest"
 import AppTranslations from "./workspace"
 import MetadataTranslationEditor from "src/components/application/MetadataTranslationEditor"
 import { openTranslationDrafts } from "src/components/application/translationDrafts"
 
 const save = vi.hoisted(() => vi.fn())
-const getQueue = vi.hoisted(() => vi.fn())
+const getQueue = vi.fn()
+beforeEach(() => {
+  const request = vi.spyOn(axios, "get").mockImplementation(getQueue)
+  onTestFinished(() => request.mockRestore())
+})
 const unit = {
   id: "summary",
   field: "summary",
@@ -22,24 +27,29 @@ const unit = {
   version: "v1",
 }
 const optionalName = { ...unit, id: "name", field: "name", source: "App name" }
-vi.mock("src/codegen/metadata-translations/metadata-translations", () => ({
-  getTranslationQueueMetadataTranslationsQueueGet: getQueue,
-  getTranslationSourceMetadataTranslationsAppIdGet: async (
-    _app: string,
-    { locale }: { locale: string },
-  ) => ({
-    data: {
-      revision: "a".repeat(40),
-      path: "app.xml",
-      metadata_license: "CC0",
-      locale,
-      can_submit: true,
-      units: [unit, optionalName],
-      queue_fields: ["summary"],
-    },
+vi.mock(
+  "src/codegen/metadata-translations/metadata-translations",
+  async (original) => ({
+    ...(await original<
+      typeof import("src/codegen/metadata-translations/metadata-translations")
+    >()),
+    getTranslationSourceMetadataTranslationsAppIdGet: async (
+      _app: string,
+      { locale }: { locale: string },
+    ) => ({
+      data: {
+        revision: "a".repeat(40),
+        path: "app.xml",
+        metadata_license: "CC0",
+        locale,
+        can_submit: true,
+        units: [unit, optionalName],
+        queue_fields: ["summary"],
+      },
+    }),
+    saveListingTranslationsMetadataTranslationsAppIdPost: save,
   }),
-  saveListingTranslationsMetadataTranslationsAppIdPost: save,
-}))
+)
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(location.search),
 }))

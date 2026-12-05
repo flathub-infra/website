@@ -45,34 +45,36 @@ export const getGetWalletinfoWalletWalletinfoGetResponseMock = (
   ...overrideResponse,
 })
 
-export const getGetTransactionsWalletTransactionsGetResponseMock =
-  (): TransactionSummary[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      value: faker.number.int(),
-      currency: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      kind: faker.helpers.arrayElement(["donation", "purchase"] as const),
-      status: faker.helpers.arrayElement([
-        "new",
-        "retry",
-        "pending",
-        "success",
-        "cancelled",
-      ] as const),
-      recipient: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      reason: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      created: faker.helpers.arrayElement([faker.number.int(), null]),
-      updated: faker.helpers.arrayElement([faker.number.int(), null]),
-    }))
+export const getGetTransactionsWalletTransactionsGetResponseMock = (
+  overrideResponse?: TransactionSummary[],
+): TransactionSummary[] =>
+  overrideResponse ??
+  Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    value: faker.number.int(),
+    currency: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    kind: faker.helpers.arrayElement(["donation", "purchase"] as const),
+    status: faker.helpers.arrayElement([
+      "new",
+      "retry",
+      "pending",
+      "success",
+      "cancelled",
+    ] as const),
+    recipient: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    reason: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    created: faker.helpers.arrayElement([faker.number.int(), null]),
+    updated: faker.helpers.arrayElement([faker.number.int(), null]),
+  }))
 
 export const getCreateTransactionWalletTransactionsPostResponseMock = (
   overrideResponse: Partial<Extract<PostTransactionResponse, object>> = {},
