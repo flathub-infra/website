@@ -18,6 +18,12 @@ vi.mock("src/i18n/navigation", () => ({
 // Expose animation identity without needing a browser or running animations.
 vi.mock("framer-motion", () => ({
   motion: {
+    div: ({
+      layoutId,
+      ...props
+    }: ComponentProps<"div"> & { layoutId: string }) => (
+      <div data-layout-id={layoutId} {...props} />
+    ),
     picture: ({
       layoutId,
       ...props
@@ -59,6 +65,20 @@ test("every listed distro has a setup page", () => {
   expect(pages.size).toBe(instructions.length)
   for (const distro of instructions) {
     expect(pages.has(distro.name.replaceAll("/", "")), distro.name).toBe(true)
+  }
+})
+
+test("themed guides expose both logo variants to the page theme", () => {
+  for (const distro of instructions.filter((distro) => distro.logo_dark)) {
+    const html = render(pages.get(distro.name.replaceAll("/", "")))
+    expect(html).not.toContain("prefers-color-scheme")
+    const images = html.match(/<img\b[^>]*>/g) ?? []
+    expect(
+      images.find((image) => image.includes(`src="${distro.logo}"`)),
+    ).toContain("dark:hidden")
+    expect(
+      images.find((image) => image.includes(`src="${distro.logo_dark}"`)),
+    ).toContain("hidden dark:block")
   }
 })
 

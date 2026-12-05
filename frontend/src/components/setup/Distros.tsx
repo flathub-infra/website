@@ -6,6 +6,7 @@ import Image from "next/image"
 import { ASSET_BASE_URL } from "src/env"
 import { Link } from "src/i18n/navigation"
 import { motion } from "framer-motion"
+import DistroLogo from "./DistroLogo"
 
 export const distroMap = (locale: string) => {
   return new Map<string, JSX.Element>([
@@ -347,18 +348,13 @@ const ALT_Linux = ({ locale }: { locale: string }) => {
   return (
     <>
       <div className="flex flex-col items-center">
-        <motion.picture layoutId="distro-logo-ALT-Linux">
-          <source
-            srcSet={`${ASSET_BASE_URL}/img/distro/altlinux-dark.svg`}
-            media="(prefers-color-scheme: dark)"
-          />
-          <Image
-            width={128}
-            height={128}
-            src={`${ASSET_BASE_URL}/img/distro/altlinux.svg`}
-            alt="ALT Linux Logo"
-          />
-        </motion.picture>
+        <DistroLogo
+          layoutId="distro-logo-ALT-Linux"
+          src={`${ASSET_BASE_URL}/img/distro/altlinux.svg`}
+          darkSrc={`${ASSET_BASE_URL}/img/distro/altlinux-dark.svg`}
+          size={128}
+          alt="ALT Linux Logo"
+        />
         <motion.h1 layoutId="distro-name-ALT-Linux">
           {t("distros.alt_linux.distroName")}
         </motion.h1>
@@ -1777,18 +1773,13 @@ const Elementary_OS = ({ locale }: { locale: string }) => {
   return (
     <>
       <div className="flex flex-col items-center">
-        <motion.picture layoutId="distro-logo-elementary-OS">
-          <source
-            srcSet={`${ASSET_BASE_URL}/img/distro/elementary-os-dark.svg`}
-            media="(prefers-color-scheme: dark)"
-          />
-          <Image
-            width={128}
-            height={128}
-            src={`${ASSET_BASE_URL}/img/distro/elementary-os.svg`}
-            alt="elementary OS Logo"
-          />
-        </motion.picture>
+        <DistroLogo
+          layoutId="distro-logo-elementary-OS"
+          src={`${ASSET_BASE_URL}/img/distro/elementary-os.svg`}
+          darkSrc={`${ASSET_BASE_URL}/img/distro/elementary-os-dark.svg`}
+          size={128}
+          alt="elementary OS Logo"
+        />
         <motion.h1 layoutId="distro-name-elementary-OS">
           {t("distros.elementary_os.distroName")}
         </motion.h1>
@@ -1932,18 +1923,13 @@ const Void_Linux = ({ locale }: { locale: string }) => {
   return (
     <>
       <div className="flex flex-col items-center">
-        <motion.picture layoutId="distro-logo-Void-Linux">
-          <source
-            srcSet={`${ASSET_BASE_URL}/img/distro/void-dark.svg`}
-            media="(prefers-color-scheme: dark)"
-          />
-          <Image
-            width={128}
-            height={128}
-            src={`${ASSET_BASE_URL}/img/distro/void.svg`}
-            alt="Void Linux Logo"
-          />
-        </motion.picture>
+        <DistroLogo
+          layoutId="distro-logo-Void-Linux"
+          src={`${ASSET_BASE_URL}/img/distro/void.svg`}
+          darkSrc={`${ASSET_BASE_URL}/img/distro/void-dark.svg`}
+          size={128}
+          alt="Void Linux Logo"
+        />
         <motion.h1 layoutId="distro-name-Void-Linux">
           {t("distros.void_linux.distroName")}
         </motion.h1>
@@ -2150,18 +2136,13 @@ const PureOS = ({ locale }: { locale: string }) => {
   return (
     <>
       <div className="flex flex-col items-center">
-        <motion.picture layoutId="distro-logo-PureOS">
-          <source
-            srcSet={`${ASSET_BASE_URL}/img/distro/pureos-dark.svg`}
-            media="(prefers-color-scheme: dark)"
-          />
-          <Image
-            width={128}
-            height={128}
-            src={`${ASSET_BASE_URL}/img/distro/pureos.svg`}
-            alt="PureOS Logo"
-          />
-        </motion.picture>
+        <DistroLogo
+          layoutId="distro-logo-PureOS"
+          src={`${ASSET_BASE_URL}/img/distro/pureos.svg`}
+          darkSrc={`${ASSET_BASE_URL}/img/distro/pureos-dark.svg`}
+          size={128}
+          alt="PureOS Logo"
+        />
         <motion.h1 layoutId="distro-name-PureOS">
           {t("distros.pureos.distroName")}
         </motion.h1>
@@ -2533,18 +2514,13 @@ const Pisi_GNULinux = ({ locale }: { locale: string }) => {
   return (
     <>
       <div className="flex flex-col items-center">
-        <motion.picture layoutId="distro-logo-Pisi-GNULinux">
-          <source
-            srcSet={`${ASSET_BASE_URL}/img/distro/pisi-dark.svg`}
-            media="(prefers-color-scheme: dark)"
-          />
-          <Image
-            width={128}
-            height={128}
-            src={`${ASSET_BASE_URL}/img/distro/pisi.svg`}
-            alt="Pisi GNU/Linux Logo"
-          />
-        </motion.picture>
+        <DistroLogo
+          layoutId="distro-logo-Pisi-GNULinux"
+          src={`${ASSET_BASE_URL}/img/distro/pisi.svg`}
+          darkSrc={`${ASSET_BASE_URL}/img/distro/pisi-dark.svg`}
+          size={128}
+          alt="Pisi GNU/Linux Logo"
+        />
         <motion.h1 layoutId="distro-name-Pisi-GNULinux">
           {t("distros.pisi_gnulinux.distroName")}
         </motion.h1>
@@ -2636,18 +2612,13 @@ const EndeavourOS = ({ locale }: { locale: string }) => {
   return (
     <>
       <div className="flex flex-col items-center">
-        <motion.picture layoutId="distro-logo-EndeavourOS">
-          <source
-            srcSet={`${ASSET_BASE_URL}/img/distro/endeavouros-dark.svg`}
-            media="(prefers-color-scheme: dark)"
-          />
-          <Image
-            width={128}
-            height={128}
-            src={`${ASSET_BASE_URL}/img/distro/endeavouros.svg`}
-            alt="EndeavourOS Logo"
-          />
-        </motion.picture>
+        <DistroLogo
+          layoutId="distro-logo-EndeavourOS"
+          src={`${ASSET_BASE_URL}/img/distro/endeavouros.svg`}
+          darkSrc={`${ASSET_BASE_URL}/img/distro/endeavouros-dark.svg`}
+          size={128}
+          alt="EndeavourOS Logo"
+        />
         <motion.h1 layoutId="distro-name-EndeavourOS">
           {t("distros.endeavouros.distroName")}
         </motion.h1>
@@ -2766,18 +2737,13 @@ const GNU_Guix = ({ locale }: { locale: string }) => {
   return (
     <>
       <div className="flex flex-col items-center">
-        <motion.picture layoutId="distro-logo-GNU-Guix">
-          <source
-            srcSet={`${ASSET_BASE_URL}/img/distro/guix-dark.svg`}
-            media="(prefers-color-scheme: dark)"
-          />
-          <Image
-            width={128}
-            height={128}
-            src={`${ASSET_BASE_URL}/img/distro/guix.svg`}
-            alt="GNU Guix Logo"
-          />
-        </motion.picture>
+        <DistroLogo
+          layoutId="distro-logo-GNU-Guix"
+          src={`${ASSET_BASE_URL}/img/distro/guix.svg`}
+          darkSrc={`${ASSET_BASE_URL}/img/distro/guix-dark.svg`}
+          size={128}
+          alt="GNU Guix Logo"
+        />
         <motion.h1 layoutId="distro-name-GNU-Guix">
           {t("distros.gnu_guix.distroName")}
         </motion.h1>
