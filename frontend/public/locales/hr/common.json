@@ -281,7 +281,7 @@
   "moderation-rejected-by": "Odbijeno od {handledBy}, {handledAt} ({handledAtRel})",
   "moderation-no-review-requests": "Za ovu aplikaciju nema recenzija.",
   "moderation-appstream": "Appstream",
-  "moderation-dev-description": "Flathubov tim mora pregledati neke promjene u metapodataka aplikacije, kao što su ime ili opis. Ovdje se može vidjeti stanje aktualnih i prošlih zahtjeva za pregled.",
+  "moderation-dev-description": "Flathub pregledava neke promjene u tvom popisu aplikacija, uključujući promjene imena ili opisa.",
   "runtime-distribution": "Distribucija izvršnog okruženja",
   "distribution-flathub-setup": "{distribution} Flathub konfiguracija",
   "no-results-found": "Nema pronađenih rezultata",
@@ -708,17 +708,18 @@
     "geographic-insights": "Geografski uvidi",
     "countries-reached": "Dosegnute zemlje",
     "fastest-growing-regions": "Najbrže rastuće regije",
-    "top-countries": "Najpopularnije zemlje",
+    "top-countries": "Top zemlje",
     "trending-categories": "Kategorije u trendu",
     "year-over-year-growth": "Rast iz godine u godinu",
     "downloads-vs-previous-year": "Preuzimanja u odnosu na {year}",
     "trending-categories-description": "Kategorije s najvećim rastom ove godine",
     "hidden-gems": "Tajni savjeti",
-    "hidden-gems-description": "Aplikacije s rastućom popularnošću",
+    "hidden-gems-description": "Nekoliko aplikacija koje si možda propustio/la ove godine.",
     "platform-downloads": "Preuzimanja za platforme",
     "title": "Pregled godine {year}.",
     "description": "Slavimo godinu rasta i inovacija na Flathubu",
-    "category-highlights": "Istaknute aplikacije kategorije"
+    "category-highlights": "Istaknute aplikacije kategorije",
+    "annual-growth": "Godišnji rast"
   },
   "developer-tools-description": "IDE-ovi, uređivači koda, terminali i uslužni programi za razvojne programere za Linux.",
   "quality-moderation-excluded": "Ova je aplikacija isključena iz provjera kvalitete",
@@ -954,5 +955,42 @@
   "transaction-successful": "Plaćanje je završeno",
   "moderation-permissions-changed-count": "{count, plural, one {# promijenjena dozvola} few {# promijenjene dozvole} other {# promijenjenih dozvola}}",
   "moderation-discussion-opened-by": "Raspravu je otvorio/la {openedBy}",
-  "no-network-access-description": "Ova aplikacija nema pristup mreži."
+  "no-network-access-description": "Ova aplikacija nema pristup mreži.",
+  "country-downloads": {
+    "summary": "Preuzimanja, ne korisnika.",
+    "description": "Preuzimanja, ne korisnika.",
+    "country": "Zemlja",
+    "lower": "Manje",
+    "higher": "Više",
+    "total-downloads": "Ukupni broj preuzimanja",
+    "per-100000": "Po 100.000 ljudi",
+    "per-capita-map-label": "Preuzimanja po 100.000 ljudi u svakoj zemlji",
+    "x-per-100000": "{x} preuzimanja na 100.000 ljudi",
+    "x-total": "Ukupno {x}",
+    "population-unavailable": "Podaci o broju stanovnika nisu dostupni",
+    "source": "Projekcije za sredinu {year}. od <source>UN World Population Prospects {revision}</source>, licencirano pod <license>CC BY 3.0 IGO</license>."
+  },
+  "country-installs": {
+    "title": "Broj instalacija po zemlji",
+    "total-installs": "Ukupno instalacija",
+    "description": "Stope broje instalacije, a ne korisnike.",
+    "per-capita-map-label": "Broj instalacija po 100.000 ljudi u svakoj zemlji",
+    "x-per-100000": "{x} instalacija po 100.000 ljudi"
+  },
+  "app-maintenance": {
+    "title": "Održavanje",
+    "builds": "Izgradnje",
+    "view-builds": "Prikaži rezultate izgradnji"
+  },
+  "app-management": {
+    "manage-app": "Upravljaj aplikacijama",
+    "uploads": "Tokeni za prijenos",
+    "switch-upload-method": "Promijeni način prijenosa",
+    "no-active-tokens": "Nema aktivnih tokena za prijenos.",
+    "sections": "Odjeljci za upravljanje aplikacijama",
+    "reviews": "Pregledi",
+    "view-listing": "Prikaži popis aplikacija",
+    "review-history": "Uključi prošle preglede",
+    "no-pending-reviews": "Nema promjena koje čekaju pregled"
+  }
 }
