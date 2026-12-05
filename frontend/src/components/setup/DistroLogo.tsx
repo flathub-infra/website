@@ -9,7 +9,7 @@ export default function DistroLogo({
   size,
   layoutId,
   className,
-  priority,
+  priority = false,
 }: {
   src: string
   darkSrc?: string | null
@@ -27,7 +27,8 @@ export default function DistroLogo({
         width={size}
         height={size}
         className={clsx(className, darkSrc && "dark:hidden")}
-        priority={priority}
+        preload={priority && !darkSrc}
+        fetchPriority={priority && darkSrc ? "high" : undefined}
       />
       {darkSrc && (
         <Image
@@ -36,7 +37,7 @@ export default function DistroLogo({
           width={size}
           height={size}
           className={clsx(className, "hidden dark:block")}
-          priority={priority}
+          fetchPriority={priority ? "high" : undefined}
         />
       )}
     </motion.div>

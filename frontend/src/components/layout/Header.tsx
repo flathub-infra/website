@@ -383,6 +383,7 @@ const Header = () => {
                       <div className="mx-auto flex max-w-3xl items-center px-4 sm:px-6">
                         <div className="shrink-0">
                           <Avatar
+                            preload
                             userName={displayNameWithFallback}
                             avatarUrl={user.info.default_account.avatar}
                           />

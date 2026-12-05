@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 interface Props {
   avatarUrl: string | null
   userName: string
+  preload?: boolean
 }
 
 const celestialBlue = "oklch(63.85% 0.1314 251.94)"
@@ -35,6 +36,7 @@ const Avatar: FunctionComponent<Props> = (props: Props) => {
   const elementStyle = {
     className: "rounded-full",
     src: avatarUrl,
+    preload: props.preload,
     width: 38,
     height: 38,
     alt: t("user-avatar", {
