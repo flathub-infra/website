@@ -51,8 +51,8 @@ def complete_daily_stats(monkeypatch, stats_database):
     )
     monkeypatch.setattr(
         year_in_review,
-        "_get_year_in_review_v4_cached",
-        year_in_review._get_year_in_review_v4_cached.__wrapped__,
+        "_get_year_in_review_v5_cached",
+        year_in_review._get_year_in_review_v5_cached.__wrapped__,
     )
     monkeypatch.setattr(
         stats.utils,

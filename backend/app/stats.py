@@ -11,8 +11,7 @@ from urllib.parse import urlparse, urlunparse
 
 import httpx
 from sqlalchemy import text
-from sqlalchemy.exc import InterfaceError, OperationalError, SQLAlchemyError
-from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import utils
 
@@ -609,7 +608,7 @@ class _IncompleteYearStats(Exception):
 
 
 class ReviewSnapshotUnavailable(Exception):
-    """No reliable snapshot is available to serve yet."""
+    pass
 
 
 def _review_version_for_year(year: int) -> int:
@@ -633,9 +632,10 @@ def _year_in_review_is_finalized(
     )
 
 
-def _year_in_review_snapshot_version(data: dict[str, JSONValue]):
+def _year_in_review_snapshot_version(data: dict[str, JSONValue]) -> int:
     snapshot = data.get("_snapshot")
-    return snapshot.get("version") if isinstance(snapshot, dict) else None
+    version = snapshot.get("version") if isinstance(snapshot, dict) else None
+    return version if isinstance(version, int) else 0
 
 
 def generate_and_store_year_in_review_stats():
@@ -802,11 +802,7 @@ async def _rebuild_and_store_review(year: int, previous: dict[str, JSONValue] | 
         return None
     winner = _save_year_in_review_base(year, rebuilt, previous)
     winner_version = _year_in_review_snapshot_version(winner)
-    if (
-        winner != previous
-        and isinstance(winner_version, int)
-        and 0 < winner_version < _review_version_for_year(year)
-    ):
+    if winner != previous and 0 < winner_version < _review_version_for_year(year):
         try:
             upgraded = await _build_year_in_review_base(year, winner)
             if upgraded:
@@ -1499,13 +1495,22 @@ async def _add_translations_to_year_in_review(
             "newcomers_by_category",
             "most_improved_by_category",
             "hidden_gems",
-            "favorite_standouts",
         )
     }
 
+    year = base_data.get("year")
+    favorite_pairs = []
+    if (
+        isinstance(year, int)
+        and year >= FIRST_FAVORITES_YEAR
+        and has_published_favorites(year, base_data)
+    ):
+        flat_charts["favorite_standouts"] = _get_items("favorite_standouts")
+        favorite_pairs = _get_items("favorite_pairs")
+
     def _collect_app_ids() -> set[str]:
         items = [item for chart in flat_charts.values() for item in chart]
-        for pair in _get_items("favorite_pairs"):
+        for pair in favorite_pairs:
             items.extend(_get_items("apps", pair))
         return {
             app_id for item in items if isinstance(app_id := item.get("app_id"), str)
@@ -1590,10 +1595,14 @@ async def _add_translations_to_year_in_review(
     result = copy.deepcopy(base_data)
     for key, items in flat_charts.items():
         result[key] = _apply_translations(items)
-    result["favorite_pairs"] = [
-        {**pair, "apps": _apply_translations(_get_items("apps", pair))}
-        for pair in _get_items("favorite_pairs")
-    ]
+    if "favorite_standouts" in flat_charts:
+        result["favorite_pairs"] = [
+            {**pair, "apps": _apply_translations(_get_items("apps", pair))}
+            for pair in favorite_pairs
+        ]
+    else:
+        result.pop("favorite_standouts", None)
+        result.pop("favorite_pairs", None)
     result["unavailable_app_ids"] = [*unavailable]
     snapshot = result.pop("_snapshot", None)
     if isinstance(snapshot, dict):
@@ -1628,7 +1637,9 @@ async def get_year_stats(year: int, locale: str = "en"):
         base_data = rebuilt or base_data
         if base_data is None or (
             past_year
-            and _year_in_review_snapshot_version(base_data) not in (1, 2, 3, 4)
+            and not 1
+            <= _year_in_review_snapshot_version(base_data)
+            <= _review_version_for_year(year)
         ):
             if storage_error:
                 raise ReviewSnapshotUnavailable from storage_error
@@ -1645,7 +1656,7 @@ async def get_year_stats(year: int, locale: str = "en"):
 
     version = _year_in_review_snapshot_version(base_data)
     limit = _TOP_CHART_LIMIT
-    if version not in (3, 4):
+    if version < 3:
         top_apps, limit = _archived_top_apps(base_data, version)
         base_data = {**base_data, "top_apps": top_apps}
     result = await _add_translations_to_year_in_review(base_data, locale)
@@ -1655,7 +1666,7 @@ async def get_year_stats(year: int, locale: str = "en"):
         0
         if not isinstance(games, list)
         else 3
-        if version not in (2, 3, 4) and len(games) >= 3
+        if version < 2 and len(games) >= 3
         else _TOP_CHART_LIMIT
     )
     population = get_country_population(year)
@@ -1670,12 +1681,7 @@ async def get_year_stats(year: int, locale: str = "en"):
                 if isinstance(through, str)
                 else None,
             )
-        except (
-            _IncompleteYearStats,
-            OperationalError,
-            InterfaceError,
-            DatabaseTimeoutError,
-        ):
+        except (_IncompleteYearStats, *database.STORAGE_UNAVAILABLE_ERRORS):
             logger.warning(
                 "Country stats unavailable for year-in-review %s; skipping population ranking",
                 year,

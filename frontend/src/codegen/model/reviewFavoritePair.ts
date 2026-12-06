@@ -12,5 +12,6 @@ export interface ReviewFavoritePair {
    * @maxItems 2
    */
   apps: [YearInReviewApp, YearInReviewApp]
+  /** @minimum 30 */
   shared_accounts: number
 }

@@ -1,24 +1,19 @@
 import datetime
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Response
-from pydantic import BaseModel
-from sqlalchemy.exc import InterfaceError, OperationalError
-from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
+from pydantic import BaseModel, Field
+from pydantic.experimental.missing_sentinel import MISSING
 
 from .. import cache, stats
-from ..database import get_db
+from ..database import STORAGE_UNAVAILABLE_ERRORS, get_db
 from ..login_info import LoginStatusDep
+from ..year_in_review_favorites import MIN_SHARED_ACCOUNTS
 
 
 async def _handle_review_storage_errors():
     try:
         yield
-    except (
-        stats.ReviewSnapshotUnavailable,
-        OperationalError,
-        InterfaceError,
-        DatabaseTimeoutError,
-    ) as exc:
+    except (stats.ReviewSnapshotUnavailable, *STORAGE_UNAVAILABLE_ERRORS) as exc:
         raise HTTPException(
             status_code=503,
             detail="Year statistics temporarily unavailable",
@@ -128,13 +123,20 @@ class ReviewFavoriteStandout(YearInReviewApp):
 
 class ReviewFavoritePair(BaseModel):
     apps: tuple[YearInReviewApp, YearInReviewApp]
-    shared_accounts: int
+    shared_accounts: int = Field(ge=MIN_SHARED_ACCOUNTS)
 
 
 class YearInReviewResult(BaseModel):
     through: datetime.date | None = None
-    favorite_standouts: list[ReviewFavoriteStandout] = []
-    favorite_pairs: list[ReviewFavoritePair] = []
+    favorite_standouts: list[ReviewFavoriteStandout] | MISSING = Field(
+        default=MISSING,
+        min_length=0,
+        max_length=3,
+        description="Apps in the top 100 by favorites with the largest positive gap between their favorites and download percentile ranks.",
+    )
+    favorite_pairs: list[ReviewFavoritePair] | MISSING = Field(
+        default=MISSING, min_length=0, max_length=3
+    )
     unavailable_app_ids: list[str] = []
     year: int
     total_downloads: int
@@ -162,7 +164,7 @@ class YearInReviewResult(BaseModel):
 
 # The cache key includes the function name. Bypass entries from older chart versions.
 @cache.cached(ttl=86400)  # 1 day cache
-async def _get_year_in_review_v4_cached(
+async def _get_year_in_review_v5_cached(
     response: Response,
     year: int,
     locale: str = "en",
@@ -216,4 +218,4 @@ async def get_year_in_review(
             status_code=422, detail=f"Year must be between 2018 and {max_year}"
         )
 
-    return await _get_year_in_review_v4_cached(response, year, locale)
+    return await _get_year_in_review_v5_cached(response, year, locale)

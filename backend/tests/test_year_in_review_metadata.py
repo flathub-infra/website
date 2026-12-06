@@ -93,8 +93,8 @@ def test_snapshot_storage_failure_returns_persisted_report_or_503(monkeypatch, s
     )
     monkeypatch.setattr(
         route,
-        "_get_year_in_review_v4_cached",
-        route._get_year_in_review_v4_cached.__wrapped__,
+        "_get_year_in_review_v5_cached",
+        route._get_year_in_review_v5_cached.__wrapped__,
     )
     api = FastAPI()
     route.register_to_app(api)
@@ -187,6 +187,41 @@ def test_cached_moderator_preview_stays_private(monkeypatch):
         )
         assert client.get(f"/year-in-review/{year}").status_code == 422
         redis.get.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("year", "version", "published"),
+    [(2024, 3, False), (2025, 3, False), (2025, 4, True)],
+)
+def test_empty_favorites_only_appear_after_publication(
+    monkeypatch, year, version, published
+):
+    import asyncio
+
+    from app.routes import year_in_review
+
+    report = json.loads(
+        (
+            Path(__file__).parent
+            / "snapshots/year_in_review_smoke__year_in_review__test_year_in_review.json"
+        ).read_text()
+    )
+    report.update(
+        year=year,
+        _snapshot={"version": version, "through": f"{year}-12-31"},
+        favorite_standouts=[],
+        favorite_pairs=[],
+    )
+    monkeypatch.setattr(year_in_review.stats.database, "get_db", MagicMock())
+    translated = asyncio.run(
+        year_in_review.stats._add_translations_to_year_in_review(report, "en")
+    )
+    response = year_in_review.YearInReviewResult.model_validate(translated).model_dump()
+    for chart in ("favorite_standouts", "favorite_pairs"):
+        if published:
+            assert response[chart] == []
+        else:
+            assert chart not in response
 
 
 @pytest.mark.parametrize(
@@ -326,7 +361,7 @@ def test_historical_response_with_missing_metadata(monkeypatch, metadata):
     expected["name"] = expected["name"] or app_id
     assert response.json()["top_chart_limit"] == 10
     assert redis.get.call_args.args[0].startswith(
-        "cache:endpoint:_get_year_in_review_v4_cached:"
+        "cache:endpoint:_get_year_in_review_v5_cached:"
     )
     assert response.json()["unavailable_app_ids"] == (
         [] if fields or metadata in ("redirected", "eol-redirect", "eol") else [app_id]

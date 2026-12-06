@@ -3,12 +3,15 @@ from typing import Literal
 
 import redis.asyncio as aioredis
 from sqlalchemy import create_engine, or_
+from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
 from sqlalchemy.orm import Session, sessionmaker
 
 from . import config, models
 from .db_session import DBSession
 
 _redis: aioredis.Redis | None = None
+STORAGE_UNAVAILABLE_ERRORS = (OperationalError, InterfaceError, DatabaseTimeoutError)
 
 
 async def get_redis() -> aioredis.Redis:
