@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from sqlalchemy import delete, text
+from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
 
 from app import models, stats, stats_db
 
@@ -93,6 +94,42 @@ def test_upgrade_rebuilds_from_the_primary_archive_on_conflict(monkeypatch):
     assert asyncio.run(stats._rebuild_and_store_review(2026, preview)) == upgraded
     build.assert_awaited_with(2026, archive)
     store.assert_called_with(2026, upgraded, archive)
+
+
+def test_published_v3_favorites_upgrade_without_daily_stats(monkeypatch):
+    archive = {
+        "_snapshot": {"version": 3, "through": "2026-12-31"},
+        "top_apps": [{"app_id": "archived", "downloads": 7}],
+        "favorite_pairs": [],
+        "favorite_standouts": [],
+    }
+    monkeypatch.setattr(
+        stats.utils,
+        "utcnow",
+        lambda: datetime.datetime(2027, 1, 2, tzinfo=datetime.UTC),
+    )
+    monkeypatch.setattr(
+        stats, "_annual_data", MagicMock(side_effect=stats._IncompleteYearStats)
+    )
+    assert asyncio.run(stats._build_year_in_review_base(2026, archive)) == {
+        **archive,
+        "_snapshot": {"version": 4, "through": "2026-12-31"},
+    }
+
+
+@pytest.mark.parametrize("failure", ["build", "save"])
+def test_upgrade_outage_keeps_confirmed_archive(monkeypatch, failure):
+    archive = {"_snapshot": {"version": 3, "through": "2026-12-31"}}
+    build = AsyncMock(
+        side_effect=[
+            {"year": 2026},
+            DatabaseTimeoutError() if failure == "build" else {"year": 2026},
+        ]
+    )
+    store = MagicMock(side_effect=[archive, DatabaseTimeoutError()])
+    monkeypatch.setattr(stats, "_build_year_in_review_base", build)
+    monkeypatch.setattr(stats, "_save_year_in_review_base", store)
+    assert asyncio.run(stats._rebuild_and_store_review(2026, None)) == archive
 
 
 def test_rollover_finalizes_only_after_december_31_is_stable(annual_stats, monkeypatch):
@@ -192,13 +229,20 @@ def test_finalized_2026_favorites_survive_removal(annual_stats, monkeypatch):
     pairs = [{"apps": [{"app_id": "a"}, {"app_id": "b"}], "shared_accounts": 30}]
     assert records[2026]["favorite_standouts"] == standouts
     assert records[2026]["favorite_pairs"] == pairs
+    records[2026]["_snapshot"]["version"] = 3
+    del records[2026]["favorite_standouts"], records[2026]["favorite_pairs"]
+    records[2026]["top_apps"] = [{"app_id": "archived", "downloads": 7}]
+    stats.generate_and_store_year_in_review_stats()
+    assert records[2026]["favorite_pairs"] == pairs
+    assert records[2026]["favorite_standouts"] == standouts
+    assert records[2026]["top_apps"] == [{"app_id": "archived", "downloads": 7}]
     with writer() as db:
         db.execute(
             delete(models.UserFavoriteApp).where(models.UserFavoriteApp.app_id == "a")
         )
     records[2026]["_snapshot"]["version"] = 2
     stats.generate_and_store_year_in_review_stats()
-    assert records[2026]["_snapshot"]["version"] == 3
+    assert records[2026]["_snapshot"]["version"] == 4
     assert records[2026]["favorite_standouts"] == standouts
     assert records[2026]["favorite_pairs"] == pairs
 

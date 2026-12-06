@@ -26,7 +26,7 @@ APP_LISTS = (
 
 
 @pytest.mark.parametrize(
-    "source", ["none", "winner", "previous", "legacy", "pool_timeout"]
+    "source", ["none", "winner", "previous", "legacy", "pool_timeout", "missing_day"]
 )
 def test_snapshot_storage_failure_returns_persisted_report_or_503(monkeypatch, source):
     from sqlalchemy.exc import SQLAlchemyError
@@ -40,7 +40,11 @@ def test_snapshot_storage_failure_returns_persisted_report_or_503(monkeypatch, s
             / "snapshots/year_in_review_smoke__year_in_review__test_year_in_review.json"
         ).read_text()
     )
-    report["geographic_stats"] = None
+    monkeypatch.setattr(
+        route.stats,
+        "_get_country_downloads_for_year",
+        MagicMock(side_effect=DatabaseTimeoutError()),
+    )
     winner = {
         **report,
         "total_downloads": 123,
@@ -62,13 +66,20 @@ def test_snapshot_storage_failure_returns_persisted_report_or_503(monkeypatch, s
             }
         return (
             {**winner, "through": "2024-12-31"}
-            if primary and source == "winner"
+            if primary and source in ("winner", "missing_day")
             else None
         )
 
     monkeypatch.setattr(route.stats, "_load_year_in_review_base", load)
     monkeypatch.setattr(
-        route.stats, "_build_year_in_review_base", AsyncMock(return_value=report)
+        route.stats,
+        "_build_year_in_review_base",
+        AsyncMock(
+            return_value=report,
+            side_effect=route.stats._IncompleteYearStats
+            if source == "missing_day"
+            else None,
+        ),
     )
 
     def fail_save(*args):
@@ -92,11 +103,15 @@ def test_snapshot_storage_failure_returns_persisted_report_or_503(monkeypatch, s
     )
     with TestClient(api) as client:
         response = client.get("/year-in-review/2024")
-    if source in ("winner", "previous"):
+    if source in ("winner", "previous", "missing_day"):
         assert response.status_code == 200
         assert response.json()["total_downloads"] == 123
+        assert (
+            response.json()["geographic_stats"]["top_countries"]
+            == report["geographic_stats"]["top_countries"]
+        )
         assert response.json()["through"] == (
-            "2024-12-31" if source == "winner" else "2024-12-18"
+            "2024-12-18" if source == "previous" else "2024-12-31"
         )
     else:
         assert response.status_code == 503
@@ -211,7 +226,7 @@ def test_historical_response_with_missing_metadata(monkeypatch, metadata):
     app_id = "org.example.HistoricalApp"
     base = {
         "_snapshot": {
-            "version": stats._YEAR_IN_REVIEW_SNAPSHOT_VERSION,
+            "version": 3,
             "through": "2020-12-31",
         },
         "year": 2020,

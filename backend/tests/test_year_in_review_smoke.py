@@ -43,7 +43,9 @@ def complete_daily_stats(monkeypatch, stats_database):
             json.loads((Path(__file__).parent / "stats" / filename).read_text()),
             fetched,
         )
-    monkeypatch.setattr(stats, "_load_year_in_review_base", lambda year: None)
+    monkeypatch.setattr(
+        stats, "_load_year_in_review_base", lambda year, primary=False: None
+    )
     monkeypatch.setattr(
         stats, "_save_year_in_review_base", lambda year, data, previous: data
     )

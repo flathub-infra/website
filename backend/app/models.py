@@ -4992,21 +4992,22 @@ class YearInReviewStats(Base):
         incoming = insert.excluded.data["_snapshot"]
         saved_through = func.coalesce(saved["through"].as_string(), "")
         end = f"{year}-12-31"
-        # A schema upgrade may rebuild download charts, but removed saves cannot
-        # be reconstructed. Keep the published favorites even on a racing upgrade.
-        upgraded_final = insert.excluded.data.op("||")(
-            func.jsonb_build_object(
-                "favorite_standouts",
-                func.coalesce(cls.data["favorite_standouts"], text("'[]'::jsonb")),
-                "favorite_pairs",
-                func.coalesce(cls.data["favorite_pairs"], text("'[]'::jsonb")),
+        upgrade_with_published_favorites = insert.excluded.data.op("||")(
+            func.jsonb_strip_nulls(
+                func.jsonb_build_object(
+                    "favorite_standouts",
+                    cls.data["favorite_standouts"],
+                    "favorite_pairs",
+                    cls.data["favorite_pairs"],
+                )
             )
         )
         statement = insert.on_conflict_do_update(
             index_elements=[cls.year],
             set_={
                 "data": case(
-                    (saved_through == end, upgraded_final), else_=insert.excluded.data
+                    (saved_through == end, upgrade_with_published_favorites),
+                    else_=insert.excluded.data,
                 ),
                 "computed_at": func.now(),
             },

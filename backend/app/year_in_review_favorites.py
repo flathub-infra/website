@@ -2,6 +2,8 @@ from collections import defaultdict
 from collections.abc import Iterable
 from itertools import combinations
 
+from .types import JSONValue
+
 MIN_SHARED_ACCOUNTS = 30
 
 
@@ -12,7 +14,9 @@ def _ranks(counts: dict[str, int]) -> dict[str, int]:
     return {app: places[count] for app, count in counts.items()}
 
 
-def favorite_charts(downloads: dict[str, int], saves: Iterable[tuple[str, int]]):
+def favorite_charts(
+    downloads: dict[str, int], saves: Iterable[tuple[str, int]]
+) -> tuple[list[JSONValue], list[JSONValue]]:
     accounts: dict[str, set[int]] = defaultdict(set)
     for app, account in saves:
         accounts[app].add(account)
@@ -20,11 +24,14 @@ def favorite_charts(downloads: dict[str, int], saves: Iterable[tuple[str, int]])
     counts = {app: len(users) for app, users in accounts.items()}
     favorite_rank = _ranks(counts)
     download_rank = _ranks(downloads)
-    # Compare percent_rank() on each chart. Both denominators are constant,
-    # so cross-multiplication preserves exact ties when ordering the gaps.
+
+    def scaled_percentile_gap(app: str) -> int:
+        return (download_rank[app] - 1) * max(1, len(counts) - 1) - (
+            favorite_rank[app] - 1
+        ) * max(1, len(downloads) - 1)
+
     gaps = {
-        app: (download_rank[app] - 1) * max(1, len(counts) - 1)
-        - (favorite_rank[app] - 1) * max(1, len(downloads) - 1)
+        app: scaled_percentile_gap(app)
         for app in counts.keys() & downloads.keys()
         if favorite_rank[app] <= 100
     }
@@ -36,7 +43,7 @@ def favorite_charts(downloads: dict[str, int], saves: Iterable[tuple[str, int]])
             app,
         )
     )
-    standouts = [
+    standouts: list[JSONValue] = [
         {
             "app_id": app,
             "favorite_rank": favorite_rank[app],
