@@ -10,6 +10,10 @@ export interface ReviewFavoriteStandout {
   name: string
   icon: string
   summary: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
   favorite_rank: number
   download_rank: number
   favorites_chart_size: number

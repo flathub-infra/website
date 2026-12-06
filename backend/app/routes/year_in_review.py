@@ -7,7 +7,7 @@ from pydantic.experimental.missing_sentinel import MISSING
 from .. import cache, stats
 from ..database import STORAGE_UNAVAILABLE_ERRORS, get_db
 from ..login_info import LoginStatusDep
-from ..year_in_review_favorites import MIN_SHARED_ACCOUNTS
+from ..year_in_review_favorites import MAX_STANDOUT_FAVORITE_RANK, MIN_SHARED_ACCOUNTS
 
 
 async def _handle_review_storage_errors():
@@ -115,7 +115,7 @@ class YearInReviewApp(BaseModel):
 
 
 class ReviewFavoriteStandout(YearInReviewApp):
-    favorite_rank: int
+    favorite_rank: int = Field(ge=1, le=MAX_STANDOUT_FAVORITE_RANK)
     download_rank: int
     favorites_chart_size: int
     downloads_chart_size: int

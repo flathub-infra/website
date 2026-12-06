@@ -5,6 +5,7 @@ from itertools import combinations
 from .types import JSONValue
 
 MIN_SHARED_ACCOUNTS = 30
+MAX_STANDOUT_FAVORITE_RANK = 100
 FIRST_FAVORITES_YEAR = 2025
 
 
@@ -43,7 +44,7 @@ def favorite_charts(
     gaps = {
         app: scaled_percentile_gap(app)
         for app in counts.keys() & downloads.keys()
-        if favorite_rank[app] <= 100
+        if favorite_rank[app] <= MAX_STANDOUT_FAVORITE_RANK
     }
     contenders = [app for app, gap in gaps.items() if gap > 0]
     contenders.sort(
