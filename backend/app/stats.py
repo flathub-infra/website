@@ -6,11 +6,12 @@ import json
 import logging
 from collections import defaultdict
 from collections.abc import Mapping
-from typing import TypedDict, cast
+from typing import Literal, TypedDict, cast
 from urllib.parse import urlparse, urlunparse
 
 import httpx
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import utils
 
@@ -19,6 +20,11 @@ from .country_population import get_country_population
 from .database import get_db as stats_get_db
 from .trending import calculate_trending_score as _calculate_trending_score
 from .types import JSONValue, is_json_object
+from .year_in_review_favorites import (
+    FIRST_FAVORITES_YEAR,
+    favorite_charts,
+    has_published_favorites,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -591,10 +597,8 @@ def update(sqldb):
     ]
     if favorites_list:
         search.create_or_update_apps(favorites_list)
-    _generate_and_store_year_in_review_stats(sqldb)
 
 
-_YEAR_IN_REVIEW_SNAPSHOT_VERSION = 3
 _TOP_CHART_LIMIT = 10
 _GAMING_APP_CHARTS = ("top_emulators", "top_game_stores", "top_game_utilities")
 
@@ -603,45 +607,53 @@ class _IncompleteYearStats(Exception):
     """A required daily source is unavailable; retry without publishing."""
 
 
+class ReviewSnapshotUnavailable(Exception):
+    pass
+
+
+def _review_version_for_year(year: int) -> int:
+    return 4 if year >= FIRST_FAVORITES_YEAR else 3
+
+
+def _year_in_review_has_full_year(data: dict[str, JSONValue], year: int) -> bool:
+    snapshot = data.get("_snapshot")
+    return isinstance(snapshot, dict) and snapshot.get("through") == f"{year}-12-31"
+
+
 def _year_in_review_is_finalized(
     data: dict[str, JSONValue],
     year: int,
     *,
-    version: int = _YEAR_IN_REVIEW_SNAPSHOT_VERSION,
+    version: int | None = None,
 ) -> bool:
-    snapshot = data.get("_snapshot")
-    return (
-        isinstance(snapshot, dict)
-        and snapshot.get("version") == version
-        and snapshot.get("through") == datetime.date(year, 12, 31).isoformat()
+    return _year_in_review_has_full_year(data, year) and (
+        _year_in_review_snapshot_version(data)
+        == (version or _review_version_for_year(year))
     )
 
 
-def _year_in_review_snapshot_version(data: dict[str, JSONValue]):
+def _year_in_review_snapshot_version(data: dict[str, JSONValue]) -> int:
     snapshot = data.get("_snapshot")
-    return snapshot.get("version") if isinstance(snapshot, dict) else None
+    version = snapshot.get("version") if isinstance(snapshot, dict) else None
+    return version if isinstance(version, int) else 0
 
 
-def _generate_and_store_year_in_review_stats(sqldb):
+def generate_and_store_year_in_review_stats():
     current_year = utils.utcnow().year
     first_year = FIRST_STATS_DATE.year
 
     for year in range(first_year, current_year + 1):
         previous = None
         if year < current_year:
-            existing = models.YearInReviewStats.get_for_year(sqldb, year)
-            previous = existing.data if existing else None
+            previous = _load_year_in_review_base(year, primary=True)
             if previous and _year_in_review_is_finalized(previous, year):
                 continue
 
         try:
-            base_stats = asyncio.run(_build_year_in_review_base(year, previous))
+            asyncio.run(_rebuild_and_store_review(year, previous))
         except Exception:
             logger.exception("Failed to build year-in-review stats for %s", year)
             continue
-
-        if base_stats:
-            models.YearInReviewStats.set_for_year(sqldb, year, base_stats)
 
 
 def _normalize_year_date_range(year: int) -> tuple[datetime.date, datetime.date] | None:
@@ -732,38 +744,22 @@ def _first_seen():
         }
 
 
-def _get_country_downloads_for_year(year: int) -> dict[str, int]:
-    date_range = _normalize_year_date_range(year)
-    return _annual_data(*date_range)[2] if date_range else {}
-
-
-def _get_basic_year_stats(year: int) -> dict[str, int] | None:
+def _get_country_downloads_for_year(
+    year: int, through: datetime.date | None = None
+) -> dict[str, int]:
     date_range = _normalize_year_date_range(year)
     if not date_range:
-        return None
-    sdate, edate = date_range
-    apps, _, _, updates = _annual_data(sdate, edate)
-    with database.get_db() as sqldb:
-        count = (
-            sqldb.query(models.App)
-            .filter(
-                models.App.type == "desktop-application",
-                models.App.initial_release_at >= sdate,
-                models.App.initial_release_at <= edate,
-            )
-            .count()
-        )
-    return {
-        "total_downloads": sum(apps.values()),
-        "new_apps_count": count,
-        "updates_count": updates,
-    }
+        return {}
+    start, end = date_range
+    return _annual_data(start, min(end, through) if through else end)[2]
 
 
-def _get_category_downloads_for_year(year: int) -> dict[str, int]:
+def _get_category_downloads_for_year(
+    year: int, db_type: Literal["writer", "replica"] = "replica"
+) -> dict[str, int]:
     app_downloads = _get_app_downloads_for_year(year)
     result = defaultdict(int)
-    with database.get_db() as sqldb:
+    with database.get_db(db_type) as sqldb:
         rows = (
             sqldb.query(models.App.app_id, models.App.main_category)
             .filter(
@@ -783,17 +779,41 @@ def _get_app_downloads_for_year(year: int) -> dict[str, int]:
     return _annual_data(*date_range)[0] if date_range else {}
 
 
-def _load_year_in_review_base(year: int) -> dict[str, JSONValue] | None:
-    with database.get_db() as sqldb:
+def _load_year_in_review_base(
+    year: int, *, primary: bool = False
+) -> dict[str, JSONValue] | None:
+    with database.get_db("writer" if primary else "replica") as sqldb:
         stored_stats = models.YearInReviewStats.get_for_year(sqldb, year)
         if stored_stats:
             return stored_stats.data
     return None
 
 
-def _save_year_in_review_base(year: int, base_data: dict[str, JSONValue]) -> None:
+def _save_year_in_review_base(
+    year: int, base_data: dict[str, JSONValue], previous: dict[str, JSONValue] | None
+) -> dict[str, JSONValue]:
     with database.get_db("writer") as sqldb:
-        models.YearInReviewStats.set_for_year(sqldb, year, base_data)
+        return models.YearInReviewStats.set_for_year(sqldb, year, base_data, previous)
+
+
+async def _rebuild_and_store_review(year: int, previous: dict[str, JSONValue] | None):
+    rebuilt = await _build_year_in_review_base(year, previous)
+    if not rebuilt:
+        return None
+    winner = _save_year_in_review_base(year, rebuilt, previous)
+    winner_version = _year_in_review_snapshot_version(winner)
+    if winner != previous and 0 < winner_version < _review_version_for_year(year):
+        try:
+            upgraded = await _build_year_in_review_base(year, winner)
+            if upgraded:
+                return _save_year_in_review_base(year, upgraded, winner)
+        except (_IncompleteYearStats, SQLAlchemyError):
+            logger.warning(
+                "Could not upgrade the stored year-in-review for %s",
+                year,
+                exc_info=True,
+            )
+    return winner
 
 
 def _build_base_top_list(
@@ -860,6 +880,23 @@ async def _build_year_in_review_base(
     if date_range is None:
         return None
     sdate, edate = date_range
+    catalog_db: Literal["writer", "replica"] = (
+        "writer" if edate == datetime.date(year, 12, 31) else "replica"
+    )
+    final_archive = (
+        previous if previous and _year_in_review_has_full_year(previous, year) else {}
+    )
+    upgrade_favorites = (
+        year >= FIRST_FAVORITES_YEAR
+        and _year_in_review_snapshot_version(final_archive) == 3
+    )
+    keep_favorites = has_published_favorites(year, final_archive)
+    snapshot: dict[str, JSONValue] = {
+        "version": _review_version_for_year(year),
+        "through": edate.isoformat(),
+    }
+    if upgrade_favorites and keep_favorites:
+        return {**final_archive, "_snapshot": snapshot}
 
     (
         app_downloads,
@@ -867,6 +904,40 @@ async def _build_year_in_review_base(
         country_downloads,
         total_updates,
     ) = await asyncio.to_thread(_annual_data, sdate, edate)
+
+    def _favorite_charts():
+        favorite = models.UserFavoriteApp
+        with database.get_db(catalog_db) as db:
+            app_ids = {
+                app_id
+                for (app_id,) in db.query(models.App.app_id).filter(
+                    models.App.type.in_(("desktop-application", "console-application"))
+                )
+            }
+            downloads = {
+                app: app_downloads[app]
+                for app in app_ids
+                if app_downloads.get(app, 0) > 0
+            }
+            rows = db.query(favorite.app_id, favorite.account).filter(
+                favorite.created >= sdate,
+                favorite.created < edate + datetime.timedelta(days=1),
+            )
+            saves = [(app, account) for app, account in rows if app in app_ids]
+        return favorite_charts(downloads, saves)
+
+    favorites: dict[str, JSONValue]
+    if year < FIRST_FAVORITES_YEAR:
+        favorites = {}
+    elif keep_favorites:
+        favorites = {
+            key: final_archive[key] for key in ("favorite_standouts", "favorite_pairs")
+        }
+    else:
+        standouts, pairs = await asyncio.to_thread(_favorite_charts)
+        favorites = {"favorite_standouts": standouts, "favorite_pairs": pairs}
+    if upgrade_favorites:
+        return {**final_archive, **favorites, "_snapshot": snapshot}
     country_downloads = {
         country: count for country, count in country_downloads.items() if count > 0
     }
@@ -897,7 +968,7 @@ async def _build_year_in_review_base(
         non_game_app_ids = set()
         app_main_category = {}
 
-        with database.get_db() as sqldb:
+        with database.get_db(catalog_db) as sqldb:
             all_apps = (
                 sqldb.query(models.App)
                 .filter(models.App.type == "desktop-application")
@@ -1031,10 +1102,6 @@ async def _build_year_in_review_base(
     gaming_support_downloads = (
         emulator_app_downloads | game_store_app_downloads | game_utility_app_downloads
     )
-    snapshot: dict[str, JSONValue] = {
-        "version": _YEAR_IN_REVIEW_SNAPSHOT_VERSION,
-        "through": edate.isoformat(),
-    }
     if published:
 
         def unpublished_cutoff(key: str) -> int | None:
@@ -1075,6 +1142,7 @@ async def _build_year_in_review_base(
         # Keep archived entries even if an app was removed or recategorized.
         return {
             **published,
+            **favorites,
             "_snapshot": snapshot,
             "top_apps": _merge_archived_charts(
                 expanded_chart("top_apps", non_game_app_downloads),
@@ -1091,7 +1159,7 @@ async def _build_year_in_review_base(
     top_game_utility_ids = _get_top_app_ids(game_utility_app_downloads, 3)
 
     frontend_app_ids, first_seen = await asyncio.gather(
-        loop.run_in_executor(None, database.get_all_appids_for_frontend),
+        loop.run_in_executor(None, database.get_all_appids_for_frontend, catalog_db),
         loop.run_in_executor(None, _first_seen),
     )
     new_apps_count = sum(
@@ -1188,10 +1256,19 @@ async def _build_year_in_review_base(
 
     biggest_growth_by_category = []
     most_improved_by_category = []
+    total_downloads_change = 0
+    total_downloads_change_percentage = 0.0
     if year > 2018:
         prev_year_app_downloads = await loop.run_in_executor(
             None, _get_app_downloads_for_year, year - 1
         )
+        if _normalize_year_date_range(year - 1):
+            prev_downloads = sum(prev_year_app_downloads.values())
+            total_downloads_change = total_downloads - prev_downloads
+            if prev_downloads:
+                total_downloads_change_percentage = round(
+                    total_downloads_change / prev_downloads * 100, 1
+                )
 
         if prev_year_app_downloads and app_downloads:
             app_yoy_growth = _calculate_yoy_growth(
@@ -1261,25 +1338,8 @@ async def _build_year_in_review_base(
         "fastest_growing_regions": fastest_growing_regions,
     }
 
-    total_downloads_change = 0
-    total_downloads_change_percentage = 0.0
-    if year > 2018:  # Only if we have previous year data
-        prev_year_stats = await loop.run_in_executor(
-            None, _get_basic_year_stats, year - 1
-        )
-        if prev_year_stats:
-            prev_downloads = prev_year_stats.get("total_downloads", 0)
-
-            downloads_change = total_downloads - prev_downloads
-            downloads_change_pct = (
-                (downloads_change / prev_downloads * 100) if prev_downloads > 0 else 0
-            )
-
-            total_downloads_change = downloads_change
-            total_downloads_change_percentage = round(downloads_change_pct, 1)
-
     def _fetch_quality_apps():
-        with database.get_db() as sqldb:
+        with database.get_db(catalog_db) as sqldb:
             if config.settings.env == "development":
                 return list(non_game_app_ids)
             else:
@@ -1328,7 +1388,7 @@ async def _build_year_in_review_base(
     trending_categories = []
     if year > 2018:
         prev_category_downloads = await loop.run_in_executor(
-            None, _get_category_downloads_for_year, year - 1
+            None, _get_category_downloads_for_year, year - 1, catalog_db
         )
         current_category_downloads = defaultdict(int)
 
@@ -1376,6 +1436,7 @@ async def _build_year_in_review_base(
                 )
 
     base_result = {
+        **favorites,
         "_snapshot": snapshot,
         "year": year,
         "total_downloads": total_downloads,
@@ -1413,9 +1474,17 @@ async def _add_translations_to_year_in_review(
 ) -> dict[str, JSONValue]:
     loop = asyncio.get_running_loop()
 
-    def _collect_app_ids() -> set[str]:
-        app_ids: set[str] = set()
-        for key in [
+    def _get_items(
+        key: str, source: dict[str, JSONValue] = base_data
+    ) -> list[dict[str, JSONValue]]:
+        value = source.get(key)
+        if not isinstance(value, list):
+            return []
+        return [item for item in value if is_json_object(item)]
+
+    flat_charts = {
+        key: _get_items(key)
+        for key in (
             "top_apps",
             "top_games",
             "top_emulators",
@@ -1426,15 +1495,26 @@ async def _add_translations_to_year_in_review(
             "newcomers_by_category",
             "most_improved_by_category",
             "hidden_gems",
-        ]:
-            items = base_data.get(key)
-            if isinstance(items, list):
-                for item in items:
-                    if is_json_object(item):
-                        app_id = item.get("app_id")
-                        if isinstance(app_id, str):
-                            app_ids.add(app_id)
-        return app_ids
+        )
+    }
+
+    year = base_data.get("year")
+    favorite_pairs = []
+    if (
+        isinstance(year, int)
+        and year >= FIRST_FAVORITES_YEAR
+        and has_published_favorites(year, base_data)
+    ):
+        flat_charts["favorite_standouts"] = _get_items("favorite_standouts")
+        favorite_pairs = _get_items("favorite_pairs")
+
+    def _collect_app_ids() -> set[str]:
+        items = [item for chart in flat_charts.values() for item in chart]
+        for pair in favorite_pairs:
+            items.extend(_get_items("apps", pair))
+        return {
+            app_id for item in items if isinstance(app_id := item.get("app_id"), str)
+        }
 
     def _fetch_translations_for_apps(app_ids: set[str]):
         app_names: dict[str, str] = {}
@@ -1512,33 +1592,21 @@ async def _add_translations_to_year_in_review(
             )
         return translated_items
 
-    def _get_items(key: str) -> list[dict[str, JSONValue]]:
-        value = base_data.get(key)
-        if not isinstance(value, list):
-            return []
-        return [item for item in value if is_json_object(item)]
-
     result = copy.deepcopy(base_data)
+    for key, items in flat_charts.items():
+        result[key] = _apply_translations(items)
+    if "favorite_standouts" in flat_charts:
+        result["favorite_pairs"] = [
+            {**pair, "apps": _apply_translations(_get_items("apps", pair))}
+            for pair in favorite_pairs
+        ]
+    else:
+        result.pop("favorite_standouts", None)
+        result.pop("favorite_pairs", None)
     result["unavailable_app_ids"] = [*unavailable]
-    result.pop("_snapshot", None)
-    result["top_apps"] = _apply_translations(_get_items("top_apps"))
-    result["top_games"] = _apply_translations(_get_items("top_games"))
-    result["top_emulators"] = _apply_translations(_get_items("top_emulators"))
-    result["top_game_stores"] = _apply_translations(_get_items("top_game_stores"))
-    result["top_game_utilities"] = _apply_translations(_get_items("top_game_utilities"))
-    result["popular_apps_by_category"] = _apply_translations(
-        _get_items("popular_apps_by_category")
-    )
-    result["biggest_growth_by_category"] = _apply_translations(
-        _get_items("biggest_growth_by_category")
-    )
-    result["newcomers_by_category"] = _apply_translations(
-        _get_items("newcomers_by_category")
-    )
-    result["most_improved_by_category"] = _apply_translations(
-        _get_items("most_improved_by_category")
-    )
-    result["hidden_gems"] = _apply_translations(_get_items("hidden_gems"))
+    snapshot = result.pop("_snapshot", None)
+    if isinstance(snapshot, dict):
+        result["through"] = snapshot.get("through")
 
     return result
 
@@ -1550,32 +1618,45 @@ async def get_year_stats(year: int, locale: str = "en"):
         _year_in_review_is_finalized(base_data, year)
         if past_year
         else _year_in_review_snapshot_version(base_data)
-        == _YEAR_IN_REVIEW_SNAPSHOT_VERSION
+        == _review_version_for_year(year)
     ):
+        storage_error = None
         try:
-            rebuilt = await _build_year_in_review_base(year, base_data)
-        except _IncompleteYearStats:
-            logger.warning("Incomplete year-in-review stats for %s; retry later", year)
-            rebuilt = None
-        if rebuilt:
-            base_data = rebuilt
+            rebuilt = await _rebuild_and_store_review(year, base_data)
+        except (_IncompleteYearStats, SQLAlchemyError) as exc:
+            if isinstance(exc, SQLAlchemyError):
+                storage_error = exc
+            logger.warning(
+                "Could not rebuild year-in-review stats for %s", year, exc_info=True
+            )
             try:
-                _save_year_in_review_base(year, base_data)
-            except Exception:
-                logger.exception("Failed to save year-in-review stats for %s", year)
-        elif base_data is None or (
+                rebuilt = _load_year_in_review_base(year, primary=True)
+            except SQLAlchemyError as read_error:
+                storage_error = read_error
+                rebuilt = None
+        base_data = rebuilt or base_data
+        if base_data is None or (
             past_year
-            and _year_in_review_snapshot_version(base_data)
-            not in (1, 2, _YEAR_IN_REVIEW_SNAPSHOT_VERSION)
+            and not 1
+            <= _year_in_review_snapshot_version(base_data)
+            <= _review_version_for_year(year)
         ):
+            if storage_error:
+                raise ReviewSnapshotUnavailable from storage_error
             return None
 
     if base_data is None:
         return None
+    if not past_year:
+        snapshot = base_data.get("_snapshot")
+        if not isinstance(snapshot, dict) or not isinstance(
+            snapshot.get("through"), str
+        ):
+            raise ReviewSnapshotUnavailable
 
     version = _year_in_review_snapshot_version(base_data)
     limit = _TOP_CHART_LIMIT
-    if version != _YEAR_IN_REVIEW_SNAPSHOT_VERSION:
+    if version < 3:
         top_apps, limit = _archived_top_apps(base_data, version)
         base_data = {**base_data, "top_apps": top_apps}
     result = await _add_translations_to_year_in_review(base_data, locale)
@@ -1585,17 +1666,24 @@ async def get_year_stats(year: int, locale: str = "en"):
         0
         if not isinstance(games, list)
         else 3
-        if version not in (2, _YEAR_IN_REVIEW_SNAPSHOT_VERSION) and len(games) >= 3
+        if version < 2 and len(games) >= 3
         else _TOP_CHART_LIMIT
     )
     population = get_country_population(year)
     geographic_stats = result.get("geographic_stats")
     if population is not None and is_json_object(geographic_stats):
         try:
-            countries = await asyncio.to_thread(_get_country_downloads_for_year, year)
-        except _IncompleteYearStats:
+            through = result.get("through")
+            countries = await asyncio.to_thread(
+                _get_country_downloads_for_year,
+                year,
+                datetime.date.fromisoformat(through)
+                if isinstance(through, str)
+                else None,
+            )
+        except (_IncompleteYearStats, *database.STORAGE_UNAVAILABLE_ERRORS):
             logger.warning(
-                "Incomplete country stats for year-in-review %s; skipping population ranking",
+                "Country stats unavailable for year-in-review %s; skipping population ranking",
                 year,
             )
             return result

@@ -6,13 +6,28 @@
  */
 import type { HiddenGem } from "./hiddenGem"
 import type { PlatformStats } from "./platformStats"
+import type { ReviewFavoritePair } from "./reviewFavoritePair"
+import type { ReviewFavoriteStandout } from "./reviewFavoriteStandout"
 import type { TrendingCategory } from "./trendingCategory"
 import type { YearInReviewCategoryApp } from "./yearInReviewCategoryApp"
 import type { YearInReviewCategoryGrowthApp } from "./yearInReviewCategoryGrowthApp"
 import type { YearInReviewMostPopularApp } from "./yearInReviewMostPopularApp"
 import type { YearInReviewResultGeographicStats } from "./yearInReviewResultGeographicStats"
+import type { YearInReviewResultThrough } from "./yearInReviewResultThrough"
 
 export interface YearInReviewResult {
+  through?: YearInReviewResultThrough
+  /**
+   * Apps in the top 100 by favorites with the largest positive gap between their favorites and download percentile ranks.
+   * @minItems 0
+   * @maxItems 3
+   */
+  favorite_standouts?: ReviewFavoriteStandout[]
+  /**
+   * @minItems 0
+   * @maxItems 3
+   */
+  favorite_pairs?: ReviewFavoritePair[]
   unavailable_app_ids?: string[]
   year: number
   total_downloads: number
