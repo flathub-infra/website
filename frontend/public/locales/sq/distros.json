@@ -12,6 +12,10 @@
     "step-4": {
       "name": "Rinise",
       "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Tanimë krejt çka ju duhet të bëni është <link>të instaloni aplikacione</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Instaloni Bazaar-in",
+      "text": "<text>Me Flathub-in të aktivizuar, instaloni Bazaar-in drejt e nga Flathub-i, duke ekzekutuar:</text> <code></code> <text>Mandej niseni që nga desktopi juaj, që të instaloni grafikisht aplikacione Flatpak.</text>"
     }
   },
   "fedora": {
@@ -119,6 +123,10 @@
     "step-4": {
       "name": "Rinise",
       "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Tanimë krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Instaloni Bazaar-in",
+      "text": "<text>Me Flathub-in të aktivizuar, instaloni Bazaar-in drejt e nga Flathub-i, duke ekzekutuar:</text> <code></code> <text>Mandej niseni që nga desktopi juaj, që të instaloni grafikisht aplikacione Flatpak.</text>"
     }
   },
   "rocky_linux": {
@@ -137,7 +145,8 @@
     }
   },
   "centos": {
-    "introduction": "<text>Flatpak-u instalohet si parazgjedhje në CentOS 7 dhe më të ri, kur përdoret GNOME. Për t’ia filluar, krejt çka ju duhet është të aktivizoni Flathub-in, që është mënyra më e mirë për të marrë aplikacione Flatpak. Thjesht shkarkoni dhe instaloni <filelink>kartelën e depos Flathub</filelink>.</text> <text>Tani, krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text>"
+    "introduction": "<text>Flatpak-u instalohet si parazgjedhje në CentOS 7 dhe më të ri, kur përdoret GNOME. Për t’ia filluar, krejt çka ju duhet është të aktivizoni Flathub-in, që është mënyra më e mirë për të marrë aplikacione Flatpak. Thjesht shkarkoni dhe instaloni <filelink>kartelën e depos Flathub</filelink>.</text> <text>Tani, krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text>",
+    "distroName": "CentOS Stream"
   },
   "almalinux": {
     "distroName": "AlmaLinux",
@@ -162,15 +171,19 @@
     "distroName": "Kubuntu",
     "step-1": {
       "name": "Instaloni Flatpak-un",
-      "text": "<text>Që të instaloni Flatpak në Kubuntu, hapni Discover, kaloni te Settings, instaloni backend-in Flatpak dhe rinisni Discover-in.</text>"
+      "text": "<text>Që të instaloni Flatpak në Kubuntu, hapni aplikacionin Terminal dhe ekzekutoni:</text> <code></code>"
     },
     "step-3": {
       "name": "Shtoni depon Flathub",
-      "text": "<text>Flathub-i është vendi më i mirë për të marrë paketa Flatpak. Që ta aktivizoni, hapni Discover, kaloni te Rregullime dhe shtoni depon Flathub.</text>"
+      "text": "<text>Flathub-i është vendi më i mirë për të marrë aplikacione. Që ta aktivizoni, :</text> <code></code>"
     },
     "step-4": {
       "name": "Rinise",
       "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Tanimë krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Instaloni Bazaar-in",
+      "text": "<text>Me Flathub-in të aktivizuar, instaloni Bazaar-in drejt e nga Flathub-i, duke ekzekutuar:</text> <code></code> <text>Mandej niseni që nga desktopi juaj, që të instaloni grafikisht aplikacione Flatpak.</text>"
     }
   },
   "solus": {
@@ -185,9 +198,13 @@
     },
     "step-3": {
       "name": "Rinise",
-      "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Tani, krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text> <text>Shënim: instalimi grafik i aplikacioneve Flatpak mund të bëhet vetëm përmes GNOME Software dhe/ose KDE Discover.</text>"
+      "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Tani, krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text>"
     },
-    "introduction": "<text>Mbulimi i Flatpak-ut është i brendshëm në Solus 4.7 dhe më të ri—s’ka nevojë për ujdisje! Aplikacionet Flatpak mund të instalohen duke përdorur GNOME Software dhe/ose KDE Discover.</text> <text>Nëse Flatpak-u s’është i instaluar, për t’ia filluar, ndiqni udhëzimet më poshtë.</text>"
+    "introduction": "<text>Mbulimi i Flatpak-ut është i brendshëm në Solus 4.7 dhe më të ri—s’ka nevojë për ujdisje! Aplikacionet Flatpak mund të instalohen duke përdorur Bazaar-in.</text> <text>Nëse Flatpak-u s’është i instaluar, për t’ia filluar, ndiqni udhëzimet më poshtë.</text>",
+    "install-bazaar": {
+      "name": "Instaloni Bazaar-in",
+      "text": "<text>Me Flathub-in të aktivizuar, instaloni Bazaar-in drejt e nga Flathub-i, duke ekzekutuar:</text> <code></code> <text>Mandej niseni që nga desktopi juaj, që të instaloni grafikisht aplikacione Flatpak.</text>"
+    }
   },
   "alpine": {
     "distroName": "Alpine",
@@ -202,6 +219,10 @@
     "step-4": {
       "name": "Rinise",
       "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Tanimë krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Instaloni Bazaar-in",
+      "text": "<text>Me Flathub-in të aktivizuar, instaloni Bazaar-in drejt e nga Flathub-i, duke xhiruar:</text> <code></code> <text>Mandej niseni që nga desktopi juaj që të instaloni grafikisht aplikacione Flatpak.</text>"
     }
   },
   "mageia": {
@@ -272,7 +293,7 @@
     },
     "step-2": {
       "name": "Shtoni depon Flathub",
-      "text": "<text>Flathub-i është vendi më i mirë për të marrë paketa Flatpak. Që ta aktivizoni, ekzekutoni:</text> <code></code>"
+      "text": "<text>Flathub-i është vendi më i mirë për të marrë aplikacione Flatpak. Që ta aktivizoni, shkarkoni dhe instaloni <filelink>kartelën e depos Flathub</filelink>, ose ekzekutoni:</text> <code></code>"
     },
     "step-3": {
       "name": "Rinise",
@@ -319,6 +340,10 @@
     "step-4": {
       "name": "Rinise",
       "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Tanimë krejt çka ju duhet të bëni, është <link>të instaloni aplikacione</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Instaloni Bazaar-in",
+      "text": "<text>Me Flathub-in të aktivizuar, instaloni Bazaar-in drejt e nga Flathub-i, duke ekzekutuar:</text> <code></code> <text>Mandej niseni që nga desktopi juaj, që të instaloni grafikisht aplikacione Flatpak.</text>"
     }
   },
   "mx_linux": {
@@ -417,6 +442,15 @@
     "step-3": {
       "name": "Rinise",
       "text": "<text>Që të plotësoni ujdisjen, rinisni sistemin tuaj. Krejt sa duhet të bëni tani është <link>të instaloni aplikacione</link>!</text> <text>Shënim: instalimi grafik i aplikacioneve Flatpak mund të mos jetë i mundshëm me Slackware-in.</text>"
-    }
+    },
+    "distroName": "Slackware"
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE",
+    "introduction": "<header>Flatpak-u është i instaluar, si parazgjedhje, në T2 SDE, që prej versionit 26.6 — s’lyp ujdisje!</header> <text>Flatpak-u vjen i paraformësuar me depon Flathub dhe përfshihen mjete integrimi me desktopin, për të lejuar instalime me 1 klikim nga Flathub-i.</text> <text>Krejt çka duhet të bëni, është të <link>instaloni aplikacione</link>!</text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>Flatpak-u është i instaluar, si parazgjedhje, në Nura!</header> <text>Krejt çka ju duhet të bëni, është të <link>instaloni aplikacione</link>!</text>"
   }
 }

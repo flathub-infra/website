@@ -228,7 +228,8 @@
     "top-games": "Top ar c'hoarioù",
     "biggest-growth": "Ar c'hresk brasañ",
     "top-countries": "Top ar broioù",
-    "year-over-year-growth": "Kresk a vloaz da vloaz"
+    "year-over-year-growth": "Kresk a vloaz da vloaz",
+    "previous-rank": "N°{rank, number} e {year}"
   },
   "sub-header": {
     "downloads-per-month": "Pellgargadurioù/miz",
@@ -303,5 +304,6 @@
     "lower": "Nebeutoc'h",
     "higher": "Muioc'h",
     "total-downloads": "Niver hollek a bellgargadurioù"
-  }
+  },
+  "view-all-add-ons": "Gwelet an holl askouezhioù"
 }
