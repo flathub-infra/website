@@ -3,20 +3,24 @@
     "distroName": "Ubuntu",
     "step-1": {
       "name": "Flatpakをインストール",
-      "text": "<text><strong>Ubuntu 18.10 (Cosmic Cuttlefish) 以降</strong>にFlatpakをインストールするには、ターミナルアプリを開いて次のコマンドを実行します:</text> <code></code>"
+      "text": "<strong>Ubuntu 18.10 (Cosmic Cuttlefish) 以降</strong> に Flatpak をインストールするには、ターミナルアプリを開いて次のコマンドを実行します："
     },
     "step-3": {
       "name": "Flathubリポジトリを追加",
-      "text": "<text>Flathubは、Flatpakアプリを入手するのに最適な場所です。有効にするために次を実行してください。</text> <code></code>"
+      "text": "<text>Flathubは、Flatpakアプリケーションを取得するのに最適な場所です。有効にするには、<filelink>Flathubリポジトリファイル</filelink>をダウンロードしてインストールするか、実行してください:</text><code></code>"
     },
     "step-4": {
       "name": "再起動",
       "text": "<text>セットアップを完了するには、システムを再起動してください。あとは<link>アプリをインストール</link>するだけです！</text>"
+    },
+    "install-bazaar": {
+      "name": "市場の設置",
+      "text": "<text>Flathubを有効にしたら、次のコマンドを実行してFlathubからBazaar:</text><code></code><text>を直接インストールし、デスクトップからFlatpakアプリケーションをグラフィカルにインストールします。</text>"
     }
   },
   "fedora": {
     "distroName": "Fedora",
-    "introduction": "<text>FlatpakはFedora Workstation、Fedora Silverblue、Fedora Kinoiteにデフォルトでインストールされています。使い始めるために必要なのは、Flatpakアプリを入手するのに最適な方法であるFlathubの有効化だけです。Flathubは<repolink>サードパーティリポジトリ</repolink>の一つとしてあらかじめ設定されています。代わりに、<filelink>Flathubリポジトリファイル</filelink>をダウンロードしてインストールすることもできます。</text> <text>あとは<applink>アプリをインストールする</applink>だけです!</text> <text>上記のリンクはGNOMEとKDEのFedoraにおけるインストール後のデフォルト状態では機能するはずですが、何らかの理由で失敗する場合、次のコマンドを実行してFlathubリモートを手動で追加できます:</text> <code></code>"
+    "introduction": "<text>Flatpakは、Fedora Workstation、Fedora Silverblue、およびFedora Kinoiteにデフォルトでインストールされています。始めるには、Flatpakアプリを入手する最も良い方法であるFlathubを有効にするだけです。Flathubは、<repolink>サードパーティリポジトリ</repolink>の一部として事前に設定されています。あるいは、<filelink>Flathubリポジトリファイル</filelink>をダウンロードしてインストールすることもできます。</text> <text>これで、<applink>アプリをインストール</applink>するだけです！</text> <text>上記のリンクは、デフォルトのGNOMEおよびKDE Fedoraインストールで動作するはずですが、何らかの理由で失敗した場合は、次のコマンドを実行してFlathubリモートを手動で追加できます:</text> <code></code>"
   },
   "manjaro": {
     "distroName": "Manjaro",
@@ -99,7 +103,7 @@
     "distroName": "openSUSE",
     "step-2": {
       "name": "Flathubリポジトリを追加",
-      "text": "<text>Flathubは、Flatpakアプリを入手するのに最適な場所です。有効にするために次を実行してください。</text> <code></code>"
+      "text": "FlathubはFlatpakアプリを入手するのに最適な場所です。有効にするには、<filelink>Flathubリポジトリファイル</filelink>をダウンロードしてインストールするか、以下を実行してください:"
     },
     "step-3": {
       "name": "再起動",
@@ -119,6 +123,10 @@
     "step-4": {
       "name": "再起動",
       "text": "<text>セットアップを完了するには、システムを再起動してください。あとは<link>アプリをインストール</link>するだけです！</text>"
+    },
+    "install-bazaar": {
+      "name": "Bazaarをインストールする",
+      "text": "<text>Flathubを有効にした状態で、次のコマンドを実行してBazaarをFlathubから直接インストールします:</text> <code></code> <text>その後、デスクトップから起動して、Flatpakアプリをグラフィカルにインストールします。</text>"
     }
   },
   "rocky_linux": {
@@ -158,12 +166,16 @@
     },
     "step-1": {
       "name": "Flatpakをインストール",
-      "text": "<text>FlatpakをKubuntuにインストールするには、Discoverを開き、「設定」に移動して、Flatpakバックエンドをインストールし、Discoverを再起動してください。</text>"
+      "text": "<text>KubuntuにFlatpakをインストールするには、ターミナルアプリを開いて次を実行してね:</text><code></code>"
     },
     "distroName": "Kubuntu",
     "step-3": {
       "name": "Flathubリポジトリを追加",
-      "text": "<text>FlathubはFlatpakアプリを入手するのに最適な場所です。これを有効にするには、Discoverを開き、『設定』に移動して、Flathubリポジトリを追加してください。</text>"
+      "text": "<text>Flathub は Flatpak アプリを入手するのに最適な場所です。有効にするには、次を実行してください:</text><code></code>"
+    },
+    "install-bazaar": {
+      "name": "バザールをインストールする",
+      "text": "<text>Flathubを有効にした状態で、次のコマンドを実行してBazaarをFlathubから直接インストールします:</text> <code></code> <text>その後、デスクトップから起動して、Flatpakアプリをグラフィカルにインストールします。</text>"
     }
   },
   "solus": {
@@ -180,7 +192,11 @@
       "name": "Flathubリポジトリを追加",
       "text": "<text>Flathubは、Flatpakアプリを入手するのに最適な場所です。有効にするには、<filelink>Flathubリポジトリファイル</filelink>をダウンロードしてインストールするか、ターミナルで以下を実行してください： </text> <code></code>"
     },
-    "introduction": "<text>Solus 4.7 以降では Flatpak が標準で組み込まれているため、セットアップは不要です！Flatpak アプリは GNOME ソフトウェアや KDE Discover からインストールできます。</text><text>もし Flatpak がインストールされていない場合は、以下の手順に従って開始してください。</text>"
+    "introduction": "<text>Solus 4.7以降にはFlatpakサポートが組み込まれており、設定する必要はありません！FlatpakアプリケーションはBazaarを使用してインストールできます。</text><text>Flatpakがインストールされていない場合は、以下の手順に従って操作を開始します。</text>",
+    "install-bazaar": {
+      "name": "Bazaarをインストールする",
+      "text": "<text>Flathubを有効にした状態で、次のコマンドを実行してBazaarをFlathubから直接インストールします:</text> <code></code> <text>その後、デスクトップから起動して、Flatpakアプリをグラフィカルにインストールします。</text>"
+    }
   },
   "alpine": {
     "step-4": {
@@ -195,6 +211,10 @@
     "step-3": {
       "name": "Flathubリポジトリを追加",
       "text": "<text>Flathubは、Flatpakアプリを入手するのに最適な場所です。有効にするには、<filelink>Flathubリポジトリファイル</filelink>をダウンロードしてインストールするか、ターミナルで以下を実行してください： </text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Bazaarをインストールする",
+      "text": "<text>Flathubを有効にした状態で、次のコマンドを実行してBazaarをFlathubから直接インストールします:</text> <code></code> <text>その後、デスクトップから起動して、Flatpakアプリをグラフィカルにインストールします。</text>"
     }
   },
   "mageia": {

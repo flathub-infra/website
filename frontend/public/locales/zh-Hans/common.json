@@ -1038,5 +1038,6 @@
   "bookmark-count": "{count, plural, one {# 书签} other {# 书签}}",
   "read-more": "阅读更多",
   "developer-invite-code": "开发者的邀请码",
-  "developer-invite-code-help": "要求开发者提供来自 <portal>开发者门户</portal> 的邀请码。"
+  "developer-invite-code-help": "要求开发者提供来自 <portal>开发者门户</portal> 的邀请码。",
+  "view-all-add-ons": "查看所有附加组件"
 }

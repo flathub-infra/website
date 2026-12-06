@@ -1,6 +1,6 @@
 {
   "community": "Bashkësi",
-  "about-description": "Flathub-i është vendi për të marrë dhe shpërndarë aplikacione për Linux. Bazohet në Flatpak çka u lejon aplikacioneve Flathub të xhirojnë në pothuajse çfarëdo shpërndarjeje Linux.",
+  "about-description": "Flathub-i është vendi për të marrë dhe shpërndarë aplikacione për Linux. Bazohet në Flatpak, çka u lejon aplikacioneve Flathub të xhirojnë në pothuajse çfarëdo shpërndarjeje Linux.",
   "documentation": "Dokumentim",
   "badges": "Stema",
   "open-in-new-tab": "Hape në skedë të re",
@@ -53,7 +53,7 @@
   "delete-account-prompt": "Të fshihet llogaria juaj?",
   "delete-account-entry": "Dëshiroj të fshij llogarinë time",
   "purchase-apps-title": "Blini aplikacione",
-  "other-apps-by-developer": "Aplikacione të tjera nga {developer}",
+  "other-apps-by-developer": "Aplikacione të tjerë nga {developer}",
   "loading": "Po ngarkohet…",
   "could-not-find-match-for-search": "S’gjetëm dot ç’po kërkonit.",
   "manifest": "Manifest",
@@ -116,7 +116,7 @@
   "login-provider-verification-switch-account": "Aktualisht jeni futur në <loginprovider></loginprovider> si <currentname></currentname>. Bëni hyrjen si <requiredname></requiredname>, që të verifikohet <appid></appid> nga shërbimi i hyrjeve, ose zgjidhni një tjetër metodë, në pastë.",
   "login-provider-verification-not-org-member": "Aktualisht jeni futur në <loginprovider></loginprovider> si <currentname></currentname>. Kjo llogari s’është e një anëtari të entit <orgname></orgname>. Që të verifikohet ky aplikacion, duhet të kërkoni privilegje përgjegjësi te enti, ose të hyni te një llogari që i ka tashmë ato.",
   "login-provider-verification-not-org-admin": "Aktualisht jeni futur në <loginprovider></loginprovider> si <currentname></currentname>. Kjo llogari s’është llogari përgjegjësi e entit <orgname></orgname>. Që të verifikohet ky aplikacion, duhet të kërkoni privilegje përgjegjësi te enti, ose të hyni te një llogari që i ka tashmë ato.",
-  "login-provider-verification-user-does-not-exist": "Llogaria <requiredname></requiredname> s’ekziston te <loginprovider></loginprovider>. Duhet ta pretendoni këtë emër llogarie dhe ta përdorni për të verifikuar aplikacionin tuaj, ose, më e mira, të zgjidhni një IAS aplikacioni mbi të cilën keni kontrollin. Pë hollësi rreth ID-sh të mbara aplikacionesh, shihni <doclink>dokumentimin për Flatpak</doclink>.",
+  "login-provider-verification-user-does-not-exist": "Llogaria <requiredname></requiredname> s’ekziston te <loginprovider></loginprovider>. Duhet ta pretendoni këtë emër llogarie dhe ta përdorni për të verifikuar aplikacionin tuaj, ose, më e mira, të zgjidhni një ID aplikacioni mbi të cilën keni kontrollin. Pë hollësi rreth ID-sh të mbara aplikacionesh, shihni <doclink>dokumentimin për Flatpak</doclink>.",
   "accept-invite": "Pranojeni Ftesën",
   "decline": "Hidhe tej",
   "invite-not-found": "S’u gjet ftesë",
@@ -142,7 +142,7 @@
   "revoked": "E shfuqizuar",
   "revoke": "Shfuqizoje",
   "revoke-token": "Shfuqizoje Token-in",
-  "revoke-token-description": "Jeni i sigurt se dëshironi të shfuqizohet tokeni “{name}”?",
+  "revoke-token-description": "Jeni i sigurt se dëshironi të shfuqizohet token-i “{name}”?",
   "midi": "MIDI",
   "mixer": "Përzierës",
   "setup-flathub": "Ujdiseni Flathub-in",
@@ -239,7 +239,8 @@
     "dark": "E errët",
     "failing-x-checks": "Të dështuar {count, plural, one {# kontroll} other {# kontrolle}}",
     "last-edited": "Përpunuar nga {editor} · {time}",
-    "system-editor": "Sistem"
+    "system-editor": "Sistem",
+    "stats-by-category": "Gjendje shqyrtimi udhëzimesh sipas kategorish"
   },
   "developers": "Zhvillues",
   "publish-your-app": "Publikoni Aplikacionin Tuaj",
@@ -285,7 +286,7 @@
   "utilities": "Të dobishme",
   "frequently-asked-questions": "Pyetje të Bëra Rëndom",
   "manual-install-instructions": "Sigurohuni se ndiqni <distroguide>udhërrëfyesin e ujdisjes për shpërndarjen tuaj Linux</distroguide>, para instalimit",
-  "popular-apps": "Aplikacione Popullore",
+  "popular-apps": "Aplikacione Popullorë",
   "delete-account": "Fshije Llogarinë",
   "entry-confirmation-prompt": "Jepni “{text}” që të vazhdohet.",
   "login-with-provider": "Hyni me {provider}",
@@ -392,7 +393,7 @@
   "tags-colon": "Etiketa:",
   "flos": "I lirë/Libre Me Burim të Hapët",
   "filters": "Filtra",
-  "flathub-index-description": "Merrni versionet më të reja të krejt aplikacioneve tuaja të parapëlqyera, për çfarëdo shpërndarje Linux",
+  "flathub-index-description": "Merrni versionet më të reja të krejt aplikacioneve tuaj të parapëlqyer, për çfarëdo shpërndarje Linux",
   "app-eol": "Ky aplikacion s’mund të kihet më nga Flathub",
   "distribution-flathub-setup": "Ujdisje Flathub-i për {distribution}",
   "find-your-distribution": "Gjeni shpërndarjen tuaj…",
@@ -497,17 +498,19 @@
   "token-failed": "S’u arrit të përdorej token-i",
   "issued": "Lëshuar më",
   "adventure": "Aventurë",
-  "uses-eol-runtime": "Përdor një “runtime” që është duke u zhdukur",
-  "user-runtime-folder": "Dosje “runtime” e përdoruesit",
-  "user-runtime-subfolder-x": "Nëndosje “runtime” e përdoruesit {folder}",
-  "uses-eol-runtime-description": "Runtime-i i përdorur nga ky aplikacion nuk merr më përditësime sigurie",
+  "uses-eol-runtime": "Përdor një mjedis ekzekutimi që është në fund të ekzistencës",
+  "user-runtime-folder": "Dosje mjedisi ekzekutimi e përdoruesit",
+  "user-runtime-subfolder-x": "Nëndosje mjedisi ekzekutimi e përdoruesit {folder}",
+  "uses-eol-runtime-description": "Mjedisi i Ekzekutimit i përdorur nga ky aplikacion nuk merr më përditësime sigurie",
   "flathub-the-linux-app-store": "Flathub është Shitorja e Aplikacioneve për Linux",
   "moderation-appstream-changes": "Ndryshime Appstream",
   "news": "Lajme",
   "developer-portal": {
     "title": "Portal Zhvilluesish",
     "downloads-last-month": "Shkarkime muajin e fundit",
-    "downloads-last-month-count": "Shkarkime muajin e fundit: {count}"
+    "downloads-last-month-count": "Shkarkime muajin e fundit: {count}",
+    "downloads-unavailable": "Shkarkimet gjithsej s’mund të merren përkohësisht.",
+    "runtime-version": "Mjedis ekzekutimi: {version}"
   },
   "tuner": "Radio",
   "not-onboarded": "Ju lutemi, së pari kryeni hapat e mirëseardhjes",
@@ -564,8 +567,8 @@
   "can-listen-using-microphones-without-asking-permission": "Mund të përgjojë duke përdorur mikrofona dhe të luajë audio, pa kërkuar leje",
   "scope-jobs": "Shihni gjendjen e aktit",
   "all-the-apps-you-want": "<bold>Krejt aplikacionet që doni</bold> — Që nga emra të mëdhenj të pritshëm e deri ter zhvillues rishtarë të pavarur, Flathub-i ka me mijëra aplikacione për të plotësuar nevojat tuaja.",
-  "transparent-safety": "<bold>Siguri e tejdukshme</bold> — Shihni troç kur një aplikacion është i <verifiedlink>verifikuared</verifiedlink>, pra i ardhur nga zhvilluesit e tij, çfarë lejesh do dhe nëse është apo jo me burim të hapët dhe i kontrollueshëm",
-  "tastefully-curated": "<bold>Nën përkujdesje plot shije</bold> — Zbuloni aplikacione cilësore, interesante, nëpër Flathub, nën kujdesin e ekipit tonë, që shpalos më të mirat e çka ofrohet",
+  "transparent-safety": "<bold>Siguri e tejdukshme</bold> — Shihni troç kur një aplikacion është i <verifiedlink>verifikuar</verifiedlink>, pra i ardhur nga zhvilluesit e tij, çfarë lejesh do dhe nëse është apo jo me burim të hapët dhe i kontrollueshëm",
+  "tastefully-curated": "<bold>Nën përkujdesje plot shije</bold> — Zbuloni nëpër Flathub aplikacione cilësorë, interesantë, nën kujdesin e ekipit tonë, që shpalos më të mirët e çka ofrohet",
   "apps-for-you-where-you-are": "<bold>Aplikacione për kudo që gjendeni</bold> — Qoftë kur gjendeni në një Steam Deck, në një “workstation” të fuqishëm Linux, në një Raspberry Pi, apo te telefoni i rrallë Linux; Flathub-i ka aplikacione për ju",
   "transparent": "<bold>I pavarur & transparent</bold> — Jemi një bashkësi burimi të hapët me shtrirje kapilare, me flamur atë çka ka më të mirë ekosistemi",
   "integration": "<bold>Integrim me shitore origjinale aplikacionesh</bold> — Harrojini shkarkimet nga interneti; Flathub-i u jep përdoruesve aplikacione dhe <updateslink>përditësime të automatizuara</updateslink> te klienti i tyre për shitore origjinale aplikacionesh, atje ku do të prisnin të tilla",
@@ -641,7 +644,8 @@
     "file-description": "Hapeni kartelën nga dosja juaj e shkarkimeve, te përgjegjësi juaj i software-it, mandej zgjidhni Instaloje.",
     "download-file": "Shkarko .flatpakref",
     "open-file": "Kartela .flatpakref shpie te aplikacioni. Shkarkimi i saj nuk përbën instalim të tij.",
-    "terminal-instructions": "Pas ujdisjes, ngjiteni këtë te një terminal në kompjuterin tuaj Linux dhe shtypni tastin Enter."
+    "terminal-instructions": "Pas ujdisjes, ngjiteni këtë te një terminal në kompjuterin tuaj Linux dhe shtypni tastin Enter.",
+    "open-instructions": "Përgjegjësi juaj i software-it është shitorja e aplikacioneve të Linux-it tuaj. Lejoni shfletuesin tuaj ta hapë, mandej zgjidhni Instaloje."
   },
   "uses-non-portal-service": "Përdor shërbime jopostare",
   "can-talk-to-non-portal-service": "Mund të kërkojë të dhëna nga shërbime jopostare dhe të përfitojë leje shtesë",
@@ -664,10 +668,10 @@
     "most-popular": "Më Populloret",
     "most-popular-description": "Aplikacioni me numrin më të madh të shkarkimeve këtë vit",
     "total-downloads": "Shkarkime Gjithsej",
-    "new-apps": "Aplikacione të Reja",
+    "new-apps": "Aplikacione të Rinj",
     "total-apps": "Aplikacione Gjithsej",
     "app-updates": "Përditësime Aplikacionesh",
-    "top-apps": "Aplikacionet Kryesuese",
+    "top-apps": "Aplikacionet Kryesues",
     "top-games": "Lojërat Kryesuese",
     "biggest-growth": "Rritja Më e Madhe",
     "biggest-growth-description": "Aplikacioni që përfitoi shkarkimet më të shumta të reja krahasuar me vitin e shkuar",
@@ -693,11 +697,15 @@
     "meet-arrivals": "Mes tyre:",
     "previous-rank": "#{rank, number} në {year}",
     "annual-growth": "Rritje vjetore",
-    "x-growth-formatted": "{percentage} rritje"
+    "x-growth-formatted": "{percentage} rritje",
+    "per-capita-description": "Janë përjashtuar vende pa të dhëna popullate.",
+    "arrivals": "{count, number} aplikacione erdhën në Flathub më {year}.",
+    "outside-previous-top-ten": "Jashtë 10 kryesuesve të vitit të shkuar",
+    "category-gain": "Rritja më e madhe: <link>{app}</link> (+{count, number} shkarkime)"
   },
   "year-in-review-banner": {
     "title": "Shqyrtim i Vitit {year} për Flathub-in",
-    "description": "Rivizitoni aplikacionet kryesuese dhe modat e vitit"
+    "description": "Rivizitoni aplikacionet kryesues dhe prirjet e vitit"
   },
   "quality-moderation-excluded": "Ky aplikacion është përjashtuar nga kontrolle cilësie",
   "app-information": "Informacion aplikacioni",
@@ -708,7 +716,7 @@
     "size-on-disk": "Madhësi në Disk",
     "total-installs": "{count} Instalime Gjithsej",
     "amount-to-download": "Sasi për shkarkim nga interneti",
-    "installed-runtime-size": "Madhësi Runtime-i të Instaluar",
+    "installed-runtime-size": "Madhësi Mjedisi Ekzekutimi të Instaluar",
     "age-rating": "Klasifikim për Mosha"
   },
   "content-rating": {
@@ -728,13 +736,13 @@
     "none-money": "S’përmban reklama, apo transaksione monetare"
   },
   "trending-apps-description": "Aplikacione Linux me më shumë instalime në Flathub përgjatë dy javëve të kaluara.",
-  "popular-apps-description": "Aplikacionet Linux më të instaluara në Flathub gjatë muajit të kaluar.",
+  "popular-apps-description": "Aplikacionet Linux më të instaluar në Flathub gjatë muajit të kaluar.",
   "verified-apps-description": "Aplikacione në Flathub për zhvilluesit e të cilëve është verifikuar identiteti.",
   "audio-and-video-description": "Lojtës muzike, përpunues videosh, mjete “podcasting” dhe aplikacione multimedia për Linux.",
   "developer-tools-description": "IDE-ra, përpunues kodi, terminale dhe mjete zhvillimi për Linux.",
   "games-description": "Lojëra, emulues dhe nisës lojërash për Linux.",
   "graphics-and-photography-description": "Përpunues figurash, mjete ilustrimi dhe aplikacione fotografie për Linux.",
-  "networking-description": "Shfletues, klientë email, mjete VPN dhe aplikacione të tjera punimi në rrjet për Linux.",
+  "networking-description": "Shfletues, klientë email, mjete VPN dhe aplikacione të tjerë punimi në rrjet për Linux.",
   "productivity-description": "Aplikacione suita zyrash, mbajtje shënimesh, administrim projektesh dhe prodhimtarie për Linux.",
   "utilities-description": "Mjete sistemi, përgjegjës kartelash, makina llogaritëse dhe mjete të së përditshmes për Linux.",
   "science-description": "Aplikacione njehsimi shkencor, analizash të dhënash dhe pune kërkimore për Linux.",
@@ -757,13 +765,16 @@
     "per-capita-map-label": "Shkarkime për 100000 vetë në çdo vend",
     "x-per-100000": "{x} shkarkime për 100000 vetë",
     "x-total": "{x} gjithsej",
-    "population-unavailable": "Të dhëna popullsie jo të passhme"
+    "population-unavailable": "Të dhëna popullsie jo të passhme",
+    "methodology": "Vlerat numërojnë shkarkimet, jo përdoruesit. S’ka vlerë pa të dhëna popullate.",
+    "source": "Parashikime për gjysmën e {year}, nga <source>UN World Population Prospects {revision}</source>, licencuar sipas <license>CC BY 3.0 IGO</license>."
   },
   "country-installs": {
     "title": "Instalime sipas vendesh",
     "total-installs": "Instalime gjithsej",
     "per-capita-map-label": "Instalime për 100000 vetë në secilin vend",
-    "x-per-100000": "{x} instalime për 100000 vetë"
+    "x-per-100000": "{x} instalime për 100000 vetë",
+    "description": "Vlerat numërojnë instalime, jo përdorues."
   },
   "app-maintenance": {
     "title": "Mirëmbajtje",
@@ -771,15 +782,30 @@
     "view-builds": "Shihni përfundime montimi",
     "view-manifest": "Shihni manifest paketimi",
     "checker-docs": "Udhërrëfyes formësimesh",
-    "view-repository": "Depo paketimi"
+    "view-repository": "Depo paketimi",
+    "loading-runtime": "Po ngarkohen hollësi mjedisi ekzekutimi",
+    "runtime-unavailable": "S’ka informacion për mjedis ekzekutimi.",
+    "runtime-eol": "Ky mjedis ekzekutimi është në fund të ekzistencës",
+    "runtime-eol-description": "Kaloni te një mjedis ekzekutimi që mbulohet dhe publikoni një montim të ri.",
+    "update-checker": "Kontrollues përditësimesh",
+    "manifest-unavailable": "S’ka lidhje manifesti paketimi.",
+    "builds-description": "Ndiqni montime, shqyrtoni regjistra dhe kontrolloni përfundime publikimi.",
+    "checker-description": "Formësoni në manifestin e paketimit tuaj përditësime të automatizuara burimesh.",
+    "runtime": "Mjedis ekzekutimi i botuar"
   },
   "app-management": {
     "manage-app": "Administroni aplikacionin",
-    "uploads": "Ngarkoni token-ë",
+    "uploads": "Token-ë ngarkimesh",
     "switch-upload-method": "Ndërroni metodë ngarkimi",
     "reviews": "Shqyrtime",
     "review-history": "Përfshi shqyrtime të kaluara",
-    "no-pending-reviews": "S’ka ndryshime në pritje të shqyrtimit"
+    "no-pending-reviews": "S’ka ndryshime në pritje të shqyrtimit",
+    "no-active-tokens": "S’ka token-e aktivë ngarkimi.",
+    "uploads-description": "Krijoni token-ë ngarkimi për të publikuar montime që nga mjete zhvillimi tuajt apo CI. Administrojini dhe shfuqizojini token-ët këtu.",
+    "archive-description": "Shfuqizo krejt token-ët e ngarkuar dhe vëri shenjë këtij aplikacioni si “end of life”. Mund të jepni një mesazh dhe një aplikacion zëvendësues për përdoruesit ekzistues.",
+    "verification-description": "Tregojuni përdoruesve se ky aplikacion është miratuar nga zhvilluesit e tij. Zgjidhni më poshtë një metodë, që të provoni se kontrolloni për të përkatësinë, ose llogarinë e strehimit të burimit. Për hollësi, lexoni <doclink>udhërrëfyesin e verifikimeve</doclink>.",
+    "sections": "Ndarje administrimi aplikacionesh",
+    "view-listing": "Shihni paraqitjen e aplikacionit"
   },
   "read-more": "Lexoni më tepër",
   "category": "Kategori",
@@ -803,7 +829,14 @@
     "control-required": "Lyp {device}",
     "control-recommended": "Rekomandon {device}",
     "control-supported": "Mbulon {device}",
-    "control-unknown": "S’dihet mbulimi për {device}"
+    "control-unknown": "S’dihet mbulimi për {device}",
+    "support-unknown": "S’dihet a mbulohet",
+    "mobile-support-unknown": "Mbulim Në Celular i Panjohur",
+    "mobile-display-support-unknown": "S’ka informacion të mjaftueshëm për të ditur në mbulohen a jo ekrane të vegjël",
+    "desktop-display-support-unknown": "S’ka informacion të mjaftueshëm për të ditur në mbulohen a jo ekrane të mëdhenj",
+    "pointing-devices": "minj apo pajisje të ngjashme",
+    "touchscreen-support": "Mbulim për ekran me prekje",
+    "touchscreens": "ekrane me prekje"
   },
   "contribute-flathub": "Jepni ndihmesë në Flathub",
   "copy-success": "U kopjua në të papastër",
@@ -815,7 +848,8 @@
   "view-builds": "Shihni montime",
   "curated-app-selection-themes": {
     "new-year-new-workflows": {
-      "header": "Vit i Ri, Rrjedha të Reja Punësh"
+      "header": "Vit i Ri, Rrjedha të Reja Punësh",
+      "description": "Aplikacione për një nisje të re, sido që të punoni"
     },
     "free-software-favorites": {
       "header": "Zgjedhje të Stafit",
@@ -826,22 +860,42 @@
       "description": "Merruni me figura, audio, video, etj"
     },
     "staying-connected": {
-      "header": "Mbani Lidhje"
+      "header": "Mbani Lidhje",
+      "description": "Aplikacione për të ndarë gjëra, biseduar dhe shpenzuar kohë bashkë"
     },
     "summer-travel": {
-      "header": "Gati për Pushime"
+      "header": "Gati për Pushime",
+      "description": "Aplikacione për kudo që ju shpie udhëtimi juaj i ardhshëm"
     },
     "back-to-learning": {
-      "header": "Çdo Ditë e Më të Mençur"
+      "header": "Çdo Ditë e Më të Mençur",
+      "description": "Aplikacione për të zbuluar, nxënë dhe krijuar dije"
     },
     "tools-for-developers": {
-      "header": "Thelbësore për Zhvillues Web"
+      "header": "Thelbësore për Zhvillues Web",
+      "description": "Krijimi i sajteve është më zbavitës me këto aplikacione"
     },
     "take-better-notes": {
-      "header": "Mbani Shënime Më Mirë"
+      "header": "Mbani Shënime Më Mirë",
+      "description": "Mjete të reja për fiksimin e ideve tuaja më të mira"
     },
     "get-to-work": {
-      "description": "Aplikacione që ju ndihmojnë të mbaroni punë"
+      "description": "Aplikacione që ju ndihmojnë të mbaroni punë",
+      "header": "Futjuni Punës"
+    },
+    "fresh-desktop-releases": {
+      "description": "Zhvilloni aplikacione që në sistemin tuaj ndihen si në shtëpinë e tyre"
+    },
+    "winter-comforts": {
+      "header": "Rehatohuni",
+      "description": "Aplikacione për t’u qetësuar dhe për ta hequr mendjen nga gjërat"
+    },
+    "get-focused": {
+      "header": "Përqendrohuni"
+    },
+    "make-some-noise": {
+      "header": "Bëni Ca Zhurmë",
+      "description": "Aplikacione për krijim, luajtje dhe eksplorim tingujsh"
     }
   },
   "moderation-manifest-source-origin": "Ndryshime burimi manifesti",
@@ -880,7 +934,15 @@
   "no-network-access-description": "Ky aplikacion s’ka hyrje në rrjet.",
   "danger-zone-confirmation": {
     "switch": {
-      "warning-title": "Ky ndryshim s’mund të zhbëhet"
+      "warning-title": "Ky ndryshim s’mund të zhbëhet",
+      "warning-consequence": "Ndërrimi e ndryshon këtë aplikacion në ngarkime të drejtpërdrejta në Flathub përgjithnjë.",
+      "acknowledgment": "E kuptoj që kalimi i <app>{app_id}</app> në ngarkim të drejtpërdrejtë s’mund të prapakthehet"
+    },
+    "archive": {
+      "warning-title": "Arkivimi prek këtë aplikacion dhe botuesit e tij",
+      "warning-tokens": "Krejt token-et aktivë të ngarkimit për këtë aplikacion do të bëhen të pavlefshëm.",
+      "warning-eol": "Aplikacionit do t’i vihet shenjë si “end-of-life” duke përdorur mesazhet më poshtë.",
+      "acknowledgment": "I kuptoj efektet e arkivimit të <app>{app_id}</app>"
     }
   },
   "email-login-with-email": "Regjistrohuni me email",
@@ -895,7 +957,7 @@
   "email-login-sign-in": "Hyni",
   "email-login-rate-limited": "Shumë përpjekje. Ju lutemi, pritni një minutë dhe riprovoni.",
   "login-with-passkey": "Hyni me një kyçkalim",
-  "passkey-unavailable": "Fjalëkyçet janë përkohësisht jo të passhëm. Ju lutemi, riprovoni më vonë.",
+  "passkey-unavailable": "Kyçkalimet s’mund të kihet përkohësisht. Ju lutemi, riprovoni më vonë.",
   "passkeys": "Kyçkalime",
   "passkeys-empty": "S’keni shtuar ende ndonjë kyçkalim.",
   "passkey-name": "Emër kyçkalimi",
@@ -914,5 +976,52 @@
   "reauth-title": "Ripohoni se jeni ju",
   "reauth-method-email": "Dërgomëni me email një lidhje hyrjeje",
   "reauth-sign-out": "Dilni nga llogaria dhe rihyni",
-  "passkey-remove-prompt": "Të hiqet kyçkalimi “{name}”?"
+  "passkey-remove-prompt": "Të hiqet kyçkalimi “{name}”?",
+  "view-all-add-ons": "Shihini krejt shtesat",
+  "chart-description": "Grafik që shfaq {chart}. Për vlera ekzakte kalojini kursorin përsipër, ose përqendrojeni te një pikë të dhënash.",
+  "build-duration-over-time": "Kohëzgjatje montimi përgjatë kohës",
+  "gitlab-terms-not-accepted": "Llogaria juaj {provider} kërkon që të pranoni doemos Termat e tij të Shërbimit. Hapeni {provider} në një shfletues, pranoni termat, mandej provoni të ribëni hyrjen.",
+  "reauth-account-mismatch": "Ajo hyrje s’përkoi me këtë llogari. Hyni me një nga llogaritë tuaja të lidhura.",
+  "oauth-account-email-already-used": "Ky email është i përshoqëruar tashmë me një llogari Flathub. Bëni hyrjen duke përdorur metodën tuaj të mëparshme për hyrje (email, ose shërbim), mandej lidheni këtë shërbim që nga Rregullimet. Llogaritë Flathub s’mund të përzihen automatikisht.",
+  "health-fitness-description": "Aplikacione shëndeti dhe kalitjeje për Linux.",
+  "moderation-summary-changes": "Ndryshime Përmbledhtas",
+  "moderation-permissions-pull-request-review": "Shqyrtim lejesh për kërkesa tërheqjeje",
+  "moderation-permissions-pull-request": "Kërkesë për tërheqje",
+  "moderation-permissions-changed-count": "{count, plural, one {# leje e ndryshuar} other {# leje të ndryshuara}}",
+  "display-name-invalid": "Jepni një emër për në ekran prej 1–100 shenja, me të paktën një shenjë të dukshme dhe pa shenja kontrolli apo kahu teksti.",
+  "unverified-app-disclaimer-package": "Kjo paketë e dhënë nga bashkësia s’është e verifikuar nga {developer}, as e lidhur me të, apo e mbuluar prej tij.",
+  "other-apps-to-explore": "Ja disa aplikacione të mahnitshëm për t’i eksploruar.",
+  "health-fitness": "Shëndet & Kalitje",
+  "more-healthfitness": "Më tepër Shëndet & Kalitje",
+  "dns-verification-main-instruction": "Verifikoni të drejtën tuaj për të përdorur ID-në e aplikacionit <bold>{id}</bold> duke botuar një zë TXT DNS për <bold>{domain}</bold>.",
+  "dns-validation-instruction": "Shtoni zërin vijues DNS pa hequr ndonjë zë ekzistues TXT. Ndryshimet DNS mund të duan kohë të shpërhapen.",
+  "dns-record-not-found": "S’u gjet zë TXT te {record}.",
+  "dns-token-not-present": "Zëri TXT te {record} s’përmban token-in e verifikimit.",
+  "dns-lookup-failed": "S’u arrit të kërkoheshin zëra TXT për {record}.",
+  "app-is-currently-verified-by-dns": "Aplikacioni juaj është aktualisht i verifikuar përmes kontrollit të DNS-së për <domain></domain>",
+  "verified-dns-tooltip": "Pronësia e ID-së <appid></appid> së aplikacionit është verifikuar përmes kontrollit të DNS-së së <domain></domain>",
+  "developer-invite-code-help": "Kërkojini zhvilluesit kodin e tyre nga <portal>Portali i Zhvilluesve</portal>.",
+  "os-version-distribution": "Shpërndarje sipas Versionesh OS-i (30 ditët e fundit)",
+  "flatpak-version-distribution": "Shpërndarje sipas Versionesh Flatpak (30 ditët e fundit)",
+  "user-login-intro": "Jepni email-in tuaj dhe do t’ju dërgojmë një lidhje hyrjeje. S’ka nevojë për fjalëkalim.",
+  "developer-login-hint-link": "Po shihni për <link>hyrje zhvilluesi</link>?",
+  "email-login-resend-in": "Ridërgimi i përdorshëm për {seconds}s",
+  "email-login-check-your-inbox": "Nëse adresa është e vlefshme, po ju vjen një lidhje hyrjeje. Skadon pas 15 minutave. Nëse e krijuat llogarinë tuaj me GitHub, GitLab, GNOME ose KDE, atëherë bëni hyrjen me atë shërbim.",
+  "email-login-invalid-or-expired": "Kjo lidhje hyrjeje është e pavlefshme, ose ka skaduar. Që të vazhdoni, kërkoni një të re.",
+  "email-login-request-new-link": "Kthehuni te faqja e hyrjeve, që të kërkoni një lidhje të re.",
+  "email-login-session-conflict": "Keni hyrë tashmë në këtë shfletues si një përdorues tjetër. Së pari dilni, nëse doni të përdorni këtë lidhje.",
+  "email-login-oauth-upgrade-required": "Ky veprim lyp një llogari nga një shërbim. Që të vazhdohet, lidhni GitHub, GitLab, GNOME apo KDE që nga rregullimet.",
+  "email-login-replaced": "Për këtë llogari, hyrjet me email janë zëvendësuar përgjithnjë nga hyrje me shërbim.",
+  "passkey-login-intro": "Përdorni një kyçkalim të ruajtur për llogarinë tuaj Flathub.",
+  "passkey-unsupported": "Ky shfletues s’mbulon kyçkalime. Përdorni një tjetër metodë hyrjesh.",
+  "passkey-login-canceled": "Hyrja me kyçkalim u anulua, ose asaj i mbaroi koha. Riprovoni.",
+  "passkey-login-failed": "Ky kyçkalim s’bëri dot hyrjen tuaj. Riprovon, ose përdorni tjetër metodë, hyrjesh.",
+  "passkey-rate-limited": "Shumë përpjekje me kyçkalim. Ju lutemi, prisni një minutë dhe riprovoni.",
+  "passkeys-description": "Kyçkalimet ju lejojnë të hyni në këtë llogari pa përdorur një lidhje email, apo një shërbim të jashtëm.",
+  "reauth-description": "Për sigurinë tuaj, ripohoni identitetin tuaj para se të ndryshoni kyçkalimet tuaj.",
+  "reauth-return-hint": "Pas ripohimit të identitetit tuaj, kthehuni këtu, mbylleni këtë dialog, nëse është ende hapur dhe riprovoni ndryshimin e kyçkalimit tuaj.",
+  "passkey-remove-description": "S’do të jeni më në gjendje të hyni me këtë kyçkalim. Sesionet te të cilët është bërë hyrje me të do të përfundohen.",
+  "share": "Ndajeni me të tjerë",
+  "runtime": "Mjedis ekzekutimi",
+  "runtime-distribution": "Shpërndarje Mjedisi Ekzekutimi"
 }
