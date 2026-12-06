@@ -96,6 +96,29 @@ def test_upgrade_rebuilds_from_the_primary_archive_on_conflict(monkeypatch):
     store.assert_called_with(2026, upgraded, archive)
 
 
+def test_backfill_replaces_2025_placeholders_only_once(stats_database):
+    archived = {
+        "_snapshot": {"through": "2025-12-31", "version": 3},
+        "favorite_pairs": [],
+        "favorite_standouts": [],
+    }
+    backfilled = {
+        **archived,
+        "_snapshot": {"through": "2025-12-31", "version": 4},
+        "favorite_pairs": [
+            {"apps": [{"app_id": "a"}, {"app_id": "b"}], "shared_accounts": 30}
+        ],
+    }
+    with stats_database() as db:
+        store = models.YearInReviewStats.set_for_year
+        store(db, 2025, archived, None)
+        assert store(db, 2025, backfilled, archived) == backfilled
+        assert (
+            store(db, 2025, {**backfilled, "favorite_pairs": []}, archived)
+            == backfilled
+        )
+
+
 def test_published_v3_favorites_upgrade_without_daily_stats(monkeypatch):
     archive = {
         "_snapshot": {"version": 3, "through": "2026-12-31"},
@@ -169,10 +192,11 @@ def test_missing_day_preserves_snapshot_and_retries(annual_stats):
     assert records[2018]["updates_count"] == 21
 
 
-def test_finalized_2026_favorites_survive_removal(annual_stats, monkeypatch):
+@pytest.mark.parametrize("year", [2025, 2026])
+def test_finalized_favorites_survive_removal(annual_stats, monkeypatch, year):
     clock, put, records, writer = annual_stats
-    last = datetime.date(2026, 12, 31)
-    clock.now = datetime.datetime(2027, 1, 2, tzinfo=datetime.UTC)
+    last = datetime.date(year, 12, 31)
+    clock.now = datetime.datetime(year + 1, 1, 2, tzinfo=datetime.UTC)
     monkeypatch.setattr(stats, "FIRST_STATS_DATE", last)
     empty_replica = stats.database.get_db
     monkeypatch.setattr(
@@ -193,10 +217,12 @@ def test_finalized_2026_favorites_survive_removal(annual_stats, monkeypatch):
         db.execute(
             text("""
             INSERT INTO user_favorite_app (app_id, account, created)
-            SELECT app, account, '2026-12-31'::date FROM (VALUES ('a'), ('b')) apps(app)
+            SELECT app, account, :day FROM (VALUES ('a'), ('b')) apps(app)
             CROSS JOIN generate_series(1,30) account
-            UNION ALL SELECT 'c', 31, '2026-12-31'::date
-        """)
+            UNION ALL SELECT 'c', 31, :day
+            UNION ALL SELECT 'c', 1, :next_year
+        """),
+            {"day": last, "next_year": last + datetime.timedelta(days=1)},
         )
     put(
         last,
@@ -225,26 +251,30 @@ def test_finalized_2026_favorites_survive_removal(annual_stats, monkeypatch):
             "downloads_chart_size": 3,
         },
     ]
-    assert records[2026]["top_apps"] == [{"app_id": "b", "downloads": 5}]
+    assert records[year]["top_apps"] == [{"app_id": "b", "downloads": 5}]
     pairs = [{"apps": [{"app_id": "a"}, {"app_id": "b"}], "shared_accounts": 30}]
-    assert records[2026]["favorite_standouts"] == standouts
-    assert records[2026]["favorite_pairs"] == pairs
-    records[2026]["_snapshot"]["version"] = 3
-    del records[2026]["favorite_standouts"], records[2026]["favorite_pairs"]
-    records[2026]["top_apps"] = [{"app_id": "archived", "downloads": 7}]
+    assert records[year]["favorite_standouts"] == standouts
+    assert records[year]["favorite_pairs"] == pairs
+    records[year]["_snapshot"]["version"] = 3
+    if year == 2025:
+        records[year].update(favorite_standouts=[], favorite_pairs=[])
+    else:
+        del records[year]["favorite_standouts"], records[year]["favorite_pairs"]
+    records[year]["top_apps"] = [{"app_id": "archived", "downloads": 7}]
     stats.generate_and_store_year_in_review_stats()
-    assert records[2026]["favorite_pairs"] == pairs
-    assert records[2026]["favorite_standouts"] == standouts
-    assert records[2026]["top_apps"] == [{"app_id": "archived", "downloads": 7}]
+    assert records[year]["favorite_pairs"] == pairs
+    assert records[year]["favorite_standouts"] == standouts
+    assert records[year]["top_apps"] == [{"app_id": "archived", "downloads": 7}]
     with writer() as db:
         db.execute(
             delete(models.UserFavoriteApp).where(models.UserFavoriteApp.app_id == "a")
         )
-    records[2026]["_snapshot"]["version"] = 2
+    if year == 2026:
+        records[year]["_snapshot"]["version"] = 2
     stats.generate_and_store_year_in_review_stats()
-    assert records[2026]["_snapshot"]["version"] == 4
-    assert records[2026]["favorite_standouts"] == standouts
-    assert records[2026]["favorite_pairs"] == pairs
+    assert records[year]["_snapshot"]["version"] == 4
+    assert records[year]["favorite_standouts"] == standouts
+    assert records[year]["favorite_pairs"] == pairs
 
 
 def test_missing_day_does_not_create_snapshot(annual_stats):

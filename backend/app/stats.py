@@ -21,7 +21,11 @@ from .country_population import get_country_population
 from .database import get_db as stats_get_db
 from .trending import calculate_trending_score as _calculate_trending_score
 from .types import JSONValue, is_json_object
-from .year_in_review_favorites import favorite_charts
+from .year_in_review_favorites import (
+    FIRST_FAVORITES_YEAR,
+    favorite_charts,
+    has_published_favorites,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -609,7 +613,7 @@ class ReviewSnapshotUnavailable(Exception):
 
 
 def _review_version_for_year(year: int) -> int:
-    return 4 if year >= 2026 else 3
+    return 4 if year >= FIRST_FAVORITES_YEAR else 3
 
 
 def _year_in_review_has_full_year(data: dict[str, JSONValue], year: int) -> bool:
@@ -887,16 +891,15 @@ async def _build_year_in_review_base(
         previous if previous and _year_in_review_has_full_year(previous, year) else {}
     )
     upgrade_favorites = (
-        year >= 2026 and _year_in_review_snapshot_version(final_archive) == 3
+        year >= FIRST_FAVORITES_YEAR
+        and _year_in_review_snapshot_version(final_archive) == 3
     )
-    has_published_favorites = (
-        "favorite_standouts" in final_archive and "favorite_pairs" in final_archive
-    )
+    keep_favorites = has_published_favorites(year, final_archive)
     snapshot: dict[str, JSONValue] = {
         "version": _review_version_for_year(year),
         "through": edate.isoformat(),
     }
-    if upgrade_favorites and has_published_favorites:
+    if upgrade_favorites and keep_favorites:
         return {**final_archive, "_snapshot": snapshot}
 
     (
@@ -928,9 +931,9 @@ async def _build_year_in_review_base(
         return favorite_charts(downloads, saves)
 
     favorites: dict[str, JSONValue]
-    if year < 2026:
+    if year < FIRST_FAVORITES_YEAR:
         favorites = {}
-    elif has_published_favorites:
+    elif keep_favorites:
         favorites = {
             key: final_archive[key] for key in ("favorite_standouts", "favorite_pairs")
         }

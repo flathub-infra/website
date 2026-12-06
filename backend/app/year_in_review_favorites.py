@@ -5,6 +5,16 @@ from itertools import combinations
 from .types import JSONValue
 
 MIN_SHARED_ACCOUNTS = 30
+FIRST_FAVORITES_YEAR = 2025
+
+
+def has_published_favorites(year: int, archive: dict[str, JSONValue]) -> bool:
+    if year == FIRST_FAVORITES_YEAR:
+        snapshot = archive.get("_snapshot")
+        version = snapshot.get("version") if isinstance(snapshot, dict) else None
+        if not isinstance(version, int) or version < 4:
+            return False
+    return "favorite_standouts" in archive and "favorite_pairs" in archive
 
 
 def _ranks(counts: dict[str, int]) -> dict[str, int]:

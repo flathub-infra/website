@@ -178,6 +178,7 @@ async def _get_year_in_review_v4_cached(
 @router.get(
     "/{year}",
     status_code=200,
+    description="The 2025 favorites charts count favorites added in 2025 that were still saved at backfill. Later removals do not change these charts.",
     responses={
         200: {"description": "Year in review statistics"},
         404: {"description": "Year statistics not available"},
