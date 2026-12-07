@@ -237,7 +237,7 @@
   "moderation-no-review-requests": "Nu există recenzii pentru această aplicație.",
   "quality-metadata-changed": "Metadatele au fost modificate la ora {time}",
   "quality-metadata-changed-since-review": "Modificări după verificarea calității",
-  "moderation-dev-description": "Anumite modificări aduse metadatelor unei aplicații, cum ar fi numele sau descrierea acesteia, trebuie verificate de echipa Flathub. Poți vedea aici starea cererilor de verificare actuale și anterioare.",
+  "moderation-dev-description": "Flathub analizează unele modificări aduse listării aplicației tale, inclusiv modificări ale numelui sau descrierii acesteia.",
   "moderation-outdated": "Învechit",
   "moderation-approved-by": "Aprobat de {handledBy} la data de {handledAt} ({handledAtRel})",
   "moderation-rejected-by": "Respins de {handledBy} la {handledAt} ({handledAtRel})",
@@ -710,8 +710,8 @@
   "manage-x": "Gestionați {app_name}",
   "install-x": "Instalați {app_name} pe Linux",
   "unverified": "Neverificat",
-  "updated": "Actualizat",
-  "new": "Nou",
+  "updated": "Actualizate",
+  "new": "Noi",
   "scope-jobs": "Vizualizați starea sarcinilor",
   "trending-apps": "Aplicații în tendințe",
   "get-in-touch": "Luați legătura",
@@ -1035,5 +1035,9 @@
   },
   "resume-payment-authentication": "Continuă autentificarea plății",
   "login-to-bookmark": "Conectează-te pentru a salva această aplicație",
-  "read-more": "Citește mai mult"
+  "read-more": "Citește mai mult",
+  "developer-invite-code": "Codul de invitație al dezvoltatorului",
+  "developer-invite-code-help": "Cere dezvoltatorului codul din <portal>Portalul dezvoltatorului</portal>.",
+  "view-all-add-ons": "Vizualizați toate suplimentele",
+  "bookmark-count": "{count, plural, one {# marcaj} other {# marcaje}}"
 }

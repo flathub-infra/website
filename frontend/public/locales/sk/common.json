@@ -1038,5 +1038,6 @@
   "bookmark-count": "{count, plural, one {# záložka} few {# záložky} other {# záložiek}}",
   "read-more": "Čítať viac",
   "developer-invite-code": "Pozývací kód vývojára",
-  "developer-invite-code-help": "Požiadajte vývojára o jeho kód z <portal>Portálu vývojára</portal>."
+  "developer-invite-code-help": "Požiadajte vývojára o jeho kód z <portal>Portálu vývojára</portal>.",
+  "view-all-add-ons": "Zobraziť všetky doplnky"
 }

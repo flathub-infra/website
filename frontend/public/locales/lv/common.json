@@ -1037,5 +1037,7 @@
   "login-to-bookmark": "Ierakstieties, lai pievienotu šo lietotni grāmatzīmēm",
   "bookmark-count": "{count, plural, zero {# grāmatzīmju} one {# grāmatzīme} other {# grāmatzīmes}}",
   "developer-invite-code": "Izstrādātāja uzaicinājuma kods",
-  "developer-invite-code-help": "Palūdziet izstrādātājam viņa kodu no <portal>Izstrādātāju portāla</portal>."
+  "developer-invite-code-help": "Palūdziet izstrādātājam viņa kodu no <portal>Izstrādātāju portāla</portal>.",
+  "read-more": "Lasīt vairāk",
+  "view-all-add-ons": "Skatīt visus papildinājumus"
 }
