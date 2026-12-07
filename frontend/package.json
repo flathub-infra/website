@@ -68,7 +68,7 @@
     "sass": "^1.108.2",
     "sonner": "^2.0.8",
     "spdx-license-list": "^6.12.0",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
     "takumi-js": "^2.22.1",
     "topojson-client": "^3.1.0",
