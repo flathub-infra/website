@@ -47,6 +47,7 @@ const withQueryKey = <T extends object, K>(
 }
 
 /**
+ * The 2025 favorites charts count favorites added in 2025 that were still saved at backfill. Later removals do not change these charts.
  * @summary Get Year In Review
  */
 export const getYearInReviewYearInReviewYearGet = (
@@ -136,7 +137,10 @@ export type GetYearInReviewYearInReviewYearGetQueryResult = NonNullable<
 export type GetYearInReviewYearInReviewYearGetQueryError =
   AxiosError<void | HTTPValidationError>
 
-/** @summary Get Year In Review */
+/**
+ * The 2025 favorites charts count favorites added in 2025 that were still saved at backfill. Later removals do not change these charts.
+ * @summary Get Year In Review
+ */
 export function useGetYearInReviewYearInReviewYearGet<
   TData = Awaited<ReturnType<typeof getYearInReviewYearInReviewYearGet>>,
   TError = AxiosError<void | HTTPValidationError>,
@@ -165,7 +169,10 @@ export function useGetYearInReviewYearInReviewYearGet<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
-/** @summary Get Year In Review */
+/**
+ * The 2025 favorites charts count favorites added in 2025 that were still saved at backfill. Later removals do not change these charts.
+ * @summary Get Year In Review
+ */
 export function useGetYearInReviewYearInReviewYearGet<
   TData = Awaited<ReturnType<typeof getYearInReviewYearInReviewYearGet>>,
   TError = AxiosError<void | HTTPValidationError>,
@@ -194,7 +201,10 @@ export function useGetYearInReviewYearInReviewYearGet<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
-/** @summary Get Year In Review */
+/**
+ * The 2025 favorites charts count favorites added in 2025 that were still saved at backfill. Later removals do not change these charts.
+ * @summary Get Year In Review
+ */
 export function useGetYearInReviewYearInReviewYearGet<
   TData = Awaited<ReturnType<typeof getYearInReviewYearInReviewYearGet>>,
   TError = AxiosError<void | HTTPValidationError>,
@@ -215,7 +225,10 @@ export function useGetYearInReviewYearInReviewYearGet<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
-/** @summary Get Year In Review */
+/**
+ * The 2025 favorites charts count favorites added in 2025 that were still saved at backfill. Later removals do not change these charts.
+ * @summary Get Year In Review
+ */
 export function useGetYearInReviewYearInReviewYearGet<
   TData = Awaited<ReturnType<typeof getYearInReviewYearInReviewYearGet>>,
   TError = AxiosError<void | HTTPValidationError>,
