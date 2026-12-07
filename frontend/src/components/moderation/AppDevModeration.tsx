@@ -4,7 +4,6 @@ import { FunctionComponent, useEffect } from "react"
 import { CheckCheck } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { FieldLabel } from "@/components/ui/field"
-import { Alert } from "@/components/ui/alert"
 import { usePathname, useRouter } from "src/i18n/navigation"
 import { getReviewRow } from "./AppModeration"
 import Pagination from "../Pagination"
@@ -98,8 +97,8 @@ export const AppDevModeration: FunctionComponent<Props> = ({ appId }) => {
       )}
 
       {query.isSuccess && !isPageOutOfRange && totalRequests === 0 && (
-        <Alert role="status">
-          <CheckCheck className="size-5" aria-hidden />
+        <div role="status" className="flex items-center gap-2 px-4 py-3">
+          <CheckCheck className="size-5 shrink-0" aria-hidden />
           <p className="font-semibold">
             {t(
               includeHistory
@@ -107,7 +106,7 @@ export const AppDevModeration: FunctionComponent<Props> = ({ appId }) => {
                 : "app-management.no-pending-reviews",
             )}
           </p>
-        </Alert>
+        </div>
       )}
 
       <div className="flex min-w-0 flex-col gap-4">

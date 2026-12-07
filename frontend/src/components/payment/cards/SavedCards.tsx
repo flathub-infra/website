@@ -5,7 +5,8 @@ import { FunctionComponent, ReactNode } from "react"
 import DeleteCardButton from "./DeleteCardButton"
 import { getWalletinfoWalletWalletinfoGet } from "src/codegen"
 import { CardInfo, CardInfoSkeleton } from "./CardInfo"
-import { CreditCardIcon } from "@heroicons/react/24/outline"
+import { appCardBase } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 
 const SavedCards: FunctionComponent = () => {
   const t = useTranslations()
@@ -19,37 +20,34 @@ const SavedCards: FunctionComponent = () => {
       }),
   })
 
-  if (walletQuery.isPending) {
-    return (
-      <div className="rounded-2xl bg-flathub-white p-6 shadow-lg dark:bg-flathub-arsenic/80 border border-flathub-gainsborow/30 dark:border-flathub-granite-gray/20">
-        <div className="flex items-center gap-3 mb-4">
-          <CreditCardIcon className="size-6 text-flathub-celestial-blue" />
-          <h3 className="text-xl font-semibold">
-            {paymentFlowText("saved-cards")}
-          </h3>
-        </div>
-        <CardInfoSkeleton />
-      </div>
-    )
-  }
-
   let content: ReactNode
-  if (walletQuery.isError) {
+  if (walletQuery.isPending) {
+    content = <CardInfoSkeleton />
+  } else if (walletQuery.isError) {
     content = (
-      <p className="text-flathub-sonic-silver dark:text-flathub-spanish-gray">
-        {t("failed-to-load-refresh")}
-      </p>
+      <>
+        <p className="text-flathub-granite-gray dark:text-flathub-gray-x11">
+          {t("saved-cards-load-error")}
+        </p>
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-3"
+          disabled={walletQuery.isFetching}
+          onClick={() => walletQuery.refetch({ cancelRefetch: false })}
+        >
+          {t("try-again")}
+        </Button>
+      </>
     )
-  }
-
-  if (walletQuery.isSuccess) {
+  } else if (walletQuery.isSuccess) {
     content =
       walletQuery.data.data.cards.length == 0 ? (
-        <p className="text-flathub-sonic-silver dark:text-flathub-spanish-gray">
+        <p className="text-flathub-granite-gray dark:text-flathub-gray-x11">
           {t("no-saved-payment-methods")}
         </p>
       ) : (
-        <div className="flex flex-col gap-5 md:flex-row">
+        <div className="flex flex-col gap-5 md:flex-row md:flex-wrap">
           {walletQuery.data.data.cards.map((card) => (
             <div key={card.id} className="flex flex-col items-center gap-2">
               <CardInfo card={card} />
@@ -61,13 +59,10 @@ const SavedCards: FunctionComponent = () => {
   }
 
   return (
-    <div className="rounded-2xl bg-flathub-white p-6 shadow-lg dark:bg-flathub-arsenic/80 border border-flathub-gainsborow/30 dark:border-flathub-granite-gray/20">
-      <div className="flex items-center gap-3 mb-4">
-        <CreditCardIcon className="size-6 text-flathub-celestial-blue" />
-        <h3 className="text-xl font-semibold">
-          {paymentFlowText("saved-cards")}
-        </h3>
-      </div>
+    <div className={`${appCardBase} p-6`}>
+      <h3 className="mb-4 text-xl font-semibold">
+        {paymentFlowText("saved-cards")}
+      </h3>
       {content}
     </div>
   )

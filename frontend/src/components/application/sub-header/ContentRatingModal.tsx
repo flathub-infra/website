@@ -65,8 +65,9 @@ const ContentRatingModal = ({
       title={t("content-rating.subtitle", { appName, age: ageLabel })}
       aboveTitle={<AgeBadge age={ageLabel} colorClass={ageBadgeColor} />}
       size="sm"
+      className="[&>h3]:px-0 [&>h3:last-child]:pb-0"
     >
-      {contentRating.categories.length > 0 ? (
+      {contentRating.categories.length > 0 && (
         <StackedListBox
           items={contentRating.categories.map(
             ({ id, level, description }, i) => ({
@@ -83,10 +84,6 @@ const ContentRatingModal = ({
             }),
           )}
         />
-      ) : (
-        <p className="text-sm text-center text-flathub-sonic-silver dark:text-flathub-spanish-gray py-2">
-          {ageLabel}
-        </p>
       )}
     </Modal>
   )

@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { loginLink } from "src/components/login/login-method-styles"
 import LoginProviders from "../../../src/components/login/Providers"
 import PasskeyButton from "../../../src/components/login/PasskeyButton"
 import { useUserContext } from "../../../src/context/user-info"
@@ -122,7 +123,7 @@ const LoginClient = ({
           className={
             embedded
               ? "flex w-full flex-col gap-3"
-              : "flex w-full flex-col gap-3 p-5 sm:w-[400px]"
+              : "flex w-full flex-col gap-3 px-5 pt-5 pb-3 sm:w-[400px]"
           }
           onSubmit={submitEmail}
         >
@@ -141,7 +142,7 @@ const LoginClient = ({
                     ? `/login/developer?returnTo=${encodeURIComponent(returnTo)}`
                     : "/login/developer"
                 }
-                className="inline-block font-semibold text-inherit underline underline-offset-4 hover:decoration-2 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue"
+                className={`inline-block font-semibold ${loginLink}`}
               >
                 {t("developer-login-title")}
               </Link>
@@ -170,8 +171,16 @@ const LoginClient = ({
               }
             }}
           />
+          {submitState === "error" && (
+            <p
+              role="alert"
+              className="mb-0 text-sm text-red-700 dark:text-red-300"
+            >
+              {t("network-error-try-again")}
+            </p>
+          )}
           <button
-            className="mt-1 flex flex-row items-center justify-center rounded-xl bg-flathub-celestial-blue p-3.5 font-bold text-flathub-white transition-colors hover:bg-flathub-celestial-blue-dark dark:hover:bg-flathub-celestial-blue-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-1 flex flex-row items-center justify-center rounded-xl bg-flathub-celestial-blue-dark p-3.5 font-bold text-flathub-lotion transition-colors hover:bg-flathub-celestial-blue-dark/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue disabled:cursor-not-allowed disabled:opacity-40"
             type="submit"
             disabled={submitState === "sending" || cooldown > 0}
           >
@@ -181,11 +190,6 @@ const LoginClient = ({
                 ? t("email-login-sending")
                 : t("email-login-send-link")}
           </button>
-          {submitState === "error" && (
-            <p role="alert" className="text-sm text-flathub-red">
-              {t("network-error-try-again")}
-            </p>
-          )}
         </form>
       )}
       {!user.info && (
@@ -197,12 +201,13 @@ const LoginClient = ({
                 ? "w-full"
                 : embedded
                   ? "mt-3 w-full"
-                  : "w-full px-5 pb-5 sm:w-[400px]"
+                  : "w-full px-5 pb-5 sm:w-[400px] [&_[role=status]:empty]:sr-only"
           }
         >
           <PasskeyButton
             returnTo={returnTo}
             compact={developerLogin}
+            secondary={embedded || emailForm}
             onVerified={() => {
               passkeyVerified.current = true
             }}
@@ -210,7 +215,7 @@ const LoginClient = ({
         </div>
       )}
       {emailForm && !embedded && (
-        <Link href={loginHref} className="text-flathub-celestial-blue">
+        <Link href={loginHref} className={loginLink}>
           {t("email-login-other-methods")}
         </Link>
       )}

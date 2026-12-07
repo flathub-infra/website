@@ -67,6 +67,5 @@ export const Default: Story = {
     page: 0,
     perPage: 10,
     setPage: () => {},
-    error: "",
   },
 }

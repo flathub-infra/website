@@ -336,7 +336,7 @@ https://flathub.org/apps/details/${app.id}
   return (
     <div className="flex flex-col gap-4 dark:divide-flathub-granite-gray">
       {mode === "qualityModerator" && (
-        <div className="flex gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">
           {query.data.data.review_requested_at && (
             <Button
               size="lg"
@@ -361,8 +361,8 @@ https://flathub.org/apps/details/${app.id}
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3">
-        <Button className="w-fit" variant="outline" asChild>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button className="w-fit" variant="secondary" asChild>
           <Link
             target="_blank"
             rel="noreferrer"

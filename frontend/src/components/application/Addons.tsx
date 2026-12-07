@@ -59,7 +59,7 @@ const Addons: FunctionComponent<Props> = ({ addons }) => {
         onClose={() => setIsModalOpen(false)}
         title={t("add-ons")}
       >
-        <ul className="max-h-[70vh] overflow-y-auto">
+        <ul className="max-h-[70vh] divide-y divide-flathub-gainsborow overflow-y-auto dark:divide-flathub-granite-gray">
           {addons.map((addon) => (
             <li key={addon.id} className="[&>div]:px-0">
               <AddonRow addon={addon} />

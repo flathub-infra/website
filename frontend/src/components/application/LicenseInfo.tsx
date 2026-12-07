@@ -79,16 +79,6 @@ const IconInCircle = ({
   )
 }
 
-const headlineText = (licenseType: "proprietary" | "floss" | "special") => {
-  if (licenseType === "proprietary") {
-    return "proprietary"
-  } else if (licenseType === "floss") {
-    return "community-built"
-  } else {
-    return "special-license"
-  }
-}
-
 const LicenseDescription = ({
   licenseType,
   license,
@@ -148,7 +138,7 @@ const LicenseLink = ({
   return (
     href && (
       <a
-        className="flex gap-1 items-center"
+        className="flex gap-1 items-center underline-offset-4 hover:underline dark:text-flathub-celestial-blue-light"
         href={href}
         target="_blank"
         rel="noreferrer"
@@ -185,7 +175,7 @@ const LicenseInfo = ({
   const license = getLicense(app.project_license, t)
 
   return (
-    <div className="flex flex-col gap-1 justify-center items-center text-center p-4">
+    <div className="flex flex-col gap-1 justify-center items-center text-center py-4">
       <div className="flex gap-2">
         {licenseType === "proprietary" || licenseType === "special" ? (
           <>
@@ -201,7 +191,6 @@ const LicenseInfo = ({
           </>
         )}
       </div>
-      <h1 className="text-lg font-bold">{t(headlineText(licenseType))}</h1>
       <div>
         <LicenseDescription license={license} licenseType={licenseType} />
       </div>

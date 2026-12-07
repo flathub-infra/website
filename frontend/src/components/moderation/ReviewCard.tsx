@@ -16,6 +16,7 @@ import {
   Permission,
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Field,
@@ -296,7 +297,9 @@ const ReviewCard: FunctionComponent<Props> = ({
         />
       </Modal>
 
-      <div className="overflow-hidden rounded-xl bg-flathub-white text-card-foreground shadow-sm dark:bg-flathub-arsenic [--muted-foreground:var(--flathub-granite-gray)] dark:[--muted-foreground:var(--flathub-gray-x11)]">
+      <div
+        className={`${appCardBase} overflow-hidden text-card-foreground dark:shadow-sm [--muted-foreground:var(--flathub-granite-gray)] dark:[--muted-foreground:var(--flathub-gray-x11)]`}
+      >
         <div className="border-b border-border p-[clamp(18px,2.5vw,28px)]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
@@ -423,13 +426,12 @@ const ReviewCard: FunctionComponent<Props> = ({
                 <Button
                   asChild
                   size="lg"
-                  variant="outline"
+                  variant="secondary"
                   className="w-full px-3 py-2 sm:w-auto"
                 >
                   <a href={discussionUrl} rel="noreferrer" target="_blank">
                     <MessagesSquareIcon className="h-4 w-4" />
                     {t("moderation-view-discussion")}
-                    <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </Button>
               </div>

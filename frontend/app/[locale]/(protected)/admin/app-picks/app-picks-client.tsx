@@ -30,6 +30,8 @@ import {
   getAppPickRecommendationsQualityModerationAppPickRecommendationsGet,
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
 import { UTCDate } from "@date-fns/utc"
 import { useTranslations } from "next-intl"
 import AdminLayoutClient from "src/components/AdminLayoutClient"
@@ -244,7 +246,12 @@ export default function AppPicksClient() {
             <p className="mt-2 text-muted-foreground">
               Choose up to five apps for the weekly homepage banner.
             </p>
-            <section className="mt-6 rounded-xl border bg-card p-4 sm:p-6">
+            <section
+              className={cn(
+                appCardBase,
+                "mt-6 p-4 sm:p-6 dark:border dark:bg-card dark:shadow-none",
+              )}
+            >
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold">

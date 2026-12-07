@@ -4,6 +4,7 @@ import { createRef, useId, useMemo, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import ReactCountryFlag from "react-country-flag"
 import { cn } from "@/lib/utils"
+import { appCardBase } from "@/components/ui/card"
 import CountryMap, { type CountryMapValue } from "@/components/ui/country-map"
 import type { CountryPopulation } from "src/codegen/model/countryPopulation"
 import { getCountryDownloads, getCountryMapValues } from "./country-downloads"
@@ -106,7 +107,12 @@ export default function CountryStatistics({
           disabled={!population}
         />
       </div>
-      <div className="grid overflow-hidden rounded-xl border border-border/60 bg-background lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div
+        className={cn(
+          appCardBase,
+          "grid overflow-hidden lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+        )}
+      >
         <div className="flex min-w-0 flex-col justify-between">
           <CountryMap
             compact

@@ -89,7 +89,7 @@ export function BuildGroup({
 
   if (builds.length === 0) {
     return (
-      <Card className={appCardBase}>
+      <Card>
         <CardHeader>
           <CardTitle>{title}</CardTitle>
         </CardHeader>
@@ -101,7 +101,7 @@ export function BuildGroup({
   }
 
   return (
-    <Card className={appCardBase}>
+    <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>{title}</CardTitle>
@@ -131,10 +131,7 @@ export function BuildGroup({
             </thead>
             <tbody className="divide-y">
               {displayBuilds.map((build) => (
-                <tr
-                  key={build.id}
-                  className="hover:bg-muted/50 transition-colors"
-                >
+                <tr key={build.id}>
                   <td className="px-4 py-3">
                     {(() => {
                       const target =

@@ -464,7 +464,8 @@ export default function OidcClientsClient() {
                           />
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
+                            className="h-auto"
                             disabled={
                               (editForm.redirect_uris ?? []).length === 1
                             }
@@ -576,7 +577,7 @@ export default function OidcClientsClient() {
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() => setRotateConfirmShown(true)}
                       >
                         Rotate secret
@@ -693,7 +694,8 @@ export default function OidcClientsClient() {
                 />
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
+                  className="h-auto"
                   disabled={createForm.redirect_uris.length === 1}
                   onClick={() =>
                     setCreateForm((current) => ({
@@ -862,7 +864,8 @@ export default function OidcClientsClient() {
             <Input readOnly value={secret ?? ""} className="font-mono" />
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
+              className="h-auto"
               onClick={() => {
                 if (secret) {
                   void navigator.clipboard.writeText(secret)

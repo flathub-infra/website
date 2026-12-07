@@ -10,6 +10,7 @@ import {
   PermissionReviewDetail,
   useListPermissionReviewsModerationPermissionReviewsGet,
 } from "src/codegen"
+import { appCardBase } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Select,
@@ -35,10 +36,7 @@ import InlineError from "../InlineError"
 import Pagination from "../Pagination"
 import Spinner from "../Spinner"
 import OutcomeBadge from "./PermissionOutcomeBadge"
-import {
-  permissionReviewSurface,
-  permissionReviewTheme,
-} from "./permission-review-styles"
+import { permissionReviewTheme } from "./permission-review-styles"
 
 const PAGE_SIZE = 50
 const tableCellClassName = "min-w-0 p-0 whitespace-normal md:px-5 md:py-3"
@@ -110,7 +108,7 @@ export default function PermissionReviewList() {
         </p>
       </header>
       <section
-        className={cn(permissionReviewSurface, "overflow-hidden")}
+        className={cn(appCardBase, "overflow-hidden")}
         aria-label="Permission assessments"
       >
         <div className="flex flex-wrap items-end justify-between gap-5 border-b p-5">

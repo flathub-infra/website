@@ -12,7 +12,6 @@ import {
 import { useMeUsersMeGet } from "src/codegen/users/users"
 import { toast } from "sonner"
 import { isAxiosError } from "axios"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -122,7 +121,9 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">{provider.name}</span>
               {isDefault && (
-                <Badge variant="outline">{t("default-account")}</Badge>
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {t("default-account")}
+                </span>
               )}
             </div>
             <span className="break-all text-sm text-foreground/75">
@@ -133,7 +134,7 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
             <Button
               onClick={() => handleSetDefault(provider.method)}
               disabled={changingDefault}
-              variant="outline"
+              variant="secondary"
               size="sm"
             >
               {t("set-as-default")}
@@ -174,7 +175,9 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
         <div className="flex items-center gap-2">
           <span className="font-semibold">{t("email-account")}</span>
           {isEmailDefault && (
-            <Badge variant="outline">{t("default-account")}</Badge>
+            <span className="text-xs font-semibold text-muted-foreground">
+              {t("default-account")}
+            </span>
           )}
         </div>
         <span className="break-all text-sm text-foreground/75">
@@ -217,7 +220,7 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
           <div className="flex items-center gap-3 text-sm text-foreground/75">
             <span>{t("user-id")}</span>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               aria-label={`${t("copy-text")}: ${t("user-id")} ${userId}`}
               title={t("copy-text")}

@@ -99,7 +99,7 @@ const SwitchToDirectUpload = ({
           setAcknowledged(false)
           setModalVisible(true)
         }}
-        variant="outline"
+        variant="secondary"
         className="h-auto min-h-9 shrink-0 whitespace-normal"
       >
         {t("app-management.switch-upload-method")}

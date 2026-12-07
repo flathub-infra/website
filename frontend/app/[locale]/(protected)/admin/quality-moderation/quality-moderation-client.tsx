@@ -33,6 +33,7 @@ import {
 } from "src/codegen"
 import AdminLayoutClient from "src/components/AdminLayoutClient"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import {
   Table,
   TableHeader,
@@ -129,8 +130,8 @@ export default function QualityModerationClient() {
         </p>
         {query.isLoading && <Spinner size="m" />}
         {query.isError && (
-          <p role="alert">
-            Could not load the review queue.{" "}
+          <div role="alert" className="flex flex-col items-start gap-3">
+            <p className="mb-0">Could not load the review queue.</p>
             <Button
               variant="secondary"
               size="sm"
@@ -138,7 +139,7 @@ export default function QualityModerationClient() {
             >
               Try again
             </Button>
-          </p>
+          </div>
         )}
         {query.isSuccess && (
           <>
@@ -304,7 +305,7 @@ const QualityModerationTable = ({
           {data.pagination.total} apps
         </span>
       </div>
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className={clsx(appCardBase, "overflow-hidden")}>
         <Table className="text-start tabular-nums">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -343,7 +344,7 @@ const QualityModerationTable = ({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody className="divide-y divide-flathub-gray-x11 dark:divide-flathub-arsenic">
+          <TableBody className="divide-y divide-flathub-gray-x11 dark:divide-border">
             <LayoutGroup>
               <AnimatePresence>
                 {tableRows.length === 0 && (

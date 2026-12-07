@@ -23,6 +23,7 @@ import { useRouter } from "src/i18n/navigation"
 import { useReauth } from "src/hooks/useReauth"
 import ConfirmDialog from "../ConfirmDialog"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 
 import type { JSX } from "react"
@@ -218,11 +219,11 @@ const Passkeys = (): JSX.Element => {
         )}
 
         {list !== null && list.credentials.length > 0 && (
-          <ul className="flex flex-col gap-3">
+          <ul className={`${appCardBase} divide-y divide-border`}>
             {list.credentials.map((credential) => (
               <li
                 key={credential.id}
-                className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3"
+                className="flex flex-wrap items-center gap-3 p-3"
               >
                 {renaming?.id === credential.id ? (
                   <form

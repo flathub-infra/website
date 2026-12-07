@@ -70,7 +70,7 @@
   }
 
   .build-data-table tbody tr {
-    @apply border-b border-border/60 transition-colors last:border-0 hover:bg-muted/60;
+    @apply border-b border-border/60 last:border-0;
   }
 
   .build-data-table td:last-child {

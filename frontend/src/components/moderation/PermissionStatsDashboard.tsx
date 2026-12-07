@@ -157,8 +157,10 @@ export default function PermissionStatsDashboard({
         <Alert variant="destructive">
           <AlertTitle>Permission statistics could not be loaded</AlertTitle>
           <AlertDescription className="flex flex-col items-start gap-3">
-            <span>Please try fetching the snapshots again.</span>
-            <Button variant="outline" onClick={onRetry}>
+            <span className="text-foreground">
+              Please try fetching the snapshots again.
+            </span>
+            <Button variant="secondary" onClick={onRetry}>
               Retry
             </Button>
           </AlertDescription>
@@ -424,7 +426,7 @@ export default function PermissionStatsDashboard({
                       {rows.length > visibleRows ? (
                         <div className="flex justify-center px-4 pt-3">
                           <Button
-                            variant="outline"
+                            variant="secondary"
                             onClick={() =>
                               setVisibleRows((count) =>
                                 Math.min(

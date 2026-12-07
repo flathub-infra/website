@@ -137,32 +137,34 @@ const Modal: FunctionComponent<Props> = ({
 
                   {children}
 
-                  <div className="mt-5 flex flex-col-reverse gap-3 sm:mt-4 sm:flex-row-reverse">
-                    {submitButton && (
-                      <Button
-                        size="lg"
-                        className="w-full px-3 py-2 sm:w-auto"
-                        onClick={submitButton.onClick}
-                        variant={submitButton.variant ?? "default"}
-                        aria-label={submitButton.label ?? t("submit")}
-                        disabled={submitButton.disabled}
-                      >
-                        {submitButton.label ?? t("submit")}
-                      </Button>
-                    )}
-                    {cancelButton && (
-                      <Button
-                        size="lg"
-                        className="mt-3 w-full px-3 py-2 sm:mt-0 sm:w-auto"
-                        onClick={cancelButton.onClick}
-                        variant="secondary"
-                        aria-label={cancelButton.label ?? t("cancel")}
-                        disabled={cancelButton.disabled}
-                      >
-                        {cancelButton.label ?? t("cancel")}
-                      </Button>
-                    )}
-                  </div>
+                  {(submitButton || cancelButton) && (
+                    <div className="mt-5 flex flex-col-reverse gap-3 sm:mt-4 sm:flex-row-reverse">
+                      {submitButton && (
+                        <Button
+                          size="lg"
+                          className="w-full px-3 py-2 sm:w-auto"
+                          onClick={submitButton.onClick}
+                          variant={submitButton.variant ?? "default"}
+                          aria-label={submitButton.label ?? t("submit")}
+                          disabled={submitButton.disabled}
+                        >
+                          {submitButton.label ?? t("submit")}
+                        </Button>
+                      )}
+                      {cancelButton && (
+                        <Button
+                          size="lg"
+                          className="w-full px-3 py-2 sm:w-auto"
+                          onClick={cancelButton.onClick}
+                          variant="secondary"
+                          aria-label={cancelButton.label ?? t("cancel")}
+                          disabled={cancelButton.disabled}
+                        >
+                          {cancelButton.label ?? t("cancel")}
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </DialogPanel>
               </TransitionChild>
             </div>

@@ -20,6 +20,7 @@ import {
   useUpdatePermissionRuleModerationPermissionRulesRuleIdPut,
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -51,10 +52,7 @@ import InlineError from "../InlineError"
 import Modal from "../Modal"
 import Spinner from "../Spinner"
 import OutcomeBadge from "./PermissionOutcomeBadge"
-import {
-  permissionReviewSurface,
-  permissionReviewTheme,
-} from "./permission-review-styles"
+import { permissionReviewTheme } from "./permission-review-styles"
 
 const emptyRule: RuleInput = {
   decision: Decision.approved,
@@ -281,7 +279,7 @@ const RuleEditor = ({
               decisions before saving.
             </span>
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={pending || !complete}
               onClick={runPreview}
             >
@@ -313,7 +311,7 @@ const ApplyRules = () => {
   return (
     <div className="flex flex-col items-end gap-2">
       <Button
-        variant="outline"
+        variant="secondary"
         disabled={previewMutation.isPending || applyMutation.isPending}
         onClick={() => {
           setError(undefined)
@@ -404,7 +402,7 @@ export default function PermissionRuleList() {
       </header>
       {error && <InlineError error={error} shown={true} />}
       <section
-        className={cn(permissionReviewSurface, "overflow-hidden")}
+        className={cn(appCardBase, "overflow-hidden")}
         aria-label="Permission rules"
       >
         {query.isPending && (
@@ -482,7 +480,7 @@ export default function PermissionRuleList() {
                   </TableCell>
                   <TableCell className="px-5 py-3 text-end align-top">
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       aria-label={`Edit rule ${rule.expression}`}
                       onClick={() => setEditing(rule)}

@@ -140,7 +140,7 @@ export default function CheckerSelection({
         </summary>
         <div className="flex flex-col gap-4 border-t border-border py-4">
           {decision ? (
-            <dl className="grid rounded-lg border border-border bg-muted/20 sm:grid-cols-3">
+            <dl className="grid rounded-lg bg-muted/20 sm:grid-cols-3">
               <div className={evidenceCellClass}>
                 <SelectionIcon
                   className={cn(

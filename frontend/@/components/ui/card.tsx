@@ -11,10 +11,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
-      className={cn(
-        "flex flex-col gap-6 rounded-lg bg-flathub-gainsborow/40 py-6 dark:bg-flathub-gainsborow/10",
-        className,
-      )}
+      className={cn("flex flex-col gap-6 py-6", appCardBase, className)}
       {...props}
     />
   )

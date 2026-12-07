@@ -83,7 +83,7 @@ function RepoHistory({
         </BuildRequestNotice>
       ) : null}
       {hasChart && (
-        <Card className={appCardBase}>
+        <Card>
           <CardHeader>
             <CardTitle>Build duration</CardTitle>
             <CardDescription>

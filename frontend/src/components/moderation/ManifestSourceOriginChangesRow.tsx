@@ -71,7 +71,7 @@ const ManifestSourceOriginChangesRow: FunctionComponent<Props> = ({
 
   const title = t("moderation-manifest-source-origin")
   const content = (
-    <div className="divide-y divide-flathub-gainsborow overflow-hidden rounded-lg border border-flathub-gainsborow bg-flathub-white dark:divide-flathub-dark-gunmetal dark:border-flathub-dark-gunmetal dark:bg-flathub-arsenic">
+    <div className="divide-y divide-flathub-gainsborow overflow-hidden rounded-lg bg-flathub-white dark:divide-flathub-dark-gunmetal dark:bg-flathub-arsenic">
       {findings.flatMap((finding, findingIndex) =>
         changesByModule(finding).map((change) => (
           <div

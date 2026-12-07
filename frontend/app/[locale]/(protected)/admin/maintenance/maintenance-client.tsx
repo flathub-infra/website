@@ -2,14 +2,23 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
-import { ArrowUpRight, ChevronDown, RefreshCw } from "lucide-react"
+import { ChevronDown, RefreshCw } from "lucide-react"
 import { useEffect, useReducer, useState, type Dispatch } from "react"
 import { toast } from "sonner"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
+import { DisclosureCard } from "@/components/ui/disclosure-card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import {
   Table,
@@ -135,7 +144,7 @@ export function RadarQueue({
           <TableRow key={app.app_id}>
             <TableCell className="whitespace-normal py-4 ps-4 align-top">
               <button
-                className="max-w-full break-words rounded-sm py-1 text-start font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="-ms-1 max-w-full break-words rounded-sm px-1 py-1 text-start font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 onClick={() => onSelect(app.app_id)}
               >
                 {app.name}
@@ -275,7 +284,7 @@ export function CaseEditor({
         <div className="flex gap-1">
           <Button variant="ghost" size="sm" asChild>
             <Link href={`/apps/${app.app_id}`} target="_blank" rel="noreferrer">
-              App <ArrowUpRight data-icon="inline-end" />
+              App
             </Link>
           </Button>
           <Button variant="ghost" size="sm" asChild>
@@ -284,7 +293,7 @@ export function CaseEditor({
               target="_blank"
               rel="noreferrer"
             >
-              Repository <ArrowUpRight data-icon="inline-end" />
+              Repository
             </a>
           </Button>
         </div>
@@ -413,7 +422,7 @@ export function CaseEditor({
                   : "Unassigned"}
             </span>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               disabled={mutation.isPending || claimedByOther || unsavedNotes}
               onClick={() => act(app.owned_by_me ? "release" : "claim")}
@@ -463,7 +472,7 @@ export function CaseEditor({
                       </pre>
                       <Button
                         className="self-start"
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         type="button"
                         disabled={mutation.isPending}
@@ -518,7 +527,7 @@ export function CaseEditor({
               </span>
               <Button
                 className="self-start"
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={mutation.isPending || unsavedNotes}
                 onClick={() => act("wake")}
@@ -586,7 +595,7 @@ export function CaseEditor({
                       Evidence changes reopen this case.
                     </span>
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       type="submit"
                       disabled={
@@ -605,10 +614,12 @@ export function CaseEditor({
       {mutation.isError ? (
         <Alert variant="destructive">
           <AlertTitle>Could not save</AlertTitle>
-          <AlertDescription>
-            {errorMessage(mutation.error)} Your draft is kept.{" "}
+          <AlertDescription className="flex flex-col items-start gap-3">
+            <p className="text-foreground">
+              {errorMessage(mutation.error)} Your draft is kept.
+            </p>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() =>
                 void client.invalidateQueries({
                   queryKey: ["maintenance", "case", app.app_id, staleDays],
@@ -709,7 +720,7 @@ export default function MaintenanceClient() {
             </p>
           </div>
           <Button
-            variant="outline"
+            variant="secondary"
             size="icon"
             className="sm:w-auto sm:px-3"
             aria-label="Refresh"
@@ -720,7 +731,7 @@ export default function MaintenanceClient() {
             <span className="hidden sm:inline">Refresh</span>
           </Button>
         </header>
-        <dl className="grid grid-cols-3 divide-x rounded-xl border bg-muted/20 py-4">
+        <dl className={`${appCardBase} grid grid-cols-3 divide-x py-4`}>
           <div className="flex flex-col gap-2 px-3 sm:px-6">
             <dt className="text-xs text-muted-foreground">Needs maintenance</dt>
             <dd className="font-mono text-2xl tracking-tight tabular-nums sm:text-3xl">
@@ -743,55 +754,52 @@ export default function MaintenanceClient() {
           </div>
         </dl>
         {data && data.campaigns.length > 0 ? (
-          <details className="group rounded-xl border px-4 py-3 sm:px-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-sm py-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-base [&::-webkit-details-marker]:hidden">
-              Runtime migrations
-              <ChevronDown
-                className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                aria-hidden
-              />
-            </summary>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Non-retired apps on end-of-life runtimes, highest downloads first.
-              Includes snoozed apps; excludes retired apps.
-            </p>
-            <div className="mt-3 grid gap-2 xl:grid-cols-2">
-              {data.campaigns.slice(0, 6).map((campaign) => (
-                <Button
-                  key={campaign.runtime}
-                  variant="outline"
-                  className="h-auto justify-between gap-3 whitespace-normal px-3 py-3"
-                  onClick={() => {
-                    setQueue("runtime")
-                    setRuntime(campaign.runtime)
-                    setPage(1)
-                    setSearch("")
-                    setSearchInput("")
-                  }}
-                >
-                  <span
-                    className="min-w-0 break-all text-start font-mono text-xs"
-                    dir="ltr"
+          <DisclosureCard
+            title="Runtime migrations"
+            summaryClassName="text-sm sm:text-base"
+          >
+            <div className="px-5 pb-4">
+              <p className="mt-2 text-xs text-muted-foreground">
+                Non-retired apps on end-of-life runtimes, highest downloads
+                first. Includes snoozed apps; excludes retired apps.
+              </p>
+              <div className="mt-3 grid gap-2 xl:grid-cols-2">
+                {data.campaigns.slice(0, 6).map((campaign) => (
+                  <Button
+                    key={campaign.runtime}
+                    variant="secondary"
+                    className="h-auto justify-between gap-3 whitespace-normal px-3 py-3"
+                    onClick={() => {
+                      setQueue("runtime")
+                      setRuntime(campaign.runtime)
+                      setPage(1)
+                      setSearch("")
+                      setSearchInput("")
+                    }}
                   >
-                    {campaign.runtime}
-                  </span>
-                  <span className="ms-auto shrink-0 text-xs">
-                    {campaign.apps} apps
-                  </span>
-                  <ArrowUpRight data-icon="inline-end" />
+                    <span
+                      className="min-w-0 break-all text-start font-mono text-xs"
+                      dir="ltr"
+                    >
+                      {campaign.runtime}
+                    </span>
+                    <span className="ms-auto shrink-0 text-xs">
+                      {campaign.apps} apps
+                    </span>
+                  </Button>
+                ))}
+              </div>
+              {data.campaigns.length > 6 ? (
+                <Button
+                  variant="secondary"
+                  className="mt-2"
+                  onClick={() => selectQueue("runtime")}
+                >
+                  All {data.campaigns.length} runtimes
                 </Button>
-              ))}
+              ) : null}
             </div>
-            {data.campaigns.length > 6 ? (
-              <Button
-                variant="link"
-                className="mt-2 px-0"
-                onClick={() => selectQueue("runtime")}
-              >
-                All {data.campaigns.length} runtimes
-              </Button>
-            ) : null}
-          </details>
+          </DisclosureCard>
         ) : null}
         <section
           className="flex min-w-0 flex-col gap-4"
@@ -807,7 +815,7 @@ export default function MaintenanceClient() {
             </p>
           </div>
           <form
-            className="rounded-xl border bg-muted/20 p-4 sm:p-5"
+            className={`${appCardBase} p-4 sm:p-5`}
             onSubmit={(event) => {
               event.preventDefault()
               setSearch(searchInput)
@@ -817,36 +825,48 @@ export default function MaintenanceClient() {
             <FieldGroup className="grid grid-cols-2 items-end gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,1.6fr)]">
               <Field className="min-w-0 gap-2">
                 <FieldLabel htmlFor="maintenance-queue">Queue</FieldLabel>
-                <select
-                  id="maintenance-queue"
-                  className="h-12 min-w-0 rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                <Select
                   value={queue}
-                  onChange={(event) => selectQueue(event.target.value as Queue)}
+                  onValueChange={(value) => selectQueue(value as Queue)}
                 >
-                  {queues.map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id="maintenance-queue"
+                    className="w-full min-w-0 data-[size=default]:h-12"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {queues.map(([id, label]) => (
+                      <SelectItem key={id} value={id}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
               <Field className="min-w-0 gap-2">
                 <FieldLabel htmlFor="maintenance-threshold">
                   Stale after
                 </FieldLabel>
-                <select
-                  id="maintenance-threshold"
-                  className="h-12 min-w-0 rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
-                  value={staleDays}
-                  onChange={(event) => {
-                    setStaleDays(Number(event.target.value))
+                <Select
+                  value={String(staleDays)}
+                  onValueChange={(value) => {
+                    setStaleDays(Number(value))
                     setPage(1)
                   }}
                 >
-                  <option value={180}>180 days</option>
-                  <option value={365}>1 year</option>
-                  <option value={730}>2 years</option>
-                </select>
+                  <SelectTrigger
+                    id="maintenance-threshold"
+                    className="w-full min-w-0 data-[size=default]:h-12"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="180">180 days</SelectItem>
+                    <SelectItem value="365">1 year</SelectItem>
+                    <SelectItem value="730">2 years</SelectItem>
+                  </SelectContent>
+                </Select>
               </Field>
               <Field className="col-span-2 min-w-0 gap-2 xl:col-span-1">
                 <FieldLabel htmlFor="maintenance-search">Search</FieldLabel>
@@ -864,7 +884,7 @@ export default function MaintenanceClient() {
                   />
                   <Button
                     type="submit"
-                    variant="outline"
+                    variant="secondary"
                     className="h-12 shrink-0"
                   >
                     Search
@@ -898,9 +918,12 @@ export default function MaintenanceClient() {
           ) : query.isError ? (
             <Alert variant="destructive">
               <AlertTitle>Could not load cases</AlertTitle>
-              <AlertDescription>
-                {errorMessage(query.error)}{" "}
-                <Button variant="outline" onClick={() => void query.refetch()}>
+              <AlertDescription className="flex flex-col items-start gap-3">
+                <p className="text-foreground">{errorMessage(query.error)}</p>
+                <Button
+                  variant="secondary"
+                  onClick={() => void query.refetch()}
+                >
                   Retry
                 </Button>
               </AlertDescription>
@@ -911,7 +934,13 @@ export default function MaintenanceClient() {
                 {data.total.toLocaleString()} cases · refreshed{" "}
                 {utcDate(data.evaluated_at)}
               </div>
-              <div className="overflow-hidden rounded-xl border">
+              <div
+                className={
+                  data.cases.length
+                    ? `${appCardBase} overflow-hidden`
+                    : undefined
+                }
+              >
                 <RadarQueue
                   data={data}
                   onSelect={setSelected}
@@ -920,7 +949,7 @@ export default function MaintenanceClient() {
               </div>
               <div className="flex items-center justify-between gap-3">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   disabled={query.isFetching || currentPage === 1}
                   onClick={() => setPage(currentPage - 1)}
                 >
@@ -931,7 +960,7 @@ export default function MaintenanceClient() {
                   {Math.max(1, Math.ceil(data.total / data.page_size))}
                 </p>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   disabled={
                     query.isFetching ||
                     currentPage * data.page_size >= data.total
@@ -956,12 +985,17 @@ export default function MaintenanceClient() {
           {detail.isError ? (
             <Alert variant="destructive">
               <AlertTitle>Could not load this case</AlertTitle>
-              <AlertDescription>
-                {errorMessage(detail.error)}
-                {detail.data
-                  ? " Displayed details may be out of date. Your draft is kept."
-                  : ""}
-                <Button variant="outline" onClick={() => void detail.refetch()}>
+              <AlertDescription className="flex flex-col items-start gap-3">
+                <p className="text-foreground">
+                  {errorMessage(detail.error)}
+                  {detail.data
+                    ? " Displayed details may be out of date. Your draft is kept."
+                    : ""}
+                </p>
+                <Button
+                  variant="secondary"
+                  onClick={() => void detail.refetch()}
+                >
                   Retry
                 </Button>
               </AlertDescription>
