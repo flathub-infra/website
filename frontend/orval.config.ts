@@ -14,16 +14,6 @@ export default defineConfig({
       clean: true,
       baseUrl: "",
       override: {
-        mock: {
-          schemas: {
-            YearInReviewResult: {
-              properties: {
-                favorite_standouts: () => undefined,
-                favorite_pairs: () => undefined,
-              },
-            },
-          },
-        },
         paramsSerializerOptions: {
           qs: {
             arrayFormat: "repeat",

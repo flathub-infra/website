@@ -93,8 +93,8 @@ def test_snapshot_storage_failure_returns_persisted_report_or_503(monkeypatch, s
     )
     monkeypatch.setattr(
         route,
-        "_get_year_in_review_v5_cached",
-        route._get_year_in_review_v5_cached.__wrapped__,
+        "_get_year_in_review_v6_cached",
+        route._get_year_in_review_v6_cached.__wrapped__,
     )
     api = FastAPI()
     route.register_to_app(api)
@@ -189,17 +189,13 @@ def test_cached_moderator_preview_stays_private(monkeypatch):
         redis.get.assert_not_awaited()
 
 
-@pytest.mark.parametrize(
-    ("year", "version", "published"),
-    [(2024, 3, False), (2025, 3, False), (2025, 4, True)],
-)
-def test_empty_favorites_only_appear_after_publication(
-    monkeypatch, year, version, published
+@pytest.mark.parametrize("version", [3, 4])
+def test_final_archive_serves_original_rankings_without_favorites_or_writes(
+    monkeypatch, version
 ):
-    import asyncio
+    from app.routes import year_in_review as route
 
-    from app.routes import year_in_review
-
+    year = 2025
     report = json.loads(
         (
             Path(__file__).parent
@@ -208,20 +204,48 @@ def test_empty_favorites_only_appear_after_publication(
     )
     report.update(
         year=year,
-        _snapshot={"version": version, "through": f"{year}-12-31"},
-        favorite_standouts=[],
-        favorite_pairs=[],
+        _snapshot={"version": version, "through": "2025-12-31"},
+        geographic_stats=None,
+        favorite_standouts=[{"app_id": "old.favorite"}],
+        favorite_pairs=[{"shared_accounts": 35}],
     )
-    monkeypatch.setattr(year_in_review.stats.database, "get_db", MagicMock())
-    translated = asyncio.run(
-        year_in_review.stats._add_translations_to_year_in_review(report, "en")
+    original = copy.deepcopy(report)
+    monkeypatch.setattr(
+        route.stats, "_load_year_in_review_base", lambda *args, **kwargs: report
     )
-    response = year_in_review.YearInReviewResult.model_validate(translated).model_dump()
-    for chart in ("favorite_standouts", "favorite_pairs"):
-        if published:
-            assert response[chart] == []
-        else:
-            assert chart not in response
+    build = AsyncMock(side_effect=AssertionError("published review rebuilt"))
+    save = MagicMock(side_effect=AssertionError("published review overwritten"))
+    monkeypatch.setattr(route.stats, "_build_year_in_review_base", build)
+    monkeypatch.setattr(route.stats, "_save_year_in_review_base", save)
+    monkeypatch.setattr(route.stats.database, "get_db", MagicMock())
+    monkeypatch.setattr(
+        route.stats.utils,
+        "utcnow",
+        lambda: datetime.datetime(2026, 1, 2, tzinfo=datetime.UTC),
+    )
+    monkeypatch.setattr(
+        route,
+        "_get_year_in_review_v6_cached",
+        route._get_year_in_review_v6_cached.__wrapped__,
+    )
+    api = FastAPI()
+    route.register_to_app(api)
+    api.dependency_overrides[login_state] = lambda: LoginInformation(
+        state=LoginState.LOGGED_OUT, user=None, method=None
+    )
+    with TestClient(api) as client:
+        response = client.get("/year-in-review/2025")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["through"] == "2025-12-31"
+    for key in ("top_apps", "top_games"):
+        assert [(a["app_id"], a["downloads"]) for a in result[key]] == [
+            (a["app_id"], a["downloads"]) for a in original[key]
+        ]
+    assert "favorite_standouts" not in result and "favorite_pairs" not in result
+    assert report == original
+    build.assert_not_awaited()
+    save.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -361,7 +385,7 @@ def test_historical_response_with_missing_metadata(monkeypatch, metadata):
     expected["name"] = expected["name"] or app_id
     assert response.json()["top_chart_limit"] == 10
     assert redis.get.call_args.args[0].startswith(
-        "cache:endpoint:_get_year_in_review_v5_cached:"
+        "cache:endpoint:_get_year_in_review_v6_cached:"
     )
     assert response.json()["unavailable_app_ids"] == (
         [] if fields or metadata in ("redirected", "eol-redirect", "eol") else [app_id]

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from sqlalchemy import delete, text
+from sqlalchemy import delete
 from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
 
 from app import models, stats, stats_db
@@ -59,11 +59,10 @@ def annual_stats(monkeypatch, stats_database):
 
 
 def test_stale_writer_returns_the_first_final_snapshot(stats_database):
-    def publish(through, favorite, version=3, previous=None):
+    def publish(through, app, version=3, previous=None):
         data = {
             "_snapshot": {"through": through, "version": version},
-            "favorite_standouts": [favorite],
-            "favorite_pairs": [] if version == 3 else ["new pair"],
+            "top_apps": [app],
         }
         with stats_database() as db:
             return models.YearInReviewStats.set_for_year(db, 2026, data, previous)
@@ -71,13 +70,14 @@ def test_stale_writer_returns_the_first_final_snapshot(stats_database):
     preview = publish("2026-12-18", "preview")
     assert publish("2026-12-17", "older") == preview
     final = publish("2026-12-31", "winner")
-    assert final["favorite_standouts"] == ["winner"]
+    assert final["top_apps"] == ["winner"]
     assert publish("2026-12-31", "late finalizer") == final
     assert publish("2026-12-30", "late preview") == final
     assert publish("2026-12-30", "upgraded preview", version=4) == final
     assert publish("2026-12-31", "stale archive", version=4, previous=preview) == final
     upgraded = publish("2026-12-31", "recalculated", version=4, previous=final)
-    assert upgraded == {**final, "_snapshot": {"version": 4, "through": "2026-12-31"}}
+    assert upgraded["top_apps"] == ["recalculated"]
+    assert upgraded["_snapshot"]["version"] == 4
 
 
 def test_upgrade_rebuilds_from_the_primary_archive_on_conflict(monkeypatch):
@@ -96,53 +96,9 @@ def test_upgrade_rebuilds_from_the_primary_archive_on_conflict(monkeypatch):
     store.assert_called_with(2026, upgraded, archive)
 
 
-def test_backfill_replaces_2025_placeholders_only_once(stats_database):
-    archived = {
-        "_snapshot": {"through": "2025-12-31", "version": 3},
-        "favorite_pairs": [],
-        "favorite_standouts": [],
-    }
-    backfilled = {
-        **archived,
-        "_snapshot": {"through": "2025-12-31", "version": 4},
-        "favorite_pairs": [
-            {"apps": [{"app_id": "a"}, {"app_id": "b"}], "shared_accounts": 30}
-        ],
-    }
-    with stats_database() as db:
-        store = models.YearInReviewStats.set_for_year
-        store(db, 2025, archived, None)
-        assert store(db, 2025, backfilled, archived) == backfilled
-        assert (
-            store(db, 2025, {**backfilled, "favorite_pairs": []}, archived)
-            == backfilled
-        )
-
-
-def test_published_v3_favorites_upgrade_without_daily_stats(monkeypatch):
-    archive = {
-        "_snapshot": {"version": 3, "through": "2026-12-31"},
-        "top_apps": [{"app_id": "archived", "downloads": 7}],
-        "favorite_pairs": [],
-        "favorite_standouts": [],
-    }
-    monkeypatch.setattr(
-        stats.utils,
-        "utcnow",
-        lambda: datetime.datetime(2027, 1, 2, tzinfo=datetime.UTC),
-    )
-    monkeypatch.setattr(
-        stats, "_annual_data", MagicMock(side_effect=stats._IncompleteYearStats)
-    )
-    assert asyncio.run(stats._build_year_in_review_base(2026, archive)) == {
-        **archive,
-        "_snapshot": {"version": 4, "through": "2026-12-31"},
-    }
-
-
 @pytest.mark.parametrize("failure", ["build", "save"])
 def test_upgrade_outage_keeps_confirmed_archive(monkeypatch, failure):
-    archive = {"_snapshot": {"version": 3, "through": "2026-12-31"}}
+    archive = {"_snapshot": {"version": 2, "through": "2026-12-31"}}
     build = AsyncMock(
         side_effect=[
             {"year": 2026},
@@ -192,89 +148,27 @@ def test_missing_day_preserves_snapshot_and_retries(annual_stats):
     assert records[2018]["updates_count"] == 21
 
 
-@pytest.mark.parametrize("year", [2025, 2026])
-def test_finalized_favorites_survive_removal(annual_stats, monkeypatch, year):
-    clock, put, records, writer = annual_stats
-    last = datetime.date(year, 12, 31)
-    clock.now = datetime.datetime(year + 1, 1, 2, tzinfo=datetime.UTC)
-    monkeypatch.setattr(stats, "FIRST_STATS_DATE", last)
-    empty_replica = stats.database.get_db
-    monkeypatch.setattr(
-        stats.database,
-        "get_db",
-        lambda role="replica": writer() if role == "writer" else empty_replica(),
-    )
-    monkeypatch.setattr(stats.config.settings, "env", "development")
-    with writer() as db:
-        for model in (models.App, models.FlathubUser, models.UserFavoriteApp):
-            model.__table__.create(db.connection())
-        db.execute(
-            text(
-                "INSERT INTO apps (app_id, type) VALUES ('a','console-application'), ('b','desktop-application'), ('c','console-application')"
-            )
-        )
-        db.execute(text("INSERT INTO flathubuser (id) SELECT generate_series(1,31)"))
-        db.execute(
-            text("""
-            INSERT INTO user_favorite_app (app_id, account, created)
-            SELECT app, account, :day FROM (VALUES ('a'), ('b')) apps(app)
-            CROSS JOIN generate_series(1,30) account
-            UNION ALL SELECT 'c', 31, :day
-            UNION ALL SELECT 'c', 1, :next_year
-        """),
-            {"day": last, "next_year": last + datetime.timedelta(days=1)},
-        )
-    put(
-        last,
-        {
-            "refs": {
-                "a": {"x86_64": [10, 0]},
-                "b": {"x86_64": [5, 0]},
-                "c": {"x86_64": [20, 0]},
-            }
-        },
-    )
+@pytest.mark.parametrize("version", [3, 4])
+def test_worker_keeps_archived_report_and_builds_preview_without_favorites(
+    annual_stats, monkeypatch, version
+):
+    clock, put, records, _ = annual_stats
+    clock.now = datetime.datetime(2026, 1, 3, tzinfo=datetime.UTC)
+    monkeypatch.setattr(stats, "FIRST_STATS_DATE", datetime.date(2025, 12, 31))
+    archive = {
+        "_snapshot": {"version": version, "through": "2025-12-31"},
+        "top_apps": [{"app_id": "archived", "downloads": 7}],
+        "favorite_pairs": [],
+        "favorite_standouts": [],
+    }
+    records[2025] = archive
+    put(datetime.date(2025, 12, 31))
+    put(datetime.date(2026, 1, 1))
     stats.generate_and_store_year_in_review_stats()
-    standouts = [
-        {
-            "app_id": "b",
-            "favorite_rank": 1,
-            "download_rank": 3,
-            "favorites_chart_size": 3,
-            "downloads_chart_size": 3,
-        },
-        {
-            "app_id": "a",
-            "favorite_rank": 1,
-            "download_rank": 2,
-            "favorites_chart_size": 3,
-            "downloads_chart_size": 3,
-        },
-    ]
-    assert records[year]["top_apps"] == [{"app_id": "b", "downloads": 5}]
-    pairs = [{"apps": [{"app_id": "a"}, {"app_id": "b"}], "shared_accounts": 30}]
-    assert records[year]["favorite_standouts"] == standouts
-    assert records[year]["favorite_pairs"] == pairs
-    records[year]["_snapshot"]["version"] = 3
-    if year == 2025:
-        records[year].update(favorite_standouts=[], favorite_pairs=[])
-    else:
-        del records[year]["favorite_standouts"], records[year]["favorite_pairs"]
-    records[year]["top_apps"] = [{"app_id": "archived", "downloads": 7}]
-    stats.generate_and_store_year_in_review_stats()
-    assert records[year]["favorite_pairs"] == pairs
-    assert records[year]["favorite_standouts"] == standouts
-    assert records[year]["top_apps"] == [{"app_id": "archived", "downloads": 7}]
-    with writer() as db:
-        db.execute(
-            delete(models.UserFavoriteApp).where(models.UserFavoriteApp.app_id == "a")
-        )
-    if year == 2026:
-        records[year]["_snapshot"]["version"] = 2
-    stats.generate_and_store_year_in_review_stats()
-    assert records[year]["_snapshot"]["version"] == 4
-    assert records[year]["favorite_standouts"] == standouts
-    assert records[year]["favorite_pairs"] == pairs
+    assert records[2025] is archive
+    preview = records[2026]
+    assert preview["_snapshot"] == {"version": 4, "through": "2026-01-01"}
+    assert "favorite_pairs" not in preview and "favorite_standouts" not in preview
 
 
 def test_missing_day_does_not_create_snapshot(annual_stats):
