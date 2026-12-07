@@ -22,7 +22,7 @@ def test_population_ranking_uses_all_countries_and_review_year(
         "geographic_stats": {
             "top_countries": [{"country_code": "US", "downloads": 100_000}],
             "total_countries": 8,
-        }
+        },
     }
     original = copy.deepcopy(base)
     monkeypatch.setattr(stats, "_load_year_in_review_base", lambda year: base)
