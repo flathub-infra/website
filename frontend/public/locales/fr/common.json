@@ -1034,5 +1034,9 @@
     "x-per-100000": "{x} installations par 100 000 personnes"
   },
   "resume-payment-authentication": "Continuer l'authentification paiement",
-  "login-to-bookmark": "Connectez-vous pour ajouter cette application à vos favoris"
+  "login-to-bookmark": "Connectez-vous pour ajouter cette application à vos favoris",
+  "read-more": "En savoir plus",
+  "developer-invite-code": "Code d'invitation du développeur",
+  "developer-invite-code-help": "Demander le code au développeur depuis le <portal>Portail développeur</portal>.",
+  "view-all-add-ons": "Voir tous les modules complémentaires"
 }

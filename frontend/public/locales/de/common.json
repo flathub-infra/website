@@ -968,5 +968,11 @@
   },
   "app-maintenance": {
     "title": "Wartung"
+  },
+  "app-management": {
+    "manage-app": "App verwalten",
+    "uploads": "Hochladetokens",
+    "switch-upload-method": "Hochlademethode wechseln",
+    "no-active-tokens": "Keine aktiven Hochladetokens."
   }
 }
