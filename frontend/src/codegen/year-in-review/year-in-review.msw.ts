@@ -18,8 +18,6 @@ export const getGetYearInReviewYearInReviewYearGetResponseMock = (
     faker.date.past().toISOString().slice(0, 10),
     null,
   ]),
-  favorite_standouts: (() => undefined)(),
-  favorite_pairs: (() => undefined)(),
   unavailable_app_ids: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,

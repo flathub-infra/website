@@ -20,11 +20,6 @@ from .country_population import get_country_population
 from .database import get_db as stats_get_db
 from .trending import calculate_trending_score as _calculate_trending_score
 from .types import JSONValue, is_json_object
-from .year_in_review_favorites import (
-    FIRST_FAVORITES_YEAR,
-    favorite_charts,
-    has_published_favorites,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -612,7 +607,8 @@ class ReviewSnapshotUnavailable(Exception):
 
 
 def _review_version_for_year(year: int) -> int:
-    return 4 if year >= FIRST_FAVORITES_YEAR else 3
+    # Keep the snapshot versions already published for these years.
+    return 4 if year >= 2025 else 3
 
 
 def _year_in_review_has_full_year(data: dict[str, JSONValue], year: int) -> bool:
@@ -626,9 +622,11 @@ def _year_in_review_is_finalized(
     *,
     version: int | None = None,
 ) -> bool:
+    saved_version = _year_in_review_snapshot_version(data)
     return _year_in_review_has_full_year(data, year) and (
-        _year_in_review_snapshot_version(data)
-        == (version or _review_version_for_year(year))
+        saved_version == version
+        if version is not None
+        else 3 <= saved_version <= _review_version_for_year(year)
     )
 
 
@@ -802,7 +800,11 @@ async def _rebuild_and_store_review(year: int, previous: dict[str, JSONValue] | 
         return None
     winner = _save_year_in_review_base(year, rebuilt, previous)
     winner_version = _year_in_review_snapshot_version(winner)
-    if winner != previous and 0 < winner_version < _review_version_for_year(year):
+    if (
+        winner != previous
+        and 0 < winner_version < _review_version_for_year(year)
+        and not _year_in_review_is_finalized(winner, year)
+    ):
         try:
             upgraded = await _build_year_in_review_base(year, winner)
             if upgraded:
@@ -883,20 +885,10 @@ async def _build_year_in_review_base(
     catalog_db: Literal["writer", "replica"] = (
         "writer" if edate == datetime.date(year, 12, 31) else "replica"
     )
-    final_archive = (
-        previous if previous and _year_in_review_has_full_year(previous, year) else {}
-    )
-    upgrade_favorites = (
-        year >= FIRST_FAVORITES_YEAR
-        and _year_in_review_snapshot_version(final_archive) == 3
-    )
-    keep_favorites = has_published_favorites(year, final_archive)
     snapshot: dict[str, JSONValue] = {
         "version": _review_version_for_year(year),
         "through": edate.isoformat(),
     }
-    if upgrade_favorites and keep_favorites:
-        return {**final_archive, "_snapshot": snapshot}
 
     (
         app_downloads,
@@ -905,39 +897,6 @@ async def _build_year_in_review_base(
         total_updates,
     ) = await asyncio.to_thread(_annual_data, sdate, edate)
 
-    def _favorite_charts():
-        favorite = models.UserFavoriteApp
-        with database.get_db(catalog_db) as db:
-            app_ids = {
-                app_id
-                for (app_id,) in db.query(models.App.app_id).filter(
-                    models.App.type.in_(("desktop-application", "console-application"))
-                )
-            }
-            downloads = {
-                app: app_downloads[app]
-                for app in app_ids
-                if app_downloads.get(app, 0) > 0
-            }
-            rows = db.query(favorite.app_id, favorite.account).filter(
-                favorite.created >= sdate,
-                favorite.created < edate + datetime.timedelta(days=1),
-            )
-            saves = [(app, account) for app, account in rows if app in app_ids]
-        return favorite_charts(downloads, saves)
-
-    favorites: dict[str, JSONValue]
-    if year < FIRST_FAVORITES_YEAR:
-        favorites = {}
-    elif keep_favorites:
-        favorites = {
-            key: final_archive[key] for key in ("favorite_standouts", "favorite_pairs")
-        }
-    else:
-        standouts, pairs = await asyncio.to_thread(_favorite_charts)
-        favorites = {"favorite_standouts": standouts, "favorite_pairs": pairs}
-    if upgrade_favorites:
-        return {**final_archive, **favorites, "_snapshot": snapshot}
     country_downloads = {
         country: count for country, count in country_downloads.items() if count > 0
     }
@@ -1142,7 +1101,6 @@ async def _build_year_in_review_base(
         # Keep archived entries even if an app was removed or recategorized.
         return {
             **published,
-            **favorites,
             "_snapshot": snapshot,
             "top_apps": _merge_archived_charts(
                 expanded_chart("top_apps", non_game_app_downloads),
@@ -1436,7 +1394,6 @@ async def _build_year_in_review_base(
                 )
 
     base_result = {
-        **favorites,
         "_snapshot": snapshot,
         "year": year,
         "total_downloads": total_downloads,
@@ -1474,10 +1431,8 @@ async def _add_translations_to_year_in_review(
 ) -> dict[str, JSONValue]:
     loop = asyncio.get_running_loop()
 
-    def _get_items(
-        key: str, source: dict[str, JSONValue] = base_data
-    ) -> list[dict[str, JSONValue]]:
-        value = source.get(key)
+    def _get_items(key: str) -> list[dict[str, JSONValue]]:
+        value = base_data.get(key)
         if not isinstance(value, list):
             return []
         return [item for item in value if is_json_object(item)]
@@ -1498,20 +1453,8 @@ async def _add_translations_to_year_in_review(
         )
     }
 
-    year = base_data.get("year")
-    favorite_pairs = []
-    if (
-        isinstance(year, int)
-        and year >= FIRST_FAVORITES_YEAR
-        and has_published_favorites(year, base_data)
-    ):
-        flat_charts["favorite_standouts"] = _get_items("favorite_standouts")
-        favorite_pairs = _get_items("favorite_pairs")
-
     def _collect_app_ids() -> set[str]:
         items = [item for chart in flat_charts.values() for item in chart]
-        for pair in favorite_pairs:
-            items.extend(_get_items("apps", pair))
         return {
             app_id for item in items if isinstance(app_id := item.get("app_id"), str)
         }
@@ -1595,14 +1538,8 @@ async def _add_translations_to_year_in_review(
     result = copy.deepcopy(base_data)
     for key, items in flat_charts.items():
         result[key] = _apply_translations(items)
-    if "favorite_standouts" in flat_charts:
-        result["favorite_pairs"] = [
-            {**pair, "apps": _apply_translations(_get_items("apps", pair))}
-            for pair in favorite_pairs
-        ]
-    else:
-        result.pop("favorite_standouts", None)
-        result.pop("favorite_pairs", None)
+    result.pop("favorite_pairs", None)
+    result.pop("favorite_standouts", None)
     result["unavailable_app_ids"] = [*unavailable]
     snapshot = result.pop("_snapshot", None)
     if isinstance(snapshot, dict):

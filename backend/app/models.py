@@ -49,7 +49,6 @@ from sqlalchemy.orm import (
 from . import localize, utils
 from .db_session import DBSession
 from .types import JSONObject
-from .year_in_review_favorites import has_published_favorites
 
 logger = logging.getLogger(__name__)
 
@@ -4993,26 +4992,10 @@ class YearInReviewStats(Base):
         incoming = insert.excluded.data["_snapshot"]
         saved_through = func.coalesce(saved["through"].as_string(), "")
         end = f"{year}-12-31"
-        updated_data = insert.excluded.data
-        if previous and has_published_favorites(year, previous):
-            updated_data = case(
-                (
-                    saved_through == end,
-                    updated_data.op("||")(
-                        func.jsonb_build_object(
-                            "favorite_standouts",
-                            cls.data["favorite_standouts"],
-                            "favorite_pairs",
-                            cls.data["favorite_pairs"],
-                        )
-                    ),
-                ),
-                else_=updated_data,
-            )
         statement = insert.on_conflict_do_update(
             index_elements=[cls.year],
             set_={
-                "data": updated_data,
+                "data": insert.excluded.data,
                 "computed_at": func.now(),
             },
             where=and_(
