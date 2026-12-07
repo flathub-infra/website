@@ -36,6 +36,7 @@ from .routes import (
     exceptions,
     favorites,
     feed,
+    github_webhook,
     invites,
     maintenance,
     metadata_translations,
@@ -116,6 +117,7 @@ collection.register_to_app(router)
 feed.register_to_app(router)
 quality_moderation.register_to_app(router)
 upload_tokens.register_to_app(router)
+github_webhook.register_to_app(router)
 runtimes.register_to_app(router)
 exceptions.register_to_app(router)
 oidc.register_to_app(router)
