@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl"
 import clsx from "clsx"
 import {
-  CircleHelp,
   Gamepad2,
   Hand,
   Keyboard,
@@ -74,8 +73,7 @@ const PlatformModal = ({
     support: ReturnType<typeof getDisplaySupport>,
   ) => {
     const isMobile = category === "mobile"
-    const Icon =
-      support === "unknown" ? CircleHelp : isMobile ? Smartphone : Monitor
+    const Icon = isMobile ? Smartphone : Monitor
     const descriptionKey = {
       required: isMobile
         ? "works-well-on-mobile"
@@ -166,7 +164,7 @@ const PlatformModal = ({
         />
       }
       size="xl"
-      className="sm:max-w-[640px]"
+      className="sm:max-w-[640px] [&>h3]:px-0"
     >
       <StackedListBox
         items={[

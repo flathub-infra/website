@@ -337,15 +337,18 @@ export const RetiredAppsExcluded: Story = {
     await expect(
       canvas.queryByRole("button", { name: "Retired Atlas" }),
     ).not.toBeInTheDocument()
-    await expect(
-      canvas.queryByRole("option", { name: /retire/i }),
-    ).not.toBeInTheDocument()
+    const screen = within(canvasElement.ownerDocument.body)
     for (const [queue, result] of [
-      ["runtime", "Star Chart"],
-      ["mine", "Paper Plane"],
-      ["snoozed", null],
+      ["EOL runtime", "Star Chart"],
+      ["Assigned to me", "Paper Plane"],
+      ["Snoozed", null],
     ] as const) {
-      await userEvent.selectOptions(canvas.getByLabelText("Queue"), queue)
+      await userEvent.click(canvas.getByRole("combobox", { name: "Queue" }))
+      const options = within(await screen.findByRole("listbox"))
+      await expect(
+        options.queryByRole("option", { name: /retire/i }),
+      ).not.toBeInTheDocument()
+      await userEvent.click(options.getByRole("option", { name: queue }))
       if (result) {
         await canvas.findByRole("button", { name: result })
       } else {
@@ -617,7 +620,10 @@ export const SnoozeClampsLastPage: Story = {
     ).toBeDisabled()
     await expect(canvas.getByRole("button", { name: "Next" })).toBeDisabled()
     // Re-growing the queue must not reuse a cached clamped page indefinitely.
-    await userEvent.selectOptions(canvas.getByLabelText("Queue"), "snoozed")
+    await userEvent.click(canvas.getByRole("combobox", { name: "Queue" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Snoozed" }),
+    )
     await userEvent.click(
       await canvas.findByRole("button", { name: "Backlog 26" }),
     )
@@ -626,7 +632,10 @@ export const SnoozeClampsLastPage: Story = {
     )
     await waitFor(() => expect(cases[25].snoozed).toBe(false))
     await userEvent.click(screen.getByRole("button", { name: "Close" }))
-    await userEvent.selectOptions(canvas.getByLabelText("Queue"), "all")
+    await userEvent.click(canvas.getByRole("combobox", { name: "Queue" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Needs maintenance" }),
+    )
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Next" })).toBeEnabled(),
     )

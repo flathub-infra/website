@@ -1,12 +1,4 @@
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { UTCDate } from "@date-fns/utc"
 import { format } from "date-fns"
 
@@ -18,19 +10,17 @@ import { useLocale, useTranslations } from "next-intl"
 import { TransactionSummary } from "src/codegen"
 import { Dispatch, SetStateAction } from "react"
 import { getIntlLocale } from "src/localize"
-import { useRouter } from "src/i18n/navigation"
+import { Link } from "src/i18n/navigation"
 
 export const TransactionHistoryTable = ({
   transactions,
   perPage,
-  error,
   page,
   endPage,
   setPage,
 }: {
   transactions: TransactionSummary[]
   perPage: number
-  error: string
   page: number
   endPage: number
   setPage: Dispatch<SetStateAction<number>>
@@ -38,7 +28,6 @@ export const TransactionHistoryTable = ({
   const t = useTranslations()
   const locale = useLocale()
   const i18n = getIntlLocale(locale)
-  const router = useRouter()
 
   function pageForward() {
     setPage(Math.min(page + 1, endPage ?? page + 1))
@@ -48,84 +37,86 @@ export const TransactionHistoryTable = ({
     setPage(Math.max(0, page - 1))
   }
 
-  const pageSlice = error
-    ? []
-    : transactions.slice(page * perPage, page * perPage + perPage)
+  const pageSlice = transactions.slice(page * perPage, page * perPage + perPage)
+  const canGoForward = page !== endPage && pageSlice.length === perPage
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {transactions.length === 0 && (
-        <p className="text-flathub-sonic-silver dark:text-flathub-spanish-gray">
+        <p className="text-flathub-granite-gray dark:text-flathub-gray-x11">
           {t("no-transactions")}
         </p>
       )}
 
       {transactions.length > 0 && (
         <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("type")}</TableHead>
-                <TableHead>{t("recipient")}</TableHead>
-                <TableHead>{t("created")}</TableHead>
-                <TableHead>{t("status")}</TableHead>
-                <TableHead className="text-end">{t("amount")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pageSlice.map((entry) => {
-                const needsAttention = ["new", "retry"].includes(entry.status)
-                return (
-                  <TableRow
-                    key={entry.id}
-                    onClick={() => router.push(`/payment/details/${entry.id}`)}
-                    className="cursor-pointer"
+          <ul className="divide-y divide-border text-sm">
+            {pageSlice.map((entry) => {
+              const needsAttention = ["new", "retry"].includes(entry.status)
+              return (
+                <li key={entry.id}>
+                  <Link
+                    href={`/payment/details/${entry.id}`}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 py-3 text-foreground hover:bg-muted/50 hover:no-underline focus-visible:outline-2 focus-visible:outline-current dark:text-flathub-lotion"
                   >
-                    <TableCell>{t(`kind-${entry.kind}`)}</TableCell>
-                    <TableCell>{entry.recipient ?? "—"}</TableCell>
-                    <TableCell>
-                      {format(new UTCDate(entry.created * 1000), "Pp")}
-                    </TableCell>
-                    <TableCell>{t(`status-${entry.status}`)}</TableCell>
-                    <TableCell className="text-end flex justify-end gap-1 items-center">
-                      {needsAttention && (
-                        <ExclamationTriangleIcon className="text-red-500 size-4" />
+                    <span className="font-semibold wrap-anywhere">
+                      {t(`kind-${entry.kind}`)}
+                      {entry.recipient && (
+                        <>
+                          {" "}
+                          · <bdi>{entry.recipient}</bdi>
+                        </>
                       )}
-                      <span
-                        className={clsx(
-                          entry.status === "cancelled" && "line-through",
-                        )}
-                      >
-                        {formatCurrency(
-                          entry.value / 100,
-                          i18n.language,
-                          entry.currency,
-                        )}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-          <div className="flex justify-center gap-5 pt-4">
-            <Button
-              variant="secondary"
-              onClick={pageBack}
-              disabled={page === 0}
-              aria-label={t("previous-page")}
-            >
-              <ChevronLeftIcon className="text-2xl size-6" />
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={pageForward}
-              disabled={page === endPage || perPage > pageSlice.length}
-              aria-label={t("next-page")}
-            >
-              <ChevronRightIcon className="text-2xl size-6" />
-            </Button>
-          </div>
+                    </span>
+                    <span
+                      className={clsx(
+                        "text-end font-semibold tabular-nums",
+                        entry.status === "cancelled" && "line-through",
+                      )}
+                    >
+                      {formatCurrency(
+                        entry.value / 100,
+                        i18n.language,
+                        entry.currency,
+                      )}
+                    </span>
+                    <span className="text-flathub-granite-gray dark:text-flathub-gray-x11">
+                      {format(new UTCDate(entry.created * 1000), "Pp")}
+                    </span>
+                    <span className="flex items-center justify-end gap-1 text-end text-flathub-granite-gray dark:text-flathub-gray-x11">
+                      {needsAttention && (
+                        <ExclamationTriangleIcon
+                          aria-hidden
+                          className="size-4 text-red-700 dark:text-red-300"
+                        />
+                      )}
+                      {t(`status-${entry.status}`)}
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+          {(page > 0 || canGoForward) && (
+            <div className="flex justify-center gap-5 pt-4">
+              <Button
+                variant="secondary"
+                onClick={pageBack}
+                disabled={page === 0}
+                aria-label={t("previous-page")}
+              >
+                <ChevronLeftIcon className="text-2xl size-6" />
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={pageForward}
+                disabled={!canGoForward}
+                aria-label={t("next-page")}
+              >
+                <ChevronRightIcon className="text-2xl size-6" />
+              </Button>
+            </div>
+          )}
         </>
       )}
     </div>

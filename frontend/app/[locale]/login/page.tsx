@@ -7,6 +7,7 @@ import Image from "next/image"
 import flathubMark from "public/img/logo/flathub-logo-mini.svg"
 import Spinner from "src/components/Spinner"
 import LoginClient from "./login-client"
+import { loginLink } from "src/components/login/login-method-styles"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations()
@@ -74,12 +75,12 @@ export default async function LoginPage({
           embedded
         />
       </Suspense>
-      <p className="mt-8 border-t border-flathub-gainsborow pt-6 text-center text-sm text-flathub-sonic-silver dark:border-flathub-arsenic dark:text-flathub-gainsborow">
+      <p className="mt-4 border-t border-flathub-gainsborow pt-4 text-center text-sm text-flathub-sonic-silver dark:border-flathub-arsenic dark:text-flathub-gainsborow">
         {t.rich("developer-login-hint-link", {
           link: (chunks) => (
             <Link
               href={`/login/developer${returnToQuery}`}
-              className="underline decoration-current/40 underline-offset-4 hover:text-flathub-celestial-blue focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue"
+              className={loginLink}
             >
               {chunks}
             </Link>

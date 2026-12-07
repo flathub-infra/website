@@ -35,7 +35,6 @@ import {
 } from "./translationLanguages"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { sanitizeAppstreamDescription } from "@/lib/helpers"
@@ -850,7 +849,7 @@ export function TranslationForm({
           <p>Draft for a changed text</p>
           <p dir="auto">{draft.source}</p>
           <p dir="auto">{draft.text}</p>
-          <Button variant="outline" onClick={() => drafts.discard(id)}>
+          <Button variant="secondary" onClick={() => drafts.discard(id)}>
             Dismiss draft
           </Button>
         </div>
@@ -872,7 +871,7 @@ export function TranslationForm({
             {unsaved && <p>{t("recovery-unsaved")}</p>}
             <Button
               className="mt-3"
-              variant="outline"
+              variant="secondary"
               disabled={recoveryDisabled}
               onClick={() => recovery.mutate()}
             >
@@ -1136,7 +1135,9 @@ export function TranslationForm({
                                 })}
                           </FieldLabel>
                           {changed && (
-                            <Badge variant="outline">{t("not-saved")}</Badge>
+                            <span className="text-xs font-medium text-muted-foreground">
+                              {t("not-saved")}
+                            </span>
                           )}
                         </div>
                         {isKeywords ? (
@@ -1204,7 +1205,7 @@ export function TranslationForm({
                           <Button
                             key={String(keepDraft)}
                             type="button"
-                            variant={keepDraft ? "default" : "outline"}
+                            variant={keepDraft ? "default" : "secondary"}
                             onClick={() => {
                               if (keepDraft) {
                                 drafts.edit(

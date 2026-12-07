@@ -68,7 +68,7 @@ const DeleteCardButton: FunctionComponent<{
   return (
     <Button
       size="lg"
-      className="w-[250px] min-w-[200px] max-w-[300px]"
+      className="w-[250px] max-w-full"
       variant="secondary"
       onClick={() => setConfirming(true)}
     >

@@ -66,11 +66,6 @@ const DownloadSizeModal = ({
       shown={isOpen}
       onClose={onClose}
       centerTitle
-      aboveTitle={
-        <div className="flex flex-col items-center pb-2">
-          <SizeBadge size={calculateHumanReadableSize(summary.download_size)} />
-        </div>
-      }
       title={t("download-size")}
       size="sm"
     >

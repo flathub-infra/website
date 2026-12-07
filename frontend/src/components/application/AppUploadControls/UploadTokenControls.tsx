@@ -82,7 +82,7 @@ export default function UploadTokenControls({
           </Button>
           {query.data.data.allowed_repos.includes("stable") && (
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setRepo("stable")
                 setModalVisible(true)

@@ -1,6 +1,14 @@
 import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
+import { paymentSurface } from "./payment-styles"
+import { cn } from "@/lib/utils"
 import { useLocale, useTranslations } from "next-intl"
-import React, { FormEvent, FunctionComponent, useEffect, useState } from "react"
+import React, {
+  FormEvent,
+  FunctionComponent,
+  useEffect,
+  useId,
+  useState,
+} from "react"
 import { toast } from "sonner"
 import { FLATHUB_MIN_PAYMENT, STRIPE_MAX_PAYMENT } from "../../env"
 import { NumericInputValue } from "../../types/Input"
@@ -8,6 +16,7 @@ import * as Currency from "../currency"
 import Spinner from "../Spinner"
 import { createTransactionWalletTransactionsPost } from "src/codegen"
 import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import { formatCurrency } from "src/utils/localize"
 import { getIntlLocale } from "src/localize"
 import { redirect } from "src/i18n/navigation"
@@ -25,6 +34,7 @@ const DonationInput: FunctionComponent<Props> = ({ org }) => {
   const i18n = getIntlLocale(locale)
 
   const currency = "USD"
+  const amountId = useId()
 
   const [amount, setAmount] = useState<NumericInputValue>({
     live: FLATHUB_MIN_PAYMENT,
@@ -97,10 +107,8 @@ const DonationInput: FunctionComponent<Props> = ({ org }) => {
         key={val}
         variant={isSelected ? "default" : "secondary"}
         type="button"
-        onClick={() => setAmount({ ...amount, settled: val })}
-        className={
-          isSelected ? "ring-2 ring-flathub-celestial-blue ring-offset-2" : ""
-        }
+        aria-pressed={isSelected}
+        onClick={() => setAmount({ live: val, settled: val })}
       >
         {formatCurrency(val, i18n.language, currency)}
       </Button>
@@ -109,7 +117,11 @@ const DonationInput: FunctionComponent<Props> = ({ org }) => {
 
   return (
     <form
-      className="mx-0 mt-5 flex flex-col gap-5 rounded-xl bg-flathub-white p-5 dark:bg-flathub-arsenic h-min shadow-md"
+      className={cn(
+        paymentSurface,
+        appCardBase,
+        "mx-0 mt-5 flex h-min flex-col gap-5 p-5 dark:[--primary:var(--flathub-celestial-blue-dark)] dark:[--primary-foreground:var(--flathub-lotion)]",
+      )}
       onSubmit={handleSubmit}
     >
       {error && (
@@ -123,11 +135,13 @@ const DonationInput: FunctionComponent<Props> = ({ org }) => {
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 items-center justify-center gap-3">
         {presets}
       </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium">
+      <div className="grid gap-1.5">
+        <label htmlFor={amountId} className="text-sm font-medium">
           {t("or-enter-custom-amount")}
         </label>
         <Currency.Input
+          id={amountId}
+          outlined
           inputValue={amount}
           setValue={setAmount}
           maximum={STRIPE_MAX_PAYMENT}

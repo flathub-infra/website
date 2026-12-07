@@ -32,7 +32,7 @@ function getBrandImage(brand: string, theme: string): string {
 
 export const CardInfoSkeleton: FunctionComponent = () => {
   return (
-    <Skeleton className="grid grid-cols-3 grid-rows-3 w-[280px] h-[170px] min-w-[240px] p-5 rounded-2xl bg-gradient-to-br from-flathub-gainsborow/60 to-flathub-gainsborow/30 dark:from-flathub-arsenic dark:to-flathub-dark-gunmetal" />
+    <Skeleton className="grid grid-cols-3 grid-rows-3 w-[280px] h-[170px] max-w-full p-5 rounded-2xl bg-gradient-to-br from-flathub-gainsborow/60 to-flathub-gainsborow/30 dark:from-flathub-arsenic dark:to-flathub-dark-gunmetal" />
   )
 }
 
@@ -45,7 +45,7 @@ export const CardInfo: FunctionComponent<Props> = ({
   const { resolvedTheme } = useTheme()
 
   const classes = [
-    "grid grid-cols-3 grid-rows-3 w-[280px] min-w-[240px] h-[170px] p-5 rounded-2xl",
+    "grid grid-cols-3 grid-rows-3 w-[280px] max-w-full h-[170px] p-5 rounded-2xl",
     "bg-gradient-to-br from-flathub-gainsborow/80 via-flathub-gainsborow/40 to-flathub-white",
     "dark:from-flathub-arsenic dark:via-flathub-dark-gunmetal dark:to-flathub-arsenic/80",
     "shadow-lg transition-all duration-200 ease-in-out",
@@ -82,7 +82,7 @@ export const CardInfo: FunctionComponent<Props> = ({
       </span>
       <span className="col-span-3 row-start-3 flex items-end">
         <div className="flex flex-col">
-          <div className="text-xs uppercase tracking-wide text-flathub-sonic-silver dark:text-flathub-spanish-gray">
+          <div className="text-xs uppercase tracking-wide text-flathub-granite-gray dark:text-flathub-gray-x11">
             {t("expiry")}
           </div>
           <div className="font-semibold text-flathub-dark-gunmetal dark:text-flathub-lotion">

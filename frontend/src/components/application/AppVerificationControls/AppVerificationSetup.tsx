@@ -140,7 +140,7 @@ const AppVerificationSetup: FunctionComponent<Props> = ({
     if (!query.error && canUnverify) {
       content = (
         <>
-          <Button variant="outline" onClick={() => setConfirmUnverify(true)}>
+          <Button variant="secondary" onClick={() => setConfirmUnverify(true)}>
             {t("unverify")}
           </Button>
           <ConfirmDialog
@@ -195,7 +195,7 @@ const AppVerificationSetup: FunctionComponent<Props> = ({
           } else {
             content = (
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={async () => {
                   const status = await query.refetch()
                   if (status.isSuccess && !status.data.data.verified) {
@@ -324,7 +324,7 @@ const AppVerificationSetup: FunctionComponent<Props> = ({
           <Separator />
           <h3 className="text-sm font-semibold">Administrator actions</h3>
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={
               !!query.error ||
               query.data.data.verified ||

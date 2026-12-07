@@ -310,7 +310,7 @@ function RuntimeScopeSection({
             </Button>
             <Button
               size="sm"
-              variant="outline"
+              variant="secondary"
               onClick={() => setEditing(false)}
               disabled={mutation.isPending}
             >
@@ -333,7 +333,7 @@ function RuntimeScopeSection({
             {currentRepos.length ? currentRepos.join(" ") : "none"}
           </div>
           <div>
-            <Button size="sm" variant="outline" onClick={startEdit}>
+            <Button size="sm" variant="secondary" onClick={startEdit}>
               Edit scope
             </Button>
           </div>
@@ -398,7 +398,7 @@ function MaintainersSection({
               <div className="flex items-center gap-2 shrink-0">
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() =>
                     setPrimaryMutation.mutate(
                       { appId: app.app_id, userId: m.id },

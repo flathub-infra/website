@@ -10,12 +10,7 @@ import { cn } from "@/lib/utils"
 import { useSearchParams } from "next/navigation"
 import { GetAppstreamAppstreamAppIdGet200 } from "src/codegen/model/getAppstreamAppstreamAppIdGet200"
 import { EolBadge } from "./EolBadge"
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  appCardSurface,
-} from "@/components/ui/card"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 
 interface Props {
   applications: GetAppstreamAppstreamAppIdGet200[] | AppstreamListItem[]
@@ -42,10 +37,10 @@ const itemActionContainerClasses: Record<
   NonNullable<Props["variant"]>,
   string
 > = {
-  default: `${appCardSurface} gap-0 overflow-hidden p-0 transition-colors duration-500`,
+  default: "gap-0 overflow-hidden p-0",
   nested:
-    "gap-0 overflow-hidden rounded-lg bg-flathub-gainsborow/40 p-0 shadow-md transition-colors duration-500 hover:bg-flathub-gainsborow/20 dark:bg-flathub-gainsborow/10 dark:hover:bg-flathub-gainsborow/20",
-  flat: "gap-0 overflow-hidden rounded-xl bg-transparent p-0 transition-colors duration-500 hover:bg-flathub-white/50 dark:bg-transparent dark:hover:bg-flathub-gainsborow/10",
+    "gap-0 overflow-hidden rounded-lg bg-flathub-gainsborow/40 p-0 shadow-md dark:bg-flathub-gainsborow/10",
+  flat: "gap-0 overflow-hidden bg-transparent p-0 shadow-none dark:bg-transparent",
 }
 
 const Header = ({
@@ -155,7 +150,7 @@ const ApplicationCollection: FunctionComponent<Props> = ({
               variant={variant}
               className={
                 hasCardFooter
-                  ? "rounded-none bg-transparent shadow-none hover:bg-transparent"
+                  ? "rounded-none bg-transparent shadow-none focus-visible:-outline-offset-2 dark:bg-transparent dark:hover:bg-flathub-gainsborow/10"
                   : undefined
               }
               showId={showId}

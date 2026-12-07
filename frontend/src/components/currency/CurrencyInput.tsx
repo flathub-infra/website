@@ -10,11 +10,13 @@ import {
 import { NumericInputValue } from "../../types/Input"
 import { Input } from "@/components/ui/input"
 import { DollarSign } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 type Props = {
   inputValue: NumericInputValue
   setValue: (value: NumericInputValue) => void
   maximum: number
+  outlined?: boolean
 } & DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>
 
 /**
@@ -30,6 +32,7 @@ const CurrencyInput: FunctionComponent<Props> = ({
   inputValue,
   setValue,
   maximum,
+  outlined = false,
   ...inputProps
 }: Props & {
   ref: React.RefObject<HTMLInputElement>
@@ -79,12 +82,17 @@ const CurrencyInput: FunctionComponent<Props> = ({
   )
 
   return (
-    <div className="max-w-full md:max-w-44 relative">
+    <div className={cn("relative max-w-full", !outlined && "md:max-w-44")}>
       <div
         aria-hidden
-        className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 flex items-center justify-center size-6"
+        className={cn(
+          "pointer-events-none absolute top-1/2 flex h-6 -translate-y-1/2 items-center justify-center",
+          outlined
+            ? "start-0 w-9 border-e border-flathub-granite-gray/50 text-foreground"
+            : "start-3 w-6 text-flathub-sonic-silver dark:text-flathub-spanish-gray",
+        )}
       >
-        <DollarSign className="size-4 text-flathub-sonic-silver dark:text-flathub-spanish-gray" />
+        <DollarSign className="size-4" />
       </div>
       <Input
         variant="surface"
@@ -96,7 +104,12 @@ const CurrencyInput: FunctionComponent<Props> = ({
         onChange={handleChange}
         onBlur={handleBlur}
         ref={ref}
-        className="h-12 border-0 bg-secondary ps-12 text-lg font-medium text-secondary-foreground shadow-none focus-visible:ring-2"
+        className={cn(
+          "text-lg font-medium shadow-none focus-visible:ring-2",
+          outlined
+            ? "h-10 rounded-lg border-flathub-granite-gray/55 bg-flathub-lotion ps-11 text-foreground dark:bg-flathub-dark-gunmetal"
+            : "h-12 border-0 bg-secondary ps-12 text-secondary-foreground",
+        )}
         {...inputProps}
       />
     </div>

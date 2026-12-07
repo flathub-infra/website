@@ -241,7 +241,7 @@ const DeveloperRow: FunctionComponent<DeveloperRowProps> = ({
 
         {canManageTeam && !developer.is_self && !developer.is_primary && (
           <div>
-            <Button variant="outline" onClick={() => setDialogVisible(true)}>
+            <Button variant="secondary" onClick={() => setDialogVisible(true)}>
               {t("remove")}
             </Button>
           </div>

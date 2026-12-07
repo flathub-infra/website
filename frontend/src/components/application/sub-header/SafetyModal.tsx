@@ -34,6 +34,7 @@ const SafetyModal = ({
         appName,
       })}
       size="sm"
+      className="[&>h3]:px-0"
     >
       <StackedListBox
         items={safetyRating

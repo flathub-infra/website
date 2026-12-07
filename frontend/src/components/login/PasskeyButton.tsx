@@ -26,6 +26,7 @@ import type { JSX } from "react"
 interface Props {
   returnTo?: string | null
   compact?: boolean
+  secondary?: boolean
   onVerified?: () => void
 }
 
@@ -53,6 +54,7 @@ const PasskeyIcon = (): JSX.Element => (
 const PasskeyButton = ({
   returnTo = null,
   compact = false,
+  secondary = false,
   onVerified,
 }: Props): JSX.Element => {
   const t = useTranslations()
@@ -129,7 +131,9 @@ const PasskeyButton = ({
       <button
         type="button"
         className={clsx(
-          loginMethodSurface,
+          secondary
+            ? "rounded-xl bg-secondary text-secondary-foreground hover:bg-flathub-gray-x11 dark:hover:bg-flathub-sonic-silver"
+            : loginMethodSurface,
           "flex w-full items-center font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue disabled:cursor-not-allowed disabled:opacity-40",
           compact ? "justify-start gap-4 p-4" : "justify-center gap-2 p-3.5",
         )}

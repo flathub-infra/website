@@ -107,7 +107,7 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
           <div className="mt-auto flex max-w-full flex-wrap items-center gap-3">
             <Button
               asChild
-              variant="outline"
+              variant="secondary"
               className="h-auto min-h-9 max-w-full whitespace-normal text-start text-foreground"
             >
               <Link href={`/builds/apps/${appId}`}>{t("view-builds")}</Link>
@@ -128,7 +128,7 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
           <div className="mt-auto flex max-w-full flex-wrap items-center gap-x-4 gap-y-1">
             <Button
               asChild
-              variant="outline"
+              variant="secondary"
               className="h-auto min-h-9 max-w-full whitespace-normal text-start text-foreground"
             >
               <a href={packaging.href} target="_blank" rel="noreferrer">

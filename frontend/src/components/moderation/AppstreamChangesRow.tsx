@@ -309,7 +309,7 @@ const AppstreamChangesRow: FunctionComponent<Props> = ({
         : t("moderation-appstream-changes")
 
   const content = (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto rounded-lg">
       <table className="w-full table-fixed text-sm leading-relaxed [overflow-wrap:anywhere] max-sm:[&_tr]:flex max-sm:[&_tr]:flex-col max-sm:[&_td]:block max-sm:[&_td]:py-2 max-sm:[&_td:first-child]:bg-muted/50 max-sm:[&_td:not(:first-child)]:grid max-sm:[&_td:not(:first-child)]:grid-cols-[4.5rem_minmax(0,1fr)] max-sm:[&_td:not(:first-child)]:gap-x-3 max-sm:[&_td:not(:first-child)]:before:font-sans max-sm:[&_td:not(:first-child)]:before:text-xs max-sm:[&_td:not(:first-child)]:before:font-semibold max-sm:[&_td:not(:first-child)]:before:text-muted-foreground max-sm:[&_td:not(:first-child)]:before:content-[attr(data-label)] [&_td:not(:first-child)]:font-mono [&_td:not(:first-child)]:text-[13px]">
         <thead className="max-sm:sr-only">
           <tr className="border-b border-border bg-muted/50 text-start">

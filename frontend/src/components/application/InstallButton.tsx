@@ -56,8 +56,8 @@ export default function InstallButton({
           <PopoverBackdrop className="fixed inset-0 z-10 bg-black opacity-30" />
           <PopoverButton
             className={clsx(
-              "transition-colors hover:bg-flathub-celestial-blue-dark dark:hover:bg-flathub-celestial-blue-light",
-              "bg-flathub-celestial-blue text-gray-100 dark:bg-flathub-celestial-blue",
+              "transition-colors hover:bg-flathub-celestial-blue-dark/90",
+              "bg-flathub-celestial-blue-dark text-flathub-lotion",
               "no-wrap flex h-11 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full px-5 py-2 text-center font-bold no-underline duration-500 hover:cursor-pointer shadow-xs",
               "w-full",
             )}

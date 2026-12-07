@@ -25,7 +25,13 @@ import {
 } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  appCardBase,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import {
   Field,
   FieldDescription,
@@ -44,10 +50,7 @@ import {
   reviewListQuery,
   usePermissionReviewSync,
 } from "./PermissionReviewList"
-import {
-  permissionReviewSurface,
-  permissionReviewTheme,
-} from "./permission-review-styles"
+import { permissionReviewTheme } from "./permission-review-styles"
 
 const Section = ({
   title,
@@ -56,11 +59,7 @@ const Section = ({
   title: string
   children: ReactNode
 }) => (
-  <Card
-    className={cn(permissionReviewSurface, "h-full min-w-0")}
-    role="region"
-    aria-label={title}
-  >
+  <Card className="h-full min-w-0" role="region" aria-label={title}>
     <CardHeader>
       <CardTitle>
         <h2 className="text-lg font-bold tracking-tight">{title}</h2>
@@ -172,7 +171,7 @@ const DecisionForm = ({
             Reject
           </Button>
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={mutation.isPending}
             onClick={() => decide(Decision.snoozed)}
           >
@@ -180,7 +179,7 @@ const DecisionForm = ({
             Snooze
           </Button>
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={mutation.isPending || !rationale.trim()}
             onClick={() => decide(Decision.ignored)}
           >
@@ -209,10 +208,9 @@ const NavigatePreviousNext = ({ assessmentId }: { assessmentId: number }) => {
   return (
     <div className="flex gap-2">
       {previous && (
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="secondary" size="sm" asChild>
           <Link
             href={`/admin/moderation/permissions/${previous.assessment_id}${suffix}`}
-            className="text-primary"
           >
             <ChevronLeft data-icon="inline-start" />
             Previous
@@ -220,10 +218,9 @@ const NavigatePreviousNext = ({ assessmentId }: { assessmentId: number }) => {
         </Button>
       )}
       {next && (
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="secondary" size="sm" asChild>
           <Link
             href={`/admin/moderation/permissions/${next.assessment_id}${suffix}`}
-            className="text-primary"
           >
             Next
             <ChevronRight data-icon="inline-end" />
@@ -317,7 +314,9 @@ export default function PermissionReviewDetail({
           {review.error_code}: {review.error_message}
         </p>
       )}
-      <dl className="grid grid-cols-2 gap-5 rounded-xl border bg-card p-5 text-sm lg:grid-cols-4">
+      <dl
+        className={`${appCardBase} grid grid-cols-2 gap-5 p-5 text-sm lg:grid-cols-4`}
+      >
         {fields.map(([label, value]) => (
           <div key={label}>
             <dt className="mb-1.5 text-xs text-muted-foreground">{label}</dt>
