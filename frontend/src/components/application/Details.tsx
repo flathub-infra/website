@@ -61,9 +61,13 @@ const Details: FunctionComponent<Props> = ({
   )
 
   if (app) {
-    const stableReleases = app.releases?.filter(
-      (release) => release.type === undefined || release.type === "stable",
-    )
+    const latestRelease =
+      app.releases?.[0]?.type === "development"
+        ? app.releases[0]
+        : app.releases?.find(
+            (release) =>
+              release.type === undefined || release.type === "stable",
+          )
 
     const safetyRating =
       summary !== null && summary.metadata !== null
@@ -97,8 +101,8 @@ const Details: FunctionComponent<Props> = ({
             />
           )}
 
-          {stableReleases && stableReleases.length > 0 && (
-            <Releases latestRelease={stableReleases[0]} summary={summary} />
+          {latestRelease && (
+            <Releases latestRelease={latestRelease} summary={summary} />
           )}
 
           {addons?.length > 0 && (
