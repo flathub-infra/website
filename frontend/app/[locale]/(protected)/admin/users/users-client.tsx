@@ -101,12 +101,23 @@ export default function UsersClient() {
 
             {query.isSuccess && (
               <div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
-                <Input
-                  type="text"
-                  placeholder="Search"
-                  defaultValue={filterString}
-                  onBlur={(e) => setFilterString(e.target.value)}
-                />
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    setFilterString(
+                      new FormData(e.currentTarget).get(
+                        "filterString",
+                      ) as string,
+                    )
+                  }}
+                >
+                  <Input
+                    type="text"
+                    name="filterString"
+                    placeholder="Search"
+                    defaultValue={filterString}
+                  />
+                </form>
                 <UserTable data={query.data.data} />
                 <Pagination currentPage={page} pages={pages} useQueryParams />
               </div>
