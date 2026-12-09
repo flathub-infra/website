@@ -626,7 +626,13 @@
   "count-verified-desktop-apps": "Aplikacione desktop të verifikuar",
   "vendingSharesPreview": {
     "app": "Aplikacion",
-    "sdk": "SDK"
+    "sdk": "SDK",
+    "sliderLabel": "Rrëshqitës shpërndarjeje përqindjesh",
+    "sliderThumbLabel": "Shpërndarje përqindjeje aplikacionesh: {percentage}",
+    "appShare": "Përqindje aplikacionesh: {percentage}",
+    "sdkShare": "Përqindje SDK-sh: {percentage}",
+    "flathubShare": "Përqindje Flathub: {percentage}",
+    "screenReaderBreakdown": "Rrëshqitës zbërthimi përqindjesh. Përdorni tastet shigjetë që të përimtoni shpërndarjen mes Aplikacioni, SDK-je dhe Flathub-i. Shpërndarja e tanishme: Aplikacion: {appPercentage}, SDK: {sdkPercentage}, Flathub: {flathubPercentage}. Kosto gjithsej: {totalCost}."
   },
   "count": "Numër",
   "country-statistics": "Statistika Vendi",
@@ -1007,9 +1013,9 @@
   "developer-login-hint-link": "Po shihni për <link>hyrje zhvilluesi</link>?",
   "email-login-resend-in": "Ridërgimi i përdorshëm për {seconds}s",
   "email-login-check-your-inbox": "Nëse adresa është e vlefshme, po ju vjen një lidhje hyrjeje. Skadon pas 15 minutave. Nëse e krijuat llogarinë tuaj me GitHub, GitLab, GNOME ose KDE, atëherë bëni hyrjen me atë shërbim.",
-  "email-login-invalid-or-expired": "Kjo lidhje hyrjeje është e pavlefshme, ose ka skaduar. Që të vazhdoni, kërkoni një të re.",
-  "email-login-request-new-link": "Kthehuni te faqja e hyrjeve, që të kërkoni një lidhje të re.",
-  "email-login-session-conflict": "Keni hyrë tashmë në këtë shfletues si një përdorues tjetër. Së pari dilni, nëse doni të përdorni këtë lidhje.",
+  "email-login-invalid-or-expired": "Kjo lidhje hyrjeje është e pavlefshme, ose ka skaduar.",
+  "email-login-request-new-link": "Kërkoni një lidhje të re hyrjeje",
+  "email-login-session-conflict": "Keni hyrë me një tjetër llogari. Dilni, që të përdorni këtë lidhje hyrjeje.",
   "email-login-oauth-upgrade-required": "Ky veprim lyp një llogari nga një shërbim. Që të vazhdohet, lidhni GitHub, GitLab, GNOME apo KDE që nga rregullimet.",
   "email-login-replaced": "Për këtë llogari, hyrjet me email janë zëvendësuar përgjithnjë nga hyrje me shërbim.",
   "passkey-login-intro": "Përdorni një kyçkalim të ruajtur për llogarinë tuaj Flathub.",
@@ -1023,5 +1029,15 @@
   "passkey-remove-description": "S’do të jeni më në gjendje të hyni me këtë kyçkalim. Sesionet te të cilët është bërë hyrje me të do të përfundohen.",
   "share": "Ndajeni me të tjerë",
   "runtime": "Mjedis ekzekutimi",
-  "runtime-distribution": "Shpërndarje Mjedisi Ekzekutimi"
+  "runtime-distribution": "Shpërndarje Mjedisi Ekzekutimi",
+  "saved-cards-load-error": "Kartat e ruajtura s’u ngarkuan dot.",
+  "transaction-history-load-error": "Historiku i transaksioneve s’u ngarkua dot.",
+  "donation-development": "Dhurimet mbështesin punën në Flatpak dhe në portale desktopësh. Portalet u lejojnë aplikacioneve të kërkojnë hyrje te kartela dhe shërbime të tjera sistemi.",
+  "email-login-signing-in": "Po bëhet hyrje…",
+  "email-login-retry-sign-in": "Riprovo hyrjen",
+  "email-login-logout-error": "S’u bë dot dalja. Riprovoni.",
+  "email-login-logging-out": "Po dilet…",
+  "donation-welcome": "Nëse e përdorni Flathub-in dhe do të donit ta përkrahnit, e mirëpresim dhurimin tuaj.",
+  "donation-use-heading": "Ku shkon dhurimi juaj",
+  "donation-hosting": "Dhurimi juaj ndihmon të paguhet për shërbyesit që japin aplikacione dhe përditësime. Na ndihmon gjithashtu të mirëmbajmë Flathub-in dhe mjetet që përdorim për të botuar aplikacione."
 }
