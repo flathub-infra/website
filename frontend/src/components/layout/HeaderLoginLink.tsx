@@ -10,11 +10,15 @@ type Props = Pick<
 
 function TranslationLoginLink({
   pathname,
+  param,
   ...props
-}: Props & { pathname: string }) {
-  const languages = useSearchParams().getAll("language")
-  const language = languages.length === 1 ? languages[0] : undefined
-  return <Link {...props} href={loginHref(pathname, language)} />
+}: Props & { pathname: string; param: "language" | "app" }) {
+  const values = useSearchParams().getAll(param)
+  const returnTo =
+    values.length === 1
+      ? `${pathname}?${new URLSearchParams({ [param]: values[0] })}`
+      : pathname
+  return <Link {...props} href={loginHref(returnTo)} />
 }
 
 export default function HeaderLoginLink({
@@ -22,10 +26,15 @@ export default function HeaderLoginLink({
   ...props
 }: Props & { mobile?: boolean }) {
   const pathname = usePathname()
-  if (/^\/apps\/[^/]+\/translate\/?$/.test(pathname)) {
+  const param = /^\/apps\/[^/]+\/translate\/?$/.test(pathname)
+    ? "language"
+    : /^\/app-translations\/[^/]+\/?$/.test(pathname)
+      ? "app"
+      : undefined
+  if (param) {
     return (
       <Suspense fallback={null}>
-        <TranslationLoginLink {...props} pathname={pathname} />
+        <TranslationLoginLink {...props} pathname={pathname} param={param} />
       </Suspense>
     )
   }

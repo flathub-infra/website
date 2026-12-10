@@ -5,7 +5,8 @@ import HeaderLoginLink from "./HeaderLoginLink"
 
 const usePathname = vi.hoisted(() => vi.fn<() => string>())
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams("language=de&unrelated=1"),
+  useSearchParams: () =>
+    new URLSearchParams("language=de&app=org.example.App&unrelated=1"),
 }))
 vi.mock("src/i18n/navigation", () => ({
   usePathname,
@@ -19,6 +20,11 @@ it.each([
     pathname: "/apps/org.example.App/translate",
     mobile: false,
     href: "/login?returnTo=%2Fapps%2Forg.example.App%2Ftranslate%3Flanguage%3Dde",
+  },
+  {
+    pathname: "/app-translations/pl",
+    mobile: true,
+    href: "/login?returnTo=%2Fapp-translations%2Fpl%3Fapp%3Dorg.example.App",
   },
   { pathname: "/about", mobile: false, href: "/login?returnTo=%2Fabout" },
   { pathname: "/about", mobile: true, href: "/login" },
