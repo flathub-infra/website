@@ -544,7 +544,7 @@ export function CategoryHighlightsSection({
     signDisplay: "always",
   })
   const pickerButton =
-    "cursor-pointer rounded-md px-3 py-[7px] text-start hover:underline aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:font-semibold"
+    "cursor-pointer rounded-md px-3 py-[7px] text-start aria-[pressed=false]:hover:bg-foreground/5 aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:font-semibold"
   const awardLabel =
     "flex items-center gap-1.5 [&_svg]:shrink-0 [&_svg]:text-[var(--chart-1)]"
   return (
@@ -632,7 +632,7 @@ export function CategoryHighlightsSection({
                     >
                       <Link
                         className={clsx(
-                          "group flex text-inherit",
+                          "group flex text-inherit hover:no-underline",
                           app === headliner
                             ? "items-center gap-[clamp(14px,2vw,28px)] py-[clamp(16px,2.4vw,32px)] max-md:pt-1 [&_img]:w-[clamp(64px,8vw,120px)]"
                             : "items-start gap-[18px] border-t border-[var(--divider)] py-3.5 [&_img]:w-[52px] max-md:[&_img]:w-10",
@@ -649,7 +649,7 @@ export function CategoryHighlightsSection({
                         <div className="min-w-0 flex-1 wrap-anywhere">
                           <bdi
                             className={clsx(
-                              "font-bold group-hover:underline",
+                              "font-bold group-hover:text-[var(--chart-1)] group-focus-visible:text-[var(--chart-1)]",
                               app === headliner
                                 ? "mb-1.5 block text-[clamp(22px,2.5vw,38px)] leading-[1.12] tracking-[-.035em]"
                                 : "text-[19px]",
