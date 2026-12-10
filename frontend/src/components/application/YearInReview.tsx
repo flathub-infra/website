@@ -332,6 +332,7 @@ export function GeographicInsightsSection({
             <span>{t("year-in-review.countries-reached")}</span>
           </div>
           <PopulationToggle
+            inline
             checked={perCapita}
             onCheckedChange={setNormalizePopulation}
             disabled={!hasPopulation}

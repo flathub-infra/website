@@ -96,7 +96,16 @@ function expectRankingsLayout(canvas: ReturnType<typeof within>) {
 
 export const Default: Story = {
   play: ({ canvasElement }) => {
-    expectRankingsLayout(within(canvasElement))
+    const canvas = within(canvasElement)
+    expectRankingsLayout(canvas)
+    const label = canvas.getByText("Per 100,000 people")
+    const growth = canvas.getByText("Annual growth")
+    const end = getComputedStyle(label).direction === "rtl" ? "left" : "right"
+    const text = document.createRange()
+    text.selectNodeContents(label)
+    expect(text.getBoundingClientRect()[end]).toBeCloseTo(
+      growth.getBoundingClientRect()[end],
+    )
   },
 }
 
