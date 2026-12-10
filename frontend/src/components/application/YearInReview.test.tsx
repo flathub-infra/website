@@ -146,6 +146,45 @@ test("the English growth message accepts a fully formatted percentage", () => {
   expect(message).not.toMatch(/[+%٪]/)
 })
 
+test("chart meters expose values that round to the same visible label", () => {
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={common} timeZone="UTC">
+      <PlatformDiversitySection
+        platformStats={[
+          { architecture: "x86_64", percentage: 98.74, downloads: 9874 },
+        ]}
+      />
+      <TrendingCategoriesSection
+        year={2025}
+        trendingCategories={[
+          {
+            category: "utility",
+            previous_year_downloads: 5400000,
+            current_year_downloads: 5400001,
+            growth: 1,
+            growth_percentage: 0,
+          },
+        ]}
+        getCategoryDisplayName={(category) => category}
+      />
+    </NextIntlClientProvider>,
+  )
+
+  const meters = html.match(/<(?:meter\b|[^>]+role="meter")[^>]*>/g) ?? []
+  expect(meters).toHaveLength(3)
+  for (const [label, value, text] of [
+    ["x86_64", "98.74"],
+    ["2024", "5400000", "5,400,000 downloads"],
+    ["2025", "5400001", "5,400,001 downloads"],
+  ]) {
+    const meter = meters.find((tag) => tag.includes(`aria-label="${label}"`))
+    expect(meter?.match(/ (?:aria-valuenow|value)="([^"]+)"/)?.[1]).toBe(value)
+    if (text) {
+      expect(meter).toContain(`aria-valuetext="${text}"`)
+    }
+  }
+})
+
 test.each([3, 5, 10])(
   "shows known chart movement and only labels absences with top-ten coverage (%i)",
   (limit) => {
