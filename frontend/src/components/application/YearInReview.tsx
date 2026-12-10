@@ -790,8 +790,7 @@ export function HiddenGemsSection({ hiddenGems }: { hiddenGems: HiddenGem[] }) {
 }
 
 const reportPanel = `${reviewCard} min-w-0 p-[clamp(16px,2.5vw,32px)]`
-const meterStyle =
-  "h-3.5 w-full accent-[var(--chart-1)] [&::-webkit-meter-optimum-value]:bg-[var(--chart-1)] dark:[&::-webkit-meter-bar]:border-0 dark:[&::-webkit-meter-bar]:bg-muted"
+const platformColor = (index: number) => `var(--chart-${(index % 10) + 1})`
 export function PlatformDiversitySection({
   platformStats,
 }: {
@@ -805,19 +804,47 @@ export function PlatformDiversitySection({
   }
 
   return (
-    <section className={reportPanel}>
-      <h2 className="text-[clamp(22px,2.5vw,30px)] font-[720] tracking-[-.03em]">
+    <section
+      className={`${reportPanel} md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-x-8`}
+    >
+      <h2 className="text-[clamp(22px,2.5vw,30px)] font-[720] tracking-[-.03em] md:row-span-2 md:self-center">
         {t("year-in-review.platform-downloads")}
       </h2>
-      <ul>
-        {platformStats.map((platform) => (
+      <div
+        aria-hidden="true"
+        className="mt-4 flex h-3 overflow-hidden rounded-sm bg-muted md:mt-0"
+      >
+        {platformStats.map((platform, index) => (
+          <span
+            key={platform.architecture}
+            className="forced-colors:border-s forced-colors:border-[Canvas] forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:even:bg-[CanvasText]!"
+            style={{
+              width: `${platform.percentage}%`,
+              backgroundColor: platformColor(index),
+            }}
+          />
+        ))}
+      </div>
+      <ul className="mt-3 flex flex-wrap justify-between gap-4 tabular-nums">
+        {platformStats.map((platform, index) => (
           <li
             key={platform.architecture}
-            className="border-t border-[var(--line)] py-3"
+            className="group last:not-only:text-end"
           >
-            <div className="flex items-center justify-between gap-3">
-              <bdi>{platform.architecture}</bdi>
-              <strong>
+            <div className="flex flex-wrap items-baseline gap-x-1.5">
+              <span
+                aria-hidden="true"
+                className="size-2 self-center rounded-xs forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:group-even:bg-[CanvasText]!"
+                style={{ backgroundColor: platformColor(index) }}
+              />
+              <bdi aria-hidden="true">{platform.architecture}</bdi>
+              <strong
+                role="meter"
+                aria-label={platform.architecture}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={platform.percentage}
+              >
                 {new Intl.NumberFormat(locale, {
                   style: "percent",
                   minimumFractionDigits: 1,
@@ -825,13 +852,6 @@ export function PlatformDiversitySection({
                 }).format(platform.percentage / 100)}
               </strong>
             </div>
-            <meter
-              className={meterStyle}
-              min={0}
-              max={100}
-              value={platform.percentage}
-              aria-label={platform.architecture}
-            />
             <small className="text-sm text-[var(--subtle)]">
               {t("x-downloads", {
                 x: new Intl.NumberFormat(locale, {
@@ -890,48 +910,56 @@ export function TrendingCategoriesSection({
       <p className="mt-1 mb-4 max-w-[55ch] text-sm text-[var(--subtle)]">
         {t("year-in-review.trending-categories-description")}
       </p>
-      <ul>
+      <ul className="grid gap-x-8 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
         {rows.map(({ cat, leader }) => {
           return (
             <li
               key={cat.category}
-              className="border-t border-[var(--line)] py-3"
+              className="min-w-0 border-t border-[var(--line)] py-4 last:pb-0 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:pb-0"
             >
-              <div className="flex items-center justify-between gap-3">
-                <h3>{getCategoryDisplayName(cat.category)}</h3>
-                <strong>{percent.format(cat.growth_percentage / 100)}</strong>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-base leading-tight font-semibold">
+                  {getCategoryDisplayName(cat.category)}
+                </h3>
+                <strong className="text-xl leading-none tracking-tight text-[var(--chart-1)] tabular-nums">
+                  {percent.format(cat.growth_percentage / 100)}
+                </strong>
               </div>
-              {(
-                [
-                  [year, cat.current_year_downloads],
+              <div
+                aria-hidden="true"
+                className="mt-3 flex h-3 overflow-hidden rounded-sm"
+              >
+                <span
+                  className="bg-muted-foreground forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
+                  style={{ flexGrow: cat.previous_year_downloads }}
+                />
+                <span
+                  className="bg-[repeating-linear-gradient(120deg,var(--chart-1)_0_4px,transparent_4px_6px)] forced-colors:[--chart-1:Highlight] forced-colors:forced-color-adjust-none"
+                  style={{ flexGrow: cat.growth }}
+                />
+              </div>
+              <div className="mt-1.5 flex justify-between gap-3 text-sm text-[var(--subtle)] tabular-nums">
+                {[
                   [year - 1, cat.previous_year_downloads],
-                ] as const
-              ).map(([label, value]) => (
-                <div
-                  key={label}
-                  className="mt-1.5 grid grid-cols-[4ch_minmax(0,1fr)_7ch] items-center gap-3 text-sm text-[var(--subtle)] [&>span:last-child]:text-end"
-                >
-                  <span>{label}</span>
-                  <meter
-                    className={clsx(
-                      meterStyle,
-                      label !== year &&
-                        "dark:[&::-webkit-meter-optimum-value]:bg-muted-foreground dark:[&::-moz-meter-bar]:bg-muted-foreground",
-                    )}
+                  [year, cat.current_year_downloads],
+                ].map(([label, downloads]) => (
+                  <span
+                    key={label}
+                    role="meter"
                     aria-label={String(label)}
-                    min={0}
-                    max={Math.max(
-                      1,
-                      cat.current_year_downloads,
-                      cat.previous_year_downloads,
-                    )}
-                    value={value}
-                  />
-                  <span>{compact.format(value)}</span>
-                </div>
-              ))}
+                    aria-valuemin={0}
+                    aria-valuemax={cat.current_year_downloads}
+                    aria-valuenow={downloads}
+                    aria-valuetext={t("x-downloads", {
+                      x: downloads.toLocaleString(locale),
+                    })}
+                  >
+                    {label} · {compact.format(downloads)}
+                  </span>
+                ))}
+              </div>
               {leader && (
-                <p className="mt-3 text-sm">
+                <p className="mt-3 mb-0! text-sm leading-snug text-[var(--subtle)]">
                   {t.rich("year-in-review.category-gain", {
                     app: leader.name,
                     count: leader.growth,
@@ -1206,7 +1234,7 @@ export function YearInReview({
           {hasGeographicData && geographicStats && (
             <GeographicInsightsSection geographicStats={geographicStats} />
           )}
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,350px),1fr))] gap-[clamp(24px,5vw,76px)]">
+          <div className="grid gap-5">
             {!!trendingCategories?.length && (
               <TrendingCategoriesSection
                 unavailableAppIds={unavailableAppIds}
