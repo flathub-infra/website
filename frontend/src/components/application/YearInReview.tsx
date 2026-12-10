@@ -552,12 +552,12 @@ export function CategoryHighlightsSection({
     <section
       className={`${reviewCard} min-w-0 bg-[linear-gradient(120deg,color-mix(in_oklab,var(--paper)_80%,var(--chart-1)),color-mix(in_oklab,var(--paper)_86%,var(--chart-4))_72%,color-mix(in_oklab,var(--paper)_88%,var(--chart-7)))] p-[clamp(16px,2.5vw,32px)] [--divider:color-mix(in_srgb,currentColor_22%,transparent)] print:bg-none`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--divider)] pb-[18px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-[18px]">
         <h2 className="text-[clamp(28px,3vw,42px)] font-[750] tracking-[-.045em]">
           {t("year-in-review.category-highlights")}
         </h2>
         <select
-          className="max-w-full rounded-md bg-[var(--paper)] px-3 py-2 font-semibold md:hidden print:hidden"
+          className="w-full rounded-md bg-[var(--paper)] px-3 py-2 font-semibold sm:w-auto sm:max-w-full lg:hidden print:hidden"
           aria-label={t("year-in-review.category-highlights")}
           value={active}
           onChange={(event) => setPicked(event.target.value)}
@@ -570,9 +570,9 @@ export function CategoryHighlightsSection({
           <option value="all">{t("year-in-review.all-categories")}</option>
         </select>
       </div>
-      <div className="md:grid md:grid-cols-[minmax(180px,1fr)_minmax(0,4fr)] md:gap-6 print:block">
+      <div className="lg:grid lg:grid-cols-[minmax(180px,1fr)_minmax(0,4fr)] lg:gap-6 print:block">
         <div
-          className="hidden flex-col gap-0.5 border-e border-[var(--divider)] py-3.5 pe-4 md:flex print:hidden"
+          className="hidden flex-col gap-0.5 py-3.5 pe-4 lg:flex print:hidden"
           role="group"
           aria-label={t("year-in-review.category-highlights")}
         >
@@ -588,10 +588,7 @@ export function CategoryHighlightsSection({
             </button>
           ))}
           <button
-            className={clsx(
-              pickerButton,
-              "mt-2 rounded-t-none border-t border-[var(--divider)]",
-            )}
+            className={clsx(pickerButton, "mt-3")}
             type="button"
             aria-pressed={active === "all"}
             onClick={() => setPicked("all")}
@@ -621,41 +618,22 @@ export function CategoryHighlightsSection({
                 >
                   {cat.category_name}
                 </h3>
-                <ul className="grid gap-5 md:grid-cols-[1.15fr_1fr] max-md:gap-0">
+                <ul className="grid gap-x-8 gap-y-7 md:grid-cols-2 md:gap-y-10">
                   {lineup.map((app) => (
-                    <li
-                      key={app.app_id}
-                      className={
-                        app === headliner
-                          ? "md:row-span-3 print:break-inside-avoid"
-                          : "print:break-inside-avoid"
-                      }
-                    >
+                    <li key={app.app_id} className="print:break-inside-avoid">
                       <Link
-                        className={clsx(
-                          "group flex text-inherit hover:no-underline",
-                          app === headliner
-                            ? "items-center gap-[clamp(14px,2vw,28px)] py-[clamp(16px,2.4vw,32px)] max-md:pt-1 [&_img]:w-[clamp(64px,8vw,120px)]"
-                            : "items-start gap-[18px] border-t border-[var(--divider)] py-3.5 [&_img]:w-[52px] max-md:[&_img]:w-10",
-                        )}
+                        className="group grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-4 text-inherit hover:no-underline md:grid-cols-[4rem_minmax(0,1fr)]"
                         href={`/apps/${app.app_id}`}
                       >
                         {app.icon && (
                           <LogoImage
                             iconUrl={app.icon}
                             appName={app.name}
-                            size={app === headliner ? 128 : 64}
+                            size={64}
                           />
                         )}
-                        <div className="min-w-0 flex-1 wrap-anywhere">
-                          <bdi
-                            className={clsx(
-                              "font-bold group-hover:text-[var(--chart-1)] group-focus-visible:text-[var(--chart-1)]",
-                              app === headliner
-                                ? "mb-1.5 block text-[clamp(22px,2.5vw,38px)] leading-[1.12] tracking-[-.035em]"
-                                : "text-[19px]",
-                            )}
-                          >
+                        <div className="col-start-2 wrap-anywhere">
+                          <bdi className="block text-xl leading-tight font-bold group-hover:text-[var(--chart-1)] group-focus-visible:text-[var(--chart-1)] md:text-2xl">
                             {app.name}
                           </bdi>
                           <small className="block text-sm text-[var(--subtle)]">
@@ -712,16 +690,22 @@ export function CategoryHighlightsSection({
         <h3 className="font-semibold text-card-foreground print:text-black">
           {t("year-in-review.award-guide")}
         </h3>
-        <dl className="my-[18px] grid grid-cols-2 gap-[18px] max-md:text-sm md:grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))]">
+        <dl className="mt-4 grid items-start gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           {definitions.map(([type, description]) => {
             const Icon = awardIcons[type]
             return (
-              <div key={type}>
-                <dt className={clsx(awardLabel, "font-semibold")}>
-                  <Icon size={16} aria-hidden="true" />
+              <div key={type} className="grid grid-cols-[auto_1fr] gap-x-1.5">
+                <dt className="col-span-2 grid grid-cols-subgrid items-center font-semibold text-card-foreground">
+                  <Icon
+                    size={16}
+                    className="text-[var(--chart-1)]"
+                    aria-hidden="true"
+                  />
                   {t(`year-in-review.${labels[type]}`)}
                 </dt>
-                <dd>{t(`year-in-review.${description}`)}</dd>
+                <dd className="col-start-2 mt-1">
+                  {t(`year-in-review.${description}`)}
+                </dd>
               </div>
             )
           })}
