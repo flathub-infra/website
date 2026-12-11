@@ -68,10 +68,10 @@ export const FlathubCombobox = <
             variant === "form"
               ? [
                   "h-12 w-full rounded-xl border border-input bg-flathub-gainsborow py-1 ps-3 pe-10",
-                  "text-base text-gray-900 shadow-xs transition-colors dark:bg-stone-900 dark:text-flathub-lotion",
+                  "text-base text-gray-900 shadow-xs transition-colors dark:bg-field-background-dark dark:text-flathub-lotion",
                   "focus:outline-hidden focus:ring-2 focus:ring-flathub-celestial-blue",
                   disabled &&
-                    "bg-flathub-gainsborow/70 hover:bg-flathub-gainsborow/70 dark:bg-stone-900/70 dark:hover:bg-stone-900/70",
+                    "bg-flathub-gainsborow/70 hover:bg-flathub-gainsborow/70 dark:bg-field-background-dark/70 dark:hover:bg-field-background-dark/70",
                 ]
               : [
                   "w-full rounded-md border-0 bg-flathub-white py-1.5 ps-3 pe-10 dark:bg-flathub-arsenic",
@@ -97,7 +97,7 @@ export const FlathubCombobox = <
             className={clsx(
               "absolute z-10 mt-1 w-full min-w-min max-h-[540px] overflow-auto py-1 text-base shadow-lg focus:outline-hidden sm:text-sm",
               variant === "form"
-                ? "rounded-xl border border-input bg-flathub-white dark:bg-stone-900"
+                ? "rounded-xl border border-input bg-flathub-white dark:bg-field-background-dark"
                 : "rounded-md bg-flathub-white ring-1 ring-black ring-opacity-5 dark:bg-flathub-arsenic",
             )}
           >
