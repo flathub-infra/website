@@ -16,6 +16,7 @@ import { usePendingTransaction } from "src/hooks/usePendingTransaction"
 import { useQueryClient } from "@tanstack/react-query"
 import { getGetTransactionByIdWalletTransactionsTxnGetQueryKey } from "src/codegen"
 import { Badge } from "@/components/ui/badge"
+import { cva } from "class-variance-authority"
 import { CheckCircle2, XCircle, Clock, AlertCircle } from "lucide-react"
 import TransactionHeading from "../TransactionHeading"
 import { paymentSurface } from "../payment-styles"
@@ -24,49 +25,38 @@ interface Props {
   transaction: Transaction
 }
 
+const statusBadgeClasses = cva("gap-1 border-0", {
+  variants: {
+    status: {
+      success:
+        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100",
+      cancelled:
+        "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100",
+      pending: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100",
+      new: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100",
+    },
+  },
+})
+
+const statusIcons = {
+  success: CheckCircle2,
+  cancelled: XCircle,
+  pending: Clock,
+  new: AlertCircle,
+}
+
 const TransactionStatusBadge = ({ status }: { status: string }) => {
   const t = useTranslations()
-
-  const statusConfig = {
-    success: {
-      variant: "default" as const,
-      icon: CheckCircle2,
-      className:
-        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100",
-    },
-    cancelled: {
-      variant: "secondary" as const,
-      icon: XCircle,
-      className:
-        "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100",
-    },
-    pending: {
-      variant: "default" as const,
-      icon: Clock,
-      className:
-        "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100",
-    },
-    new: {
-      variant: "default" as const,
-      icon: AlertCircle,
-      className:
-        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100",
-    },
-    retry: {
-      variant: "default" as const,
-      icon: AlertCircle,
-      className:
-        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100",
-    },
-  }
-
-  const config = statusConfig[status] || statusConfig.new
-  const Icon = config.icon
+  const appearance =
+    status === "success" || status === "cancelled" || status === "pending"
+      ? status
+      : "new"
+  const Icon = statusIcons[appearance]
 
   return (
     <Badge
-      variant={config.variant}
-      className={`gap-1 border-0 ${config.className}`}
+      variant={status === "cancelled" ? "secondary" : "default"}
+      className={statusBadgeClasses({ status: appearance })}
     >
       <Icon className="h-3 w-3" />
       {t(`status-${status}`)}

@@ -80,6 +80,7 @@
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@next/eslint-plugin-next": "^16.5.1",
+    "@shadcn/lint": "^0.2.5",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
     "@storybook/addon-links": "^10.6.9",
