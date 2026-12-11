@@ -517,13 +517,9 @@ export function CategoryHighlightsSection({
     newcomer: "newcomer-of-year",
     improved: "most-improved",
   } as const
-  const active =
-    picked === "all"
-      ? "all"
-      : (
-          categoriesData.find((cat) => cat.category === picked) ??
-          categoriesData[0]
-        ).category
+  const active = (
+    categoriesData.find((cat) => cat.category === picked) ?? categoriesData[0]
+  ).category
   const awardIcons = {
     popular: Trophy,
     growth: TrendingUp,
@@ -567,7 +563,6 @@ export function CategoryHighlightsSection({
               {cat.category_name}
             </option>
           ))}
-          <option value="all">{t("year-in-review.all-categories")}</option>
         </select>
       </div>
       <div className="lg:grid lg:grid-cols-[minmax(180px,1fr)_minmax(0,4fr)] lg:gap-6 print:block">
@@ -587,14 +582,6 @@ export function CategoryHighlightsSection({
               {cat.category_name}
             </button>
           ))}
-          <button
-            className={clsx(pickerButton, "mt-3")}
-            type="button"
-            aria-pressed={active === "all"}
-            onClick={() => setPicked("all")}
-          >
-            {t("year-in-review.all-categories")}
-          </button>
         </div>
         <div>
           {categoriesData.map((cat) => {
@@ -608,14 +595,9 @@ export function CategoryHighlightsSection({
               <section
                 key={cat.category}
                 className="py-[clamp(16px,2.5vw,32px)] data-[inactive=true]:hidden print:data-[inactive=true]:block"
-                data-inactive={active !== "all" && active !== cat.category}
+                data-inactive={active !== cat.category}
               >
-                <h3
-                  className={clsx(
-                    "text-[22px] font-bold wrap-anywhere print:break-after-avoid",
-                    active !== "all" && "hidden print:block",
-                  )}
-                >
+                <h3 className="hidden text-[22px] font-bold wrap-anywhere print:block print:break-after-avoid">
                   {cat.category_name}
                 </h3>
                 <ul className="grid gap-x-8 gap-y-7 md:grid-cols-2 md:gap-y-10">

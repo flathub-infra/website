@@ -839,7 +839,6 @@
   "year-in-review": {
     "per-capita-description": "Countries without population data are excluded.",
     "title": "{year} Year in Review",
-    "all-categories": "Show all categories",
     "award-guide": "How we choose the winners",
     "more-downloads": "{count, number} more downloads",
     "arrivals": "{count, number} apps joined Flathub in {year}.",
