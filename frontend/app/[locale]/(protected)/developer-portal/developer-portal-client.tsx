@@ -11,12 +11,7 @@ import Breadcrumbs from "../../../../src/components/Breadcrumbs"
 import { format } from "date-fns"
 import { Permission } from "../../../../src/codegen"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardFooter,
-  CardHeader,
-  appCardSurface,
-} from "@/components/ui/card"
+import { Card, CardFooter, CardHeader } from "@/components/ui/card"
 import { UTCDate } from "@date-fns/utc"
 import type { JSX } from "react"
 import { Link } from "src/i18n/navigation"
@@ -111,9 +106,7 @@ const News = ({ feed }: { feed: DocusaurusFeed }) => {
       <div className="grid gap-4 lg:grid-cols-3">
         {feed.items.slice(0, 3).map((feedItem) => (
           <article key={feedItem.id} className="min-w-0">
-            <Card
-              className={`${appCardSurface} h-full gap-3 py-4 transition-colors duration-500`}
-            >
+            <Card className="h-full gap-3 py-4 transition-colors duration-500 hover:bg-flathub-lotion dark:hover:bg-flathub-arsenic/90">
               <CardHeader className="px-4">
                 <h3 className="text-lg leading-snug font-semibold text-pretty">
                   <a

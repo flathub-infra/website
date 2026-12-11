@@ -42,7 +42,8 @@ import PopulationSource from "src/components/charts/PopulationSource"
 import PopulationToggle from "src/components/charts/PopulationToggle"
 import ReactCountryFlag from "react-country-flag"
 
-const reviewCard = `${appCardBase} print:bg-white print:shadow-none`
+const printCard = "print:bg-white print:shadow-none"
+const reviewCard = `${appCardBase} ${printCard}`
 
 const categoryOrder: MainCategory[] = [
   MainCategory.office,
@@ -313,7 +314,7 @@ export function GeographicInsightsSection({
   }
 
   return (
-    <Card className={`${reviewCard} gap-3`}>
+    <Card className={cn("gap-3", printCard)}>
       <CardHeader className="px-4 sm:px-6">
         <CardTitle className="text-xl font-black flex items-center gap-2">
           <h2 className="flex items-center gap-2">

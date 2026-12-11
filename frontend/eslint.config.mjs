@@ -2,6 +2,7 @@ import reactCompiler from "eslint-plugin-react-compiler"
 import prettier from "eslint-plugin-prettier"
 import prettierConfig from "eslint-config-prettier"
 import nextPlugin from "@next/eslint-plugin-next"
+import { plugin as shadcn } from "@shadcn/lint"
 import reactPlugin from "eslint-plugin-react"
 import reactHooksPlugin from "eslint-plugin-react-hooks"
 import jsxA11yPlugin from "eslint-plugin-jsx-a11y"
@@ -48,6 +49,7 @@ export default typescriptEslint.config(
       "jsx-a11y": jsxA11yPlugin,
       "react-compiler": reactCompiler,
       "@typescript-eslint": typescriptEslint.plugin,
+      shadcn,
       prettier,
     },
     settings: {
@@ -62,6 +64,7 @@ export default typescriptEslint.config(
       ...reactHooksPlugin.configs.recommended.rules,
       ...jsxA11yPlugin.configs.recommended.rules,
       "react-compiler/react-compiler": "error",
+      "shadcn/require-static-classes": "error",
       "prettier/prettier": "error",
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
