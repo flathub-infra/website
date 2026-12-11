@@ -150,7 +150,7 @@ const PublisherAgreement: FunctionComponent<Props> = ({
 
       <hr className="my-8" />
 
-      <div className="items-top flex space-x-3 pt-2">
+      <div className="flex space-x-3 pt-2">
         <Checkbox
           id="agree"
           checked={accepted}

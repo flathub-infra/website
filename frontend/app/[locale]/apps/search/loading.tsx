@@ -13,7 +13,7 @@ export default function SearchLoading() {
             <div className="flex flex-col gap-2">
               <Skeleton className="h-7 w-20" />
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="flex items-top gap-x-2 pt-1.5">
+                <div key={i} className="flex gap-x-2 pt-1.5">
                   <Skeleton className="h-4 w-4 rounded-sm" />
                   <Skeleton className="h-4 w-32" />
                 </div>
@@ -24,7 +24,7 @@ export default function SearchLoading() {
             <div className="flex flex-col gap-2">
               <Skeleton className="h-7 w-16" />
               {[...Array(2)].map((_, i) => (
-                <div key={i} className="flex items-top gap-x-2 pt-1.5">
+                <div key={i} className="flex gap-x-2 pt-1.5">
                   <Skeleton className="h-4 w-4 rounded-sm" />
                   <Skeleton className="h-4 w-24" />
                 </div>
@@ -35,7 +35,7 @@ export default function SearchLoading() {
             <div className="flex flex-col gap-2">
               <Skeleton className="h-7 w-20" />
               {[...Array(2)].map((_, i) => (
-                <div key={i} className="flex items-top gap-x-2 pt-1.5">
+                <div key={i} className="flex gap-x-2 pt-1.5">
                   <Skeleton className="h-4 w-4 rounded-sm" />
                   <Skeleton className="h-4 w-20" />
                 </div>
@@ -45,7 +45,7 @@ export default function SearchLoading() {
             {/* Types filter */}
             <div className="flex flex-col gap-2">
               <Skeleton className="h-7 w-20" />
-              <div className="flex items-top gap-x-2 pt-1.5">
+              <div className="flex gap-x-2 pt-1.5">
                 <Skeleton className="h-4 w-4 rounded-sm" />
                 <Skeleton className="h-4 w-28" />
               </div>
@@ -55,7 +55,7 @@ export default function SearchLoading() {
             <div className="flex flex-col gap-2">
               <Skeleton className="h-7 w-16" />
               {[...Array(2)].map((_, i) => (
-                <div key={i} className="flex items-top gap-x-2 pt-1.5">
+                <div key={i} className="flex gap-x-2 pt-1.5">
                   <Skeleton className="h-4 w-4 rounded-sm" />
                   <Skeleton className="h-4 w-16" />
                 </div>

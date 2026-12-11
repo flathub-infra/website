@@ -65,6 +65,7 @@ export default typescriptEslint.config(
       ...jsxA11yPlugin.configs.recommended.rules,
       "react-compiler/react-compiler": "error",
       "shadcn/require-static-classes": "error",
+      "shadcn/no-unknown-classes": "error",
       "prettier/prettier": "error",
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
@@ -74,6 +75,12 @@ export default typescriptEslint.config(
     },
   },
   prettierConfig,
+  {
+    files: ["@/components/ui/sonner.tsx"],
+    rules: {
+      "shadcn/no-unknown-classes": ["error", { allow: ["toaster"] }],
+    },
+  },
   {
     rules: {
       curly: ["error", "all"],
