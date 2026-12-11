@@ -10,16 +10,16 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.23)
+        version: 2.1.11(hono@5.0.0)
       '@hono/sentry':
         specifier: ^1.2.2
-        version: 1.2.2(hono@4.13.23)
+        version: 1.2.2(hono@5.0.0)
       '@hono/swagger-ui':
         specifier: 0.6.3
-        version: 0.6.3(hono@4.13.23)
+        version: 0.6.3(hono@5.0.0)
       '@hono/zod-openapi':
         specifier: ^1.6.4
-        version: 1.6.4(hono@4.13.23)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.0)(zod@4.6.7)
       '@react-email/render':
         specifier: 2.3.1
         version: 2.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -33,8 +33,8 @@ importers:
         specifier: ^18.0.10
         version: 18.0.10
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^5.0.0
+        version: 5.0.0
       nodemailer:
         specifier: 10.6.4
         version: 10.6.4
@@ -1236,9 +1236,9 @@ packages:
     resolution: {integrity: sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==}
     engines: {node: '>=20'}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.0:
+    resolution: {integrity: sha512-+EP4+PFiq78pifh+iQKBQFkavoP37i+ZAPaV1cVdU+fpBRe25Sp1M2pwZb01Ixt5d3GL5Hndtv9V9pGHgw7hxw==}
+    engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -1855,30 +1855,30 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@5.0.0)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.0
 
-  '@hono/sentry@1.2.2(hono@4.13.23)':
+  '@hono/sentry@1.2.2(hono@5.0.0)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.0
       toucan-js: 4.1.1
 
-  '@hono/swagger-ui@0.6.3(hono@4.13.23)':
+  '@hono/swagger-ui@0.6.3(hono@5.0.0)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.0
 
-  '@hono/zod-openapi@1.6.4(hono@4.13.23)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.4(hono@5.0.0)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@4.13.23)(zod@4.6.7)
-      hono: 4.13.23
+      '@hono/zod-validator': 0.9.1(hono@5.0.0)(zod@4.6.7)
+      hono: 5.0.0
       openapi3-ts: 4.6.2
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.1(hono@4.13.23)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@5.0.0)(zod@4.6.7)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.0
       zod: 4.6.7
 
   '@humanfs/core@0.19.2':
@@ -2606,7 +2606,7 @@ snapshots:
     dependencies:
       hookified: 1.15.1
 
-  hono@4.13.23: {}
+  hono@5.0.0: {}
 
   hookified@1.15.1: {}
 
