@@ -1,0 +1,107 @@
+{
+  "app/[locale]/(home)/loading.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 8
+    }
+  },
+  "app/[locale]/(protected)/admin/homepage-selections/homepage-selections-client.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 16
+    }
+  },
+  "app/[locale]/(protected)/admin/oidc-clients/oidc-clients-client.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 10
+    }
+  },
+  "app/[locale]/setup/[distro]/loading.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 4
+    }
+  },
+  "app/[locale]/unauthorized/page.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "app/api/yearInReviewOgImage/[year]/route.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "src/components/Combobox.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 5
+    }
+  },
+  "src/components/Modal.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "src/components/application/AppHeader.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 3
+    }
+  },
+  "src/components/application/AppVendingControls/SetupControls.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/application/AppVendingControls/VendingSharesPreview.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 6
+    }
+  },
+  "src/components/application/CodeCopy.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/application/DangerZoneControls.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "src/components/application/InstallButton.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/application/YearInReview.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 12
+    }
+  },
+  "src/components/layout/Header.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/login/GitlabLogo.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 4
+    }
+  },
+  "src/components/login/GoogleLogo.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 5
+    }
+  },
+  "src/components/login/KdeLogo.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/payment/transactions/TransactionDetails.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 16
+    }
+  },
+  "src/components/user/VendingLink.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 10
+    }
+  }
+}

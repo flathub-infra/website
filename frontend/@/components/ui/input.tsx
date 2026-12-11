@@ -17,7 +17,7 @@ function Input({
         "text-base",
         variant === "surface"
           ? "bg-background"
-          : "bg-flathub-gainsborow dark:bg-stone-900",
+          : "bg-flathub-gainsborow dark:bg-field-background-dark",
         className,
       )}
       {...props}

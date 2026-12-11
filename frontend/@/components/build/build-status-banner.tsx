@@ -27,7 +27,7 @@ export function BuildStatusBanner() {
   return (
     <div role="alert" className={`${appCardBase} space-y-2 p-5`}>
       <h2
-        className={`font-semibold ${banner.severity === "error" ? "text-red-700 dark:text-red-300" : ""}`}
+        className={`font-semibold ${banner.severity === "error" ? "text-error-text" : ""}`}
       >
         {banner.label}
       </h2>
