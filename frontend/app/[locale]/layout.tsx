@@ -1,7 +1,8 @@
 import { ReactNode } from "react"
-import { Inter } from "next/font/google"
+import { Inter, Ubuntu_Sans } from "next/font/google"
 import { getLangDir } from "rtl-detect"
 import "../../styles/main.css"
+import "../../styles/april-fools.scss"
 import "src/utils/axios-config"
 import ClientProviders from "../client-providers"
 import Main from "../../src/components/layout/Main"
@@ -14,11 +15,17 @@ import { getLocale, getTranslations } from "next-intl/server"
 import cardImage from "../../public/img/card.webp"
 import { IS_PRODUCTION, ASSET_BASE_URL } from "src/env"
 import { staticLocales } from "src/i18n/static-locales"
+import { applyAprilFools } from "src/aprilFools"
 
 const inter = Inter({
   subsets: ["latin"],
   fallback: ["sans-serif"],
   preload: false,
+})
+
+const ubuntuSans = Ubuntu_Sans({
+  subsets: ["latin"],
+  variable: "--font-ubuntu-sans",
 })
 
 export function generateStaticParams() {
@@ -84,6 +91,11 @@ export default async function LocaleLayout({
   return (
     <html suppressHydrationWarning lang={locale} dir={getLangDir(locale)}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(${applyAprilFools})(location.pathname)`,
+          }}
+        />
         <link rel="preconnect" href="https://dl.flathub.org" />
         <link rel="preconnect" href="https://webstats.gnome.org" />
         <link rel="preconnect" href="https://imgproxy.flathub.org" />
@@ -100,7 +112,7 @@ export default async function LocaleLayout({
           href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/feed/recently-updated`}
         />
       </head>
-      <body className={inter.className}>
+      <body className={`${inter.className} ${ubuntuSans.variable}`}>
         <NextIntlClientProvider>
           <ClientProviders locale={locale}>
             <Main>{children}</Main>

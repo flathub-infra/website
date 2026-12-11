@@ -183,6 +183,9 @@ importers:
       topojson-client:
         specifier: ^3.1.0
         version: 3.1.0
+      vanilla-framework:
+        specifier: ^4.62.4
+        version: 4.62.4(sass@1.108.2)
       yet-another-react-lightbox:
         specifier: ^3.33.1
         version: 3.33.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7287,6 +7290,11 @@ packages:
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
+
+  vanilla-framework@4.62.4:
+    resolution: {integrity: sha512-1pRab6d+qc+1UOUGaEQ+OZ9dYhKJjj4qLlwj1d26kZtO/najyK1qqqGer68Vf3JnVwLD94AX/sjz8jcqvikjCw==}
+    peerDependencies:
+      sass: ^1.79.0
 
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
@@ -14474,6 +14482,10 @@ snapshots:
       react: 19.3.1
 
   util-deprecate@1.0.2: {}
+
+  vanilla-framework@4.62.4(sass@1.108.2):
+    dependencies:
+      sass: 1.108.2
 
   verkit@0.5.0: {}
 

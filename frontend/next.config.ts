@@ -71,6 +71,9 @@ const nextConfig: (phase: string) => NextConfig = (phase) => ({
     phase === PHASE_DEVELOPMENT_SERVER
       ? undefined
       : "https://dl.flathub.org/assets",
+  sassOptions: {
+    silenceDeprecations: ["import", "global-builtin", "if-function"],
+  },
   experimental: {
     scrollRestoration: true,
     globalNotFound: true,

@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { isAxiosError } from "axios"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
+import { applyAprilFools } from "src/aprilFools"
 
 const queryClient = new QueryClient()
 
@@ -30,7 +31,9 @@ export default function ClientProviders({
   children,
   locale,
 }: ClientProvidersProps) {
-  const track = !isEmailConfirmRoute(usePathname())
+  const pathname = usePathname()
+  const track = !isEmailConfirmRoute(pathname)
+  useEffect(() => applyAprilFools(pathname), [pathname])
   const instance = useMemo(
     () =>
       track
