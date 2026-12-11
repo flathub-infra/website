@@ -153,12 +153,12 @@ export const CarouselStrip = ({
                 }}
                 render={{
                   iconPrev: () => (
-                    <div className="control-arrow control-prev text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
+                    <div className="text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
                       <ChevronLeftIcon className="size-7.5" />
                     </div>
                   ),
                   iconNext: () => (
-                    <div className="control-arrow control-prev text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
+                    <div className="text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
                       <ChevronRightIcon className="size-7.5" />
                     </div>
                   ),

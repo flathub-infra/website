@@ -1,7 +1,6 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import clsx from "clsx"
 import { Link } from "src/i18n/navigation"
 import type { JSX } from "react"
 import { useTranslations } from "next-intl"
@@ -229,11 +228,7 @@ const GetInTouch = () => {
   return (
     <div>
       <h2 className="mb-6 mt-12 text-2xl font-bold">{t("get-in-touch")}</h2>
-      <div
-        className={clsx(
-          "grid grid-cols-1 gap-x-14 grid-rows-auto sm:grid-cols-3",
-        )}
-      >
+      <div className="grid grid-cols-1 gap-x-14 sm:grid-cols-3">
         <h3 className="my-4 text-xl font-semibold">{t("press")}</h3>
         <p className="sm:row-start-2">{t("press-description")}</p>
         <div className="sm:row-start-3 flex flex-col gap-3">

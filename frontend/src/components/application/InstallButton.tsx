@@ -58,7 +58,7 @@ export default function InstallButton({
             className={clsx(
               "transition-colors hover:bg-flathub-celestial-blue-dark/90",
               "bg-flathub-celestial-blue-dark text-flathub-lotion",
-              "no-wrap flex h-11 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full px-5 py-2 text-center font-bold no-underline duration-500 hover:cursor-pointer shadow-xs",
+              "flex h-11 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full px-5 py-2 text-center font-bold no-underline duration-500 hover:cursor-pointer shadow-xs",
               "w-full",
             )}
           >
