@@ -1,6 +1,6 @@
+import json
 from types import MappingProxyType
 
-import orjson
 import pytest
 
 from app.types import is_json_object, is_json_value
@@ -32,7 +32,7 @@ def test_nested_json_survives_serialization():
         "items": [{"optional": None}, "text", 4],
     }
     assert is_json_object(value)
-    assert orjson.loads(orjson.dumps(value)) == value
+    assert json.loads(json.dumps(value)) == value
 
 
 def test_non_string_object_keys_are_rejected():

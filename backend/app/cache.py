@@ -1,6 +1,7 @@
 import functools
 import hashlib
 import inspect
+import json
 import logging
 import time
 from collections.abc import Awaitable, Callable, Mapping
@@ -17,7 +18,6 @@ from typing import (
 )
 from uuid import uuid4
 
-import orjson
 from fastapi import Response
 from pydantic import BaseModel, TypeAdapter
 from starlette.datastructures import MutableHeaders
@@ -76,7 +76,7 @@ def _make_cache_key(
     }
 
     key_hash = hashlib.md5(
-        orjson.dumps(key_data, option=orjson.OPT_SORT_KEYS, default=str)
+        json.dumps(key_data, sort_keys=True, default=str).encode()
     ).hexdigest()
     return f"cache:endpoint:{getattr(func, '__name__', repr(func))}:{key_hash}"
 
@@ -177,7 +177,7 @@ def cached(
             try:
                 cached_data = await redis.get(cache_key)
                 if cached_data:
-                    cache_entry = orjson.loads(cached_data)
+                    cache_entry = json.loads(cached_data)
 
                     if not _is_cache_stale(cache_entry, ttl):
                         age = time.time() - (
@@ -208,7 +208,7 @@ def cached(
                                             )
                                         )
                                         await redis.setex(
-                                            cache_key, ttl, orjson.dumps(serialized)
+                                            cache_key, ttl, json.dumps(serialized)
                                         )
                                     _limit_response_ttl(ttl)
                                     return fresh_result
@@ -240,7 +240,7 @@ def cached(
                     serialized = _serialize_value(
                         adapter.dump_python(result, mode="json", by_alias=True)
                     )
-                    await redis.setex(cache_key, ttl, orjson.dumps(serialized))
+                    await redis.setex(cache_key, ttl, json.dumps(serialized))
                 except Exception:
                     logger.exception("Cache set error for %s", func_name)
 
@@ -341,12 +341,10 @@ async def mark_stale_by_pattern(pattern: str) -> int:
                 try:
                     cached_data = await redis.get(key)
                     if cached_data:
-                        cache_entry = orjson.loads(cached_data)
+                        cache_entry = json.loads(cached_data)
                         if isinstance(cache_entry, dict):
                             cache_entry["is_stale"] = True
-                            await redis.set(
-                                key, orjson.dumps(cache_entry), keepttl=True
-                            )
+                            await redis.set(key, json.dumps(cache_entry), keepttl=True)
                             marked_count += 1
                 except Exception:
                     logger.exception("Error marking key %s as stale", key)
