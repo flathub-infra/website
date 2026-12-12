@@ -2017,6 +2017,31 @@ def test_localized_keyword_children_do_not_block_other_listing_fields():
     assert keywords in doc.apply({unit(doc, "summary").id: "Hallo"})
 
 
+def test_keyword_edits_preserve_xml_formatting():
+    source = f"""<component>
+  <id>{APP_ID}</id>
+  <content_rating type="oars-1.1" />
+  <summary>Read &#38; write</summary>
+  <!-- <keyword>ignored</keyword> -->
+  <keywords>
+    <keyword>compute</keyword>
+    <keyword>vulkan</keyword>
+  </keywords>
+</component>
+""".replace("\n", "\r\n").encode()
+    doc = document(source)
+    key = unit(doc, "keywords").id
+    result = doc.apply({key: "CPU\nGPU"})
+    assert result == source.replace(
+        b"  </keywords>",
+        b'    <keyword xml:lang="de">CPU</keyword>\r\n'
+        b'    <keyword xml:lang="de">GPU</keyword>\r\n'
+        b"  </keywords>",
+    )
+    updated = document(result).apply({key: "Vulkan"})
+    assert document(updated).apply({key: ""}) == source
+
+
 def test_keyword_edits_preserve_source_and_other_languages():
     xml = f"""<component><id>{APP_ID}</id><keywords>
     <keyword>file transfer</keyword><keyword xml:lang="fr">transfert</keyword>
