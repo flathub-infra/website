@@ -705,7 +705,6 @@
     "platform-downloads": "Téléchargements par plateforme",
     "x-growth-formatted": "{percentage} de croissance",
     "per-capita-description": "Les pays sans données de population sont exclus.",
-    "all-categories": "Afficher toutes les catégories",
     "award-guide": "Comment les gagnants sont choisis",
     "more-downloads": "{count, number} téléchargements en plus",
     "arrivals": "{count, number} apps ont rejoint Flathub en {year}.",

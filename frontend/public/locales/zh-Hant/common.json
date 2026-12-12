@@ -705,7 +705,6 @@
     "platform-downloads": "平台下載",
     "x-growth-formatted": "增長 {percentage}",
     "per-capita-description": "未提供人口資料的國家已從中排除。",
-    "all-categories": "顯示所有分類",
     "award-guide": "我們如何選出贏家",
     "more-downloads": "還有 {count, number} 次下載",
     "arrivals": "在 {year} 年，共有 {count, number} 個應用程式加入 Flathub。",

@@ -706,7 +706,6 @@
     "x-growth-formatted": "{percentage} kasv",
     "per-capita-description": "Rahvaarvuta riigid on jäänud välja.",
     "annual-growth": "Aastane kasv",
-    "all-categories": "Näita kõiki kategooriaid",
     "award-guide": "Kuidad me valime välja võitjad",
     "arrivals": "Flathubiga liitus {year}. aastal {count, number} rakendust.",
     "more-downloads": "{count, number} täiendavat allalaadimist",

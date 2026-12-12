@@ -435,7 +435,6 @@
     "hidden-gems-description": "Några appar som du kanske missade under året.",
     "platform-downloads": "Hämtningar per plattform",
     "per-capita-description": "Länder som saknar befolkningsuppgifter ingår inte.",
-    "all-categories": "Visa alla kategorier",
     "award-guide": "Så utser vi vinnarna",
     "more-downloads": "Ökning av antalet hämtningar: {count, number}",
     "arrivals": "Nya appar på Flathub under {year}: {count, number}.",
