@@ -29,6 +29,10 @@ export const getGetFavoriteRecommendationsFavoritesAppIdRecommendationsGetRespon
             faker.string.alpha({ length: { min: 10, max: 20 } }),
             null,
           ]),
+          "flathub::direct_upload": faker.helpers.arrayElement([
+            faker.datatype.boolean(),
+            null,
+          ]),
           "flathub::verification::verified": faker.helpers.arrayElement([
             faker.datatype.boolean(),
             null,
