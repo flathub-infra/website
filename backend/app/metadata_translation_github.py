@@ -988,6 +988,36 @@ def read_reviewed_fields(repo, path, app_id, locale, pull):
     return None
 
 
+def _translation_commit_message(pending: MetadataDocument, changes: dict[str, str]):
+    labels = {
+        "caption": "screenshot captions",
+        "release": "release notes",
+        "agreement": "agreement text",
+    }
+    fields = set()
+    actions = set()
+    for key, value in changes.items():
+        unit = pending.nodes[key].unit
+        value = value.strip()
+        if value == unit.translation:
+            continue
+        fields.add(labels.get(unit.field, unit.field.replace("_", " ")))
+        if not value:
+            actions.add("Remove")
+        elif not unit.translation:
+            actions.add("Add")
+        else:
+            actions.add("Update")
+
+    action = actions.pop() if len(actions) == 1 else "Update"
+    if len(fields) == 1:
+        return f"{action} AppStream {fields.pop()} ({pending.locale})"
+    message = f"{action} AppStream translations ({pending.locale})"
+    if fields:
+        message += "\n\nFields: " + ", ".join(sorted(fields))
+    return message
+
+
 def submit_translation(
     repo: Repository | RecipeRepository,
     app_id: str,
@@ -1077,7 +1107,6 @@ def submit_translation(
         if pull is None and current.decoded_content == source.content:
             raise
         output = current.decoded_content
-    title = f"AppStream translation: {document.locale}"
     if current.decoded_content != output:
         if before_write is not None:
             written = document.with_pending(output)
@@ -1094,7 +1123,7 @@ def submit_translation(
         try:
             repo.update_file(
                 source.path,
-                title,
+                _translation_commit_message(pending, changes),
                 output,
                 current.sha,
                 branch=branch,

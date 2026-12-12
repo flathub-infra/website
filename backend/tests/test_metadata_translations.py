@@ -3556,7 +3556,29 @@ def test_successive_saves_update_one_pr_and_preserve_previous_fields():
     assert unit(document(saved.decoded_content), "name").translation == "Beispiel"
     repo.create_pull.assert_called_once()
     repo.create_git_ref.assert_called_once()
-    assert repo.update_file.call_count == 2
+    assert [call.args[1] for call in repo.update_file.call_args_list] == [
+        "Update AppStream summary (de)",
+        "Add AppStream name (de)",
+    ]
+
+
+def test_translation_commit_lists_only_changed_fields():
+    repo, _ = saving_repo()
+    doc = document(locale="pt-BR")
+    submit_translation(
+        repo,
+        APP_ID,
+        "pt-BR",
+        "a" * 40,
+        {
+            unit(doc, "keywords").id: "texto",
+            unit(doc, "caption").id: "Editar um documento",
+            unit(doc, "summary").id: "",
+        },
+    )
+    assert repo.update_file.call_args.args[1] == (
+        "Add AppStream translations (pt_BR)\n\nFields: keywords, screenshot captions"
+    )
 
 
 def test_pending_translations_reload_with_original_unit_ids():
