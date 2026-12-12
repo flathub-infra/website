@@ -706,7 +706,6 @@
     "x-growth-formatted": "{percentage} 增速",
     "per-capita-description": "排除了没有人口数据的地区。",
     "annual-growth": "年增长率",
-    "all-categories": "显示所有分类",
     "award-guide": "我们如何选择赢家",
     "more-downloads": "另 {count, number} 次下载",
     "arrivals": "{year} 年 {count, number} 个应用加入了 Flathub。",
