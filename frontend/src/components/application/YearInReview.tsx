@@ -192,7 +192,10 @@ export function TopAppsSection({
     if (index === 0 && prior === 0) {
       const label = t("year-in-review.returning-champion", { year: year - 1 })
       return (
-        <span title={label} className="text-amber-700 dark:text-amber-300">
+        <span
+          title={label}
+          className="text-flathub-status-yellow dark:text-flathub-status-yellow-dark"
+        >
           <Crown size={16} aria-hidden />
           <span className="sr-only">{label}</span>
         </span>
