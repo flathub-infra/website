@@ -87,7 +87,7 @@ export const TransactionHistoryTable = ({
                       {needsAttention && (
                         <ExclamationTriangleIcon
                           aria-hidden
-                          className="size-4 text-error-text"
+                          className="size-4 text-red-700 dark:text-red-300"
                         />
                       )}
                       {t(`status-${entry.status}`)}

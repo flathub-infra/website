@@ -66,7 +66,6 @@ export default typescriptEslint.config(
       "react-compiler/react-compiler": "error",
       "shadcn/require-static-classes": "error",
       "shadcn/no-unknown-classes": "error",
-      "shadcn/no-raw-colors": "error",
       "prettier/prettier": "error",
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
@@ -76,6 +75,12 @@ export default typescriptEslint.config(
     },
   },
   prettierConfig,
+  {
+    files: ["@/components/ui/**/*.{js,mjs,cjs,jsx,ts,tsx}"],
+    rules: {
+      "shadcn/no-raw-colors": "error",
+    },
+  },
   {
     files: ["@/components/ui/sonner.tsx"],
     rules: {

@@ -158,13 +158,15 @@ const EmailConfirmClient = (): JSX.Element => {
       )}
       {state === "rate-limited" && <p>{t("email-login-rate-limited")}</p>}
       {state === "unavailable" && (
-        <p className="text-error-text">{t("network-error-try-again")}</p>
+        <p className="text-red-700 dark:text-red-300">
+          {t("network-error-try-again")}
+        </p>
       )}
       {state === "conflict" && (
         <>
           <p>{t("email-login-session-conflict")}</p>
           {logoutState === "error" && (
-            <p role="alert" className="text-error-text">
+            <p role="alert" className="text-red-700 dark:text-red-300">
               {t("email-login-logout-error")}
             </p>
           )}

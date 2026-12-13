@@ -216,7 +216,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
           className={`${appCardBase} flex flex-wrap items-center justify-between gap-4 p-5`}
         >
           <div role="alert" className="min-w-0 space-y-1">
-            <h1 className="font-semibold text-error-text">
+            <h1 className="font-semibold text-red-700 dark:text-red-300">
               Could not load build details
             </h1>
             <p className="text-sm break-words text-muted-foreground">
@@ -466,7 +466,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
           </h2>
           <div>
             <p
-              className={`text-lg font-semibold ${reproStatus.failed ? "text-error-text" : ""}`}
+              className={`text-lg font-semibold ${reproStatus.failed ? "text-red-700 dark:text-red-300" : ""}`}
             >
               {reproStatus.label}
               {reprocheckResult.message && `: ${reprocheckResult.message}`}
@@ -564,7 +564,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
 
           {githubJobsQuery.isError && (
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-error-text">
+              <p className="text-sm font-semibold text-red-700 dark:text-red-300">
                 Could not load GitHub Actions job details.
               </p>
               <p className="text-sm text-muted-foreground">
@@ -591,7 +591,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
 
           {primaryProblemJob && (
             <div className="space-y-2">
-              <p className="text-lg leading-snug font-semibold text-error-text">
+              <p className="text-lg leading-snug font-semibold text-red-700 dark:text-red-300">
                 {primaryProblemJob.conclusion === "failure"
                   ? "Build failed"
                   : "Build stopped"}{" "}
