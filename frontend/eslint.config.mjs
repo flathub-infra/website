@@ -82,6 +82,7 @@ export default typescriptEslint.config(
       "src/components/{Combobox,Modal}.tsx",
       "src/components/user/VendingLink.tsx",
       "src/components/application/AppVendingControls/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "src/components/application/{AppHeader,CodeCopy,DangerZoneControls,InstallButton}.tsx",
       "app/\\[locale\\]/**/*.{js,mjs,cjs,jsx,ts,tsx}",
     ],
     // These providers specify the SVG fill colors for their logos.

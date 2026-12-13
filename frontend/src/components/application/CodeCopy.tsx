@@ -76,12 +76,15 @@ const CodeCopy: FunctionComponent<Props> = ({
             <Square2StackIcon aria-hidden="true" className="size-6" />
           )}
           {status === "copied" && (
-            <CheckIcon aria-hidden="true" className="text-green-600 size-6" />
+            <CheckIcon
+              aria-hidden="true"
+              className="size-6 text-flathub-status-green dark:text-flathub-status-green-dark"
+            />
           )}
           {status === "failed" && (
             <ExclamationCircleIcon
               aria-hidden="true"
-              className="size-6 text-red-600"
+              className="size-6 text-error-text"
             />
           )}
         </button>
