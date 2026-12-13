@@ -208,7 +208,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
         >
           {paymentSettingsText("enable-app-vending")}
           <Switch
-            className="dark:[&>[data-slot=switch-thumb]]:bg-gray-100"
+            className="dark:[&>[data-slot=switch-thumb]]:bg-flathub-lotion"
             id="accept-payments"
             checked={vendingEnabled}
             onCheckedChange={(vendingEnabled) => edit({ vendingEnabled })}
@@ -221,7 +221,7 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
           >
             {paymentSettingsText("require-payment")}
             <Switch
-              className="dark:[&>[data-slot=switch-thumb]]:bg-gray-100"
+              className="dark:[&>[data-slot=switch-thumb]]:bg-flathub-lotion"
               id="require-payment"
               checked={requirePayment}
               onCheckedChange={(requirePayment) => edit({ requirePayment })}
