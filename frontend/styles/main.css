@@ -167,30 +167,6 @@
 }
 
 :root {
-  --error-text: var(--color-red-700);
-  --header-divider: var(--color-gray-200);
-  --loading-start: var(--color-slate-200);
-  --loading-end: var(--color-slate-300);
-  --loading-surface: var(--color-slate-100);
-  --notice-error: var(--color-red-100);
-  --notice-error-foreground: var(--color-red-950);
-  --notice-success: var(--color-emerald-100);
-  --notice-success-foreground: var(--color-emerald-950);
-  --calendar-blocked: var(--color-blue-800);
-  --calendar-draft: var(--color-amber-700);
-  --client-enabled: var(--color-green-100);
-  --client-enabled-foreground: var(--color-green-800);
-  --client-disabled: var(--color-gray-100);
-  --client-disabled-foreground: var(--color-gray-700);
-  --success-text: var(--color-green-700);
-  --transaction-success: var(--color-green-100);
-  --transaction-success-foreground: var(--color-green-800);
-  --transaction-cancelled: var(--color-gray-100);
-  --transaction-cancelled-foreground: var(--color-gray-800);
-  --transaction-pending: var(--color-blue-100);
-  --transaction-pending-foreground: var(--color-blue-800);
-  --transaction-new: var(--color-yellow-100);
-  --transaction-new-foreground: var(--color-yellow-800);
   --text-4xl--line-height: 1.5;
   /* // colors used via tailwind */
   --flathub-celestial-blue: 63.85% 0.1314 251.94;
@@ -293,30 +269,6 @@
 
 /* // shad/cn theme */
 .dark {
-  --error-text: var(--color-red-300);
-  --header-divider: var(--color-zinc-600);
-  --loading-start: var(--color-slate-700);
-  --loading-end: var(--color-slate-800);
-  --loading-surface: var(--color-slate-800);
-  --notice-error: var(--color-red-950);
-  --notice-error-foreground: var(--color-red-100);
-  --notice-success: var(--color-emerald-950);
-  --notice-success-foreground: var(--color-emerald-100);
-  --calendar-blocked: var(--color-blue-300);
-  --calendar-draft: var(--color-amber-400);
-  --client-enabled: var(--color-green-900);
-  --client-enabled-foreground: var(--color-green-200);
-  --client-disabled: var(--color-gray-800);
-  --client-disabled-foreground: var(--color-gray-300);
-  --success-text: var(--color-green-300);
-  --transaction-success: var(--color-green-900);
-  --transaction-success-foreground: var(--color-green-100);
-  --transaction-cancelled: var(--color-gray-800);
-  --transaction-cancelled-foreground: var(--color-gray-100);
-  --transaction-pending: var(--color-blue-900);
-  --transaction-pending-foreground: var(--color-blue-100);
-  --transaction-new: var(--color-yellow-900);
-  --transaction-new-foreground: var(--color-yellow-100);
   --background: var(--flathub-arsenic);
   --foreground: var(--flathub-gainsborow);
 

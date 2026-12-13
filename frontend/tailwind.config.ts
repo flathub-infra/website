@@ -1,3 +1,41 @@
+import plugin from "tailwindcss/plugin"
+
+const themeColors = {
+  "error-text": { light: "red-700", dark: "red-300" },
+  "header-divider": { light: "gray-200", dark: "zinc-600" },
+  "loading-start": { light: "slate-200", dark: "slate-700" },
+  "loading-end": { light: "slate-300", dark: "slate-800" },
+  "loading-surface": { light: "slate-100", dark: "slate-800" },
+  "notice-error": { light: "red-100", dark: "red-950" },
+  "notice-error-foreground": { light: "red-950", dark: "red-100" },
+  "notice-success": { light: "emerald-100", dark: "emerald-950" },
+  "notice-success-foreground": { light: "emerald-950", dark: "emerald-100" },
+  "calendar-blocked": { light: "blue-800", dark: "blue-300" },
+  "calendar-draft": { light: "amber-700", dark: "amber-400" },
+  "client-enabled": { light: "green-100", dark: "green-900" },
+  "client-enabled-foreground": { light: "green-800", dark: "green-200" },
+  "client-disabled": { light: "gray-100", dark: "gray-800" },
+  "client-disabled-foreground": { light: "gray-700", dark: "gray-300" },
+  "success-text": { light: "green-700", dark: "green-300" },
+  "transaction-success": { light: "green-100", dark: "green-900" },
+  "transaction-success-foreground": { light: "green-800", dark: "green-100" },
+  "transaction-cancelled": { light: "gray-100", dark: "gray-800" },
+  "transaction-cancelled-foreground": { light: "gray-800", dark: "gray-100" },
+  "transaction-pending": { light: "blue-100", dark: "blue-900" },
+  "transaction-pending-foreground": { light: "blue-800", dark: "blue-100" },
+  "transaction-new": { light: "yellow-100", dark: "yellow-900" },
+  "transaction-new-foreground": { light: "yellow-800", dark: "yellow-100" },
+}
+
+function themeVariables(mode: "light" | "dark") {
+  return Object.fromEntries(
+    Object.entries(themeColors).map(([name, shades]) => [
+      `--${name}`,
+      `var(--color-${shades[mode]})`,
+    ]),
+  )
+}
+
 function buildStatusColors(palette: string) {
   return {
     surface: `var(--color-${palette}-100)`,
@@ -125,39 +163,10 @@ export default {
         "field-indicator": "var(--color-gray-400)",
         "field-ring": "var(--color-gray-300)",
         "modal-backdrop": "var(--color-gray-500)",
-        "header-divider": "var(--header-divider)",
-        "error-text": "var(--error-text)",
-        "loading-start": "var(--loading-start)",
-        "loading-end": "var(--loading-end)",
-        "loading-surface": "var(--loading-surface)",
-        "notice-error": "var(--notice-error)",
-        "notice-error-foreground": "var(--notice-error-foreground)",
-        "notice-success": "var(--notice-success)",
-        "notice-success-foreground": "var(--notice-success-foreground)",
-        "calendar-blocked": "var(--calendar-blocked)",
-        "calendar-draft": "var(--calendar-draft)",
-        "client-enabled": "var(--client-enabled)",
-        "client-enabled-foreground": "var(--client-enabled-foreground)",
-        "client-disabled": "var(--client-disabled)",
-        "client-disabled-foreground": "var(--client-disabled-foreground)",
-        "success-text": "var(--success-text)",
+        ...Object.fromEntries(
+          Object.keys(themeColors).map((name) => [name, `var(--${name})`]),
+        ),
         "action-hover": "var(--color-blue-600)",
-        "transaction-success": {
-          DEFAULT: "var(--transaction-success)",
-          foreground: "var(--transaction-success-foreground)",
-        },
-        "transaction-cancelled": {
-          DEFAULT: "var(--transaction-cancelled)",
-          foreground: "var(--transaction-cancelled-foreground)",
-        },
-        "transaction-pending": {
-          DEFAULT: "var(--transaction-pending)",
-          foreground: "var(--transaction-pending-foreground)",
-        },
-        "transaction-new": {
-          DEFAULT: "var(--transaction-new)",
-          foreground: "var(--transaction-new-foreground)",
-        },
         ring: "oklch(var(--ring))",
         background: "oklch(var(--background))",
         foreground: "oklch(var(--foreground))",
@@ -219,5 +228,14 @@ export default {
       },
     },
   },
-  plugins: [require("@tailwindcss/typography"), require("tailwindcss-animate")],
+  plugins: [
+    require("@tailwindcss/typography"),
+    require("tailwindcss-animate"),
+    plugin(({ addBase }) => {
+      addBase({
+        ":root": themeVariables("light"),
+        ".dark": themeVariables("dark"),
+      })
+    }),
+  ],
 }
