@@ -76,7 +76,10 @@ export default typescriptEslint.config(
   },
   prettierConfig,
   {
-    files: ["@/components/ui/**/*.{js,mjs,cjs,jsx,ts,tsx}"],
+    files: [
+      "@/components/ui/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "app/\\[locale\\]/{builds,login}/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+    ],
     rules: {
       "shadcn/no-raw-colors": "error",
     },
