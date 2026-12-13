@@ -44,7 +44,7 @@ export default function ClientAuthGuard({
   // User authenticated but doesn't meet condition
   if (condition && !condition(user.info)) {
     return (
-      <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
+      <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
         <h1 className="my-8">{t("whoops")}</h1>
         <p>{t("unauthorized-to-view")}</p>
         {t.rich("retry-or-go-home", {

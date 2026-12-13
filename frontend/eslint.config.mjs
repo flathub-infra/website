@@ -68,7 +68,15 @@ export default typescriptEslint.config(
       "shadcn/no-unknown-classes": "error",
       "shadcn/no-arbitrary-values": [
         "error",
-        { deny: ["[overflow-wrap:anywhere]"] },
+        {
+          deny: [
+            "[overflow-wrap:anywhere]",
+            "w-[1400px]",
+            "max-w-[1400px]",
+            "w-[900px]",
+            "max-w-[900px]",
+          ],
+        },
       ],
       "prettier/prettier": "error",
       "react/react-in-jsx-scope": "off",

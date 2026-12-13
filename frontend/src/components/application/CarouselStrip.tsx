@@ -93,7 +93,7 @@ export const CarouselStrip = ({
         </>
       )}
       <div className="relative">
-        <div className="my-0 mx-auto 2xl:max-w-[1400px]">
+        <div className="my-0 mx-auto 2xl:max-w-page">
           {slides && slides?.length > 0 && (
             <button
               className="absolute bottom-3 end-3 size-12 bg-transparent! px-3 py-3 text-2xl z-10"

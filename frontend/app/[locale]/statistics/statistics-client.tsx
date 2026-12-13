@@ -832,7 +832,7 @@ const StatisticsClient = ({
   const t = useTranslations()
 
   return (
-    <div className="max-w-11/12 mx-auto mt-12 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
+    <div className="max-w-11/12 mx-auto mt-12 w-11/12 2xl:w-page 2xl:max-w-page">
       <h1 className="mb-8 text-4xl font-extrabold">{t("statistics")}</h1>
       <div className="flex flex-wrap gap-3 md:flex-nowrap">
         <ListBox

@@ -18,7 +18,7 @@ export default function TrendingCollectionClient({
   const t = useTranslations()
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
+    <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 2xl:w-page 2xl:max-w-page">
       <ApplicationCollectionSuspense
         title={t("trending-apps")}
         applications={applications}
