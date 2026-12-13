@@ -7,4 +7,5 @@
 import type { YearInReviewCountryPerCapita } from "./yearInReviewCountryPerCapita"
 
 export type YearInReviewGeographicStatsTopCountriesPerCapita =
-  YearInReviewCountryPerCapita[] | null
+  | YearInReviewCountryPerCapita[]
+  | null

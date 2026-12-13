@@ -7,4 +7,5 @@
 import type { DesktopAppstreamRequiresAnyOfItemAnyOf } from "./desktopAppstreamRequiresAnyOfItemAnyOf"
 
 export type DesktopAppstreamRequiresAnyOfItem =
-  DesktopAppstreamRequiresAnyOfItemAnyOf | string
+  | DesktopAppstreamRequiresAnyOfItemAnyOf
+  | string

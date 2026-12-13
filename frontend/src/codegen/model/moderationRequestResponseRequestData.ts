@@ -9,4 +9,7 @@ import type { PermissionsRequestData } from "./permissionsRequestData"
 import type { RequestData } from "./requestData"
 
 export type ModerationRequestResponseRequestData =
-  RequestData | ManifestSourceOriginRequestData | PermissionsRequestData | null
+  | RequestData
+  | ManifestSourceOriginRequestData
+  | PermissionsRequestData
+  | null

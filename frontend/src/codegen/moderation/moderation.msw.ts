@@ -976,7 +976,8 @@ export const getReadAssessmentModerationPermissionsAssessmentIdGetMockHandler =
       | ((
           info: Parameters<HttpResponseResolver<{ assessmentId: string }>>[0],
         ) =>
-          Promise<CandidateAssessmentResponse> | CandidateAssessmentResponse),
+          | Promise<CandidateAssessmentResponse>
+          | CandidateAssessmentResponse),
     options?: RequestHandlerOptions,
   ) => {
     return http.get<{ assessmentId: string }>(

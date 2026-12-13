@@ -1677,7 +1677,8 @@ export const getGetEolMessageEolMessageGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<GetEolMessageEolMessageGet200> | GetEolMessageEolMessageGet200),
+        | Promise<GetEolMessageEolMessageGet200>
+        | GetEolMessageEolMessageGet200),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1802,7 +1803,8 @@ export const getPostSearchSearchPostMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver<PathParams, SearchQuery>>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, SearchQuery>(
@@ -1829,7 +1831,8 @@ export const getGetRuntimeListRuntimesGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<GetRuntimeListRuntimesGet200> | GetRuntimeListRuntimesGet200),
+        | Promise<GetRuntimeListRuntimesGet200>
+        | GetRuntimeListRuntimesGet200),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(

@@ -204,8 +204,7 @@ const SearchClient = (): JSX.Element => {
     const requestId = ++searchRequestId.current
     resetSearch()
     performInitialSearch(requestId)
-    // eslint-disable-next-line react-compiler/react-compiler
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [q, selectedFilters, locale])
 
   return (

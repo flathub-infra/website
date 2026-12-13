@@ -218,7 +218,7 @@ export async function GET(
               {topAppIcons.map(
                 (icon, index) =>
                   icon && (
-                    // eslint-disable-next-line @next/next/no-img-element
+                    // oxlint-disable-next-line nextjs/no-img-element
                     <img key={index} src={icon} width={42} height={42} alt="" />
                   ),
               )}

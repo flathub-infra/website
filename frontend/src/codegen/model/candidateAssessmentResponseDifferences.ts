@@ -7,4 +7,5 @@
 import type { _PermissionDifference } from "./_permissionDifference"
 
 export type CandidateAssessmentResponseDifferences =
-  _PermissionDifference[] | null
+  | _PermissionDifference[]
+  | null

@@ -1,6 +1,4 @@
 {
-  "eslint.workingDirectories": ["./frontend"],
-
   "[python]": {
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit"

@@ -7,4 +7,6 @@
 import type { CardDecline } from "./cardDecline"
 
 export type ConfirmPaymentWalletTransactionsTxnConfirmPost200 =
-  "requires_action" | "view_details" | CardDecline
+  | "requires_action"
+  | "view_details"
+  | CardDecline

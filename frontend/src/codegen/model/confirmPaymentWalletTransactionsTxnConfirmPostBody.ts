@@ -8,4 +8,5 @@ import type { ConfirmNewCard } from "./confirmNewCard"
 import type { ConfirmSavedCard } from "./confirmSavedCard"
 
 export type ConfirmPaymentWalletTransactionsTxnConfirmPostBody =
-  ConfirmSavedCard | ConfirmNewCard
+  | ConfirmSavedCard
+  | ConfirmNewCard

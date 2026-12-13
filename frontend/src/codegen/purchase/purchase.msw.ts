@@ -258,7 +258,8 @@ export const getCheckPurchasesPurchasesCheckPurchasesPostMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver<PathParams, string[]>>[0],
       ) =>
-        Promise<CheckPurchasesResponseSuccess> | CheckPurchasesResponseSuccess),
+        | Promise<CheckPurchasesResponseSuccess>
+        | CheckPurchasesResponseSuccess),
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, string[]>(

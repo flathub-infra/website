@@ -6,7 +6,8 @@
  */
 
 export type SourceReason =
-  (typeof SourceReason)[keyof typeof SourceReason] | null
+  | (typeof SourceReason)[keyof typeof SourceReason]
+  | null
 
 export const SourceReason = {
   update_group: "update_group",

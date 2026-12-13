@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 import { Link } from "src/i18n/navigation"
 import clsx from "clsx"
 import { Sparkles } from "lucide-react"
@@ -8,7 +9,7 @@ import { Sparkles } from "lucide-react"
 export function YearInReviewBanner() {
   const t = useTranslations()
 
-  const now = new Date()
+  const [now] = useState(() => new Date())
   const currentMonth = now.getUTCMonth()
   const currentDay = now.getUTCDate()
   const currentYear = now.getUTCFullYear()

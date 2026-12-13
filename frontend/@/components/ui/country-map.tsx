@@ -51,7 +51,10 @@ interface CountryMapProps {
   onCountrySelect?: (countryCode: string) => void
   showTooltip?: boolean
   metric?:
-    "downloads" | "installs" | "downloads-per-capita" | "installs-per-capita"
+    | "downloads"
+    | "installs"
+    | "downloads-per-capita"
+    | "installs-per-capita"
   totals?: Record<string, number>
   compact?: boolean
 }

@@ -26,12 +26,12 @@ export const Generated = () => {
   const transaction: Transaction = {
     summary: {
       id: "1",
-      created: new Date().getDate(),
+      created: 1,
       currency: "USD",
       kind: "donation",
       status: "pending",
       reason: "payment",
-      updated: new Date().getDate(),
+      updated: 1,
       value: 100,
     },
     details: [],

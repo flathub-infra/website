@@ -9,4 +9,7 @@ import type { GitChecker } from "./gitChecker"
 import type { UnknownChecker } from "./unknownChecker"
 
 export type CheckerRunChecker =
-  UnknownChecker | BuildChecker | GitChecker | null
+  | UnknownChecker
+  | BuildChecker
+  | GitChecker
+  | null

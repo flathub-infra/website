@@ -1545,7 +1545,8 @@ export const getGetCategoryCollectionCategoryCategoryGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver<{ category: string }>>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get<{ category: string }>(
@@ -1571,7 +1572,8 @@ export const getGetSubcategoryCollectionCategoryCategorySubcategoriesGetMockHand
       | ((
           info: Parameters<HttpResponseResolver<{ category: string }>>[0],
         ) =>
-          Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+          | Promise<MeilisearchResponseAppsIndex>
+          | MeilisearchResponseAppsIndex),
     options?: RequestHandlerOptions,
   ) => {
     return http.get<{ category: string }>(
@@ -1622,7 +1624,8 @@ export const getGetKeywordCollectionKeywordGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1671,7 +1674,8 @@ export const getGetDeveloperCollectionDeveloperDeveloperGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver<{ developer: string }>>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get<{ developer: string }>(
@@ -1698,7 +1702,8 @@ export const getGetRecentlyUpdatedCollectionRecentlyUpdatedGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1723,7 +1728,8 @@ export const getGetRecentlyAddedCollectionRecentlyAddedGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1748,7 +1754,8 @@ export const getGetVerifiedCollectionVerifiedGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1773,7 +1780,8 @@ export const getGetMobileCollectionMobileGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1798,7 +1806,8 @@ export const getGetPopularLastMonthCollectionPopularGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1823,7 +1832,8 @@ export const getGetTrendingLastTwoWeeksCollectionTrendingGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -1848,7 +1858,8 @@ export const getGetMostFavoritedCollectionFavoritesGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver>[0],
       ) =>
-        Promise<MeilisearchResponseAppsIndex> | MeilisearchResponseAppsIndex),
+        | Promise<MeilisearchResponseAppsIndex>
+        | MeilisearchResponseAppsIndex),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(

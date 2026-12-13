@@ -62,7 +62,7 @@ export default function AppPicksClient() {
   const t = useTranslations()
   const user = useUserContext()
 
-  const [date, setDate] = useState(new Date())
+  const [date, setDate] = useState(() => new Date())
   const [currentIndex, setCurrentIndex] = useState(-1)
 
   const [weeklyPicks, setWeeklyPicks] = useState<(SelectableApp | null)[]>([])
@@ -231,6 +231,7 @@ export default function AppPicksClient() {
             <p>
               {t.rich("retry-or-go-home", {
                 link: (chunk) => (
+                  // oxlint-disable-next-line nextjs/no-html-link-for-pages -- Reload after an authorization failure.
                   <a className="no-underline hover:underline" href=".">
                     {chunk}
                   </a>

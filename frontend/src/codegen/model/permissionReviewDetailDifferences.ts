@@ -7,4 +7,5 @@
 import type { PermissionReviewDetailDifferencesAnyOfItem } from "./permissionReviewDetailDifferencesAnyOfItem"
 
 export type PermissionReviewDetailDifferences =
-  PermissionReviewDetailDifferencesAnyOfItem[] | null
+  | PermissionReviewDetailDifferencesAnyOfItem[]
+  | null

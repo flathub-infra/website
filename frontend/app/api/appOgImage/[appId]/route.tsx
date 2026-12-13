@@ -110,7 +110,8 @@ export async function GET(
       : true
 
   let screenshotImage:
-    { src: string; width: number; height: number } | undefined
+    | { src: string; width: number; height: number }
+    | undefined
 
   if (screenshot) {
     const hasValidDims =
@@ -214,7 +215,7 @@ export async function GET(
         >
           {/* Icon */}
           {iconImage && (
-            // eslint-disable-next-line @next/next/no-img-element
+            // oxlint-disable-next-line nextjs/no-img-element
             <img
               width={160 * scale}
               height={160 * scale}
@@ -271,7 +272,7 @@ export async function GET(
               alignItems: "center",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* oxlint-disable-next-line nextjs/no-img-element */}
             <img
               width={screenshotImage.width}
               height={screenshotImage.height}
@@ -296,7 +297,7 @@ export async function GET(
               alignItems: "center",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* oxlint-disable-next-line nextjs/no-img-element */}
             <img
               width={screenshotImage.width}
               height={screenshotImage.height}
