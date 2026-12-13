@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import UserApps from "../../../../src/components/user/UserApps"
 import { IS_PRODUCTION } from "../../../../src/env"
@@ -164,7 +165,7 @@ const MyFlathubClient = ({ locale }: MyFlathubClientProps): JSX.Element => {
   const pages = [{ name: t("my-flathub"), current: true, href: "/my-flathub" }]
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <div className="space-y-12">
         <Breadcrumbs pages={pages} />
         <div className="mt-4 p-4 flex flex-wrap gap-3 rounded-xl bg-flathub-white shadow-md dark:bg-flathub-arsenic">

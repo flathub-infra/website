@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import {
   CloudArrowDownIcon,
   CalendarIcon,
@@ -832,7 +833,7 @@ const StatisticsClient = ({
   const t = useTranslations()
 
   return (
-    <div className="page-content mt-12">
+    <div className={`${pageContent} mt-12`}>
       <h1 className="mb-8 text-4xl font-extrabold">{t("statistics")}</h1>
       <div className="flex flex-wrap gap-3 md:flex-nowrap">
         <ListBox

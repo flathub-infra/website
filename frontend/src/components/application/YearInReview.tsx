@@ -47,7 +47,6 @@ import { categoryToName, stringToCategory } from "../../types/Category"
 import PopulationSource from "src/components/charts/PopulationSource"
 import PopulationToggle from "src/components/charts/PopulationToggle"
 import ReactCountryFlag from "react-country-flag"
-import styles from "./YearInReview.module.css"
 
 const printCard = "print:bg-white print:shadow-none"
 const reviewCard = `${appCardBase} ${printCard}`
@@ -141,13 +140,11 @@ export function YearStatsGrid({
   return (
     <dl className="grid grid-cols-3 divide-x divide-(--line) py-6.5 max-sm:py-4">
       {metrics.map(([key, value, Icon]) => (
-        <div key={key} className={clsx(styles.metric, "min-w-0 wrap-anywhere")}>
-          <dt
-            className={clsx(
-              styles.metricLabel,
-              "flex items-center gap-2 font-semibold text-(color:--subtle) max-sm:block max-sm:hyphens-auto",
-            )}
-          >
+        <div
+          key={key}
+          className="min-w-0 px-[clamp(12px,2.5vw,40px)] wrap-anywhere"
+        >
+          <dt className="flex items-center gap-2 text-sm font-semibold text-(color:--subtle) max-sm:block max-sm:text-[13px] max-sm:hyphens-auto">
             <Icon
               className="shrink-0 max-sm:mb-1"
               size={17}
@@ -155,17 +152,12 @@ export function YearStatsGrid({
             />
             {t(`year-in-review.${key}`)}
           </dt>
-          <dd className={clsx(styles.metricValue, "mt-2")}>
+          <dd className="mt-2 text-[clamp(36px,3.5vw,56px)] leading-[1.1] font-[760] tracking-[-.055em] max-sm:text-[clamp(21px,5vw,32px)]">
             {value}
             {key === "total-downloads" &&
               hasPreviousYear &&
               comparison !== null && (
-                <small
-                  className={clsx(
-                    styles.detail,
-                    "mt-1.5 block leading-snug font-medium tracking-normal text-(color:--subtle)",
-                  )}
-                >
+                <small className="mt-1.5 block text-[13px] leading-snug font-medium tracking-normal text-(color:--subtle)">
                   {t("year-in-review.downloads-vs-previous-year", {
                     year: year - 1,
                   })}
@@ -230,8 +222,7 @@ export function TopAppsSection({
       <span
         title={label}
         className={clsx(
-          styles.caption,
-          "inline-flex items-center justify-center gap-0.5 rounded px-1 py-0.5 leading-none font-bold tabular-nums",
+          "inline-flex items-center justify-center gap-0.5 rounded px-1 py-0.5 text-[11px] leading-none font-bold tabular-nums",
           outsideTopTen
             ? "bg-flathub-celestial-blue/15 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light"
             : movedUp
@@ -264,22 +255,14 @@ export function TopAppsSection({
         ([apps, key]) =>
           apps?.length > 0 && (
             <section key={key} className={`${reviewCard} overflow-hidden`}>
-              <h2
-                className={clsx(
-                  styles.rankingTitle,
-                  "border-b border-(--line) px-5.5 py-4.5 dark:bg-muted/30 print:bg-white",
-                )}
-              >
+              <h2 className="border-b border-(--line) px-5.5 py-4.5 text-[26px] font-[750] tracking-[-.045em] dark:bg-muted/30 print:bg-white">
                 {t(`year-in-review.${key}`)}
               </h2>
               <ol className="divide-y divide-(--line)">
                 {apps.slice(0, 5).map((app, index) => (
                   <li key={app.app_id}>
                     <Link
-                      className={clsx(
-                        styles.ranking,
-                        "grid items-center gap-3 px-5 py-4 text-inherit hover:bg-accent max-sm:gap-2 max-sm:px-3",
-                      )}
+                      className="grid grid-cols-[32px_44px_minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 text-inherit hover:bg-accent max-sm:grid-cols-[32px_36px_minmax(0,1fr)_auto] max-sm:gap-2 max-sm:px-3"
                       href={`/apps/${app.app_id}`}
                     >
                       <span className="flex flex-col items-center gap-1 text-sm font-semibold tabular-nums text-(color:--subtle)">
@@ -298,17 +281,10 @@ export function TopAppsSection({
                         )}
                       </div>
                       <div>
-                        <strong
-                          className={clsx(styles.appName, "wrap-anywhere")}
-                        >
+                        <strong className="text-[17px] wrap-anywhere">
                           {app.name}
                         </strong>
-                        <small
-                          className={clsx(
-                            styles.detail,
-                            "block truncate text-(color:--subtle)",
-                          )}
-                        >
+                        <small className="block truncate text-[13px] text-(color:--subtle)">
                           {app.summary}
                         </small>
                       </div>
@@ -317,12 +293,7 @@ export function TopAppsSection({
                           notation: "compact",
                           maximumFractionDigits: 1,
                         }).format(app.downloads)}
-                        <small
-                          className={clsx(
-                            styles.caption,
-                            "block font-normal text-(color:--subtle)",
-                          )}
-                        >
+                        <small className="block text-[11px] font-normal text-(color:--subtle)">
                           {t("downloads")}
                         </small>
                       </div>
@@ -390,12 +361,7 @@ export function GeographicInsightsSection({
         </div>
 
         {/* Share the heading, column labels, and five ranked rows on desktop. */}
-        <div
-          className={clsx(
-            styles.countryLists,
-            "grid gap-7 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-0",
-          )}
-        >
+        <div className="grid gap-7 lg:grid-cols-2 lg:grid-rows-[repeat(7,auto)] lg:gap-x-10 lg:gap-y-0">
           {/* Fastest Growing Regions */}
           {geographicStats.fastest_growing_regions &&
             geographicStats.fastest_growing_regions.length > 0 && (
@@ -435,12 +401,7 @@ export function GeographicInsightsSection({
                           <div className="flex-1 min-w-0">
                             <div className="text-sm">{countryName}</div>
                           </div>
-                          <div
-                            className={clsx(
-                              styles.growth,
-                              "ms-auto text-end text-sm font-semibold tabular-nums",
-                            )}
-                          >
+                          <div className="ms-auto text-end text-sm font-semibold tabular-nums text-[color-mix(in_oklab,oklch(var(--flathub-status-green)),oklch(var(--foreground))_45%)]">
                             {new Intl.NumberFormat(locale, {
                               style: "percent",
                               signDisplay: "always",
@@ -488,10 +449,7 @@ export function GeographicInsightsSection({
                     <div
                       key={country.country_code}
                       role="listitem"
-                      className={clsx(
-                        styles.country,
-                        "grid items-center gap-2 border-b border-border/50 py-3.5 last:border-0",
-                      )}
+                      className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-border/50 py-3.5 last:border-0"
                     >
                       <span className="text-xs tabular-nums text-foreground/70">
                         {idx + 1}.
@@ -608,9 +566,11 @@ export function CategoryHighlightsSection({
   const awardLabel =
     "flex items-center gap-1.5 [&_svg]:shrink-0 [&_svg]:text-(color:--chart-1)"
   return (
-    <section className={clsx(reportPanel, styles.highlights, "print:bg-none")}>
+    <section
+      className={`${reviewCard} min-w-0 bg-[linear-gradient(120deg,color-mix(in_oklab,var(--paper)_80%,var(--chart-1)),color-mix(in_oklab,var(--paper)_86%,var(--chart-4))_72%,color-mix(in_oklab,var(--paper)_88%,var(--chart-7)))] p-[clamp(16px,2.5vw,32px)] [--divider:color-mix(in_srgb,currentColor_22%,transparent)] print:bg-none`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4.5">
-        <h2 className={styles.highlightsTitle}>
+        <h2 className="text-[clamp(28px,3vw,42px)] font-[750] tracking-[-.045em]">
           {t("year-in-review.category-highlights")}
         </h2>
         <select
@@ -626,7 +586,7 @@ export function CategoryHighlightsSection({
           ))}
         </select>
       </div>
-      <div className={clsx(styles.categories, "lg:grid lg:gap-6 print:block")}>
+      <div className="lg:grid lg:grid-cols-[minmax(180px,1fr)_minmax(0,4fr)] lg:gap-6 print:block">
         <div
           className="hidden flex-col gap-0.5 py-3.5 pe-4 lg:flex print:hidden"
           role="group"
@@ -655,28 +615,17 @@ export function CategoryHighlightsSection({
             return (
               <section
                 key={cat.category}
-                className={clsx(
-                  styles.category,
-                  "data-[inactive=true]:hidden print:data-[inactive=true]:block",
-                )}
+                className="py-[clamp(16px,2.5vw,32px)] data-[inactive=true]:hidden print:data-[inactive=true]:block"
                 data-inactive={active !== cat.category}
               >
-                <h3
-                  className={clsx(
-                    styles.categoryTitle,
-                    "hidden font-bold wrap-anywhere print:block print:break-after-avoid",
-                  )}
-                >
+                <h3 className="hidden text-[22px] font-bold wrap-anywhere print:block print:break-after-avoid">
                   {cat.category_name}
                 </h3>
                 <ul className="grid gap-x-8 gap-y-7 md:grid-cols-2 md:gap-y-10">
                   {lineup.map((app) => (
                     <li key={app.app_id} className="print:break-inside-avoid">
                       <Link
-                        className={clsx(
-                          styles.winner,
-                          "group grid items-start gap-4 text-inherit hover:no-underline",
-                        )}
+                        className="group grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-4 text-inherit hover:no-underline md:grid-cols-[4rem_minmax(0,1fr)]"
                         href={`/apps/${app.app_id}`}
                       >
                         {app.icon && (
@@ -717,8 +666,7 @@ export function CategoryHighlightsSection({
                                   <dt
                                     className={clsx(
                                       awardLabel,
-                                      styles.detail,
-                                      "font-medium text-(color:--subtle)",
+                                      "text-[13px] font-medium text-(color:--subtle)",
                                     )}
                                   >
                                     <Icon size={16} aria-hidden="true" />
@@ -749,10 +697,7 @@ export function CategoryHighlightsSection({
           {definitions.map(([type, description]) => {
             const Icon = awardIcons[type]
             return (
-              <div
-                key={type}
-                className={clsx(styles.definition, "grid gap-x-1.5")}
-              >
+              <div key={type} className="grid grid-cols-[auto_1fr] gap-x-1.5">
                 <dt className="col-span-2 grid grid-cols-subgrid items-center font-semibold text-card-foreground">
                   <Icon
                     size={16}
@@ -783,26 +728,23 @@ export function HiddenGemsSection({ hiddenGems }: { hiddenGems: HiddenGem[] }) {
 
   return (
     <section
-      className={clsx(
-        styles.gems,
-        "rounded-xl shadow-md",
-        printCard,
-        "print:text-black",
+      className={cn(
+        reviewCard,
+        "bg-[#e7eddf] p-[clamp(20px,3vw,40px)] text-[#213e34] dark:bg-[#2d3930] dark:text-[#e3f0df] print:text-black",
       )}
     >
-      <h2 className={styles.gemsTitle}>{t("year-in-review.hidden-gems")}</h2>
-      <p className={clsx(styles.description, "mt-2 mb-6")}>
+      <h2 className="text-[clamp(32px,3.5vw,49px)] leading-[1.15] font-[750] tracking-[-.045em]">
+        {t("year-in-review.hidden-gems")}
+      </h2>
+      <p className="mt-2 mb-6 max-w-[60ch]">
         {t("year-in-review.hidden-gems-description")}
       </p>
-      <ul className={clsx(styles.gemList, "grid gap-5 max-md:gap-0")}>
+      <ul className="grid gap-5 md:grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] max-md:gap-0">
         {hiddenGems.map((app) => (
           <li className="min-w-0" key={app.app_id}>
             <Link
               href={`/apps/${app.app_id}`}
-              className={clsx(
-                styles.gem,
-                "group flex h-full flex-col items-start gap-2.5 text-inherit max-md:grid max-md:items-center max-md:gap-x-4 max-md:gap-y-0.5 max-md:border-t max-md:border-current/20 max-md:py-3 max-md:data-[has-icon=false]:grid-cols-1 max-md:data-[has-icon=true]:[&>:first-child]:row-span-2 [&_img]:size-19 max-md:[&_img]:size-13.5",
-              )}
+              className="group flex h-full flex-col items-start gap-2.5 text-inherit max-md:grid max-md:grid-cols-[54px_1fr] max-md:items-center max-md:gap-x-4 max-md:gap-y-0.5 max-md:border-t max-md:border-current/20 max-md:py-3 max-md:data-[has-icon=false]:grid-cols-1 max-md:data-[has-icon=true]:[&>:first-child]:row-span-2 [&_img]:size-19 max-md:[&_img]:size-13.5"
               data-has-icon={Boolean(app.icon)}
             >
               {app.icon && (
@@ -835,7 +777,7 @@ export function HiddenGemsSection({ hiddenGems }: { hiddenGems: HiddenGem[] }) {
   )
 }
 
-const reportPanel = `${reviewCard} min-w-0 ${styles.panel}`
+const reportPanel = `${reviewCard} min-w-0 p-[clamp(16px,2.5vw,32px)]`
 const platformColor = (index: number) => `var(--chart-${(index % 10) + 1})`
 export function PlatformDiversitySection({
   platformStats,
@@ -851,9 +793,9 @@ export function PlatformDiversitySection({
 
   return (
     <section
-      className={clsx(reportPanel, styles.platforms, "md:grid md:gap-x-8")}
+      className={`${reportPanel} md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-x-8`}
     >
-      <h2 className={clsx(styles.panelTitle, "md:row-span-2 md:self-center")}>
+      <h2 className="text-[clamp(22px,2.5vw,30px)] font-[720] tracking-[-.03em] md:row-span-2 md:self-center">
         {t("year-in-review.platform-downloads")}
       </h2>
       <div
@@ -863,10 +805,7 @@ export function PlatformDiversitySection({
         {platformStats.map((platform, index) => (
           <span
             key={platform.architecture}
-            className={clsx(
-              styles.segment,
-              "w-(--share) bg-(--platform-color)",
-            )}
+            className="w-(--share) bg-(--platform-color) forced-colors:border-s forced-colors:border-[Canvas] forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:even:bg-[CanvasText]!"
             style={
               {
                 "--share": `${platform.percentage}%`,
@@ -885,10 +824,7 @@ export function PlatformDiversitySection({
             <div className="flex flex-wrap items-baseline gap-x-1.5">
               <span
                 aria-hidden="true"
-                className={clsx(
-                  styles.marker,
-                  "size-2 self-center rounded-xs bg-(--platform-color)",
-                )}
+                className="size-2 self-center rounded-xs bg-(--platform-color) forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:group-even:bg-[CanvasText]!"
                 style={
                   {
                     "--platform-color": platformColor(index),
@@ -962,18 +898,13 @@ export function TrendingCategoriesSection({
   })
   return (
     <section className={reportPanel}>
-      <h2 className={styles.panelTitle}>
+      <h2 className="text-[clamp(22px,2.5vw,30px)] font-[720] tracking-[-.03em]">
         {t("year-in-review.trending-categories")}
       </h2>
-      <p
-        className={clsx(
-          styles.trendDescription,
-          "mt-1 mb-4 text-sm text-(color:--subtle)",
-        )}
-      >
+      <p className="mt-1 mb-4 max-w-[55ch] text-sm text-(color:--subtle)">
         {t("year-in-review.trending-categories-description")}
       </p>
-      <ul className={clsx(styles.trends, "grid gap-x-8")}>
+      <ul className="grid gap-x-8 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
         {rows.map(({ cat, leader }) => {
           return (
             <li
@@ -993,10 +924,7 @@ export function TrendingCategoriesSection({
                 className="mt-3 flex h-3 overflow-hidden rounded-sm"
               >
                 <span
-                  className={clsx(
-                    styles.baseline,
-                    "grow-(--downloads) bg-muted-foreground",
-                  )}
+                  className="grow-(--downloads) bg-muted-foreground forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
                   style={
                     {
                       "--downloads": cat.previous_year_downloads,
@@ -1004,7 +932,7 @@ export function TrendingCategoriesSection({
                   }
                 />
                 <span
-                  className={clsx(styles.increase, "grow-(--downloads)")}
+                  className="grow-(--downloads) bg-[repeating-linear-gradient(120deg,var(--chart-1)_0_4px,transparent_4px_6px)] forced-colors:[--chart-1:Highlight] forced-colors:forced-color-adjust-none"
                   style={{ "--downloads": cat.growth } as React.CSSProperties}
                 />
               </div>
@@ -1237,24 +1165,17 @@ export function YearInReview({
   ])
 
   return (
-    <div
-      className={clsx(
-        styles.review,
-        "text-card-foreground dark:scheme-dark print:scheme-light print:text-black [&_:is(a,button,select,summary):focus-visible]:outline-2 [&_:is(a,button,select,summary):focus-visible]:outline-ring [&_:is(a,button,select,summary):focus-visible]:-outline-offset-3",
-      )}
-    >
+    <div className="text-card-foreground [--paper:oklch(var(--card))] [--line:oklch(var(--border))] [--subtle:oklch(var(--muted-foreground))] dark:[--paper:color-mix(in_oklab,oklch(var(--card))_74%,oklch(var(--muted)))] dark:[--line:color-mix(in_oklab,var(--paper)_65%,oklch(var(--border)))] dark:[--subtle:color-mix(in_oklab,oklch(var(--muted-foreground))_70%,oklch(var(--card-foreground)))] dark:scheme-dark print:scheme-light print:[--paper:white] print:[--subtle:#444] print:[--line:#bbb] print:text-black [&_:is(a,button,select,summary):focus-visible]:outline-2 [&_:is(a,button,select,summary):focus-visible]:outline-ring [&_:is(a,button,select,summary):focus-visible]:-outline-offset-3">
       <div>
         <section className={`${reviewCard} mb-10 overflow-hidden`}>
-          <header
-            className={clsx(styles.hero, "print:bg-none print:text-black")}
-          >
+          <header className="bg-[linear-gradient(115deg,#d9eff4,#e3e2fa_58%,#f6deee)] p-[clamp(26px,4vw,60px)] text-[#28223e] dark:bg-[linear-gradient(115deg,#173c48,#302f52_58%,#492d48)] dark:text-[#f2effa] print:bg-none print:text-black">
             <div className="@container flex flex-wrap items-center gap-x-3 gap-y-4">
-              <h1 className={clsx(styles.title, "text-balance wrap-anywhere")}>
+              <h1 className="flex-[1_1_9.5rem] text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750] wrap-anywhere">
                 {t("year-in-review.title", { year })}
               </h1>
               {shareUrl && <ShareReview url={shareUrl} />}
               <div className="w-full">
-                <div className={clsx(styles.intro, "text-pretty")}>
+                <div className="max-w-[60ch] text-pretty text-base leading-[1.45]">
                   {t("year-in-review.description")}
                 </div>
                 {through && through < `${year}-12-31` && (
@@ -1296,21 +1217,12 @@ export function YearInReview({
           />
         </section>
 
-        <div className={clsx(styles.sections, "grid")}>
+        <div className="grid gap-[clamp(24px,3vw,44px)]">
           <section
-            className={clsx(
-              reviewCard,
-              styles.arrivals,
-              "grid items-center py-5 max-md:gap-4",
-            )}
+            className={`${reviewCard} grid grid-cols-[minmax(90px,145px)_minmax(0,1fr)] items-center gap-[clamp(16px,3vw,42px)] px-[clamp(18px,3vw,40px)] py-5 max-md:grid-cols-[90px_minmax(0,1fr)] max-md:gap-4`}
           >
             <div className="min-w-0 only:col-span-full">
-              <h2
-                className={clsx(
-                  styles.arrivalsTitle,
-                  "text-start leading-tight font-semibold",
-                )}
-              >
+              <h2 className="text-start text-[clamp(18px,2vw,25px)] leading-tight font-semibold">
                 {t("year-in-review.arrivals", { count: newAppsCount, year })}
               </h2>
               {newAppsCount > 0 && !!arrivals?.length && (
@@ -1359,7 +1271,6 @@ export function YearInReview({
               >
                 <defs>
                   <linearGradient
-                    className={styles.spectrum}
                     id={`review-spectrum-${year}`}
                     gradientUnits="userSpaceOnUse"
                     x1="-70"
@@ -1367,9 +1278,15 @@ export function YearInReview({
                     x2="70"
                     y2="70"
                   >
-                    <stop />
-                    <stop offset=".5" />
-                    <stop offset="1" />
+                    <stop className="[stop-color:#3176b6] dark:[stop-color:#78b4f1]" />
+                    <stop
+                      offset=".5"
+                      className="[stop-color:#8151aa] dark:[stop-color:#c497ed]"
+                    />
+                    <stop
+                      offset="1"
+                      className="[stop-color:#b34279] dark:[stop-color:#f09ac5]"
+                    />
                   </linearGradient>
                 </defs>
                 {seeds.map((seed, i) => (

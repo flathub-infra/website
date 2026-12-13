@@ -123,6 +123,7 @@ export default {
         },
       },
       borderRadius: {
+        "app-icon": "28px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
@@ -145,7 +146,14 @@ export default {
         md: "0 0 0 1px rgba(0, 0, 0, 0.03), 0 1px 3px 1px rgba(0, 0, 0, 0.07), 0 2px 6px 2px rgba(0, 0, 0, 0.03)",
         xl: "0 0 0 1px rgba(0, 0, 0, 0.03), 0 1px 6px 6px rgba(0, 0, 0, 0.07), 0 2px 6px 2px rgba(0, 0, 0, 0.03)",
       },
+      transitionProperty: {
+        control: "color, box-shadow",
+      },
+      gridTemplateRows: {
+        "card-header": "auto auto",
+      },
       gridTemplateColumns: {
+        "card-action": "1fr auto",
         details: "auto 90% auto",
         details2xl: "auto 1024px auto",
       },

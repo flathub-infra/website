@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useMutation } from "@tanstack/react-query"
 import { ReactElement, useEffect } from "react"
 import { useTranslations } from "next-intl"
@@ -113,7 +114,7 @@ export default function AcceptInviteClient({ app }: Props) {
   }
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <LoginGuard>
         <div className="space-y-8">
           <div>

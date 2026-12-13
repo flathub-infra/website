@@ -1,9 +1,10 @@
+import { pageContent } from "src/components/page-styles"
 import Spinner from "../../../src/components/Spinner"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function Loading() {
   return (
-    <div className="page-content mt-4 space-y-10">
+    <div className={`${pageContent} mt-4 space-y-10`}>
       <div className="space-y-4">
         {/* Hero Banner Skeleton */}
         <div className="overflow-hidden shadow-md rounded-xl">

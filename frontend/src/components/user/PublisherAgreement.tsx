@@ -1,3 +1,4 @@
+import { pageContent, proseContent } from "src/components/page-styles"
 import { FunctionComponent, useState } from "react"
 import { useTranslations } from "next-intl"
 import { useUserDispatch } from "src/context/user-info"
@@ -38,7 +39,9 @@ const PublisherAgreement: FunctionComponent<Props> = ({
   })
 
   const content = (
-    <div className="prose-content prose max-w-full text-justify dark:prose-invert">
+    <div
+      className={`${proseContent} prose max-w-full text-justify dark:prose-invert`}
+    >
       <h1 className="mb-8 mt-8 text-start text-4xl font-extrabold">
         {t("publisher-agreement")}
       </h1>
@@ -195,7 +198,7 @@ const PublisherAgreement: FunctionComponent<Props> = ({
   )
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <LoginGuard>{content}</LoginGuard>
     </div>
   )

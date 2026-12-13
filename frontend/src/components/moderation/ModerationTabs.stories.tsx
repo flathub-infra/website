@@ -1,3 +1,4 @@
+import { pageContent } from "src/components/page-styles"
 import { Meta } from "@storybook/nextjs-vite"
 import ModerationTabs from "./ModerationTabs"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -24,7 +25,7 @@ export default {
     (Story) => {
       return (
         <QueryClientProvider client={queryClient}>
-          <div className="page-content">
+          <div className={pageContent}>
             <Story />
           </div>
         </QueryClientProvider>

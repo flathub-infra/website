@@ -1,5 +1,6 @@
 "use client"
 
+import { narrowPageContent } from "src/components/page-styles"
 import { Button } from "@/components/ui/button"
 import type { JSX } from "react"
 import { useTranslations } from "next-intl"
@@ -9,7 +10,7 @@ const FeedsClient = (): JSX.Element => {
   const t = useTranslations()
 
   return (
-    <div className="page-content-narrow mt-12">
+    <div className={`${narrowPageContent} mt-12`}>
       <h1 className="mb-8 text-4xl font-extrabold">{t("rss-feeds")}</h1>
       <p>{t("rss-feeds-description")}</p>
       <h2 className="my-4 text-xl font-semibold">{t("new-apps")}</h2>

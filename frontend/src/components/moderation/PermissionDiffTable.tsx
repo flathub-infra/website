@@ -1,3 +1,4 @@
+import { contrastMuted } from "src/components/page-styles"
 import { FunctionComponent, ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { cva } from "class-variance-authority"
@@ -235,7 +236,7 @@ const PermissionDiffTable: FunctionComponent<Props> = ({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 text-sm contrast-muted">
+    <div className={`flex min-w-0 flex-col gap-5 text-sm ${contrastMuted}`}>
       <p className="mb-0 text-sm text-muted-foreground">
         {t("moderation-permissions-compared-with", { source: source ?? "—" })}
       </p>

@@ -1,3 +1,4 @@
+import { pageContent } from "src/components/page-styles"
 import { useEffect } from "react"
 import { useUserContext } from "../../context/user-info"
 import Spinner from "../Spinner"
@@ -39,7 +40,7 @@ const LoginGuard = ({
 
   return (
     <>
-      <div className="page-content">
+      <div className={pageContent}>
         <h1 className="my-8">{t("whoops")}</h1>
         <p>{t("unauthorized-to-view")}</p>
         {t.rich("retry-or-go-home", {

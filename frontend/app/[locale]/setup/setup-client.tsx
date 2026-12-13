@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import DistroLogo from "src/components/setup/DistroLogo"
 import { useTranslations } from "next-intl"
 import clsx from "clsx"
@@ -60,7 +61,7 @@ export default function SetupClient({ instructions }: Props) {
 
   return (
     <LayoutGroup>
-      <div className="page-content mt-12 space-y-10">
+      <div className={`${pageContent} mt-12 space-y-10`}>
         <header className="mx-auto max-w-2xl space-y-3 text-center">
           <h1 className="text-balance text-3xl font-bold text-flathub-dark-gunmetal dark:text-flathub-white">
             {t("setup-flathub")}

@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import EolMessageDetails from "../../../../../src/components/application/EolMessage"
 import { HeroBanner } from "../../../../../src/components/application/HeroBanner"
@@ -36,7 +37,7 @@ export default function BannerPreviewClient({
 
   return (
     <>
-      <div className="page-content mt-4 flex flex-col gap-y-10 pb-5">
+      <div className={`${pageContent} mt-4 flex flex-col gap-y-10 pb-5`}>
         <div className="flex flex-wrap">
           <div>
             <h1 className="mt-2 mb-4 text-4xl font-extrabold">
@@ -58,7 +59,7 @@ export default function BannerPreviewClient({
       </div>
 
       <div className="bg-flathub-lotion p-20">
-        <div className="page-content">
+        <div className={pageContent}>
           <HeroBanner
             heroBannerData={heroBannerData}
             aboveTheFold={true}
@@ -69,7 +70,7 @@ export default function BannerPreviewClient({
       </div>
 
       <div className="bg-flathub-dark-gunmetal p-20">
-        <div className="page-content">
+        <div className={pageContent}>
           <HeroBanner
             heroBannerData={heroBannerData}
             aboveTheFold={true}

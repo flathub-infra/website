@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import { ReactElement, useEffect } from "react"
 import { useUserContext, useUserDispatch } from "src/context/user-info"
@@ -79,7 +80,7 @@ export default function PaymentDetailsClient({ transactionId }: Props) {
   ]
 
   return (
-    <div className="page-content pt-4">
+    <div className={`${pageContent} pt-4`}>
       <LoginGuard>
         <Breadcrumbs pages={pages} />
         {content}

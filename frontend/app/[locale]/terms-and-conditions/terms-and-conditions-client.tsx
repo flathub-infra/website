@@ -1,5 +1,6 @@
 "use client"
 
+import { proseContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import type { JSX } from "react"
 
@@ -7,7 +8,9 @@ const TermsAndConditionsClient = (): JSX.Element => {
   const t = useTranslations()
 
   return (
-    <div className="prose-content prose mt-12 max-w-full text-justify dark:prose-invert">
+    <div
+      className={`${proseContent} prose mt-12 max-w-full text-justify dark:prose-invert`}
+    >
       <h1>Terms Of Service</h1>
       <h2 className="mb-4 mt-0">Overview</h2>
       <p>

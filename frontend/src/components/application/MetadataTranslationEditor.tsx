@@ -1,5 +1,6 @@
 "use client"
 
+import { contrastSurface } from "src/components/page-styles"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useLocale } from "next-intl"
@@ -67,8 +68,7 @@ import {
   useTranslationDrafts,
 } from "./translationDrafts"
 
-const workspaceStyles =
-  "contrast-surface dark:scheme-dark [&_p]:mb-0 [&_p]:leading-[1.6] [&_[data-icon]]:size-4"
+const workspaceStyles = `${contrastSurface} dark:scheme-dark [&_p]:mb-0 [&_p]:leading-[1.6] [&_[data-icon]]:size-4`
 
 const maxTranslationLength = 20000
 

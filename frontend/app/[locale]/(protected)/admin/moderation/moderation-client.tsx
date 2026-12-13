@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { Permission, GetUserinfoAuthUserinfoGet200 } from "src/codegen"
 import AdminLayoutClient from "src/components/AdminLayoutClient"
 import ModerationTabs from "src/components/moderation/ModerationTabs"
@@ -11,7 +12,7 @@ export default function ModerationClient() {
         info.permissions.some((a) => a === Permission.moderation)
       }
     >
-      <div className="page-content">
+      <div className={pageContent}>
         <div className="space-y-10 py-8">
           <div className="space-y-2">
             <h1 className="text-4xl font-extrabold tracking-tight">

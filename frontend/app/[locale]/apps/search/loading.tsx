@@ -1,10 +1,11 @@
+import { pageContent } from "src/components/page-styles"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ApplicationCardSkeleton } from "src/components/application/ApplicationCard"
 import { FunnelIcon } from "@heroicons/react/24/outline"
 
 export default function SearchLoading() {
   return (
-    <div className="page-content mt-6">
+    <div className={`${pageContent} mt-6`}>
       <div className="flex flex-col gap-3 md:flex-row">
         {/* Desktop filters sidebar */}
         <div className="hidden flex-col gap-3 md:flex">

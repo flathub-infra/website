@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useLocale, useTranslations } from "next-intl"
 import UserApps from "../../../../src/components/user/UserApps"
 import { IS_PRODUCTION } from "../../../../src/env"
@@ -195,7 +196,7 @@ const DeveloperPortalClient = ({
   ]
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <Breadcrumbs pages={pages} />
       <h1 className="sr-only">{t("developer-portal.title")}</h1>
       <div className="mt-8 space-y-12">

@@ -1,8 +1,9 @@
+import { pageContent } from "src/components/page-styles"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function DistroSetupLoading() {
   return (
-    <div className="page-content space-y-10 pt-4">
+    <div className={`${pageContent} space-y-10 pt-4`}>
       {/* Breadcrumbs Skeleton */}
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center space-x-2">

@@ -1,10 +1,11 @@
+import { pageContent } from "src/components/page-styles"
 import { Skeleton } from "@/components/ui/skeleton"
 import { appCardBase } from "@/components/ui/card"
 import { MagnifyingGlassIcon } from "@heroicons/react/20/solid"
 
 export default function SetupLoading() {
   return (
-    <div className="page-content mt-12 space-y-10">
+    <div className={`${pageContent} mt-12 space-y-10`}>
       {/* Search Input Skeleton */}
       <div className="relative">
         <div className="absolute inset-y-0 start-0 flex items-center ps-2">

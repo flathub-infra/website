@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import { appCardBase } from "@/components/ui/card"
 import ClientAuthGuard from "../../../../src/components/login/ClientAuthGuard"
@@ -15,7 +16,7 @@ const DonateClient = (): JSX.Element => {
   const t = useTranslations()
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <ClientAuthGuard
         condition={(info: GetUserinfoAuthUserinfoGet200) =>
           info.permissions.some((a) => a === Permission.moderation) ||

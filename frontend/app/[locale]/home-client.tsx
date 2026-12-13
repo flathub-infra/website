@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import { Fragment, ReactElement, useCallback, useMemo } from "react"
 import { APPS_IN_PREVIEW_COUNT, IS_PRODUCTION } from "../../src/env"
@@ -350,7 +351,7 @@ function HomeClient({
     ) : null
 
   return (
-    <div className="page-content mt-4 space-y-10">
+    <div className={`${pageContent} mt-4 space-y-10`}>
       <YearInReviewBanner />
       <div className="space-y-4">
         {heroBannerData.length > 0 && (
