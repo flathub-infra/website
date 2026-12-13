@@ -30,7 +30,7 @@ export default async function UnauthorizedPage() {
         </p>
         <Link
           href={`/`}
-          className="px-6 py-3 bg-flathub-celestial-blue hover:bg-blue-600 text-white rounded-lg transition-colors"
+          className="px-6 py-3 bg-flathub-celestial-blue hover:bg-action-hover text-white rounded-lg transition-colors"
         >
           {t("go-home")}
         </Link>
