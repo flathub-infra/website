@@ -37,7 +37,11 @@ export default function VendingSharesPreview({
     computeShares(app, appShare, vendingConfig),
     vendingConfig,
   )
-  const colors = ["bg-flathub-celestial-blue", "bg-violet-400", "bg-teal-500"]
+  const colors = [
+    "bg-flathub-celestial-blue",
+    "bg-flathub-sunset-pink",
+    "bg-flathub-status-green",
+  ]
   const distributable = rows.length ? 100 * (1 - rows.at(-1)[1] / total) : 100
   const appPercentage = rows.length ? (100 * rows[0][1]) / total : appShare
   const color = (i: number) =>
@@ -71,7 +75,7 @@ export default function VendingSharesPreview({
             {rows.map(([id, cents], i) => (
               <span
                 key={id}
-                className={`bg-gradient-to-r ${i === 0 ? "from-flathub-celestial-blue to-blue-400" : id === "Flathub" ? "from-amber-500 to-orange-400" : "from-rose-500 to-red-400"}`}
+                className={`bg-gradient-to-r ${i === 0 ? "from-flathub-celestial-blue to-flathub-celestial-blue-light" : id === "Flathub" ? "from-flathub-status-yellow to-flathub-status-orange" : "from-flathub-sunset-pink to-flathub-electric-red"}`}
                 style={{ width: `${(100 * cents) / total}%` }}
               />
             ))}
@@ -90,7 +94,7 @@ export default function VendingSharesPreview({
           >
             <Slider.Track className="h-full grow" />
             <Slider.Thumb
-              className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-gray-200"
+              className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-flathub-gainsborow"
               aria-label={paymentSettingsText("app-share-after-fees", {
                 percentage: format.number(appShare / 100, { style: "percent" }),
               })}
@@ -124,8 +128,8 @@ export default function VendingSharesPreview({
               marker:
                 interactive && i > 0
                   ? id === "Flathub"
-                    ? "bg-amber-500"
-                    : "bg-rose-500"
+                    ? "bg-flathub-status-yellow"
+                    : "bg-flathub-sunset-pink"
                   : color(i),
             }))}
           />
