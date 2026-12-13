@@ -167,6 +167,7 @@
 }
 
 :root {
+  --error-text: var(--color-red-700);
   --text-4xl--line-height: 1.5;
   /* // colors used via tailwind */
   --flathub-celestial-blue: 63.85% 0.1314 251.94;
@@ -269,6 +270,7 @@
 
 /* // shad/cn theme */
 .dark {
+  --error-text: var(--color-red-300);
   --background: var(--flathub-arsenic);
   --foreground: var(--flathub-gainsborow);
 
