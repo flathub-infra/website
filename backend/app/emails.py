@@ -9,7 +9,7 @@ import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
-from sentry_sdk.types import Breadcrumb, Event, Hint
+from sentry_sdk.types import Breadcrumb, DataCollectionUserOptions, Event, Hint
 from sqlalchemy import select
 
 from . import http_client, models
@@ -42,6 +42,29 @@ _SERIALIZED_EMAIL_LOGIN = re.compile(
 _CODE_LOCATION_KEYS = frozenset(
     {"abs_path", "context_line", "filename", "module", "post_context", "pre_context"}
 )
+_AUTH_PATH_KEYS = frozenset(
+    {"url", "url.full", "path", "route", "transaction", "transaction_name"}
+)
+
+# Sentry 3 collects more data by default than Sentry 2 did.
+SENTRY_DATA_COLLECTION: DataCollectionUserOptions = {
+    "user_info": False,
+    "http_bodies": [],
+    "queues": False,
+    "database_query_data": False,
+    "graphql": {"document": False, "variables": False},
+    "gen_ai": {"inputs": False, "outputs": False},
+    "mcp": {"inputs": False, "outputs": False},
+    "http_headers": {
+        "request": {
+            "mode": "denylist",
+            "terms": ["forwarded", "-ip", "remote-", "via", "-user"],
+        },
+    },
+    "cookies": {"mode": "off"},
+    "url_query_params": {"mode": "off"},
+    "stack_frame_variables": {"mode": "denylist"},
+}
 
 
 def _is_email_auth_path(value: str) -> bool:
@@ -61,7 +84,7 @@ def _contains_email_auth_path(value: Any) -> bool:
     if isinstance(value, dict):
         for key, child in value.items():
             if (
-                key in {"url", "path", "route", "transaction", "transaction_name"}
+                key in _AUTH_PATH_KEYS
                 and isinstance(child, str)
                 and _is_email_auth_path(child)
             ):
@@ -154,10 +177,14 @@ def sentry_before_breadcrumb(crumb: Breadcrumb, hint: Hint) -> Breadcrumb | None
     return crumb
 
 
-def sentry_before_send_transaction(event: Event, hint: Hint) -> Event | None:
-    if _contains_email_auth_path(event) or _contains_email_login(event):
-        return None
-    return event
+def sentry_traces_sampler(sampling_context: dict[str, Any]) -> float:
+    # Spans are sent independently in Sentry 3. Exclude the whole request
+    # before any child spans can be recorded, even if the caller sampled it.
+    path = (sampling_context.get("asgi_scope") or {}).get("path")
+    if isinstance(path, str) and _is_email_auth_path(path):
+        return 0.0
+    parent_sampled = sampling_context.get("parent_sampled")
+    return float(parent_sampled) if parent_sampled is not None else 0.02
 
 
 def _get_destination_and_append(
