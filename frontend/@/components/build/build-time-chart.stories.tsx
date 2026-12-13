@@ -41,9 +41,7 @@ export const Default: Story = {
 const minimallyVariedBuilds = [4, 4, 4, 5, 4, 4].map(
   (durationMinutes, index) => {
     const startedAt = new Date(Date.UTC(2026, 4, index + 1, 10))
-    const finishedAt = new Date(
-      startedAt.getTime() + durationMinutes * 60_000,
-    )
+    const finishedAt = new Date(startedAt.getTime() + durationMinutes * 60_000)
 
     return {
       id: `minimal-variation-${index}`,

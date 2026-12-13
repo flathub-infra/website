@@ -47,70 +47,90 @@ function StatusIcon({ status }: { status: PipelineStatus }) {
       )
     case "running":
       return (
-        <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+        <div className="p-2 rounded-full bg-build-running-surface dark:bg-build-running-surface-dark/30">
           <Loader2
             className={cn(
               iconClass,
-              "text-blue-600 dark:text-blue-400 animate-spin",
+              "text-build-running-foreground dark:text-build-running-foreground-dark animate-spin",
             )}
           />
         </div>
       )
     case "succeeded":
       return (
-        <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30">
+        <div className="p-2 rounded-full bg-build-success-surface dark:bg-build-success-surface-dark/30">
           <CheckCheck
-            className={cn(iconClass, "text-green-600 dark:text-green-400")}
+            className={cn(
+              iconClass,
+              "text-build-success-foreground dark:text-build-success-foreground-dark",
+            )}
           />
         </div>
       )
     case "committed":
       return (
-        <div className="p-2 rounded-full bg-emerald-100 dark:bg-emerald-900/30">
+        <div className="p-2 rounded-full bg-build-committed-surface dark:bg-build-committed-surface-dark/30">
           <Package
-            className={cn(iconClass, "text-emerald-600 dark:text-emerald-400")}
+            className={cn(
+              iconClass,
+              "text-build-committed-foreground dark:text-build-committed-foreground-dark",
+            )}
           />
         </div>
       )
     case "publishing":
       return (
-        <div className="p-2 rounded-full bg-indigo-100 dark:bg-indigo-900/30">
+        <div className="p-2 rounded-full bg-build-publishing-surface dark:bg-build-publishing-surface-dark/30">
           <Rocket
             className={cn(
               iconClass,
-              "text-indigo-600 dark:text-indigo-400 animate-pulse",
+              "text-build-publishing-foreground dark:text-build-publishing-foreground-dark animate-pulse",
             )}
           />
         </div>
       )
     case "published":
       return (
-        <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30">
+        <div className="p-2 rounded-full bg-build-success-surface dark:bg-build-success-surface-dark/30">
           <CheckCircle
-            className={cn(iconClass, "text-green-600 dark:text-green-400")}
+            className={cn(
+              iconClass,
+              "text-build-success-foreground dark:text-build-success-foreground-dark",
+            )}
           />
         </div>
       )
     case "failed":
       return (
-        <div className="p-2 rounded-full bg-red-100 dark:bg-red-900/30">
+        <div className="p-2 rounded-full bg-build-failure-surface dark:bg-build-failure-surface-dark/30">
           <XCircle
-            className={cn(iconClass, "text-red-600 dark:text-red-400")}
+            className={cn(
+              iconClass,
+              "text-build-failure-foreground dark:text-build-failure-foreground-dark",
+            )}
           />
         </div>
       )
     case "cancelled":
     case "expired":
       return (
-        <div className="p-2 rounded-full bg-gray-100 dark:bg-gray-900/30">
-          <Ban className={cn(iconClass, "text-gray-600 dark:text-gray-400")} />
+        <div className="p-2 rounded-full bg-build-inactive-surface dark:bg-build-inactive-surface-dark/30">
+          <Ban
+            className={cn(
+              iconClass,
+              "text-build-inactive-foreground dark:text-build-inactive-foreground-dark",
+            )}
+          />
         </div>
       )
     case "superseded":
       return (
-        <div className="p-2 rounded-full bg-yellow-100 dark:bg-yellow-900/30">
+        <div className="p-2 rounded-full bg-build-waiting-surface dark:bg-build-waiting-surface-dark/30">
           <AlertCircle
-            className={cn(iconClass, "text-yellow-600 dark:text-yellow-400")}
+            className={cn(
+              iconClass,
+              "text-build-waiting-foreground dark:text-build-waiting-foreground-dark",
+            )}
           />
         </div>
       )
@@ -226,11 +246,16 @@ export function getDashboardStatusLabel(status: PipelineStatus): string {
 export function getPipelineOutcome(
   pipeline: Pick<PipelineSummary, "status" | "repo" | "review_required">,
 ): string | null {
-  if (pipeline.status !== "committed") return null
-  if (pipeline.repo === "stable" || pipeline.repo === "beta")
+  if (pipeline.status !== "committed") {
+    return null
+  }
+  if (pipeline.repo === "stable" || pipeline.repo === "beta") {
     return pipeline.review_required
       ? "Awaiting moderation"
       : "Awaiting publication"
-  if (pipeline.repo === "test") return "Test build ready"
+  }
+  if (pipeline.repo === "test") {
+    return "Test build ready"
+  }
   return "Committed"
 }

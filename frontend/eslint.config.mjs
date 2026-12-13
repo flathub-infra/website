@@ -16,7 +16,7 @@ export default typescriptEslint.config(
       "**/.next/**",
       "**/out/**",
       "**/dist/**",
-      "**/build/**",
+      "build/**",
       "**/.storybook/**",
       "**/storybook-static/**",
       "src/codegen/**/*",
@@ -77,7 +77,7 @@ export default typescriptEslint.config(
   prettierConfig,
   {
     files: [
-      "@/components/ui/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "@/components/{ui,build}/**/*.{js,mjs,cjs,jsx,ts,tsx}",
       "src/components/payment/**/*.{js,mjs,cjs,jsx,ts,tsx}",
       "app/\\[locale\\]/**/*.{js,mjs,cjs,jsx,ts,tsx}",
     ],
