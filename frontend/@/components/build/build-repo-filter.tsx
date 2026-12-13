@@ -13,9 +13,9 @@ const repoLabels: Record<PipelineRepoWithAll, string> = {
 }
 
 const repoColors = {
-  stable: "bg-green-700 dark:bg-green-300",
-  test: "bg-blue-700 dark:bg-blue-300",
-  beta: "bg-orange-700 dark:bg-orange-300",
+  stable: "bg-build-repo-stable dark:bg-build-repo-stable-dark",
+  test: "bg-build-repo-test dark:bg-build-repo-test-dark",
+  beta: "bg-build-repo-beta dark:bg-build-repo-beta-dark",
 }
 
 export function BuildRepoFilter({

@@ -32,9 +32,12 @@ const icons: Record<StatusGroup, React.ReactNode> = {
   completed: <CheckCircle2 className="h-5 w-5" />,
 }
 const colors: Record<StatusGroup, string> = {
-  "in-progress": "text-blue-600 dark:text-blue-400",
-  "awaiting-publishing": "text-yellow-600 dark:text-yellow-400",
-  completed: "text-green-600 dark:text-green-400",
+  "in-progress":
+    "text-build-running-foreground dark:text-build-running-foreground-dark",
+  "awaiting-publishing":
+    "text-build-waiting-foreground dark:text-build-waiting-foreground-dark",
+  completed:
+    "text-build-success-foreground dark:text-build-success-foreground-dark",
 }
 
 interface DashboardFilters {

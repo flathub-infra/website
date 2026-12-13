@@ -1,3 +1,13 @@
+function buildStatusColors(palette: string) {
+  return {
+    surface: `var(--color-${palette}-100)`,
+    "surface-dark": `var(--color-${palette}-900)`,
+    foreground: `var(--color-${palette}-600)`,
+    "foreground-dark": `var(--color-${palette}-400)`,
+    accent: `var(--color-${palette}-500)`,
+  }
+}
+
 export default {
   darkMode: ["selector"],
   content: [
@@ -87,6 +97,29 @@ export default {
 
         border: "oklch(var(--border))",
         input: "oklch(var(--input))",
+        "build-running": {
+          ...buildStatusColors("blue"),
+          tint: "var(--color-blue-50)",
+        },
+        "build-success": {
+          ...buildStatusColors("green"),
+          tint: "var(--color-green-50)",
+        },
+        "build-failure": {
+          ...buildStatusColors("red"),
+          tint: "var(--color-red-50)",
+        },
+        "build-inactive": buildStatusColors("gray"),
+        "build-waiting": buildStatusColors("yellow"),
+        "build-publishing": buildStatusColors("indigo"),
+        "build-committed": buildStatusColors("emerald"),
+        "build-card-dark": "var(--color-slate-900)",
+        "build-repo-stable": "var(--color-green-700)",
+        "build-repo-stable-dark": "var(--color-green-300)",
+        "build-repo-test": "var(--color-blue-700)",
+        "build-repo-test-dark": "var(--color-blue-300)",
+        "build-repo-beta": "var(--color-orange-700)",
+        "build-repo-beta-dark": "var(--color-orange-300)",
         "field-background-dark": "var(--color-stone-900)",
         "error-text": "var(--error-text)",
         "loading-start": "var(--loading-start)",
