@@ -96,6 +96,16 @@
   "download-size": "Download Size",
   "available-architectures": "Available Architectures",
   "app-translations": "App Translations",
+  "translation-workspace": {
+    "title": "App translations",
+    "intro": "Translate app names, summaries, and descriptions for Flathub.",
+    "choose-app": "Choose an app",
+    "search": "Find an app by name or ID",
+    "show-more": "Show more apps",
+    "no-matches": "No matching apps.",
+    "change-language": "Change language",
+    "save-shortcut": "Ctrl + Enter"
+  },
   "app-information": "App information",
   "downloads": "Downloads",
   "sub-header": {

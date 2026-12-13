@@ -263,25 +263,54 @@ export const ReturnToDraft: Story = {
   },
 }
 
-export const LanguageQueue: Story = {
+export const LanguagePicker: Story = {
   render: () => (
+    <TranslationAdmin login="translator">
+      <AppTranslations />
+    </TranslationAdmin>
+  ),
+}
+
+function renderWorkspace() {
+  return (
     <TranslationAdmin login="translator">
       <AppTranslations language="de" />
     </TranslationAdmin>
-  ),
+  )
+}
+
+const queueHandler = http.get("*/metadata-translations/queue", () =>
+  HttpResponse.json({
+    apps: [
+      { app_id: "net.filebot.FileBot", name: "FileBot" },
+      { app_id: "org.example.Reader", name: "Reader" },
+    ],
+    attention: [],
+    indexing: false,
+  }),
+)
+
+export const TranslationWorkspace: Story = {
+  render: renderWorkspace,
   parameters: {
     msw: {
       handlers: [
-        http.get("*/metadata-translations/queue", () =>
-          HttpResponse.json({
-            apps: [
-              { app_id: "net.filebot.FileBot", name: "FileBot" },
-              { app_id: "org.example.Reader", name: "Reader" },
-            ],
-            attention: [],
-            indexing: false,
-          }),
+        queueHandler,
+        http.get("*/metadata-translations/:appId", () =>
+          HttpResponse.json(meta.args.source),
         ),
+        ...meta.parameters.msw.handlers,
+      ],
+    },
+  },
+}
+
+export const LanguageQueue: Story = {
+  render: renderWorkspace,
+  parameters: {
+    msw: {
+      handlers: [
+        queueHandler,
         http.get("*/metadata-translations/:appId", () =>
           HttpResponse.json({
             ...meta.args.source,

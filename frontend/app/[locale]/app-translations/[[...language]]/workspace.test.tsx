@@ -75,9 +75,11 @@ vi.mock("src/context/user-info", () => ({
 }))
 
 function expectChooserCount(host: HTMLElement, count: number) {
-  const labels = host.querySelectorAll("summary > span")
+  const labels = host.querySelectorAll(
+    'header button[aria-haspopup="dialog"] > span',
+  )
   expect(Array.from(labels, (label) => label.textContent)).toEqual([
-    "Choose an app",
+    "choose-app",
     String(count),
   ])
 }
