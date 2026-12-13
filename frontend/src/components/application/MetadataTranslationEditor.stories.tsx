@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { http, HttpResponse } from "msw"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import { type ReactNode, useState } from "react"
 import MetadataTranslationEditor, {
   TranslationForm,
@@ -296,12 +296,41 @@ export const TranslationWorkspace: Story = {
     msw: {
       handlers: [
         queueHandler,
+        http.get("*/appstream/:appId", () =>
+          HttpResponse.json({ name: "FileBot", developer_name: "rednoah" }),
+        ),
         http.get("*/metadata-translations/:appId", () =>
           HttpResponse.json(meta.args.source),
         ),
         ...meta.parameters.msw.handlers,
       ],
     },
+  },
+}
+
+export const ListingPreview: Story = {
+  ...TranslationWorkspace,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const summary = await canvas.findByRole("textbox", {
+      name: "Translation in German",
+    })
+    await userEvent.type(summary, "Mediendateien umbenennen")
+    await userEvent.click(canvas.getByRole("button", { name: "Next text" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Preview" }))
+    const preview = await within(canvasElement.ownerDocument.body).findByRole(
+      "dialog",
+    )
+    await waitFor(() => expect(preview).toBeVisible())
+    const dialog = within(preview)
+    await expect(
+      dialog.getByRole("heading", { name: "Mediendateien umbenennen" }),
+    ).toBeVisible()
+    await expect(
+      dialog.getByText(meta.args.source.units[1].translation),
+    ).toBeVisible()
+    await expect(dialog.getByRole("heading", { name: "FileBot" })).toBeVisible()
+    await expect(dialog.getByText("media")).toBeVisible()
   },
 }
 
