@@ -12,6 +12,10 @@ import { buttonVariants } from "@/components/ui/button"
 
 const MIN_YEAR = 2018
 
+function reviewUrl(locale: string, year: string) {
+  return `${process.env.NEXT_PUBLIC_SITE_BASE_URI}/${locale}/year-in-review/${year}`
+}
+
 function getMaxAvailableYear(): number {
   const now = new Date()
   const currentYear = now.getUTCFullYear()
@@ -36,12 +40,12 @@ export async function generateMetadata({
     title: t("year-in-review.title", { year }),
     description: t("year-in-review.description"),
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_BASE_URI}/${locale}/year-in-review/${year}`,
+      canonical: reviewUrl(locale, year),
     },
     openGraph: {
       title: t("year-in-review.title", { year }) + " - Flathub",
       description: t("year-in-review.description"),
-      url: `${process.env.NEXT_PUBLIC_SITE_BASE_URI}/${locale}/year-in-review/${year}`,
+      url: reviewUrl(locale, year),
       images: [
         {
           url: imageUrl,
@@ -175,6 +179,9 @@ export default async function YearInReviewPage({
             yearInReviewData.total_downloads_change_percentage
           }
           hasPreviousYear={hasPreviousYear}
+          shareUrl={
+            year <= publicMaxYear ? reviewUrl(locale, String(year)) : undefined
+          }
           topApps={yearInReviewData.top_apps}
           topGames={yearInReviewData.top_games}
           previousCharts={previousCharts}

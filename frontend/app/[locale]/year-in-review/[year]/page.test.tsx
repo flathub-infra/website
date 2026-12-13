@@ -37,12 +37,23 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   vi.useRealTimers()
   vi.resetAllMocks()
 })
 
 const page = (year: string) =>
   YearInReviewPage({ params: Promise.resolve({ locale: "en", year }) })
+
+test("only offers a localized share link for public reviews", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_BASE_URI", "https://flathub.org")
+  renderToStaticMarkup(await page("2026"))
+  expect(vi.mocked(YearInReview).mock.calls[0][0].shareUrl).toBeUndefined()
+  renderToStaticMarkup(await page("2025"))
+  expect(vi.mocked(YearInReview).mock.calls[1][0].shareUrl).toBe(
+    "https://flathub.org/en/year-in-review/2025",
+  )
+})
 
 test("forwards the admin session for an early current-year preview", async () => {
   vi.mocked(headers).mockResolvedValue(

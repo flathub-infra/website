@@ -14,6 +14,7 @@ import {
   Layers,
   Percent,
   RefreshCw,
+  Share2,
   Sprout,
   Star,
   TrendingUp,
@@ -22,6 +23,8 @@ import {
 import clsx from "clsx"
 import { cn } from "@/lib/utils"
 import LogoImage from "../LogoImage"
+import CodeCopy from "./CodeCopy"
+import { Button } from "@/components/ui/button"
 import {
   appCardBase,
   Card,
@@ -71,6 +74,7 @@ interface YearInReviewProps {
   totalDownloadsChange: number
   totalDownloadsChangePercentage: number
   hasPreviousYear?: boolean
+  shareUrl?: string
   topApps: YearInReviewMostPopularApp[]
   topGames: YearInReviewMostPopularApp[]
   previousCharts?: {
@@ -978,6 +982,7 @@ export function YearInReview({
   totalDownloadsChange,
   totalDownloadsChangePercentage,
   hasPreviousYear = true,
+  shareUrl,
   previousCharts,
   topApps,
   topGames,
@@ -995,6 +1000,7 @@ export function YearInReview({
   const t = useTranslations()
   const locale = useLocale()
 
+  const [sharing, setSharing] = useState(false)
   const seeds = useMemo(() => yearInReviewSpiral(newAppsCount), [newAppsCount])
   const arrivals = newcomersByCategory
     ?.filter(
@@ -1095,9 +1101,29 @@ export function YearInReview({
         <section className={`${reviewCard} mb-10 overflow-hidden`}>
           <header className="bg-[linear-gradient(115deg,#d9eff4,#e3e2fa_58%,#f6deee)] p-[clamp(26px,4vw,60px)] text-[#28223e] dark:bg-[linear-gradient(115deg,#173c48,#302f52_58%,#492d48)] dark:text-[#f2effa] print:bg-none print:text-black">
             <div className="min-w-0">
-              <h1 className="text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
-                {t("year-in-review.title", { year })}
-              </h1>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
+                  {t("year-in-review.title", { year })}
+                </h1>
+                {shareUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="print:hidden"
+                    aria-expanded={sharing}
+                    onClick={() => setSharing(!sharing)}
+                  >
+                    <Share2 className="size-4" aria-hidden />
+                    {t("share")}
+                  </Button>
+                )}
+              </div>
+              {shareUrl && sharing && (
+                <CodeCopy
+                  text={shareUrl}
+                  className="mt-4 max-w-xl print:hidden"
+                />
+              )}
               <div className="mt-[18px] max-w-[60ch] text-pretty text-base leading-[1.45]">
                 {t("year-in-review.description")}
               </div>
