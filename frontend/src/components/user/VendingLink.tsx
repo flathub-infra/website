@@ -111,11 +111,9 @@ const VendingLink: FunctionComponent = () => {
         {t("vending-dashboard")}
       </a>
       {statusQuery.data.data.needs_attention && (
-        <div className="rounded-lg border-s-4 border-flathub-status-yellow bg-flathub-status-yellow/20 px-3 py-2 dark:border-flathub-status-yellow-dark">
-          <p className="m-0 text-sm font-medium text-foreground">
-            {t("requires-attention")}
-          </p>
-        </div>
+        <p className="m-0 text-sm font-medium text-foreground">
+          {t("requires-attention")}
+        </p>
       )}
     </div>
   )
