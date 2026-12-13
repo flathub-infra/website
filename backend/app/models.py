@@ -1940,7 +1940,9 @@ class Transaction(Base):
     value = mapped_column(Integer, nullable=False)
     currency = mapped_column(String, nullable=False)
     kind: Mapped[TransactionKind] = mapped_column(String, nullable=False)
-    status: Mapped[TransactionStatus] = mapped_column(String, nullable=False, index=True)
+    status: Mapped[TransactionStatus] = mapped_column(
+        String, nullable=False, index=True
+    )
     reason = mapped_column(String)
     created = mapped_column(DateTime, nullable=False)
     updated = mapped_column(DateTime, nullable=False)
