@@ -472,7 +472,12 @@ function TranslationError({ code, appId }: { code: string; appId: string }) {
           "unsupported_metadata",
           "unsupported_repository",
         ].includes(code) && (
-          <a href={`https://github.com/flathub/${appId}`} className="underline">
+          <a
+            href={`https://github.com/flathub/${appId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
             {t("open-repository")}
           </a>
         )}
@@ -814,6 +819,8 @@ export function TranslationForm({
             href={
               mutation.data?.data.url || source.pull_request_url || undefined
             }
+            target="_blank"
+            rel="noreferrer"
             className="flex items-center gap-2 text-sm underline underline-offset-4"
           >
             <GitPullRequestIcon className="size-4" aria-hidden />
@@ -1385,6 +1392,8 @@ export function TranslationForm({
         </p>
         <a
           href={source.source_url}
+          target="_blank"
+          rel="noreferrer"
           className="self-start break-all underline underline-offset-4"
         >
           {source.path}
