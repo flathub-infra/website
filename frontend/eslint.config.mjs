@@ -78,9 +78,12 @@ export default typescriptEslint.config(
   {
     files: [
       "@/components/{ui,build}/**/*.{js,mjs,cjs,jsx,ts,tsx}",
-      "src/components/payment/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "src/components/{layout,login,payment}/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "src/components/{Combobox,Modal}.tsx",
       "app/\\[locale\\]/**/*.{js,mjs,cjs,jsx,ts,tsx}",
     ],
+    // These providers specify the SVG fill colors for their logos.
+    ignores: ["src/components/login/{Gitlab,Google,Kde}Logo.tsx"],
     rules: {
       "shadcn/no-raw-colors": "error",
     },
