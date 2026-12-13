@@ -165,6 +165,7 @@ export default async function YearInReviewPage({
 
         <YearInReview
           year={yearInReviewData.year}
+          through={yearInReviewData.through}
           totalDownloads={yearInReviewData.total_downloads}
           newAppsCount={yearInReviewData.new_apps_count}
           totalApps={yearInReviewData.total_apps}
