@@ -185,6 +185,7 @@ export default async function YearInReviewPage({
           geographicStats={yearInReviewData.geographic_stats}
           hiddenGems={yearInReviewData.hidden_gems}
           platformStats={yearInReviewData.platform_stats}
+          downloadMilestones={yearInReviewData.download_milestones}
           trendingCategories={yearInReviewData.trending_categories}
           hasGeographicData={hasGeographicData}
         />

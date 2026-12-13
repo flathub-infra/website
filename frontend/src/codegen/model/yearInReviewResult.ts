@@ -4,6 +4,7 @@
  * Flathub API
  * OpenAPI spec version: 0.1.0
  */
+import type { DownloadMilestone } from "./downloadMilestone"
 import type { HiddenGem } from "./hiddenGem"
 import type { PlatformStats } from "./platformStats"
 import type { TrendingCategory } from "./trendingCategory"
@@ -18,6 +19,7 @@ export interface YearInReviewResult {
   unavailable_app_ids?: string[]
   year: number
   total_downloads: number
+  download_milestones?: DownloadMilestone[]
   new_apps_count: number
   total_apps: number
   updates_count: number

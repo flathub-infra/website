@@ -105,11 +105,17 @@ class PlatformStats(BaseModel):
     percentage: float
 
 
+class DownloadMilestone(BaseModel):
+    date: datetime.date
+    downloads: int
+
+
 class YearInReviewResult(BaseModel):
     through: datetime.date | None = None
     unavailable_app_ids: list[str] = []
     year: int
     total_downloads: int
+    download_milestones: list[DownloadMilestone] = []
     new_apps_count: int
     total_apps: int
     updates_count: int

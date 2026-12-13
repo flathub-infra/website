@@ -24,6 +24,13 @@ export const getGetYearInReviewYearInReviewYearGetResponseMock = (
   ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
   year: faker.number.int(),
   total_downloads: faker.number.int(),
+  download_milestones: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    date: faker.date.past().toISOString().slice(0, 10),
+    downloads: faker.number.int(),
+  })),
   new_apps_count: faker.number.int(),
   total_apps: faker.number.int(),
   updates_count: faker.number.int(),

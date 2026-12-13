@@ -692,17 +692,21 @@ def _require_complete_year(sdate: datetime.date, edate: datetime.date) -> None:
 def _annual_data(sdate: datetime.date, edate: datetime.date):
     _require_complete_year(sdate, edate)
     apps, arches, countries = defaultdict(int), defaultdict(int), defaultdict(int)
+    daily: dict[datetime.date, int] = {}
     with stats_get_db("writer") as sqldb:
         rows = sqldb.execute(
             text("""
-            SELECT split_part(ref, '/', 1), architecture, sum(downloads - updates)
+            SELECT split_part(ref, '/', 1), architecture, date, sum(downloads - updates)
             FROM stats_daily_ref WHERE date BETWEEN :start AND :end AND downloads > updates
-            GROUP BY split_part(ref, '/', 1), architecture
+            GROUP BY GROUPING SETS ((split_part(ref, '/', 1), architecture), (date))
         """),
             {"start": sdate, "end": edate},
         ).yield_per(1000)
-        for app_id, arch, count in rows:
+        for app_id, arch, day, count in rows:
             count = int(count)
+            if day is not None:
+                daily[day] = count
+                continue
             apps[app_id] += count
             arches[arch] += count
         updates = sqldb.execute(
@@ -725,7 +729,18 @@ def _annual_data(sdate: datetime.date, edate: datetime.date):
             ).yield_per(1000)
             for country, count in rows:
                 countries[country] += int(count or 0)
-    return dict(apps), dict(arches), dict(countries), int(updates)
+    return dict(apps), dict(arches), dict(countries), int(updates), daily
+
+
+def _download_milestones(daily: dict[datetime.date, int]):
+    milestones = []
+    total = 0
+    for day, count in sorted(daily.items()):
+        for target in (100_000_000, 250_000_000, 500_000_000):
+            if total < target <= total + count:
+                milestones.append({"date": day.isoformat(), "downloads": target})
+        total += count
+    return milestones
 
 
 def _first_seen():
@@ -895,6 +910,7 @@ async def _build_year_in_review_base(
         arch_downloads,
         country_downloads,
         total_updates,
+        daily_downloads,
     ) = await asyncio.to_thread(_annual_data, sdate, edate)
 
     country_downloads = {
@@ -1397,6 +1413,7 @@ async def _build_year_in_review_base(
         "_snapshot": snapshot,
         "year": year,
         "total_downloads": total_downloads,
+        "download_milestones": _download_milestones(daily_downloads),
         "new_apps_count": new_apps_count,
         "total_apps": total_apps,
         "updates_count": total_updates,

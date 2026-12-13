@@ -234,6 +234,31 @@ test.each([3, 5, 10])(
   },
 )
 
+test("shows the date a download milestone was reached in UTC", () => {
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider
+      locale="en"
+      messages={common}
+      timeZone="America/Los_Angeles"
+    >
+      <YearInReview
+        year={2026}
+        totalDownloads={100_000_001}
+        newAppsCount={0}
+        totalApps={4}
+        updatesCount={8}
+        totalDownloadsChange={0}
+        totalDownloadsChangePercentage={0}
+        topApps={[]}
+        topGames={[]}
+        downloadMilestones={[{ date: "2026-03-17", downloads: 100_000_000 }]}
+      />
+    </NextIntlClientProvider>,
+  )
+  expect(html).toContain("March 17")
+  expect(html).toContain("100 million downloads")
+})
+
 test("growth leaders match the displayed category and link only to available apps", () => {
   const render = (category: string, unavailableAppIds: string[]) =>
     renderToStaticMarkup(

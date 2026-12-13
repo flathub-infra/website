@@ -175,7 +175,10 @@ def test_calculations_group_branches_architectures_and_signed_counts(stats_datab
         fetched,
     )
 
-    apps, architectures, countries, updates = stats._annual_data(first_day, second_day)
+    apps, architectures, countries, updates, daily = stats._annual_data(
+        first_day, second_day
+    )
+    assert daily == {second_day: 14}
     assert apps == {"org.example.Runtime": 14}
     assert architectures == {"x86_64": 10, "aarch64": 4}
     assert countries == {}

@@ -33,6 +33,7 @@ import type {
   YearInReviewCategoryGrowthApp,
   YearInReviewGeographicStats,
   PlatformStats,
+  DownloadMilestone,
   HiddenGem,
   TrendingCategory,
 } from "../../codegen"
@@ -84,6 +85,7 @@ interface YearInReviewProps {
   hiddenGems?: HiddenGem[]
   trendingCategories?: TrendingCategory[]
   platformStats?: PlatformStats[]
+  downloadMilestones?: DownloadMilestone[]
   hasGeographicData?: boolean
 }
 
@@ -953,6 +955,50 @@ export function TrendingCategoriesSection({
   )
 }
 
+function DownloadMilestones({
+  milestones,
+}: {
+  milestones: DownloadMilestone[]
+}) {
+  const t = useTranslations()
+  const locale = useLocale()
+  const date = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  })
+  const number = new Intl.NumberFormat(locale, {
+    notation: "compact",
+    compactDisplay: "long",
+  })
+  return (
+    <section className="mb-10">
+      <h2 className="mb-5 text-2xl font-bold">
+        {t("year-in-review.download-milestones")}
+      </h2>
+      <ol className="flex flex-col sm:flex-row">
+        {milestones.map(({ date: day, downloads }) => (
+          <li
+            key={downloads}
+            className="relative flex-1 ps-7 pb-5 last:pb-0 sm:ps-0 sm:pe-4 sm:pt-7 sm:pb-0 before:absolute before:start-[5px] before:top-3 before:h-full before:w-0.5 before:bg-primary/40 last:before:hidden sm:before:start-0 sm:before:top-[11px] sm:before:h-0.5 sm:before:w-full"
+          >
+            <span
+              aria-hidden
+              className="absolute start-0 top-1.5 size-3 rounded-full bg-primary"
+            />
+            <time className="block text-sm text-[var(--subtle)]" dateTime={day}>
+              {date.format(new Date(day))}
+            </time>
+            <strong className="text-lg">
+              {t("x-downloads", { x: number.format(downloads) })}
+            </strong>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 export function YearInReview({
   year,
   totalDownloads,
@@ -974,6 +1020,7 @@ export function YearInReview({
   hiddenGems,
   trendingCategories,
   platformStats,
+  downloadMilestones,
   hasGeographicData = true,
 }: YearInReviewProps) {
   const t = useTranslations()
@@ -1098,6 +1145,10 @@ export function YearInReview({
             updatesCount={updatesCount}
           />
         </section>
+
+        {!!downloadMilestones?.length && (
+          <DownloadMilestones milestones={downloadMilestones} />
+        )}
 
         {/* Popular Apps Section */}
         <section className="mb-24">

@@ -548,6 +548,31 @@ def test_comparison_helpers_reject_missing_daily_data(annual_stats, helper):
         helper(2018)
 
 
+def test_milestones_use_net_downloads_through_the_stable_day(annual_stats):
+    clock, put, records, _ = annual_stats
+    clock.now = datetime.datetime(2019, 1, 1, tzinfo=datetime.UTC)
+    for day, downloads, updates in [
+        (29, 100_000_000, 1),
+        (30, 150_000_001, 0),
+        (31, 250_000_000, 0),
+    ]:
+        put(
+            datetime.date(2018, 12, day),
+            {"refs": {"app": {"x86_64": [downloads, updates]}}},
+        )
+    stats.generate_and_store_year_in_review_stats()
+    assert records[2018]["download_milestones"] == [
+        {"date": "2018-12-30", "downloads": 100_000_000},
+        {"date": "2018-12-30", "downloads": 250_000_000},
+    ]
+    clock.now += datetime.timedelta(days=1)
+    stats.generate_and_store_year_in_review_stats()
+    assert records[2018]["download_milestones"][-1] == {
+        "date": "2018-12-31",
+        "downloads": 500_000_000,
+    }
+
+
 def test_missing_comparison_data_prevents_publication(annual_stats):
     clock, put, records, writer = annual_stats
     clock.now = datetime.datetime(2019, 1, 3, tzinfo=datetime.UTC)
