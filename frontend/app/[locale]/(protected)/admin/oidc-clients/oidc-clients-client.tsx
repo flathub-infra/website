@@ -344,7 +344,7 @@ export default function OidcClientsClient() {
                         </td>
                         <td className="px-3 py-3">
                           <span
-                            className={`rounded-full px-2 py-1 text-xs font-medium ${client.enabled ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200" : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"}`}
+                            className={`rounded-full px-2 py-1 text-xs font-medium ${client.enabled ? "bg-flathub-status-green/20 text-foreground" : "bg-secondary text-secondary-foreground"}`}
                           >
                             {client.enabled ? "Enabled" : "Disabled"}
                           </span>
@@ -583,7 +583,7 @@ export default function OidcClientsClient() {
                         Rotate secret
                       </Button>
                       {updateSuccess && (
-                        <span className="text-sm text-green-700 dark:text-green-300">
+                        <span className="text-sm text-foreground">
                           Changes saved.
                         </span>
                       )}

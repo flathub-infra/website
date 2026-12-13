@@ -15,11 +15,11 @@ it("keeps repository fallbacks and accepts mail links only for contact", () => {
         app={{
           id: "org.example.App",
           metadata: {
-            "flathub::verification::verified": true,
-            "flathub::manifest": "ftp://example.org/manifest",
+            "flathub::manifest":
+              "https://codeberg.org/example/App/manifest.yml",
           },
           urls: {
-            bugtracker: "/issues",
+            bugtracker: "https://codeberg.org/example/App/issues",
             contact: "mailto:contact@example.org",
             homepage: "mailto:homepage@example.org",
           },
@@ -34,4 +34,35 @@ it("keeps repository fallbacks and accepts mail links only for contact", () => {
   expect(html).toContain('href="mailto:contact@example.org"')
   expect(html).toContain(">contact@example.org<")
   expect(html).not.toContain("mailto:homepage@example.org")
+})
+
+it("uses metainfo URLs preserved for direct uploads", () => {
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <Links
+        app={{
+          id: "app.ryujinx.Ryujinx",
+          metadata: {
+            "flathub::direct_upload": true,
+            "flathub::manifest":
+              "https://codeberg.org/barthalion/app.ryujinx.Ryujinx/src/branch/master/app.ryujinx.Ryujinx.yml",
+          },
+          urls: {
+            bugtracker:
+              "https://codeberg.org/barthalion/app.ryujinx.Ryujinx/issues",
+          },
+        }}
+      />
+    </NextIntlClientProvider>,
+  )
+
+  expect(html).toContain(
+    'href="https://codeberg.org/barthalion/app.ryujinx.Ryujinx/issues"',
+  )
+  expect(html).not.toContain(
+    'href="https://github.com/flathub/app.ryujinx.Ryujinx/issues"',
+  )
+  expect(html).toContain(
+    'href="https://codeberg.org/barthalion/app.ryujinx.Ryujinx/src/branch/master/app.ryujinx.Ryujinx.yml"',
+  )
 })

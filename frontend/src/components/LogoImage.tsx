@@ -45,7 +45,7 @@ const LogoImage: FunctionComponent<Props> = ({
             width={size}
             height={size}
             aria-hidden
-            style={{ maxHeight: "auto", maxWidth: "100%" }}
+            className="max-w-full"
             {...props}
           />
         </div>

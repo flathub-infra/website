@@ -33,16 +33,6 @@ interface Props {
   ) => ReactNode
 }
 
-const itemActionContainerClasses: Record<
-  NonNullable<Props["variant"]>,
-  string
-> = {
-  default: "gap-0 overflow-hidden p-0",
-  nested:
-    "gap-0 overflow-hidden rounded-lg bg-flathub-gainsborow/40 p-0 shadow-md dark:bg-flathub-gainsborow/10",
-  flat: "gap-0 overflow-hidden bg-transparent p-0 shadow-none dark:bg-transparent",
-}
-
 const Header = ({
   title,
   refresh,
@@ -166,7 +156,13 @@ const ApplicationCollection: FunctionComponent<Props> = ({
             <div key={app.id} className={hasCardFooter ? "h-full" : undefined}>
               {hasCardFooter ? (
                 <Card
-                  className={`h-full ${itemActionContainerClasses[variant]}`}
+                  className={cn(
+                    "h-full gap-0 overflow-hidden p-0",
+                    variant === "nested" &&
+                      "rounded-lg bg-flathub-gainsborow/40 shadow-md dark:bg-flathub-gainsborow/10",
+                    variant === "flat" &&
+                      "bg-transparent shadow-none dark:bg-transparent",
+                  )}
                 >
                   <CardContent className="flex-1 p-0">
                     {applicationCard}

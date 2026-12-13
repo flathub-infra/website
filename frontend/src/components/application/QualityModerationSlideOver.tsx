@@ -137,9 +137,9 @@ const BrandingPreview = ({
     <div className="flex flex-col pt-4 text-center">
       {name}
       <div
-        style={{ backgroundColor: color ? color.value : undefined }}
+        style={{ "--branding-color": color?.value } as React.CSSProperties}
         className={clsx(
-          "relative m-2 flex h-[256px] min-w-[256px] self-center border",
+          "relative m-2 flex h-[256px] min-w-[256px] self-center border bg-(--branding-color)",
           "text-flathub-white",
         )}
       >

@@ -2017,6 +2017,31 @@ def test_localized_keyword_children_do_not_block_other_listing_fields():
     assert keywords in doc.apply({unit(doc, "summary").id: "Hallo"})
 
 
+def test_keyword_edits_preserve_xml_formatting():
+    source = f"""<component>
+  <id>{APP_ID}</id>
+  <content_rating type="oars-1.1" />
+  <summary>Read &#38; write</summary>
+  <!-- <keyword>ignored</keyword> -->
+  <keywords>
+    <keyword>compute</keyword>
+    <keyword>vulkan</keyword>
+  </keywords>
+</component>
+""".replace("\n", "\r\n").encode()
+    doc = document(source)
+    key = unit(doc, "keywords").id
+    result = doc.apply({key: "CPU\nGPU"})
+    assert result == source.replace(
+        b"  </keywords>",
+        b'    <keyword xml:lang="de">CPU</keyword>\r\n'
+        b'    <keyword xml:lang="de">GPU</keyword>\r\n'
+        b"  </keywords>",
+    )
+    updated = document(result).apply({key: "Vulkan"})
+    assert document(updated).apply({key: ""}) == source
+
+
 def test_keyword_edits_preserve_source_and_other_languages():
     xml = f"""<component><id>{APP_ID}</id><keywords>
     <keyword>file transfer</keyword><keyword xml:lang="fr">transfert</keyword>
@@ -3531,7 +3556,29 @@ def test_successive_saves_update_one_pr_and_preserve_previous_fields():
     assert unit(document(saved.decoded_content), "name").translation == "Beispiel"
     repo.create_pull.assert_called_once()
     repo.create_git_ref.assert_called_once()
-    assert repo.update_file.call_count == 2
+    assert [call.args[1] for call in repo.update_file.call_args_list] == [
+        "Update AppStream summary (de)",
+        "Add AppStream name (de)",
+    ]
+
+
+def test_translation_commit_lists_only_changed_fields():
+    repo, _ = saving_repo()
+    doc = document(locale="pt-BR")
+    submit_translation(
+        repo,
+        APP_ID,
+        "pt-BR",
+        "a" * 40,
+        {
+            unit(doc, "keywords").id: "texto",
+            unit(doc, "caption").id: "Editar um documento",
+            unit(doc, "summary").id: "",
+        },
+    )
+    assert repo.update_file.call_args.args[1] == (
+        "Add AppStream translations (pt_BR)\n\nFields: keywords, screenshot captions"
+    )
 
 
 def test_pending_translations_reload_with_original_unit_ids():

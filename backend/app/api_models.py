@@ -145,6 +145,7 @@ class Metadata(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     flathub_manifest: str | None = Field(None, alias="flathub::manifest")
+    flathub_direct_upload: bool | None = Field(None, alias="flathub::direct_upload")
     flathub_verification_verified: bool | None = Field(
         None, alias="flathub::verification::verified"
     )

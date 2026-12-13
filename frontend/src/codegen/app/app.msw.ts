@@ -319,6 +319,10 @@ export const getGetAppstreamAppstreamAppIdGetResponseDesktopAppstreamMock = (
           faker.string.alpha({ length: { min: 10, max: 20 } }),
           null,
         ]),
+        "flathub::direct_upload": faker.helpers.arrayElement([
+          faker.datatype.boolean(),
+          null,
+        ]),
         "flathub::verification::verified": faker.helpers.arrayElement([
           faker.datatype.boolean(),
           null,
@@ -591,6 +595,10 @@ export const getGetAppstreamAppstreamAppIdGetResponseAddonAppstreamMock = (
           faker.string.alpha({ length: { min: 10, max: 20 } }),
           null,
         ]),
+        "flathub::direct_upload": faker.helpers.arrayElement([
+          faker.datatype.boolean(),
+          null,
+        ]),
         "flathub::verification::verified": faker.helpers.arrayElement([
           faker.datatype.boolean(),
           null,
@@ -798,6 +806,10 @@ export const getGetAppstreamAppstreamAppIdGetResponseLocalizationAppstreamMock =
             faker.string.alpha({ length: { min: 10, max: 20 } }),
             null,
           ]),
+          "flathub::direct_upload": faker.helpers.arrayElement([
+            faker.datatype.boolean(),
+            null,
+          ]),
           "flathub::verification::verified": faker.helpers.arrayElement([
             faker.datatype.boolean(),
             null,
@@ -1002,6 +1014,10 @@ export const getGetAppstreamAppstreamAppIdGetResponseGenericAppstreamMock = (
       {
         "flathub::manifest": faker.helpers.arrayElement([
           faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        "flathub::direct_upload": faker.helpers.arrayElement([
+          faker.datatype.boolean(),
           null,
         ]),
         "flathub::verification::verified": faker.helpers.arrayElement([
@@ -1212,6 +1228,10 @@ export const getGetAppstreamAppstreamAppIdGetResponseRuntimeAppstreamMock = (
       {
         "flathub::manifest": faker.helpers.arrayElement([
           faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        "flathub::direct_upload": faker.helpers.arrayElement([
+          faker.datatype.boolean(),
           null,
         ]),
         "flathub::verification::verified": faker.helpers.arrayElement([

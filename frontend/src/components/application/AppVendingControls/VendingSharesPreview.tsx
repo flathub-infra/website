@@ -37,13 +37,21 @@ export default function VendingSharesPreview({
     computeShares(app, appShare, vendingConfig),
     vendingConfig,
   )
-  const colors = ["bg-flathub-celestial-blue", "bg-violet-400", "bg-teal-500"]
+  const colors = [
+    "bg-flathub-celestial-blue",
+    "bg-flathub-sunset-pink",
+    "bg-flathub-status-green",
+  ]
   const distributable = rows.length ? 100 * (1 - rows.at(-1)[1] / total) : 100
   const appPercentage = rows.length ? (100 * rows[0][1]) / total : appShare
-  const color = (i: number) =>
-    i === rows.length - 1
-      ? "bg-flathub-granite-gray"
-      : colors[i % colors.length]
+  const color = (i: number) => {
+    if (i === rows.length - 1) {
+      return interactive
+        ? "bg-flathub-status-yellow"
+        : "bg-flathub-granite-gray"
+    }
+    return colors[i % colors.length]
+  }
 
   return (
     <section className="flex flex-col gap-3">
@@ -59,8 +67,10 @@ export default function VendingSharesPreview({
         <div className="relative mb-2 mt-7 h-4 w-full max-w-md">
           <span
             aria-hidden
-            className="absolute -top-8 -translate-x-1/2 rounded-full bg-flathub-celestial-blue/10 px-2 py-0.5 text-sm font-semibold text-flathub-celestial-blue rtl:translate-x-1/2"
-            style={{ insetInlineStart: `${appPercentage}%` }}
+            className="absolute -top-8 start-(--app-share) -translate-x-1/2 rounded-full bg-flathub-celestial-blue/10 px-2 py-0.5 text-sm font-semibold text-flathub-celestial-blue rtl:translate-x-1/2"
+            style={
+              { "--app-share": `${appPercentage}%` } as React.CSSProperties
+            }
           >
             {format.number(appPercentage / 100, { style: "percent" })}
           </span>
@@ -71,17 +81,23 @@ export default function VendingSharesPreview({
             {rows.map(([id, cents], i) => (
               <span
                 key={id}
-                className={`bg-gradient-to-r ${i === 0 ? "from-flathub-celestial-blue to-blue-400" : id === "Flathub" ? "from-amber-500 to-orange-400" : "from-rose-500 to-red-400"}`}
-                style={{ width: `${(100 * cents) / total}%` }}
+                className={`w-(--share) ${color(i)}`}
+                style={
+                  {
+                    "--share": `${(100 * cents) / total}%`,
+                  } as React.CSSProperties
+                }
               />
             ))}
           </div>
           <Slider.Root
-            className="absolute inset-y-0 flex touch-none items-center select-none"
-            style={{
-              insetInlineStart: `${distributable / 10}%`,
-              width: `${distributable * 0.9}%`,
-            }}
+            className="absolute inset-y-0 start-(--slider-start) flex w-(--slider-width) touch-none items-center select-none"
+            style={
+              {
+                "--slider-start": `${distributable / 10}%`,
+                "--slider-width": `${distributable * 0.9}%`,
+              } as React.CSSProperties
+            }
             min={10}
             max={100}
             step={1}
@@ -90,7 +106,7 @@ export default function VendingSharesPreview({
           >
             <Slider.Track className="h-full grow" />
             <Slider.Thumb
-              className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-gray-200"
+              className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-flathub-gainsborow"
               aria-label={paymentSettingsText("app-share-after-fees", {
                 percentage: format.number(appShare / 100, { style: "percent" }),
               })}
@@ -105,8 +121,12 @@ export default function VendingSharesPreview({
               {rows.map(([id, cents], i) => (
                 <span
                   key={id}
-                  className={color(i)}
-                  style={{ width: `${(100 * cents) / total}%` }}
+                  className={`w-(--share) ${color(i)}`}
+                  style={
+                    {
+                      "--share": `${(100 * cents) / total}%`,
+                    } as React.CSSProperties
+                  }
                 />
               ))}
             </div>
@@ -121,12 +141,7 @@ export default function VendingSharesPreview({
                     : formatRuntimeLabel(id),
               cents,
               currency: "USD",
-              marker:
-                interactive && i > 0
-                  ? id === "Flathub"
-                    ? "bg-amber-500"
-                    : "bg-rose-500"
-                  : color(i),
+              marker: color(i),
             }))}
           />
         </>

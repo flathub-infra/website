@@ -185,6 +185,32 @@ test("chart meters expose values that round to the same visible label", () => {
   }
 })
 
+test("only crowns a returning leader in the same chart", () => {
+  const entries = ["first", "second"].map((app_id) => ({
+    app_id,
+    name: app_id,
+    downloads: 100,
+    icon: "",
+    summary: "",
+  }))
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={common} timeZone="UTC">
+      <TopAppsSection
+        year={2026}
+        topApps={entries}
+        topGames={[{ ...entries[0], app_id: "game" }]}
+        previousCharts={{
+          limits: { "top-apps": 3, "top-games": 3 },
+          "top-apps": ["first", "second"],
+          "top-games": ["other", "game"],
+        }}
+      />
+    </NextIntlClientProvider>,
+  )
+  expect(html.match(/title="Also ranked first in 2025"/g)).toHaveLength(1)
+  expect(html).toContain('title="#2 in 2025"')
+})
+
 test.each([3, 5, 10])(
   "shows known chart movement and only labels absences with top-ten coverage (%i)",
   (limit) => {
@@ -272,11 +298,16 @@ test("growth leaders match the displayed category and link only to available app
   expect(render("utility", [])).toContain('href="/apps/org.example.App"')
 })
 
-test("a year without arrivals reports zero without drawing an empty spiral", () => {
-  const html = renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={common} timeZone="UTC">
+function renderReview(through?: string) {
+  return renderToStaticMarkup(
+    <NextIntlClientProvider
+      locale="en"
+      messages={common}
+      timeZone="America/Los_Angeles"
+    >
       <YearInReview
         year={2025}
+        through={through}
         totalDownloads={200}
         newAppsCount={0}
         totalApps={4}
@@ -288,6 +319,16 @@ test("a year without arrivals reports zero without drawing an empty spiral", () 
       />
     </NextIntlClientProvider>,
   )
+}
+
+test("only incomplete reviews show the last included UTC date", () => {
+  expect(renderReview("2025-12-13")).toContain("Data through December 13, 2025")
+  expect(renderReview("2025-12-31")).not.toContain("Data through")
+  expect(renderReview()).not.toContain("Data through")
+})
+
+test("a year without arrivals reports zero without drawing an empty spiral", () => {
+  const html = renderReview()
   expect(html).toContain("0 apps joined Flathub in 2025.")
   expect(html).not.toContain("review-spectrum-")
 })

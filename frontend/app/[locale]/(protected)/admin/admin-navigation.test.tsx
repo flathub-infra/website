@@ -33,7 +33,7 @@ it.each([
   ["manage-oidc-clients", "/admin/oidc-clients"],
   ["view-users", "/admin/users"],
   ["modify-users", "/admin/direct-uploads"],
-  ["manage-apps", "/app-translations"],
+  ["quality-moderation", "/admin/quality-moderation"],
 ])(
   "opens the first destination for %s from the admin landing page",
   async (permission, destination) => {
@@ -57,26 +57,27 @@ it.each([
 )
 
 it.each([
-  { permissions: ["manage-apps"] },
-  { permissions: ["manage-apps", "moderation"] },
+  { permissions: ["view-users"], parent: "/admin/users" },
+  { permissions: ["moderation", "manage-apps"], parent: "/admin/moderation" },
 ])(
   "can choose the parent page from a nested route with $permissions",
-  async ({ permissions: granted }) => {
+  async ({ permissions: granted, parent }) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
-    pathname = "/app-translations/fr"
+    pathname = `${parent}/123`
     permissions = granted
     const host = document.createElement("div")
     const root = createRoot(host)
     try {
-      await act(() => root.render(<AdminWorkspace>Queue</AdminWorkspace>))
+      await act(() => root.render(<AdminWorkspace>Details</AdminWorkspace>))
+      expect(host.textContent).not.toContain("App translations")
       const picker = host.querySelector("select")!
       expect(picker).not.toBeNull()
-      expect(picker.value).not.toBe("/app-translations")
-      picker.value = "/app-translations"
+      expect(picker.value).not.toBe(parent)
+      picker.value = parent
       await act(() =>
         picker.dispatchEvent(new Event("change", { bubbles: true })),
       )
-      expect(router.push).toHaveBeenCalledWith("/app-translations")
+      expect(router.push).toHaveBeenCalledWith(parent)
     } finally {
       await act(() => root.unmount())
     }

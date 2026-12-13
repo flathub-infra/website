@@ -1,17 +1,22 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
+import { toast } from "sonner"
 import { Link } from "src/i18n/navigation"
-import { useState, useMemo, useCallback } from "react"
+import { useState, useMemo, useCallback, useEffect } from "react"
 import { formatDownloadChange } from "src/formatDownloadChange"
 import { yearInReviewSpiral } from "src/yearInReviewSpiral"
 import {
   ArrowDown,
   ArrowUp,
+  Check,
+  Crown,
   Download,
+  Info,
   Layers,
   Percent,
   RefreshCw,
+  Share2,
   Sprout,
   Star,
   TrendingUp,
@@ -20,6 +25,7 @@ import {
 import clsx from "clsx"
 import { cn } from "@/lib/utils"
 import LogoImage from "../LogoImage"
+import { Button } from "@/components/ui/button"
 import {
   appCardBase,
   Card,
@@ -42,7 +48,8 @@ import PopulationSource from "src/components/charts/PopulationSource"
 import PopulationToggle from "src/components/charts/PopulationToggle"
 import ReactCountryFlag from "react-country-flag"
 
-const reviewCard = `${appCardBase} print:bg-white print:shadow-none`
+const printCard = "print:bg-white print:shadow-none"
+const reviewCard = `${appCardBase} ${printCard}`
 
 const categoryOrder: MainCategory[] = [
   MainCategory.office,
@@ -60,6 +67,7 @@ const categoryOrder: MainCategory[] = [
 
 interface YearInReviewProps {
   year: number
+  through?: string | null
   totalDownloads: number
   newAppsCount: number
   totalApps: number
@@ -67,6 +75,7 @@ interface YearInReviewProps {
   totalDownloadsChange: number
   totalDownloadsChangePercentage: number
   hasPreviousYear?: boolean
+  shareUrl?: string
   topApps: YearInReviewMostPopularApp[]
   topGames: YearInReviewMostPopularApp[]
   previousCharts?: {
@@ -185,6 +194,18 @@ export function TopAppsSection({
       return null
     }
     const prior = previousCharts[chart].indexOf(id)
+    if (index === 0 && prior === 0) {
+      const label = t("year-in-review.returning-champion", { year: year - 1 })
+      return (
+        <span
+          title={label}
+          className="text-flathub-status-yellow dark:text-flathub-status-yellow-dark"
+        >
+          <Crown size={16} aria-hidden />
+          <span className="sr-only">{label}</span>
+        </span>
+      )
+    }
     const outsideTopTen = prior < 0
     if (
       prior === index ||
@@ -203,10 +224,10 @@ export function TopAppsSection({
         className={clsx(
           "inline-flex items-center justify-center gap-0.5 rounded px-1 py-0.5 text-[11px] leading-none font-bold tabular-nums",
           outsideTopTen
-            ? "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200"
+            ? "bg-flathub-celestial-blue/15 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light"
             : movedUp
-              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-              : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+              ? "bg-flathub-status-green/20 text-foreground dark:text-flathub-status-green-dark"
+              : "bg-flathub-status-yellow/25 text-foreground dark:text-flathub-status-yellow-dark",
         )}
       >
         <Icon size={12} strokeWidth={2.5} aria-hidden />
@@ -313,7 +334,7 @@ export function GeographicInsightsSection({
   }
 
   return (
-    <Card className={`${reviewCard} gap-3`}>
+    <Card className={cn("gap-3", printCard)}>
       <CardHeader className="px-4 sm:px-6">
         <CardTitle className="text-xl font-black flex items-center gap-2">
           <h2 className="flex items-center gap-2">
@@ -784,11 +805,13 @@ export function PlatformDiversitySection({
         {platformStats.map((platform, index) => (
           <span
             key={platform.architecture}
-            className="forced-colors:border-s forced-colors:border-[Canvas] forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:even:bg-[CanvasText]!"
-            style={{
-              width: `${platform.percentage}%`,
-              backgroundColor: platformColor(index),
-            }}
+            className="w-(--share) bg-(--platform-color) forced-colors:border-s forced-colors:border-[Canvas] forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:even:bg-[CanvasText]!"
+            style={
+              {
+                "--share": `${platform.percentage}%`,
+                "--platform-color": platformColor(index),
+              } as React.CSSProperties
+            }
           />
         ))}
       </div>
@@ -801,8 +824,12 @@ export function PlatformDiversitySection({
             <div className="flex flex-wrap items-baseline gap-x-1.5">
               <span
                 aria-hidden="true"
-                className="size-2 self-center rounded-xs forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:group-even:bg-[CanvasText]!"
-                style={{ backgroundColor: platformColor(index) }}
+                className="size-2 self-center rounded-xs bg-(--platform-color) forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:group-even:bg-[CanvasText]!"
+                style={
+                  {
+                    "--platform-color": platformColor(index),
+                  } as React.CSSProperties
+                }
               />
               <bdi aria-hidden="true">{platform.architecture}</bdi>
               <strong
@@ -897,12 +924,16 @@ export function TrendingCategoriesSection({
                 className="mt-3 flex h-3 overflow-hidden rounded-sm"
               >
                 <span
-                  className="bg-muted-foreground forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
-                  style={{ flexGrow: cat.previous_year_downloads }}
+                  className="grow-(--downloads) bg-muted-foreground forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
+                  style={
+                    {
+                      "--downloads": cat.previous_year_downloads,
+                    } as React.CSSProperties
+                  }
                 />
                 <span
-                  className="bg-[repeating-linear-gradient(120deg,var(--chart-1)_0_4px,transparent_4px_6px)] forced-colors:[--chart-1:Highlight] forced-colors:forced-color-adjust-none"
-                  style={{ flexGrow: cat.growth }}
+                  className="grow-(--downloads) bg-[repeating-linear-gradient(120deg,var(--chart-1)_0_4px,transparent_4px_6px)] forced-colors:[--chart-1:Highlight] forced-colors:forced-color-adjust-none"
+                  style={{ "--downloads": cat.growth } as React.CSSProperties}
                 />
               </div>
               <div className="mt-1.5 flex justify-between gap-3 text-sm text-[var(--subtle)] tabular-nums">
@@ -952,8 +983,68 @@ export function TrendingCategoriesSection({
   )
 }
 
+function ShareReview({ url }: { url: string }) {
+  const t = useTranslations()
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
+  const Icon = status === "copied" ? Check : Share2
+
+  useEffect(() => {
+    if (status !== "copied") {
+      return
+    }
+    const timer = setTimeout(() => setStatus("idle"), 3000)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setStatus("copied")
+      toast.success(t("copy-success"), { id: "year-in-review-share" })
+    } catch {
+      setStatus("failed")
+    }
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant={null}
+        className="min-h-11 max-w-full rounded-full bg-current/10 px-3 font-semibold whitespace-normal hover:bg-current/15 active:bg-current/20 @max-[17.25rem]:size-11 print:hidden"
+        title={t("share")}
+        onClick={copyLink}
+      >
+        <Icon size={18} data-icon="inline-start" aria-hidden />
+        <span className="@max-[17.25rem]:sr-only">{t("share")}</span>
+      </Button>
+      <div
+        role="status"
+        className={
+          status === "failed"
+            ? "order-last w-full text-sm print:hidden"
+            : "sr-only"
+        }
+      >
+        {status === "failed" && (
+          <>
+            {t("copy-failed")}
+            <code
+              dir="ltr"
+              className="mt-2 block w-fit max-w-full cursor-text rounded-lg bg-current/10 px-3 py-2 wrap-anywhere select-all"
+            >
+              {url}
+            </code>
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
 export function YearInReview({
   year,
+  through,
   totalDownloads,
   newAppsCount,
   totalApps,
@@ -961,6 +1052,7 @@ export function YearInReview({
   totalDownloadsChange,
   totalDownloadsChangePercentage,
   hasPreviousYear = true,
+  shareUrl,
   previousCharts,
   topApps,
   topGames,
@@ -976,6 +1068,7 @@ export function YearInReview({
   hasGeographicData = true,
 }: YearInReviewProps) {
   const t = useTranslations()
+  const locale = useLocale()
 
   const seeds = useMemo(() => yearInReviewSpiral(newAppsCount), [newAppsCount])
   const arrivals = newcomersByCategory
@@ -1076,12 +1169,28 @@ export function YearInReview({
       <div>
         <section className={`${reviewCard} mb-10 overflow-hidden`}>
           <header className="bg-[linear-gradient(115deg,#d9eff4,#e3e2fa_58%,#f6deee)] p-[clamp(26px,4vw,60px)] text-[#28223e] dark:bg-[linear-gradient(115deg,#173c48,#302f52_58%,#492d48)] dark:text-[#f2effa] print:bg-none print:text-black">
-            <div className="min-w-0">
-              <h1 className="text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
+            <div className="@container flex flex-wrap items-center gap-x-3 gap-y-4">
+              <h1 className="flex-[1_1_9.5rem] text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750] wrap-anywhere">
                 {t("year-in-review.title", { year })}
               </h1>
-              <div className="mt-[18px] max-w-[60ch] text-pretty text-base leading-[1.45]">
-                {t("year-in-review.description")}
+              {shareUrl && <ShareReview url={shareUrl} />}
+              <div className="w-full">
+                <div className="max-w-[60ch] text-pretty text-base leading-[1.45]">
+                  {t("year-in-review.description")}
+                </div>
+                {through && through < `${year}-12-31` && (
+                  <p className="mt-4 flex items-center gap-2 text-sm font-semibold">
+                    <Info className="size-4 shrink-0" aria-hidden />
+                    <time dateTime={through}>
+                      {t("year-in-review.data-through", {
+                        date: new Intl.DateTimeFormat(locale, {
+                          dateStyle: "long",
+                          timeZone: "UTC",
+                        }).format(new Date(through)),
+                      })}
+                    </time>
+                  </p>
+                )}
               </div>
             </div>
           </header>

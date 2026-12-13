@@ -208,7 +208,7 @@ const Header = () => {
                             alt={t("flathub-logo")}
                             width={24}
                             height={22}
-                            style={{ width: 24, height: 22 }}
+                            className="h-5.5 w-6"
                             priority
                           />
                         </div>
@@ -379,7 +379,7 @@ const Header = () => {
                     )}
                   </div>
                   {user.info && (
-                    <div className="border-t border-gray-200 pb-3 pt-4 dark:border-zinc-600">
+                    <div className="border-t border-border pb-3 pt-4">
                       <div className="mx-auto flex max-w-3xl items-center px-4 sm:px-6">
                         <div className="shrink-0">
                           <Avatar

@@ -21,7 +21,7 @@ export function BuildRequestNotice({
         role="alert"
         className={
           kind === "initial"
-            ? "text-sm font-medium text-red-700 dark:text-red-300"
+            ? "text-sm font-medium text-error-text"
             : "text-sm text-muted-foreground"
         }
       >

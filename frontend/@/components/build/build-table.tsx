@@ -32,40 +32,64 @@ function getStatusIcon(status: PipelineStatus) {
   const iconClass = "h-4 w-4"
   switch (status) {
     case "published":
-      return <CheckCircle className={cn(iconClass, "text-green-500")} />
+      return (
+        <CheckCircle className={cn(iconClass, "text-flathub-status-green")} />
+      )
     case "failed":
-      return <XCircle className={cn(iconClass, "text-red-500")} />
+      return <XCircle className={cn(iconClass, "text-flathub-status-red")} />
     case "cancelled":
     case "expired":
-      return <Ban className={cn(iconClass, "text-gray-500")} />
+      return <Ban className={cn(iconClass, "text-muted-foreground")} />
     case "running":
-      return <Clock className={cn(iconClass, "text-blue-500 animate-pulse")} />
+      return (
+        <Clock
+          className={cn(
+            iconClass,
+            "text-flathub-celestial-blue-dark animate-pulse",
+          )}
+        />
+      )
     case "publishing":
       return (
-        <Rocket className={cn(iconClass, "text-indigo-500 animate-pulse")} />
+        <Rocket
+          className={cn(iconClass, "text-flathub-sunset-pink animate-pulse")}
+        />
       )
     case "committed":
-      return <Package className={cn(iconClass, "text-green-500")} />
+      return <Package className={cn(iconClass, "text-flathub-status-green")} />
     case "pending":
-      return <Clock className={cn(iconClass, "text-gray-400")} />
+      return <Clock className={cn(iconClass, "text-muted-foreground")} />
     case "succeeded":
-      return <CheckCircle className={cn(iconClass, "text-green-400")} />
+      return (
+        <CheckCircle
+          className={cn(
+            iconClass,
+            "text-flathub-status-green dark:text-flathub-status-green-dark",
+          )}
+        />
+      )
     case "superseded":
-      return <AlertCircle className={cn(iconClass, "text-yellow-500")} />
+      return (
+        <AlertCircle className={cn(iconClass, "text-flathub-status-yellow")} />
+      )
     default:
       return null
   }
 }
 
 function statusUrl(pipeline: PipelineSummary): string | null {
-  if (pipeline.status === "failed") return getPipelineFailureUrl(pipeline)
+  if (pipeline.status === "failed") {
+    return getPipelineFailureUrl(pipeline)
+  }
   if (
     ["succeeded", "committed"].includes(pipeline.status) &&
     pipeline.commit_job_id != null
-  )
+  ) {
     return `https://hub.flathub.org/status/${pipeline.commit_job_id}`
-  if (pipeline.status === "publishing" && pipeline.update_repo_job_id != null)
+  }
+  if (pipeline.status === "publishing" && pipeline.update_repo_job_id != null) {
     return `https://hub.flathub.org/status/${pipeline.update_repo_job_id}`
+  }
   return null
 }
 
@@ -75,7 +99,9 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
 
     // Parse repo string like "flathub/org.archivekeep.ArchiveKeep"
     const repoParts = repo?.split("/")
-    if (!repoParts || repoParts.length !== 2) return null
+    if (!repoParts || repoParts.length !== 2) {
+      return null
+    }
 
     const [repo_owner, repo_name] = repoParts
 
@@ -169,9 +195,9 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
               className="flex items-center gap-2 hover:text-primary transition-colors group"
             >
               {sourceInfo.type === "pr" ? (
-                <GitPullRequest className="h-4 w-4 text-blue-500 group-hover:text-primary transition-colors" />
+                <GitPullRequest className="h-4 w-4 text-flathub-celestial-blue-dark group-hover:text-primary transition-colors" />
               ) : (
-                <GitCommit className="h-4 w-4 text-blue-500 group-hover:text-primary transition-colors" />
+                <GitCommit className="h-4 w-4 text-flathub-celestial-blue-dark group-hover:text-primary transition-colors" />
               )}
               <span className="font-mono font-medium group-hover:underline">
                 {sourceInfo.label}
@@ -317,9 +343,9 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
                 className="flex items-center gap-2 hover:text-primary transition-colors group text-sm text-foreground"
               >
                 {sourceInfo.type === "pr" ? (
-                  <GitPullRequest className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+                  <GitPullRequest className="h-4 w-4 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light" />
                 ) : (
-                  <GitCommit className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+                  <GitCommit className="h-4 w-4 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light" />
                 )}
                 <span className="font-mono font-medium group-hover:underline">
                   {sourceInfo.label}

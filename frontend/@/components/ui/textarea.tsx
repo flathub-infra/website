@@ -15,7 +15,7 @@ function Textarea({
         "text-base",
         variant === "surface"
           ? "rounded-lg border-input/80 bg-card/50 focus-visible:border-ring"
-          : "bg-flathub-gainsborow dark:bg-stone-900",
+          : "bg-flathub-gainsborow dark:bg-field-background-dark",
         className,
       )}
       {...props}

@@ -2,6 +2,7 @@ import reactCompiler from "eslint-plugin-react-compiler"
 import prettier from "eslint-plugin-prettier"
 import prettierConfig from "eslint-config-prettier"
 import nextPlugin from "@next/eslint-plugin-next"
+import { plugin as shadcn } from "@shadcn/lint"
 import reactPlugin from "eslint-plugin-react"
 import reactHooksPlugin from "eslint-plugin-react-hooks"
 import jsxA11yPlugin from "eslint-plugin-jsx-a11y"
@@ -15,7 +16,7 @@ export default typescriptEslint.config(
       "**/.next/**",
       "**/out/**",
       "**/dist/**",
-      "**/build/**",
+      "build/**",
       "**/.storybook/**",
       "**/storybook-static/**",
       "src/codegen/**/*",
@@ -48,6 +49,7 @@ export default typescriptEslint.config(
       "jsx-a11y": jsxA11yPlugin,
       "react-compiler": reactCompiler,
       "@typescript-eslint": typescriptEslint.plugin,
+      shadcn,
       prettier,
     },
     settings: {
@@ -62,6 +64,8 @@ export default typescriptEslint.config(
       ...reactHooksPlugin.configs.recommended.rules,
       ...jsxA11yPlugin.configs.recommended.rules,
       "react-compiler/react-compiler": "error",
+      "shadcn/require-static-classes": "error",
+      "shadcn/no-unknown-classes": "error",
       "prettier/prettier": "error",
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
@@ -71,6 +75,28 @@ export default typescriptEslint.config(
     },
   },
   prettierConfig,
+  {
+    files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
+    // These providers specify the SVG fill colors for their logos.
+    ignores: ["src/components/login/{Gitlab,Google,Kde}Logo.tsx"],
+    rules: {
+      "shadcn/no-raw-colors": ["error", { scanAllStrings: true }],
+    },
+  },
+  {
+    files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
+    // Server-rendered images do not load the frontend stylesheet.
+    ignores: ["app/api/{appOgImage,yearInReviewOgImage,badge}/**/route.tsx"],
+    rules: {
+      "shadcn/no-inline-styles": "error",
+    },
+  },
+  {
+    files: ["@/components/ui/sonner.tsx"],
+    rules: {
+      "shadcn/no-unknown-classes": ["error", { allow: ["toaster"] }],
+    },
+  },
   {
     rules: {
       curly: ["error", "all"],

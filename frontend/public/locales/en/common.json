@@ -95,6 +95,7 @@
   "installed-size": "Installed Size",
   "download-size": "Download Size",
   "available-architectures": "Available Architectures",
+  "app-translations": "App Translations",
   "app-information": "App information",
   "downloads": "Downloads",
   "sub-header": {
@@ -845,8 +846,10 @@
     "meet-arrivals": "Among them:",
     "outside-previous-top-ten": "Outside last year’s top 10",
     "previous-rank": "#{rank, number} in {year}",
+    "returning-champion": "Also ranked first in {year}",
     "category-gain": "Largest increase: <link>{app}</link> (+{count, number} downloads)",
     "description": "Celebrating a year of growth and innovation on Flathub",
+    "data-through": "Data through {date}",
     "select-year": "Select Year",
     "category-highlights": "Category Highlights",
     "most-popular": "Most Popular",

@@ -132,7 +132,7 @@ def login_state(request: Request) -> LoginInformation:
     if user_id is not None and request.session.get("auth-method") == "passkey":
         user = _passkey_session_user(request, user_id)
     elif user_id is not None:
-        with get_db("replica") as db:
+        with get_db("writer") as db:
             user = db.session.get(models.FlathubUser, user_id)
             if user is not None and user.login_disabled:
                 user = None
@@ -140,6 +140,8 @@ def login_state(request: Request) -> LoginInformation:
             elif user is not None and _email_session_revoked(request, db, user):
                 user = None
                 request.session.clear()
+            elif user is not None:
+                db.session.expunge(user)
     if user is not None:
         state = LoginState.LOGGED_IN
     active_flow = request.session.get("active-login-flow", None)
@@ -252,14 +254,6 @@ def manage_apps_only(login: LoggedInDep):
     )
 
 
-def listing_translator_only(login: LoggedInDep):
-    return _require_permissions(
-        login,
-        {"moderation", "quality-moderation", models.MANAGE_APPS_PERMISSION},
-        "no_permission_to_translate_listings",
-    )
-
-
 def moderator_or_app_author_only(app_id: str, login: LoggedInDep):
     with get_db("writer") as db:
         user = require_active_user(db, login.user.id)
@@ -300,7 +294,6 @@ QualityModeratorDep = Annotated[LoggedInInformation, Depends(quality_moderator_o
 ViewUsersDep = Annotated[LoggedInInformation, Depends(view_users_only)]
 ModifyUsersDep = Annotated[LoggedInInformation, Depends(modify_users_only)]
 ManageAppsDep = Annotated[LoggedInInformation, Depends(manage_apps_only)]
-ListingTranslatorDep = Annotated[LoggedInInformation, Depends(listing_translator_only)]
 ManageOidcClientsDep = Annotated[LoggedInInformation, Depends(manage_oidc_clients_only)]
 ModeratorDep = Annotated[LoggedInInformation, Depends(moderator_only)]
 ModeratorOrAppAuthorDep = Annotated[

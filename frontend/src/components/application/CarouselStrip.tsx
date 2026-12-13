@@ -32,11 +32,10 @@ export const CarouselStrip = ({
   const ref = useRef(null)
   const { resolvedTheme } = useTheme()
 
-  const fallbackBrandingColor = chooseBrandingColor(app.branding, "dark")
   const brandingColor = chooseBrandingColor(
     app.branding,
-    resolvedTheme as "light" | "dark",
-  )
+    isHydrated ? (resolvedTheme as "light" | "dark") : "dark",
+  )?.value
 
   useEffect(() => {
     setIsHydrated(true)
@@ -60,11 +59,13 @@ export const CarouselStrip = ({
   return (
     <section
       aria-label={t("quality-guideline.screenshots")}
-      className="col-start-1 col-end-4 bg-flathub-gainsborow dark:bg-flathub-arsenic"
-      style={{
-        backgroundColor: (isHydrated ? brandingColor : fallbackBrandingColor)
-          ?.value,
-      }}
+      className={clsx(
+        "col-start-1 col-end-4",
+        brandingColor
+          ? "bg-(--branding-color)"
+          : "bg-flathub-gainsborow dark:bg-flathub-arsenic",
+      )}
+      style={{ "--branding-color": brandingColor } as React.CSSProperties}
     >
       {slides && (
         <>
@@ -153,12 +154,12 @@ export const CarouselStrip = ({
                 }}
                 render={{
                   iconPrev: () => (
-                    <div className="control-arrow control-prev text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
+                    <div className="text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
                       <ChevronLeftIcon className="size-7.5" />
                     </div>
                   ),
                   iconNext: () => (
-                    <div className="control-arrow control-prev text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
+                    <div className="text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
                       <ChevronRightIcon className="size-7.5" />
                     </div>
                   ),

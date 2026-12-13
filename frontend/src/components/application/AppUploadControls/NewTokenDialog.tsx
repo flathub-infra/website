@@ -101,7 +101,7 @@ const NewTokenDialog: FunctionComponent<Props> = ({
           <div>
             <h4 className="mt-3 mb-1 font-bold">{t("scopes")}</h4>
             {["build", "upload", "publish", "jobs"].map((scope) => (
-              <div key={scope} className="items-top flex space-x-2 pt-2">
+              <div key={scope} className="flex space-x-2 pt-2">
                 <Checkbox
                   id={`scope-${scope}`}
                   checked={scopes.includes(scope)}

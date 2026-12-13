@@ -58,7 +58,9 @@ export function BuildFilterMenu<Value extends string>({
           value={value}
           onValueChange={(nextValue) => {
             const selected = options.find((option) => option === nextValue)
-            if (selected !== undefined) onChange(selected)
+            if (selected !== undefined) {
+              onChange(selected)
+            }
           }}
         >
           {options.map((option) => (

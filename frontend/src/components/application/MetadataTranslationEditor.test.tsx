@@ -76,6 +76,7 @@ function withMessages(children: React.ReactNode) {
       locale="de"
       timeZone="UTC"
       messages={{
+        login: "Log In",
         whoops: "Whoops",
         "unauthorized-to-view": "Access denied",
         "retry-or-go-home": "<link>Go home</link>",
@@ -261,29 +262,26 @@ describe("listing translation access", () => {
       /<button\b[^>]*\bdisabled=""[^>]*>Dismiss saved translation<\/button>/,
     )
   })
-  it.each([[], ["view-users"]])(
-    "hides the editor and link for permissions %j",
-    (...permissions: string[]) => {
-      user.info.permissions = permissions
-      const html = render(<MetadataTranslationEditor appId="org.example.App" />)
-      expect(html).toContain("Access denied")
-      expect(html).not.toContain("translation-language")
-      expect(query).toHaveBeenLastCalledWith(
-        expect.objectContaining({ enabled: false }),
+  it("keeps the editor and queue private when signed out", () => {
+    user.signedOut = true
+    try {
+      searchParams.set("language", "de")
+      query.mockClear()
+      const editor = render(
+        <MetadataTranslationEditor appId="org.example.App" />,
       )
-      expect(
-        render(<Links app={{ id: "org.example.App", urls: {} }} />),
-      ).not.toContain("/apps/org.example.App/translate")
-    },
-  )
-
-  it("links to Weblate without granting access to the queue", () => {
-    user.info.permissions = ["modify-users"]
-    query.mockClear()
-    const html = render(<AppTranslations language="de" />)
-    expect(html).toContain("https://hosted.weblate.org/engage/flathub/")
-    expect(html).not.toContain("Change language")
-    expect(query).not.toHaveBeenCalled()
+      expect(editor).not.toContain("translation-language")
+      expect(editor).not.toContain("Access denied")
+      expect(query).not.toHaveBeenCalled()
+      const html = render(<AppTranslations language="de" />)
+      expect(html).toContain("https://hosted.weblate.org/engage/flathub/")
+      expect(html).toContain("Log In")
+      expect(html).not.toContain("Change language")
+      expect(query).not.toHaveBeenCalled()
+    } finally {
+      user.signedOut = false
+      searchParams.delete("language")
+    }
   })
   it("includes the shared language in the login return URL", async () => {
     user.signedOut = true
@@ -464,14 +462,20 @@ describe("listing translation access", () => {
     }
   })
 
-  it.each(["manage-apps", "moderation", "quality-moderation"])(
-    "offers the language picker and editor with %s",
-    (permission) => {
-      user.info.permissions = [permission]
+  it.each([
+    [],
+    ["view-users"],
+    ["manage-apps"],
+    ["moderation"],
+    ["quality-moderation"],
+  ])(
+    "offers the language picker and editor with permissions %j",
+    (...permissions: string[]) => {
+      user.info.permissions = permissions
       const workspace = render(<AppTranslations />)
       expect(workspace).toContain("queue-language")
       expect(workspace.includes("/app-translations/index-status")).toBe(
-        permission === "manage-apps",
+        permissions.includes("manage-apps"),
       )
       expect(
         render(<MetadataTranslationEditor appId="org.example.App" />),

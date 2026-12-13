@@ -4,6 +4,7 @@
  * Flathub API
  * OpenAPI spec version: 0.1.0
  */
+import type { MetadataFlathubDirectUpload } from "./metadataFlathubDirectUpload"
 import type { MetadataFlathubManifest } from "./metadataFlathubManifest"
 import type { MetadataFlathubVerificationLoginIsOrganization } from "./metadataFlathubVerificationLoginIsOrganization"
 import type { MetadataFlathubVerificationLoginName } from "./metadataFlathubVerificationLoginName"
@@ -15,6 +16,7 @@ import type { MetadataFlathubVerificationWebsite } from "./metadataFlathubVerifi
 
 export interface Metadata {
   "flathub::manifest"?: MetadataFlathubManifest
+  "flathub::direct_upload"?: MetadataFlathubDirectUpload
   "flathub::verification::verified"?: MetadataFlathubVerificationVerified
   "flathub::verification::method"?: MetadataFlathubVerificationMethod
   "flathub::verification::login_name"?: MetadataFlathubVerificationLoginName

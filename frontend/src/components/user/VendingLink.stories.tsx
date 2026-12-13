@@ -105,8 +105,7 @@ export const AttentionNeeded: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "User's vendor account needs attention (amber alert with border)",
+        story: "User's vendor account needs attention",
       },
     },
     msw: {

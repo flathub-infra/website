@@ -24,7 +24,9 @@ interface Props {
   app: Pick<GetAppstreamAppstreamAppIdGet200, "id" | "urls"> & {
     metadata?: Pick<
       GetAppstreamAppstreamAppIdGet200["metadata"],
-      "flathub::manifest" | "flathub::verification::verified"
+      | "flathub::manifest"
+      | "flathub::direct_upload"
+      | "flathub::verification::verified"
     >
   }
 }
@@ -97,7 +99,8 @@ const Links: FunctionComponent<Props> = ({ app }) => {
   links.push({
     content: {
       text:
-        (app.metadata?.["flathub::verification::verified"]
+        (app.metadata?.["flathub::verification::verified"] ||
+        app.metadata?.["flathub::direct_upload"]
           ? appstreamUrl(app.urls?.bugtracker)
           : undefined) ?? `https://github.com/flathub/${app.id}/issues`,
       trackAsEvent: "Bugtracker",
@@ -130,7 +133,12 @@ const Links: FunctionComponent<Props> = ({ app }) => {
 
   links.push({
     content: {
-      text: packagingLink(app.id, app.metadata?.["flathub::manifest"]).href,
+      text: packagingLink(
+        app.id,
+        app.metadata?.["flathub::direct_upload"]
+          ? app.metadata?.["flathub::manifest"]
+          : undefined,
+      ).href,
       trackAsEvent: "Manifest",
     },
     icon: <CodeIcon />,

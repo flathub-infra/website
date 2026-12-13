@@ -36,19 +36,23 @@ interface BuildGroupProps {
 function getStatusIcon(status: PipelineStatus, size = "h-4 w-4") {
   switch (status) {
     case "published":
-      return <CheckCircle className={cn(size, "text-green-500")} />
+      return <CheckCircle className={cn(size, "text-flathub-status-green")} />
     case "failed":
-      return <XCircle className={cn(size, "text-red-500")} />
+      return <XCircle className={cn(size, "text-flathub-status-red")} />
     case "cancelled":
     case "expired":
-      return <Ban className={cn(size, "text-gray-500")} />
+      return <Ban className={cn(size, "text-muted-foreground")} />
     case "running":
     case "succeeded":
-      return <Clock className={cn(size, "text-blue-500 animate-pulse")} />
+      return (
+        <Clock
+          className={cn(size, "text-flathub-celestial-blue-dark animate-pulse")}
+        />
+      )
     case "committed":
-      return <Package className={cn(size, "text-green-500")} />
+      return <Package className={cn(size, "text-flathub-status-green")} />
     case "superseded":
-      return <AlertCircle className={cn(size, "text-yellow-500")} />
+      return <AlertCircle className={cn(size, "text-flathub-status-yellow")} />
     default:
       return null
   }

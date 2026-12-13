@@ -172,10 +172,7 @@ const LoginClient = ({
             }}
           />
           {submitState === "error" && (
-            <p
-              role="alert"
-              className="mb-0 text-sm text-red-700 dark:text-red-300"
-            >
+            <p role="alert" className="mb-0 text-sm text-error-text">
               {t("network-error-try-again")}
             </p>
           )}

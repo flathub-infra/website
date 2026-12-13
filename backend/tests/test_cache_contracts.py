@@ -1,8 +1,8 @@
 import asyncio
+import json
 import time
 from unittest.mock import AsyncMock
 
-import orjson
 import pytest
 from pydantic import BaseModel
 
@@ -23,7 +23,7 @@ def redis(monkeypatch):
 
 @pytest.mark.parametrize("stale", [False, True])
 def test_invalid_cached_integer_is_recomputed(redis, stale):
-    redis.get.return_value = orjson.dumps(
+    redis.get.return_value = json.dumps(
         {"value": "not an integer", "created_at": time.time(), "is_stale": stale}
     )
     calls = 0
@@ -36,7 +36,7 @@ def test_invalid_cached_integer_is_recomputed(redis, stale):
 
     assert asyncio.run(count()) == 7
     assert calls == 1
-    assert orjson.loads(redis.setex.call_args.args[2])["value"] == 7
+    assert json.loads(redis.setex.call_args.args[2])["value"] == 7
 
 
 def test_cached_optional_model_list_is_reconstructed(redis):
@@ -56,7 +56,7 @@ def test_cached_optional_model_list_is_reconstructed(redis):
 
 
 def test_valid_stale_model_is_returned_when_refresh_fails(redis):
-    redis.get.return_value = orjson.dumps(
+    redis.get.return_value = json.dumps(
         {"value": {"name": "Existing"}, "created_at": 1, "is_stale": True}
     )
     redis.set.return_value = True
@@ -69,7 +69,7 @@ def test_valid_stale_model_is_returned_when_refresh_fails(redis):
 
 
 def test_refresh_lock_is_released_with_its_own_token(redis):
-    redis.get.return_value = orjson.dumps(
+    redis.get.return_value = json.dumps(
         {"value": {"name": "Existing"}, "created_at": 1, "is_stale": True}
     )
     redis.set.return_value = True
@@ -88,7 +88,7 @@ def test_refresh_lock_is_released_with_its_own_token(redis):
 
 
 def test_cached_forward_annotation_is_resolved(redis):
-    redis.get.return_value = orjson.dumps(
+    redis.get.return_value = json.dumps(
         {"value": {"name": "Existing"}, "created_at": time.time()}
     )
 

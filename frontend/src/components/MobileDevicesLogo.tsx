@@ -7,18 +7,17 @@ export const MobileDevicesLogo = () => {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs id="defs1" />
-      <g id="layer1" transform="translate(-97.366666,-138.1125)">
+      <g
+        fill="none"
+        strokeWidth="1.5875"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeMiterlimit="2"
+        id="layer1"
+        transform="translate(-97.366666,-138.1125)"
+      >
         <rect
-          style={{
-            fill: "transparent",
-            fillOpacity: 1,
-            stroke: "currentColor",
-            strokeWidth: 1.5875,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          stroke="currentColor"
           id="rect17"
           width="11.90625"
           height="23.812504"
@@ -28,46 +27,20 @@ export const MobileDevicesLogo = () => {
           ry="2.645833"
         />
         <circle
-          style={{
-            fill: "currentColor",
-            fillOpacity: 1,
-            stroke: "transparent",
-            strokeWidth: 1.5875,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          fill="currentColor"
           id="circle17"
           cx="177.53542"
           cy="146.84375"
           r="1.0583333"
         />
         <path
-          style={{
-            fill: "transparent",
-            fillOpacity: 1,
-            stroke: "currentColor",
-            strokeWidth: 0.529167,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          stroke="currentColor"
+          strokeWidth="0.529167"
           d="m 178.85833,166.42292 h 3.96875"
           id="path18"
         />
         <rect
-          style={{
-            fill: "transparent",
-            fillOpacity: 1,
-            stroke: "currentColor",
-            strokeWidth: 1.5875,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          stroke="currentColor"
           id="rect27"
           width="13.229166"
           height="27.781256"
@@ -77,30 +50,13 @@ export const MobileDevicesLogo = () => {
           ry="2.6458333"
         />
         <path
-          style={{
-            fill: "transparent",
-            fillOpacity: 1,
-            stroke: "currentColor",
-            strokeWidth: 0.529167,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          stroke="currentColor"
+          strokeWidth="0.529167"
           d="m 160.99896,166.42292 h 3.96875"
           id="path27"
         />
         <path
-          style={{
-            fill: "transparent",
-            fillOpacity: 1,
-            stroke: "currentColor",
-            strokeWidth: 1.5875,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          stroke="currentColor"
           d="m 161.52813,142.34583 h 2.91041"
           id="path28"
         />
@@ -109,17 +65,8 @@ export const MobileDevicesLogo = () => {
           transform="matrix(0.26458333,0,0,0.26458333,-268.55208,192.0875)"
         >
           <rect
-            style={{
-              opacity: 1,
-              fill: "transparent",
-              fillOpacity: 1,
-              stroke: "currentColor",
-              strokeWidth: 5.99999,
-              strokeLinecap: "round",
-              strokeLinejoin: "round",
-              strokeMiterlimit: 2,
-              strokeOpacity: 1,
-            }}
+            stroke="currentColor"
+            strokeWidth="5.99999"
             id="rect28"
             width="140.00002"
             height="110.00001"
@@ -129,17 +76,7 @@ export const MobileDevicesLogo = () => {
             ry="9.999999"
           />
           <rect
-            style={{
-              opacity: 1,
-              fill: "currentColor",
-              fillOpacity: 1,
-              stroke: "transparent",
-              strokeWidth: 5.99999,
-              strokeLinecap: "round",
-              strokeLinejoin: "round",
-              strokeMiterlimit: 2,
-              strokeOpacity: 1,
-            }}
+            fill="currentColor"
             id="rect29"
             width="29.999998"
             height="10"
@@ -150,32 +87,14 @@ export const MobileDevicesLogo = () => {
             transform="matrix(0,-1,-1,0,0,0)"
           />
           <path
-            style={{
-              opacity: 1,
-              fill: "transparent",
-              fillOpacity: 1,
-              stroke: "currentColor",
-              strokeWidth: 2,
-              strokeLinecap: "round",
-              strokeLinejoin: "round",
-              strokeMiterlimit: 2,
-              strokeOpacity: 1,
-            }}
+            stroke="currentColor"
+            strokeWidth="2"
             d="m 1508.5,-97 h 15"
             id="path29"
           />
         </g>
         <rect
-          style={{
-            fill: "transparent",
-            fillOpacity: 1,
-            stroke: "currentColor",
-            strokeWidth: 1.5875,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          stroke="currentColor"
           id="rect30"
           width="10.583333"
           height="19.843754"
@@ -185,32 +104,15 @@ export const MobileDevicesLogo = () => {
           ry="2.645833"
         />
         <circle
-          style={{
-            fill: "currentColor",
-            fillOpacity: 1,
-            stroke: "transparent",
-            strokeWidth: 1.5875,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          fill="currentColor"
           id="circle30"
           cx="103.45209"
           cy="148.96042"
           r="1.0583333"
         />
         <path
-          style={{
-            fill: "transparent",
-            fillOpacity: 1,
-            stroke: "currentColor",
-            strokeWidth: 0.529167,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            strokeMiterlimit: 2,
-            strokeOpacity: 1,
-          }}
+          stroke="currentColor"
+          strokeWidth="0.529167"
           d="m 101.46771,166.42292 h 3.96875"
           id="path30"
         />

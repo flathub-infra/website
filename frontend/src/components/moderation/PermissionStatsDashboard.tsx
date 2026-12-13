@@ -366,10 +366,12 @@ export default function PermissionStatsDashboard({
                                         aria-hidden="true"
                                       >
                                         <span
-                                          className="block h-full bg-primary"
-                                          style={{
-                                            width: `${Math.min(100, getPermissionPercentage(entry.count, latest.eligible_apps) ?? 0)}%`,
-                                          }}
+                                          className="block h-full w-(--percentage) bg-primary"
+                                          style={
+                                            {
+                                              "--percentage": `${Math.min(100, getPermissionPercentage(entry.count, latest.eligible_apps) ?? 0)}%`,
+                                            } as React.CSSProperties
+                                          }
                                         />
                                       </span>
                                       <span className="text-end text-xs tabular-nums">

@@ -6,6 +6,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 from io import BytesIO
+from itertools import zip_longest
 from xml.sax.saxutils import escape
 
 from lxml import etree
@@ -13,12 +14,6 @@ from pydantic import BaseModel
 
 LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 MAX_XML_BYTES = 1_000_000
-# Translations never modify processing instructions, comments before the
-# component, or the component's own attributes.
-COMPONENT_OPENING = re.compile(
-    r"""(?:[ \t\r\n]++|<\?.*?\?>|<!--.*?-->)*+<component(?=[\s>])(?:[^>'"]++|'[^']*'|"[^"]*")*>""",
-    re.DOTALL | re.ASCII,
-)
 XML_MARKUP = re.compile(
     r"""<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|<(?:[^>'\"]++|'[^']*'|\"[^\"]*\")*>""",
     re.DOTALL,
@@ -110,6 +105,33 @@ def _keywords(node, locale):
 
 def _keyword_text(children):
     return "\n".join(child.text or "" for child in children)
+
+
+def _element_spans(tree, source):
+    """Match opening tags to the validated tree in document order."""
+    elements = tree.iter(etree.Element)
+    stack = []
+    previous = 0
+    for token in XML_MARKUP.finditer(source):
+        start = token.start()
+        gap = source[previous:start]
+        previous = token.end()
+        if token[0].startswith(("<?", "<!")):
+            continue
+        if token[0].startswith("</"):
+            if not stack:
+                raise MetadataError("unsupported_metadata")
+            node, start, gap = stack.pop()
+        else:
+            node = next(elements, None)
+            if node is None:
+                raise MetadataError("unsupported_metadata")
+            if not token[0].endswith("/>"):
+                stack.append((node, start, gap))
+                continue
+        yield node, start, token.end(), gap
+    if stack or next(elements, None) is not None:
+        raise MetadataError("unsupported_metadata")
 
 
 def _value(node, field: str, markup: bool) -> str:
@@ -368,7 +390,9 @@ class MetadataDocument:
             raise MetadataError("invalid_characters")
         if sum(len(value.encode()) for value in changes.values()) > MAX_XML_BYTES:
             raise MetadataError("metadata_too_large")
-        changed = False
+        replacements = {}
+        additions = defaultdict(list)
+        moves = {}
         for key, value in changes.items():
             entry = self.nodes[key]
             value = value.strip()
@@ -377,19 +401,26 @@ class MetadataDocument:
                 keywords and entry.translated is not None
             ):
                 continue
-            changed = True
             if keywords:
                 words = [line.strip() for line in value.splitlines() if line.strip()]
                 if len(words) != len(set(words)):
                     raise MetadataError("invalid_keywords")
-                for child in _keywords(entry.source, self.locale):
-                    entry.source.remove(child)
+                existing = _keywords(entry.source, self.locale)
                 if entry.translated is not None:
-                    entry.source.getparent().remove(entry.translated)
-                for word in words:
-                    child = etree.SubElement(entry.source, "keyword")
-                    child.set(LANG, self.locale)
-                    child.text = word
+                    replacements[entry.translated] = None
+                anchor = (existing or entry.source.findall("keyword"))[-1]
+                for old, word in zip_longest(existing, words):
+                    if old is not None and word is not None and old.text == word:
+                        continue
+                    child = None
+                    if word:
+                        child = etree.Element("keyword")
+                        child.set(LANG, self.locale)
+                        child.text = word
+                    if old is not None:
+                        replacements[old] = child
+                    else:
+                        additions[anchor].append(child)
                 continue
             replacement = None
             if value:
@@ -437,19 +468,21 @@ class MetadataDocument:
                         translated = siblings[self.locale]
                         if translated is None:
                             raise MetadataError("ambiguous_translations")
-                        source.addnext(translated)
-                    parent.remove(entry.translated)
-                else:
-                    replacement.tail = entry.translated.tail
-                    parent.replace(entry.translated, replacement)
+                        if source.getnext() is not translated:
+                            moves[translated] = source
+                replacements[entry.translated] = replacement
             elif replacement is not None:
-                entry.source.addnext(replacement)
-        if not changed:
+                additions[entry.source].append(replacement)
+        for translated, source in moves.items():
+            replacement = replacements.get(translated, translated)
+            if replacement is not None:
+                additions[source].append(replacement)
+            replacements[translated] = None
+        if not replacements and not additions:
             raise MetadataError("no_changes")
-        return self._serialize()
+        return self._serialize(replacements, additions)
 
-    def _serialize(self) -> bytes:
-        # lxml rewrites the declaration's quotes and spacing when it emits one.
+    def _serialize(self, replacements, additions) -> bytes:
         encoding = self.tree.docinfo.encoding
         prefix = b""
         for bom, codec in (
@@ -471,46 +504,37 @@ class MetadataDocument:
             encoding if encoding.startswith(("UTF-16", "UTF-32")) else "latin-1"
         )
         source = self.content[len(prefix) :].decode(markup_codec)
-        rendered_body = etree.tostring(
-            self.tree, encoding=encoding, xml_declaration=False
-        ).decode(markup_codec)
-        text = rendered_body
-        original_opening = COMPONENT_OPENING.match(source)
-        rendered_opening = COMPONENT_OPENING.match(text)
-        if original_opening and rendered_opening:
-            text = original_opening[0] + text[rendered_opening.end() :]
-        newline = re.search(r"\r\n|[\r\n]", source)
-        if newline and not text.startswith(source[: newline.end()]):
-            # Locate the same boundary in libxml2 output. A newline inside a
-            # tag or a comment needs a marker after that whole markup token.
-            boundary = newline.end()
-            for token in XML_MARKUP.finditer(source):
-                if token.end() >= boundary:
-                    if token.start() < boundary:
-                        boundary = token.end()
-                        # Mark an empty element after its closing tag so the
-                        # marker doesn't change how libxml2 serializes it.
-                        closing = re.match(r"</[^>]+>", source[boundary:])
-                        if closing:
-                            boundary += closing.end()
-                    break
-            marker = "<?flathub-boundary?>"
-            while marker in source:
-                marker = marker[:-2] + "x?>"
-            marked = source[:boundary] + marker + source[boundary:]
-            parsed = etree.parse(
-                BytesIO(prefix + marked.encode(markup_codec)),
-                etree.XMLParser(resolve_entities=False, no_network=True),
-            )
-            normalized = etree.tostring(
-                parsed, encoding=encoding, xml_declaration=False
+
+        def render(node):
+            return etree.tostring(
+                node, encoding=encoding, xml_declaration=False, with_tail=False
             ).decode(markup_codec)
-            before, found, _ = normalized.partition(marker)
-            if found and rendered_body.startswith(before):
-                text = source[:boundary] + rendered_body[len(before) :]
-        if source.endswith("\n") and not text.endswith("\n"):
-            text += "\n"
-        result = prefix + text.encode(markup_codec)
+
+        # Serialize only translations, preserving original bytes between edits.
+        cursor = 0
+        parts = []
+        for node, start, end, gap in _element_spans(self.tree, source):
+            if node not in replacements and node not in additions:
+                continue
+            indent = re.search(r"(?:\r\n|[\r\n])[ \t]*\Z", gap)
+            separator = indent[0] if indent else ""
+            replacement = replacements.get(node)
+            if node not in replacements:
+                start = end
+            elif replacement is None:
+                start -= len(separator)
+            if start < cursor:
+                raise MetadataError("unsupported_metadata")
+            parts.append(source[cursor:start])
+            if replacement is not None:
+                parts.append(render(replacement))
+            for child in additions.get(node, ()):
+                parts.extend((separator, render(child)))
+            cursor = end
+        parts.append(source[cursor:])
+        if sum(map(len, parts)) > MAX_XML_BYTES:
+            raise MetadataError("metadata_too_large")
+        result = prefix + "".join(parts).encode(markup_codec)
         if len(result) > MAX_XML_BYTES:
             raise MetadataError("metadata_too_large")
         return result

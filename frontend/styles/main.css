@@ -31,24 +31,6 @@
     margin-bottom: 0;
   }
 
-  .build-page-header {
-    @apply flex flex-col items-start justify-between gap-5 py-2 sm:flex-row sm:items-center;
-  }
-
-  .build-page-title {
-    @apply text-3xl leading-tight font-bold tracking-tight sm:text-4xl;
-    overflow-wrap: anywhere;
-  }
-
-  .build-page-title-technical {
-    @apply text-2xl sm:text-4xl;
-  }
-
-  .build-page-description {
-    @apply mt-3 max-w-2xl text-base text-muted-foreground;
-    overflow-wrap: anywhere;
-  }
-
   .build-workspace [data-icon] {
     @apply size-4;
   }
@@ -167,6 +149,7 @@
 }
 
 :root {
+  --error-text: var(--color-red-700);
   --text-4xl--line-height: 1.5;
   /* // colors used via tailwind */
   --flathub-celestial-blue: 63.85% 0.1314 251.94;
@@ -269,6 +252,7 @@
 
 /* // shad/cn theme */
 .dark {
+  --error-text: var(--color-red-300);
   --background: var(--flathub-arsenic);
   --foreground: var(--flathub-gainsborow);
 

@@ -221,7 +221,7 @@ function BuildsContent() {
             <p
               id="builds-date-error"
               role="alert"
-              className="text-sm text-red-700 dark:text-red-300"
+              className="text-sm text-error-text"
             >
               Enter valid UTC dates with From no later than To.
             </p>
@@ -233,7 +233,7 @@ function BuildsContent() {
           role="alert"
           className={`${appCardBase} flex flex-wrap items-center justify-between gap-3 p-5`}
         >
-          <p className="text-sm font-medium text-red-700 dark:text-red-300">
+          <p className="text-sm font-medium text-error-text">
             Cannot load builds with an invalid date range.
           </p>
           <Button

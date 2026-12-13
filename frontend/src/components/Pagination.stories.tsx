@@ -77,7 +77,11 @@ export const ResponsiveWidths: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-start gap-8">
       {[320, 375, 390, 1024].map((width) => (
-        <section key={width} style={{ width }} className="max-w-full px-4">
+        <section
+          key={width}
+          style={{ "--viewport-width": `${width}px` } as React.CSSProperties}
+          className="w-(--viewport-width) max-w-full px-4"
+        >
           <h2>{width}px viewport with 16px gutters</h2>
           {[1, 4, 5, 56, 108, 111].map((currentPage) => (
             <Pagination key={currentPage} {...args} currentPage={currentPage} />

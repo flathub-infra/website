@@ -4,12 +4,12 @@ import sys
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIR)
 
+import json
 import time
 from collections.abc import Iterator
 from typing import Annotated
 from unittest.mock import AsyncMock
 
-import orjson
 import pytest
 from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
@@ -212,7 +212,7 @@ def test_cached_route_cdn_ttl_does_not_outlive_redis_entry(
     client, monkeypatch, entry_age, is_stale, lock_acquired, expected_ttl
 ):
     redis = AsyncMock()
-    redis.get.return_value = entry_age and orjson.dumps(
+    redis.get.return_value = entry_age and json.dumps(
         {"value": 1, "created_at": time.time() - entry_age, "is_stale": is_stale}
     )
     redis.set.return_value = lock_acquired

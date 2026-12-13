@@ -112,35 +112,31 @@ export const HeroBanner = ({
     >
       <CarouselContent className="h-[288px] xl:h-[352px] ms-0">
         {heroBannerData.map((data, i) => {
-          const fallbackColor = chooseBrandingColor(
-            data.appstream?.branding,
-            "dark",
-          )
-
           const brandingColor = chooseBrandingColor(
             data.appstream?.branding,
-            forceTheme ?? (resolvedTheme as "light" | "dark"),
-          )
+            mounted
+              ? (forceTheme ?? (resolvedTheme as "light" | "dark"))
+              : "dark",
+          )?.value
 
-          const textColor = mounted
-            ? brandingColor && getContrastColor(brandingColor.value) === "black"
-              ? "text-flathub-dark-gunmetal"
-              : "text-flathub-lotion"
-            : "text-flathub-dark-gunmetal dark:text-flathub-lotion"
+          const textColor =
+            mounted && brandingColor
+              ? getContrastColor(brandingColor) === "black"
+                ? "text-flathub-dark-gunmetal"
+                : "text-flathub-lotion"
+              : "text-flathub-dark-gunmetal dark:text-flathub-lotion"
 
           return (
             <CarouselItem className="basis-full ps-0" key={data.appstream.id}>
               <Link
                 href={`/apps/${data.appstream.id}`}
                 passHref
-                style={{
-                  backgroundColor:
-                    (mounted
-                      ? brandingColor && brandingColor.value
-                      : fallbackColor && fallbackColor.value) ?? "#FF00DC",
-                }}
+                style={
+                  { "--branding-color": brandingColor } as React.CSSProperties
+                }
                 className={clsx(
                   "flex min-w-0 items-center gap-4 p-4 py-0 duration-500",
+                  brandingColor ? "bg-(--branding-color)" : "bg-card",
                   "hover:cursor-grab",
                   "h-full",
                 )}

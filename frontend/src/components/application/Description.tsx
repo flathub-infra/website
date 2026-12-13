@@ -52,19 +52,21 @@ export const Description = ({
         <div
           ref={contentRef}
           className={clsx(
-            "prose relative overflow-hidden transition-all duration-300 ease-in-out dark:prose-invert xl:max-w-[75%]",
+            "prose relative max-h-(--description-height) overflow-hidden transition-all duration-300 ease-in-out dark:prose-invert xl:max-w-[75%]",
             !isExpanded &&
               showCollapseButton &&
               "before:from-flathub-lotion before:absolute before:bottom-0 before:start-0 before:h-1/3 before:w-full before:bg-linear-to-t before:content-[''] dark:before:from-flathub-dark-gunmetal",
           )}
-          style={{
-            maxHeight:
-              isExpanded || !showCollapseButton
-                ? fullHeight
-                  ? `${fullHeight}px`
-                  : "none"
-                : `${collapsedHeight}px`,
-          }}
+          style={
+            {
+              "--description-height":
+                isExpanded || !showCollapseButton
+                  ? fullHeight
+                    ? `${fullHeight}px`
+                    : "none"
+                  : `${collapsedHeight}px`,
+            } as React.CSSProperties
+          }
         >
           <div
             dangerouslySetInnerHTML={{

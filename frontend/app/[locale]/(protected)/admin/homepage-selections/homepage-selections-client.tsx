@@ -88,10 +88,10 @@ const LAYOUT_LABELS: Record<HomepageCuratedAppSelectionLayout, string> = {
 }
 
 const FIELD_CLASS =
-  "h-12 w-full rounded-xl border-0 bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-stone-900"
-const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-[state=open]:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-stone-900 dark:data-[state=open]:bg-stone-900 [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
+  "h-12 w-full rounded-xl border-0 bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-field-background-dark"
+const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-[state=open]:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-field-background-dark dark:data-[state=open]:bg-field-background-dark [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
 const SELECT_CONTENT_CLASS =
-  "z-50 border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-stone-900 dark:text-flathub-lotion"
+  "z-50 border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-field-background-dark dark:text-flathub-lotion"
 const SELECT_ITEM_CLASS =
   "cursor-pointer text-flathub-dark-gunmetal hover:bg-flathub-celestial-blue-dark hover:text-flathub-white focus:bg-flathub-celestial-blue-dark focus:text-flathub-white data-[highlighted]:bg-flathub-celestial-blue-dark data-[highlighted]:text-flathub-white dark:text-flathub-lotion"
 
@@ -646,7 +646,7 @@ export default function HomepageSelectionsClient() {
                 {formError && (
                   <div
                     role="alert"
-                    className="rounded-xl bg-red-100 p-3 text-sm text-red-950 dark:bg-red-950 dark:text-red-100"
+                    className="rounded-xl bg-destructive/10 p-3 text-sm text-error-text"
                   >
                     {formError}
                   </div>
@@ -655,7 +655,7 @@ export default function HomepageSelectionsClient() {
                 {formSuccess && (
                   <div
                     role="status"
-                    className="rounded-xl bg-emerald-100 p-3 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100"
+                    className="rounded-xl bg-flathub-status-green/15 p-3 text-sm text-foreground"
                   >
                     {formSuccess}
                   </div>
@@ -979,10 +979,8 @@ function DaySchedule({
       </div>
       <div ref={grid} className="mt-3 overflow-x-auto">
         <div
-          className="grid items-center gap-1 p-1"
-          style={{
-            gridTemplateColumns: `auto repeat(${weeks.length}, minmax(1rem, 1fr))`,
-          }}
+          className="grid grid-cols-[auto_repeat(var(--weeks),minmax(1rem,1fr))] items-center gap-1 p-1"
+          style={{ "--weeks": weeks.length } as React.CSSProperties}
         >
           {Array.from({ length: months }, (_, offset) => {
             const first = `${shiftMonth(month, offset)}-01`
@@ -990,8 +988,8 @@ function DaySchedule({
             return (
               <span
                 key={first}
-                className="text-xs font-semibold whitespace-nowrap"
-                style={{ gridColumn: `${col + 2} / span 3`, gridRow: 1 }}
+                className="col-span-3 col-start-(--column) row-start-1 text-xs font-semibold whitespace-nowrap"
+                style={{ "--column": col + 2 } as React.CSSProperties}
               >
                 {monthFormat.format(new Date(first))}
               </span>
@@ -1000,8 +998,8 @@ function DaySchedule({
           {WEEKDAYS.map((name, index) => (
             <span
               key={name}
-              className="sticky start-0 z-10 flex items-center bg-card pe-2 text-xs"
-              style={{ gridColumn: 1, gridRow: index + 2 }}
+              className="sticky start-0 z-10 col-start-1 row-start-(--row) flex items-center bg-card pe-2 text-xs"
+              style={{ "--row": index + 2 } as React.CSSProperties}
             >
               {index === 0 || index === 2 || index === 4 ? name : ""}
             </span>
@@ -1022,7 +1020,12 @@ function DaySchedule({
                 <button
                   type="button"
                   key={date}
-                  style={{ gridColumn: col + 2, gridRow: row + 2 }}
+                  style={
+                    {
+                      "--column": col + 2,
+                      "--row": row + 2,
+                    } as React.CSSProperties
+                  }
                   tabIndex={day === date ? 0 : -1}
                   data-day={date}
                   onKeyDown={(event) => {
@@ -1045,12 +1048,12 @@ function DaySchedule({
                   aria-label={label}
                   title={label}
                   onClick={() => pickDate(date)}
-                  className={`relative aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-blue-800 dark:bg-blue-300" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
+                  className={`relative col-start-(--column) row-start-(--row) aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-flathub-celestial-blue-dark dark:bg-flathub-celestial-blue-light" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
                 >
                   {inDraft && (
                     <span
                       aria-hidden
-                      className="absolute inset-0 m-auto size-2 rounded-full bg-amber-700 dark:bg-amber-400"
+                      className="absolute inset-0 m-auto size-2 rounded-full bg-flathub-status-yellow dark:bg-flathub-status-yellow-dark"
                     />
                   )}
                 </button>
@@ -1066,11 +1069,11 @@ function DaySchedule({
             Available
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-3 rounded-sm bg-blue-800 dark:bg-blue-300" />
+            <span className="size-3 rounded-sm bg-flathub-celestial-blue-dark dark:bg-flathub-celestial-blue-light" />
             Blocked
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-amber-700 dark:bg-amber-400" />
+            <span className="size-2 rounded-full bg-flathub-status-yellow dark:bg-flathub-status-yellow-dark" />
             Draft range
           </span>
         </div>
