@@ -30,31 +30,26 @@ export const AppOfTheDay = ({
     return null
   }
 
-  const fallbackColor = chooseBrandingColor(appOfTheDay.branding, "dark")
-
   const brandingColor = chooseBrandingColor(
     appOfTheDay.branding,
-    resolvedTheme as "light" | "dark",
-  )
+    mounted ? (resolvedTheme as "light" | "dark") : "dark",
+  )?.value
 
-  const textColor = mounted
-    ? getContrastColor(brandingColor.value) === "black"
-      ? "text-flathub-dark-gunmetal"
-      : "text-flathub-lotion"
-    : "text-flathub-dark-gunmetal dark:text-flathub-lotion"
+  const textColor =
+    mounted && brandingColor
+      ? getContrastColor(brandingColor) === "black"
+        ? "text-flathub-dark-gunmetal"
+        : "text-flathub-lotion"
+      : "text-flathub-dark-gunmetal dark:text-flathub-lotion"
 
   return (
     <Link
       href={`/apps/${appOfTheDay.id}`}
       passHref
-      style={{
-        backgroundColor:
-          (mounted
-            ? brandingColor && brandingColor.value
-            : fallbackColor && fallbackColor.value) ?? "#FF00DC",
-      }}
+      style={{ "--branding-color": brandingColor } as React.CSSProperties}
       className={cn(
         "rounded-xl",
+        brandingColor ? "bg-(--branding-color)" : "bg-card",
         "flex min-w-0 items-center gap-4 p-8 pb-0 duration-500",
         "hover:cursor-pointer",
         "shadow-md",

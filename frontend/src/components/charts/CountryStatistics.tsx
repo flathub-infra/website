@@ -149,11 +149,7 @@ export default function CountryStatistics({
               <span>{t("country-downloads.lower")}</span>
               <span
                 aria-hidden="true"
-                className="h-1.5 w-16 rounded-full rtl:rotate-180"
-                style={{
-                  background:
-                    "linear-gradient(90deg, color-mix(in oklab, oklch(var(--bg-color-secondary)), oklch(var(--color-primary)) 20%), oklch(var(--color-primary)))",
-                }}
+                className="h-1.5 w-16 rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,oklch(var(--bg-color-secondary)),oklch(var(--color-primary))_20%),oklch(var(--color-primary)))] rtl:rotate-180"
               />
               <span>{t("country-downloads.higher")}</span>
             </div>

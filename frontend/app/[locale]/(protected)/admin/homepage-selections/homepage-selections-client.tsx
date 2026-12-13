@@ -979,10 +979,8 @@ function DaySchedule({
       </div>
       <div ref={grid} className="mt-3 overflow-x-auto">
         <div
-          className="grid items-center gap-1 p-1"
-          style={{
-            gridTemplateColumns: `auto repeat(${weeks.length}, minmax(1rem, 1fr))`,
-          }}
+          className="grid grid-cols-[auto_repeat(var(--weeks),minmax(1rem,1fr))] items-center gap-1 p-1"
+          style={{ "--weeks": weeks.length } as React.CSSProperties}
         >
           {Array.from({ length: months }, (_, offset) => {
             const first = `${shiftMonth(month, offset)}-01`
@@ -990,8 +988,8 @@ function DaySchedule({
             return (
               <span
                 key={first}
-                className="text-xs font-semibold whitespace-nowrap"
-                style={{ gridColumn: `${col + 2} / span 3`, gridRow: 1 }}
+                className="col-span-3 col-start-(--column) row-start-1 text-xs font-semibold whitespace-nowrap"
+                style={{ "--column": col + 2 } as React.CSSProperties}
               >
                 {monthFormat.format(new Date(first))}
               </span>
@@ -1000,8 +998,8 @@ function DaySchedule({
           {WEEKDAYS.map((name, index) => (
             <span
               key={name}
-              className="sticky start-0 z-10 flex items-center bg-card pe-2 text-xs"
-              style={{ gridColumn: 1, gridRow: index + 2 }}
+              className="sticky start-0 z-10 col-start-1 row-start-(--row) flex items-center bg-card pe-2 text-xs"
+              style={{ "--row": index + 2 } as React.CSSProperties}
             >
               {index === 0 || index === 2 || index === 4 ? name : ""}
             </span>
@@ -1022,7 +1020,12 @@ function DaySchedule({
                 <button
                   type="button"
                   key={date}
-                  style={{ gridColumn: col + 2, gridRow: row + 2 }}
+                  style={
+                    {
+                      "--column": col + 2,
+                      "--row": row + 2,
+                    } as React.CSSProperties
+                  }
                   tabIndex={day === date ? 0 : -1}
                   data-day={date}
                   onKeyDown={(event) => {
@@ -1045,7 +1048,7 @@ function DaySchedule({
                   aria-label={label}
                   title={label}
                   onClick={() => pickDate(date)}
-                  className={`relative aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-flathub-celestial-blue-dark dark:bg-flathub-celestial-blue-light" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
+                  className={`relative col-start-(--column) row-start-(--row) aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-flathub-celestial-blue-dark dark:bg-flathub-celestial-blue-light" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
                 >
                   {inDraft && (
                     <span

@@ -2,7 +2,7 @@ export const GithubLogo = () => (
   <svg
     viewBox="0 0 1024 1024"
     xmlns="http://www.w3.org/2000/svg"
-    style={{ width: "100%", height: "100%" }}
+    className="size-full"
   >
     <path
       fill="currentcolor"
