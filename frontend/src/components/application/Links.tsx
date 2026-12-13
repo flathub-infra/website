@@ -188,7 +188,7 @@ const Links: FunctionComponent<Props> = ({ app }) => {
                       },
                       null,
                     )}
-                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <div className="min-w-0 flex-1 wrap-anywhere">
                       <span className="block font-semibold">{link.name}</span>
                       <span className="block text-sm leading-5 text-flathub-granite-gray dark:text-flathub-spanish-gray">
                         {link.content.text.replace(

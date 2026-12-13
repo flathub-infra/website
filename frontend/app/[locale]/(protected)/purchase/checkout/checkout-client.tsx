@@ -19,7 +19,7 @@ export default function CheckoutClient() {
             {pending.missingAppIDs.map((id) => (
               <li key={id} className="py-3">
                 <Link
-                  className="underline [overflow-wrap:anywhere]"
+                  className="underline wrap-anywhere"
                   href={`/apps/purchase/${encodeURIComponent(id)}`}
                 >
                   {t("kind-purchase-app", { appName: id })}

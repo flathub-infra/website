@@ -41,7 +41,7 @@ export default function TransactionHeading({
           </h1>
           {summary.recipient && (
             <p
-              className="mb-0 mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]"
+              className="mb-0 mt-1 text-sm text-muted-foreground wrap-anywhere"
               title={summary.recipient}
             >
               {app?.name || summary.recipient}

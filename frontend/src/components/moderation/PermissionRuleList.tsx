@@ -91,7 +91,7 @@ const MatchList = ({ items }: { items: (Match | Conflict)[] }) => (
         <OutcomeBadge outcome={item.decision} />
         <Link
           href={`/admin/moderation/permissions/${item.assessment_id}`}
-          className="font-mono text-xs [overflow-wrap:anywhere]"
+          className="font-mono text-xs wrap-anywhere"
         >
           {item.app_id} #{item.assessment_id}
         </Link>
@@ -451,11 +451,11 @@ export default function PermissionRuleList() {
                     <OutcomeBadge outcome={rule.decision} />
                   </TableCell>
                   <TableCell className="px-5 py-3 align-top whitespace-normal">
-                    <code className="font-mono text-[13px] whitespace-pre-wrap [overflow-wrap:anywhere]">
+                    <code className="font-mono text-[13px] whitespace-pre-wrap wrap-anywhere">
                       {rule.expression}
                     </code>
                   </TableCell>
-                  <TableCell className="max-w-md px-5 py-3 align-top text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  <TableCell className="max-w-md px-5 py-3 align-top text-sm whitespace-pre-wrap wrap-anywhere">
                     {rule.rationale}
                   </TableCell>
                   <TableCell className="px-5 py-3 align-top">

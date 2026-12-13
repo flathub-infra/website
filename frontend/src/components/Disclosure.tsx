@@ -30,7 +30,7 @@ export const FlathubDisclosure: FunctionComponent<{
         enterFrom="opacity-0"
         enterTo="opacity-100"
       >
-        <DisclosurePanel className="space-y-3 px-4 pb-4 [overflow-wrap:anywhere]">
+        <DisclosurePanel className="space-y-3 px-4 pb-4 wrap-anywhere">
           {children}
         </DisclosurePanel>
       </Transition>

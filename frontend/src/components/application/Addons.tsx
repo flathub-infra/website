@@ -15,7 +15,7 @@ const AddonRow: FunctionComponent<{
 }> = ({ addon }) => {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
-      <div className="[overflow-wrap:anywhere]">
+      <div className="wrap-anywhere">
         <h3 className="font-semibold">{addon.name}</h3>
         <span className="block text-sm leading-5 text-flathub-granite-gray dark:text-flathub-spanish-gray">
           {addon.summary}

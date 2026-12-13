@@ -11,7 +11,7 @@ const SubHeaderItem = ({
     <button
       type="button"
       className={clsx(
-        "flex min-w-0 flex-col items-center justify-start gap-2 [overflow-wrap:anywhere]",
+        "flex min-w-0 flex-col items-center justify-start gap-2 wrap-anywhere",
         "px-3 py-3",
         "rounded-lg",
         "transition-colors duration-150",

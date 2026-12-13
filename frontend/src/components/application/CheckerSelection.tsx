@@ -106,7 +106,7 @@ export default function CheckerSelection({
           : null
   return (
     <section
-      className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]"
+      className="flex min-w-0 flex-col gap-3 wrap-anywhere"
       aria-label={t("selection-title")}
     >
       <div className="flex flex-col items-start gap-2">
@@ -329,7 +329,7 @@ export default function CheckerSelection({
                   <summary className="min-h-11 cursor-pointer rounded-sm py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     {t("selection-provenance")}
                   </summary>
-                  <pre className="rounded-md bg-muted/50 p-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  <pre className="rounded-md bg-muted/50 p-3 whitespace-pre-wrap wrap-anywhere">
                     {JSON.stringify(
                       {
                         artifact_ids: data.artifact_ids,

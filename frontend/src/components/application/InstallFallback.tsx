@@ -33,7 +33,7 @@ export default function InstallFallback({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold leading-tight [overflow-wrap:anywhere] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold leading-tight wrap-anywhere sm:text-3xl">
             {t("download.install-x", { x: app.name })}
           </h1>
         </div>

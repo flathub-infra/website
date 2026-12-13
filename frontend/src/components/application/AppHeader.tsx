@@ -193,7 +193,7 @@ export function AppHeader({
 
       <div className="flex min-w-0 basis-full flex-col gap-2 sm:flex-1 sm:basis-64">
         <div className="min-w-0">
-          <h1 className="my-0 text-center text-3xl leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-start sm:text-4xl">
+          <h1 className="my-0 text-center text-3xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:text-start sm:text-4xl">
             {app.name.length > 20 && isQualityModalOpen ? (
               <>
                 <span>{app.name.slice(0, 20)}</span>{" "}
@@ -214,7 +214,7 @@ export function AppHeader({
           />
         ) : (
           developerName && (
-            <div className="text-center text-sm leading-relaxed text-flathub-granite-gray [overflow-wrap:anywhere] dark:text-flathub-spanish-gray sm:text-start">
+            <div className="text-center text-sm leading-relaxed text-flathub-granite-gray wrap-anywhere dark:text-flathub-spanish-gray sm:text-start">
               {t(verificationStatus.verified ? "by" : "developed-by", {
                 developer: developerName,
               })}

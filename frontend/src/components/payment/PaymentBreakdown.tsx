@@ -25,7 +25,7 @@ export default function PaymentBreakdown({ rows }: { rows: PaymentRow[] }) {
                 className={`size-2 shrink-0 rounded-sm ${marker}`}
               />
             )}
-            <span className="[overflow-wrap:anywhere]">
+            <span className="wrap-anywhere">
               {label}
               {detail && (
                 <span className="block text-xs text-muted-foreground">

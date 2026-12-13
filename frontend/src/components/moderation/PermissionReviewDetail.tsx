@@ -284,7 +284,7 @@ export default function PermissionReviewDetail({
       <header className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">
+            <h1 className="text-2xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:text-3xl">
               {review.app_id}
             </h1>
             <OutcomeBadge outcome={review.outcome} />
@@ -362,7 +362,7 @@ export default function PermissionReviewDetail({
                         {d.rules.map((rule) => (
                           <code
                             key={rule.id}
-                            className="font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]"
+                            className="font-mono text-xs whitespace-pre-wrap wrap-anywhere"
                           >
                             {rule.expression}
                           </code>
@@ -376,7 +376,7 @@ export default function PermissionReviewDetail({
                       {d.created_at.replace("T", " · ").replace(/\.\d+/, "")}
                     </time>
                     {d.rationale && (
-                      <blockquote className="leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+                      <blockquote className="leading-relaxed whitespace-pre-wrap wrap-anywhere">
                         {d.rationale}
                       </blockquote>
                     )}
