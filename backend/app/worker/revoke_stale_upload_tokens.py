@@ -29,6 +29,8 @@ def revoke_stale_upload_tokens():
         users: dict[int, models.FlathubUser | None] = {}
         disabled_users: set[int] = set()
         for user_id, app_id in pairs:
+            if user_id is None:
+                continue
             if user_id not in users:
                 users[user_id] = models.FlathubUser.by_id(db, user_id)
             user = users[user_id]

@@ -148,7 +148,7 @@ def same_scope(a, b) -> list[Any]:
     return [getattr(a, name) == getattr(b, name) for name in SCOPE]
 
 
-def decision_outcome(decision: str, decision_id: int) -> dict[str, Any]:
+def decision_outcome(decision: str, decision_id: int | None) -> dict[str, Any]:
     approved = decision == "approved"
     return {
         "outcome": "accepted" if approved else decision,
@@ -229,30 +229,33 @@ def _response(
         if row.decision_id is not None and not internal
         else None
     )
-    return CandidateAssessmentResponse(
-        assessment_id=row.id,
-        candidate_identity=CandidateIdentity(
-            pipeline_id=row.pipeline_id, build_id=row.build_id
-        ),
-        snapshot_fingerprint=row.fingerprint,
-        outcome="pending" if internal else row.outcome,
-        acceptance_basis=row.acceptance_basis,
-        decision_id=None if internal else row.decision_id,
-        decision_rationale=decision.rationale if decision is not None else None,
-        decision_automatic=decision is not None and decision.rules is not None,
-        baseline_id=row.baseline_id,
-        review_url=review_url(row.id),
-        superseded_by=newer,
-        canonicalization_version=row.canonicalization_version,
-        assessment_identity=row.assessment_identity,
-        expected_arches=row.expected_arches,
-        published_comparison_available=row.published_snapshot is not None,
-        differences=row.differences,
-        build_checks=row.build_checks,
-        linked_assessment_id=row.linked_assessment_id,
-        linked_fingerprint_match=row.linked_fingerprint_match,
-        error_code=row.error_code,
-        error_message=row.error_message,
+    return CandidateAssessmentResponse.model_validate(
+        {
+            "assessment_id": row.id,
+            "candidate_identity": {
+                "pipeline_id": row.pipeline_id,
+                "build_id": row.build_id,
+            },
+            "snapshot_fingerprint": row.fingerprint,
+            "outcome": "pending" if internal else row.outcome,
+            "acceptance_basis": row.acceptance_basis,
+            "decision_id": None if internal else row.decision_id,
+            "decision_rationale": decision.rationale if decision is not None else None,
+            "decision_automatic": decision is not None and decision.rules is not None,
+            "baseline_id": row.baseline_id,
+            "review_url": review_url(row.id),
+            "superseded_by": newer,
+            "canonicalization_version": row.canonicalization_version,
+            "assessment_identity": row.assessment_identity,
+            "expected_arches": row.expected_arches,
+            "published_comparison_available": row.published_snapshot is not None,
+            "differences": row.differences,
+            "build_checks": row.build_checks,
+            "linked_assessment_id": row.linked_assessment_id,
+            "linked_fingerprint_match": row.linked_fingerprint_match,
+            "error_code": row.error_code,
+            "error_message": row.error_message,
+        }
     )
 
 

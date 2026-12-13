@@ -71,6 +71,8 @@ def oauth_email_exists(db: DBSession, email: str) -> bool:
         )
     )
     for value in values:
+        if value is None:
+            continue
         try:
             if normalize_login_email(value) == email:
                 return True

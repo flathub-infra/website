@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from ..models import FlathubUser
+from ..types import TransactionKind, TransactionStatus
 
 
 class PaymentCardInfo(BaseModel):
@@ -22,11 +23,6 @@ class PaymentCardInfo(BaseModel):
     exp_month: int
     exp_year: int
     last4: str
-
-
-TransactionKind = Literal["donation", "purchase"]
-
-TransactionStatus = Literal["new", "retry", "pending", "success", "cancelled"]
 
 
 class TransactionSummary(BaseModel):

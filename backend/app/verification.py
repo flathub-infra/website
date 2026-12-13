@@ -615,23 +615,24 @@ async def get_verification_status(
 
     verification = _get_existing_verification(app_id)
 
-    if verification is None:
+    if verification is None or verification.verified_timestamp is None:
         return VerificationStatusNone(
             verified=False, method=VerificationMethod.NONE, detail="Not verified"
         )
 
+    timestamp = str(int(verification.verified_timestamp.timestamp()))
     match verification.method:
         case "manual":
             return VerificationStatusManual(
                 verified=True,
-                timestamp=str(int(verification.verified_timestamp.timestamp())),
+                timestamp=timestamp,
                 method=VerificationMethod.MANUAL,
             )
         case "website":
             domain, _ = _get_domain_name(app_id)
             return VerificationStatusWebsite(
                 verified=True,
-                timestamp=str(int(verification.verified_timestamp.timestamp())),
+                timestamp=timestamp,
                 method=VerificationMethod.WEBSITE,
                 website=domain or "",
             )
@@ -639,7 +640,7 @@ async def get_verification_status(
             domain, _ = _get_domain_name(app_id)
             return VerificationStatusDns(
                 verified=True,
-                timestamp=str(int(verification.verified_timestamp.timestamp())),
+                timestamp=timestamp,
                 method=VerificationMethod.DNS,
                 website=domain or "",
             )
@@ -649,7 +650,7 @@ async def get_verification_status(
                 (provider, username) = provider_username
                 return VerificationStatusLoginProvider(
                     verified=True,
-                    timestamp=str(int(verification.verified_timestamp.timestamp())),
+                    timestamp=timestamp,
                     method=VerificationMethod.LOGIN_PROVIDER,
                     login_provider=provider,
                     login_name=username,
@@ -778,7 +779,7 @@ def _verify_by_github(username: str, account) -> AvailableMethod:
     with get_db("replica") as db:
         account = models.GithubAccount.by_user(db, account)
 
-    if account is None:
+    if account is None or account.login is None:
         result.login_status = AvailableLoginMethodStatus.NOT_LOGGED_IN
         return result
 
@@ -862,6 +863,8 @@ def _verify_by_gitlab(username: str, account, model, provider, url) -> Available
     try:
         access_token = refresh_oauth_token(account)
     except HTTPException:
+        raise HTTPException(status_code=500, detail=ErrorDetail.PROVIDER_ERROR)
+    if access_token is None:
         raise HTTPException(status_code=500, detail=ErrorDetail.PROVIDER_ERROR)
 
     gl = gitlab.Gitlab(url)
@@ -1091,11 +1094,11 @@ class DnsVerificationToken(BaseModel):
 DOMAIN_VERIFICATION_METHODS = frozenset({"website", "dns"})
 
 
-def _get_or_create_domain_verification(
+def _get_or_create_domain_verification_token(
     app_id: str,
     user: models.FlathubUser,
     method: Literal["website", "dns"],
-) -> models.AppVerification:
+) -> str:
     with get_db("replica") as db:
         verification = models.AppVerification.by_app_and_user(db, app_id, user)
 
@@ -1105,20 +1108,21 @@ def _get_or_create_domain_verification(
         and verification.method in DOMAIN_VERIFICATION_METHODS
         and verification.token is not None
     ):
-        return verification
+        return verification.token
 
+    token = str(uuid4())
     verification = models.AppVerification(
         app_id=app_id,
         account=user.id,
         method=method,
         verified=False,
-        token=str(uuid4()),
+        token=token,
     )
     with get_db("writer") as db:
         db.session.merge(verification)
         db.session.commit()
 
-    return verification
+    return token
 
 
 def _mark_domain_verified(
@@ -1175,10 +1179,10 @@ def setup_website_verification(
     if domain is None:
         raise HTTPException(status_code=400, detail=ErrorDetail.INVALID_METHOD)
 
-    verification = _get_or_create_domain_verification(
+    token = _get_or_create_domain_verification_token(
         app_id, login.user, method="website"
     )
-    return WebsiteVerificationToken(domain=domain, token=verification.token)
+    return WebsiteVerificationToken(domain=domain, token=token)
 
 
 @router.post(
@@ -1276,10 +1280,8 @@ def setup_dns_verification(
     if domain is None or record_name is None:
         raise HTTPException(status_code=400, detail=ErrorDetail.INVALID_METHOD)
 
-    verification = _get_or_create_domain_verification(app_id, login.user, method="dns")
-    return DnsVerificationToken(
-        domain=domain, record_name=record_name, token=verification.token
-    )
+    token = _get_or_create_domain_verification_token(app_id, login.user, method="dns")
+    return DnsVerificationToken(domain=domain, record_name=record_name, token=token)
 
 
 @router.post(

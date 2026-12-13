@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -11,6 +11,9 @@ from ..database import get_db
 from ..login_info import ModeratorDep
 from . import permission_assessment as assessment
 from .permission_rules import RuleError, check, dry_run, evaluate
+
+if TYPE_CHECKING:
+    from ..types import JSONObject
 
 router = APIRouter(prefix="/moderation/permission-rules", tags=["moderation"])
 
@@ -227,7 +230,7 @@ def preview_permission_rules(
 def apply_permission_rules(
     http_request: Request, login: ModeratorDep
 ) -> list[PermissionRuleMatch]:
-    applied = []
+    applied: list[tuple[PermissionRuleMatch, JSONObject, tuple[str, int] | None]] = []
     with get_db("writer") as db:
         rules = list(db.session.scalars(select(models.PermissionRule)))
         for row in _pending(db.session):
@@ -263,6 +266,7 @@ def apply_permission_rules(
                     },
                     (row.source_repository, row.pull_request_number)
                     if row.forge_instance == "github.com"
+                    and row.pull_request_number is not None
                     else None,
                 )
             )

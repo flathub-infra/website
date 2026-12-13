@@ -30,6 +30,10 @@ def is_json_object(value: object) -> TypeGuard[dict[str, JSONValue]]:
 ContentRatingLevel = Literal["none", "mild", "moderate", "intense", "unknown"]
 type PermissionCount = dict[str, dict[str, int]]
 
+TransactionKind = Literal["donation", "purchase"]
+TransactionStatus = Literal["new", "retry", "pending", "success", "cancelled"]
+AppTokenState = Literal["unredeemed", "redeemed", "cancelled"]
+
 
 class ContentRatingCategory(TypedDict):
     id: str

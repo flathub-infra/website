@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, model_validator
@@ -10,6 +10,9 @@ from .. import audit_log, cache, models, worker
 from ..database import get_db
 from ..login_info import ModeratorDep
 from . import permission_assessment as assessment
+
+if TYPE_CHECKING:
+    from ..types import JSONObject
 
 router = APIRouter(prefix="/moderation/permission-reviews", tags=["moderation"])
 
@@ -269,7 +272,7 @@ def decide_permission_review(
             rationale=body.rationale,
         )
         detail = _detail(db.session, row)
-        details = {
+        details: JSONObject = {
             "app_id": row.app_id,
             "assessment_id": row.id,
             "decision_id": decision.id,
