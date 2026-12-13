@@ -38,7 +38,7 @@ const PublisherAgreement: FunctionComponent<Props> = ({
   })
 
   const content = (
-    <div className="prose flex max-w-full flex-col px-[5%] text-justify dark:prose-invert md:px-[20%] 2xl:px-[30%]">
+    <div className="prose-content prose max-w-full text-justify dark:prose-invert">
       <h1 className="mb-8 mt-8 text-start text-4xl font-extrabold">
         {t("publisher-agreement")}
       </h1>
@@ -195,7 +195,7 @@ const PublisherAgreement: FunctionComponent<Props> = ({
   )
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
+    <div className="page-content">
       <LoginGuard>{content}</LoginGuard>
     </div>
   )

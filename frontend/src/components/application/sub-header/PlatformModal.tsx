@@ -164,7 +164,7 @@ const PlatformModal = ({
         />
       }
       size="xl"
-      className="sm:max-w-[640px] [&>h3]:px-0"
+      className="sm:max-w-160 [&>h3]:px-0"
     >
       <StackedListBox
         items={[

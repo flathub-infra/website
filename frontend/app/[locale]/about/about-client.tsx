@@ -295,7 +295,7 @@ const AboutClient = (): JSX.Element => {
 
   return (
     <div className="flex max-w-full flex-col">
-      <section className={`flex flex-col px-[5%] md:px-[20%] 2xl:px-[30%]`}>
+      <section className="prose-content">
         <h1 className="mt-8 mb-6 text-4xl font-extrabold">
           {t("about-pagename")}
         </h1>
@@ -306,9 +306,7 @@ const AboutClient = (): JSX.Element => {
       </section>
 
       {/* <!-- main content --> */}
-      <section
-        className={`flex gap-8 flex-col px-[5%] md:px-[20%] 2xl:px-[30%]`}
-      >
+      <section className="prose-content gap-8">
         <div className="flex flex-col  sm:flex-row gap-12">
           <Users />
           <Developers />

@@ -7,11 +7,62 @@
 @theme {
   --container-page: 1400px;
   --container-page-narrow: 900px;
+  --radius-app-icon: 28px;
 }
 
 @layer components {
+  .page-content,
+  .page-content-narrow {
+    @apply mx-auto w-11/12 max-w-11/12;
+  }
+
+  .page-content {
+    @apply 2xl:w-page 2xl:max-w-page;
+  }
+
+  .page-content-narrow {
+    @apply sm:w-1/2 2xl:w-page-narrow 2xl:max-w-page-narrow;
+  }
+
+  .prose-content {
+    @apply flex flex-col px-[5%] md:px-[20%] 2xl:px-[30%];
+  }
+
   .admin-page-content {
     @apply mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-8 lg:px-10 lg:py-9;
+  }
+
+  .card-header-grid {
+    grid-template-rows: auto auto;
+  }
+
+  .card-header-grid:has([data-slot="card-action"]) {
+    grid-template-columns: 1fr auto;
+  }
+
+  .transition-control {
+    @apply transition-[color,box-shadow];
+  }
+
+  .contrast-muted,
+  .contrast-surface {
+    --muted-foreground: var(--flathub-granite-gray);
+  }
+
+  .dark .contrast-muted,
+  .dark .contrast-surface {
+    --muted-foreground: var(--flathub-gray-x11);
+  }
+
+  .contrast-primary,
+  .contrast-surface {
+    --primary: var(--flathub-celestial-blue-dark);
+  }
+
+  .dark .contrast-primary,
+  .dark .contrast-surface {
+    --primary: var(--flathub-celestial-blue-light);
+    --primary-foreground: var(--flathub-dark-gunmetal);
   }
 }
 
@@ -19,15 +70,6 @@
 @layer components {
   .build-workspace {
     @apply mx-auto w-11/12 max-w-page pb-12;
-    --muted-foreground: var(--flathub-granite-gray);
-    --primary: var(--flathub-celestial-blue-dark);
-  }
-
-  .dark .build-workspace {
-    color-scheme: dark;
-    --muted-foreground: var(--flathub-gray-x11);
-    --primary: var(--flathub-celestial-blue-light);
-    --primary-foreground: var(--flathub-dark-gunmetal);
   }
 
   .build-page {

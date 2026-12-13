@@ -13,7 +13,7 @@ const EolMessage: FunctionComponent<Props> = ({ message }) => {
 
   return (
     <>
-      <div className="mt-8 flex max-w-full flex-col px-[5%] md:px-[20%] 2xl:px-[30%]">
+      <div className="prose-content mt-8 max-w-full">
         <Alert>
           <TriangleAlertIcon className="size-5" />
           <AlertTitle>{t("app-eol")}</AlertTitle>

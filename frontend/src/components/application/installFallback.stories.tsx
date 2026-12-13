@@ -72,7 +72,7 @@ export const LongNameMobile: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="max-w-[390px]">
+      <div className="max-w-97.5">
         <Story />
       </div>
     ),
@@ -85,7 +85,7 @@ export const German: Story = {
   decorators: [
     (Story) => (
       <NextIntlClientProvider locale="de" messages={deepmerge(en, de)}>
-        <div className="max-w-[390px]">
+        <div className="max-w-97.5">
           <Story />
         </div>
       </NextIntlClientProvider>
@@ -98,7 +98,7 @@ export const Arabic: Story = {
   decorators: [
     (Story) => (
       <NextIntlClientProvider locale="ar" messages={deepmerge(en, ar)}>
-        <div dir="rtl" className="max-w-[390px]">
+        <div dir="rtl" className="max-w-97.5">
           <Story />
         </div>
       </NextIntlClientProvider>

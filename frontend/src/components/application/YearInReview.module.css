@@ -1,0 +1,293 @@
+@reference "../../../styles/main.css";
+
+@layer components {
+  .review {
+    --paper: oklch(var(--card));
+    --line: oklch(var(--border));
+    --subtle: oklch(var(--muted-foreground));
+
+    :where(:global(.dark)) & {
+      --paper: color-mix(in oklab, oklch(var(--card)) 74%, oklch(var(--muted)));
+      --line: color-mix(in oklab, var(--paper) 65%, oklch(var(--border)));
+      --subtle: color-mix(
+        in oklab,
+        oklch(var(--muted-foreground)) 70%,
+        oklch(var(--card-foreground))
+      );
+    }
+
+    @variant print {
+      --paper: white;
+      --line: #bbb;
+      --subtle: #444;
+    }
+  }
+
+  .hero {
+    padding: clamp(26px, 4vw, 60px);
+    background-image: linear-gradient(115deg, #d9eff4, #e3e2fa 58%, #f6deee);
+    color: #28223e;
+
+    :where(:global(.dark)) & {
+      background-image: linear-gradient(115deg, #173c48, #302f52 58%, #492d48);
+      color: #f2effa;
+    }
+  }
+
+  .title {
+    flex: 1 1 9.5rem;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 750;
+    line-height: 1.12;
+  }
+
+  .intro,
+  .description {
+    max-width: 60ch;
+  }
+
+  .intro {
+    font-size: var(--text-base);
+    line-height: 1.45;
+  }
+
+  .metric {
+    padding-inline: clamp(12px, 2.5vw, 40px);
+  }
+
+  .metricLabel {
+    @apply text-sm;
+    @variant max-sm {
+      font-size: 13px;
+    }
+  }
+
+  .metricValue {
+    font-size: clamp(36px, 3.5vw, 56px);
+    line-height: 1.1;
+    font-weight: 760;
+    letter-spacing: -0.055em;
+
+    @variant max-sm {
+      font-size: clamp(21px, 5vw, 32px);
+    }
+  }
+
+  .caption {
+    font-size: 11px;
+  }
+
+  .detail {
+    font-size: 13px;
+  }
+
+  .appName {
+    font-size: 17px;
+  }
+
+  .rankingTitle,
+  .highlightsTitle,
+  .gemsTitle {
+    font-weight: 750;
+    letter-spacing: -0.045em;
+  }
+
+  .rankingTitle {
+    font-size: 26px;
+  }
+
+  .ranking {
+    grid-template-columns: 32px 44px minmax(0, 1fr) auto;
+    @variant max-sm {
+      grid-template-columns: 32px 36px minmax(0, 1fr) auto;
+    }
+  }
+
+  .sections {
+    gap: clamp(24px, 3vw, 44px);
+  }
+
+  .arrivals {
+    grid-template-columns: minmax(90px, 145px) minmax(0, 1fr);
+    gap: clamp(16px, 3vw, 42px);
+    padding-inline: clamp(18px, 3vw, 40px);
+    @variant max-md {
+      grid-template-columns: 90px minmax(0, 1fr);
+    }
+  }
+
+  .arrivalsTitle {
+    font-size: clamp(18px, 2vw, 25px);
+  }
+
+  .spectrum {
+    --start: #3176b6;
+    --middle: #8151aa;
+    --end: #b34279;
+    :where(:global(.dark)) & {
+      --start: #78b4f1;
+      --middle: #c497ed;
+      --end: #f09ac5;
+    }
+  }
+
+  .spectrum stop:first-child {
+    stop-color: var(--start);
+  }
+
+  .spectrum stop:nth-child(2) {
+    stop-color: var(--middle);
+  }
+
+  .spectrum stop:last-child {
+    stop-color: var(--end);
+  }
+
+  .countryLists {
+    @variant lg {
+      grid-template-rows: repeat(7, auto);
+    }
+  }
+
+  .country {
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+  }
+
+  .growth {
+    color: color-mix(
+      in oklab,
+      oklch(var(--flathub-status-green)),
+      oklch(var(--foreground)) 45%
+    );
+  }
+
+  .panel {
+    --panel-padding: clamp(16px, 2.5vw, 32px);
+    padding: var(--panel-padding);
+  }
+
+  .panelTitle {
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 720;
+    letter-spacing: -0.03em;
+  }
+
+  .highlights {
+    --divider: color-mix(in srgb, currentColor 22%, transparent);
+    background-image: linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--paper) 80%, var(--chart-1)),
+      color-mix(in oklab, var(--paper) 86%, var(--chart-4)) 72%,
+      color-mix(in oklab, var(--paper) 88%, var(--chart-7))
+    );
+  }
+
+  .highlightsTitle {
+    font-size: clamp(28px, 3vw, 42px);
+  }
+
+  .categories {
+    @variant lg {
+      grid-template-columns: minmax(180px, 1fr) minmax(0, 4fr);
+    }
+  }
+
+  .category {
+    padding-block: var(--panel-padding);
+  }
+
+  .categoryTitle {
+    font-size: 22px;
+  }
+
+  .winner {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    @variant md {
+      grid-template-columns: 4rem minmax(0, 1fr);
+    }
+  }
+
+  .definition {
+    grid-template-columns: auto 1fr;
+  }
+
+  .gems {
+    padding: clamp(20px, 3vw, 40px);
+    background-color: #e7eddf;
+    color: #213e34;
+    :where(:global(.dark)) & {
+      background-color: #2d3930;
+      color: #e3f0df;
+    }
+  }
+
+  .gemsTitle {
+    font-size: clamp(32px, 3.5vw, 49px);
+    line-height: 1.15;
+  }
+
+  .gemList {
+    @variant md {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    }
+  }
+
+  .gem {
+    @variant max-md {
+      grid-template-columns: 54px 1fr;
+    }
+  }
+
+  .platforms {
+    @variant md {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+
+  .trendDescription {
+    max-width: 55ch;
+  }
+
+  .trends {
+    @variant lg {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    }
+  }
+
+  .increase {
+    background-image: repeating-linear-gradient(
+      120deg,
+      var(--chart-1) 0 4px,
+      transparent 4px 6px
+    );
+  }
+
+  @media (forced-colors: active) {
+    .segment,
+    .marker,
+    .increase,
+    .baseline {
+      forced-color-adjust: none;
+    }
+
+    .segment {
+      border-inline-start-width: 1px;
+      border-color: Canvas;
+    }
+
+    .segment,
+    .marker {
+      background-color: Highlight !important;
+    }
+
+    .segment:nth-child(even),
+    .platforms li:nth-child(even) .marker,
+    .baseline {
+      background-color: CanvasText !important;
+    }
+
+    .increase {
+      --chart-1: Highlight;
+    }
+  }
+}

@@ -29,7 +29,7 @@ export default function GlobalError({ error, retry }: Props) {
         <meta httpEquiv="Surrogate-Control" content="no-cache" />
       </head>
       <body>
-        <main className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 sm:w-1/2 2xl:w-page-narrow 2xl:max-w-page-narrow">
+        <main className="page-content-narrow mt-12">
           <h1 className="mb-8 text-4xl font-extrabold">
             Something went wrong!
           </h1>

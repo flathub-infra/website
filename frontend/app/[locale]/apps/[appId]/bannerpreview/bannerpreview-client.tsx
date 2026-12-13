@@ -36,7 +36,7 @@ export default function BannerPreviewClient({
 
   return (
     <>
-      <div className="max-w-11/12 mx-auto my-0 mt-4 w-11/12 flex flex-col gap-y-10 2xl:w-page 2xl:max-w-page pb-5">
+      <div className="page-content mt-4 flex flex-col gap-y-10 pb-5">
         <div className="flex flex-wrap">
           <div>
             <h1 className="mt-2 mb-4 text-4xl font-extrabold">
@@ -58,7 +58,7 @@ export default function BannerPreviewClient({
       </div>
 
       <div className="bg-flathub-lotion p-20">
-        <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
+        <div className="page-content">
           <HeroBanner
             heroBannerData={heroBannerData}
             aboveTheFold={true}
@@ -69,7 +69,7 @@ export default function BannerPreviewClient({
       </div>
 
       <div className="bg-flathub-dark-gunmetal p-20">
-        <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
+        <div className="page-content">
           <HeroBanner
             heroBannerData={heroBannerData}
             aboveTheFold={true}

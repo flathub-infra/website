@@ -70,7 +70,7 @@ const BadgesClient = (): JSX.Element => {
 
   return (
     <div className="flex max-w-full flex-col">
-      <section className={`flex flex-col px-[5%] md:px-[20%] 2xl:px-[30%]`}>
+      <section className="prose-content">
         <h1 className="mt-8 mb-4 text-4xl font-extrabold">
           {t("official-badges")}
         </h1>
@@ -81,7 +81,7 @@ const BadgesClient = (): JSX.Element => {
             {t("switch-language")}
           </label>
           <Select defaultValue="en" onValueChange={(value) => setLocale(value)}>
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="w-50">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

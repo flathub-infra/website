@@ -39,7 +39,7 @@ const Main = ({ children }: { children: React.ReactNode }) => {
     >
       <Header />
 
-      <main className="pt-[68px]">{children}</main>
+      <main className="pt-17">{children}</main>
 
       <Footer />
     </div>

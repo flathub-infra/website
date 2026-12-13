@@ -25,7 +25,7 @@ export const Default: Story = {
   render: function Render() {
     return (
       <Select defaultValue="test">
-        <SelectTrigger className="w-[200px]">
+        <SelectTrigger className="w-50">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -66,7 +66,7 @@ export const TitleWithDescription: Story = {
         onValueChange={setValue}
         placeholder="Select a theme"
       >
-        <SelectTrigger className="w-[300px]">
+        <SelectTrigger className="w-75">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

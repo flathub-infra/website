@@ -164,7 +164,7 @@ const MyFlathubClient = ({ locale }: MyFlathubClientProps): JSX.Element => {
   const pages = [{ name: t("my-flathub"), current: true, href: "/my-flathub" }]
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
+    <div className="page-content">
       <div className="space-y-12">
         <Breadcrumbs pages={pages} />
         <div className="mt-4 p-4 flex flex-wrap gap-3 rounded-xl bg-flathub-white shadow-md dark:bg-flathub-arsenic">

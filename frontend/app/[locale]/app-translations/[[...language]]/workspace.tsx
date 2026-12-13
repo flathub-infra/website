@@ -53,7 +53,7 @@ export default function AppTranslations({ language }: { language?: string }) {
     }
   }, [language])
   return (
-    <main className="admin-page-content flex flex-col gap-6 [--muted-foreground:var(--flathub-granite-gray)] dark:[--muted-foreground:var(--flathub-gray-x11)] [&_p]:mb-0">
+    <main className="admin-page-content flex flex-col gap-6 contrast-muted [&_p]:mb-0">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -416,7 +416,7 @@ function Queue({ language, account }: { language: string; account: string }) {
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 {skipped.length > 0 && (
                   <Button
-                    className="[--primary:var(--flathub-celestial-blue-dark)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)]"
+                    className="contrast-primary"
                     onClick={() => setPass(emptyPass)}
                   >
                     Revisit skipped apps ({skipped.length})

@@ -3,16 +3,16 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export default function Loading() {
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-4 w-11/12 space-y-10 2xl:w-page 2xl:max-w-page">
+    <div className="page-content mt-4 space-y-10">
       <div className="space-y-4">
         {/* Hero Banner Skeleton */}
         <div className="overflow-hidden shadow-md rounded-xl">
-          <div className="h-[288px] xl:h-[352px] bg-gradient-to-r from-muted to-secondary flex items-center justify-center">
+          <div className="h-72 xl:h-88 bg-gradient-to-r from-muted to-secondary flex items-center justify-center">
             <div className="flex justify-center flex-row w-full h-full gap-6 px-16">
               <div className="flex flex-col justify-center items-center lg:w-1/3 h-auto w-full">
                 {/* App Icon */}
-                <div className="relative flex shrink-0 flex-wrap items-center justify-center drop-shadow-md lg:h-[128px] lg:w-[128px]">
-                  <Skeleton className="h-24 w-24 lg:h-32 lg:w-32 rounded-2xl" />
+                <div className="relative flex shrink-0 flex-wrap items-center justify-center drop-shadow-md lg:size-32">
+                  <Skeleton className="size-24 lg:size-32 rounded-2xl" />
                 </div>
                 {/* App Name */}
                 <div className="flex pt-3">
@@ -37,7 +37,7 @@ export default function Loading() {
           {/* App of the Day Skeleton */}
           <div className="lg:w-1/2 rounded-xl bg-gradient-to-r bg-bottom bg-repeat p-6 shadow-md bg-secondary/90">
             <div className="flex items-center gap-4 mb-4">
-              <Skeleton className="h-16 w-16 rounded-xl" />
+              <Skeleton className="size-16 rounded-xl" />
               <div className="flex-1">
                 <Skeleton className="h-6 w-32 mb-2" />
                 <Skeleton className="h-4 w-24" />

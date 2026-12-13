@@ -139,7 +139,7 @@ export default async function YearInReviewPage({
   }
 
   return (
-    <div className="mx-auto w-11/12 max-w-[1240px]">
+    <div className="mx-auto w-11/12 max-w-310">
       <div className="space-y-4 py-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <nav

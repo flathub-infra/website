@@ -79,7 +79,7 @@ export default function PaymentDetailsClient({ transactionId }: Props) {
   ]
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 pt-4 2xl:w-page 2xl:max-w-page">
+    <div className="page-content pt-4">
       <LoginGuard>
         <Breadcrumbs pages={pages} />
         {content}

@@ -6,7 +6,7 @@ export default function AppDetailLoading() {
     <div className="grid grid-cols-details 2xl:grid-cols-details2xl">
       {/* AppHeader */}
       <header className="col-start-2 flex w-full flex-col gap-7 py-8 pb-6 sm:flex-row">
-        <Skeleton className="h-[128px] w-[128px] shrink-0 self-center rounded-[28px]" />
+        <Skeleton className="size-32 shrink-0 self-center rounded-app-icon" />
         <div className="my-auto flex flex-1 flex-col gap-1.5">
           <Skeleton className="mx-auto h-9 w-64 sm:mx-0" />
           <Skeleton className="mx-auto h-4 w-40 sm:mx-0" />
@@ -34,7 +34,7 @@ export default function AppDetailLoading() {
       {/* CarouselStrip */}
       <div className="col-start-1 col-end-4 bg-flathub-gainsborow dark:bg-flathub-arsenic">
         <div className="mx-auto flex w-full max-w-page items-center justify-center py-6">
-          <Skeleton className="aspect-video w-full max-w-[512px] rounded-xl" />
+          <Skeleton className="aspect-video w-full max-w-128 rounded-xl" />
         </div>
       </div>
 

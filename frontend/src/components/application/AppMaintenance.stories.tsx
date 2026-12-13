@@ -39,7 +39,7 @@ const meta = {
   decorators: [
     (Story) => (
       <QueryProvider>
-        <div className="mx-auto max-w-6xl p-6 [--muted-foreground:var(--flathub-granite-gray)] [--primary:var(--flathub-celestial-blue-dark)] dark:[--muted-foreground:var(--flathub-gray-x11)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)] [&_p]:mb-0">
+        <div className="mx-auto max-w-6xl p-6 contrast-surface [&_p]:mb-0">
           <h2 className="mb-6 text-xl font-semibold">Maintenance</h2>
           <Story />
         </div>

@@ -235,7 +235,7 @@ const PermissionDiffTable: FunctionComponent<Props> = ({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 text-sm [--muted-foreground:var(--flathub-granite-gray)] dark:[--muted-foreground:var(--flathub-gray-x11)]">
+    <div className="flex min-w-0 flex-col gap-5 text-sm contrast-muted">
       <p className="mb-0 text-sm text-muted-foreground">
         {t("moderation-permissions-compared-with", { source: source ?? "—" })}
       </p>
@@ -246,7 +246,7 @@ const PermissionDiffTable: FunctionComponent<Props> = ({
       )}
       {Array.from(byArch, ([arch, rows]) => (
         <div key={arch} className="overflow-x-auto rounded-lg border">
-          <table className="block w-full table-fixed border-collapse sm:table sm:min-w-[600px]">
+          <table className="block w-full table-fixed border-collapse sm:table sm:min-w-150">
             <caption className="block border-b bg-muted/60 px-4 py-3 text-start sm:table-caption">
               <span className="font-mono text-xs font-semibold">{arch}</span>
               <span className="ms-3 text-xs text-muted-foreground">

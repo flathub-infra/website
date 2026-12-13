@@ -7,7 +7,7 @@ const TermsAndConditionsClient = (): JSX.Element => {
   const t = useTranslations()
 
   return (
-    <div className="prose mt-12 flex max-w-full flex-col px-[5%] text-justify dark:prose-invert md:px-[20%] 2xl:px-[30%]">
+    <div className="prose-content prose mt-12 max-w-full text-justify dark:prose-invert">
       <h1>Terms Of Service</h1>
       <h2 className="mb-4 mt-0">Overview</h2>
       <p>

@@ -181,7 +181,7 @@ export function AppHeader({
     <header className="col-start-2 flex min-w-0 w-full flex-wrap items-center justify-center gap-4 py-6 sm:justify-start sm:gap-6 sm:py-8">
       {app.icon && (
         <div className="relative flex size-24 shrink-0 self-center sm:m-2 sm:size-32">
-          <div className="absolute inset-0 rounded-[28px] bg-flathub-celestial-blue/8 dark:bg-flathub-celestial-blue/10 blur-xl scale-110" />
+          <div className="absolute inset-0 rounded-app-icon bg-flathub-celestial-blue/8 dark:bg-flathub-celestial-blue/10 blur-xl scale-110" />
           <div className="relative drop-shadow-lg">
             <LogoImage
               iconUrl={app.icon}

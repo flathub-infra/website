@@ -389,7 +389,7 @@ function MaintainersSection({
         )}
         {sorted.map((m) => (
           <div key={m.id} className="flex items-center gap-2 text-sm">
-            <span className="w-[200px] truncate">{m.display_name ?? m.id}</span>
+            <span className="w-50 truncate">{m.display_name ?? m.id}</span>
             {m.is_primary ? (
               <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded">
                 primary
@@ -698,7 +698,7 @@ export default function DirectUploadsClient() {
         info.permissions.some((a) => a === Permission["modify-users"])
       }
     >
-      <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
+      <div className="page-content">
         <div className="space-y-8">
           <h1 className="mt-8 text-4xl font-extrabold">Direct-upload apps</h1>
           <div className="px-4 sm:px-6 lg:px-8 flex flex-col gap-6">

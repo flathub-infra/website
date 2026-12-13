@@ -51,7 +51,7 @@ export const ApplicationCardSkeleton = ({
 }: SkeletonProps) => {
   return (
     <div className={cn(cardVariants({ variant, size }), className)} {...props}>
-      <div className="relative flex h-[64px] w-[64px] shrink-0 flex-wrap items-center justify-center drop-shadow-md md:h-[96px] md:w-[96px]">
+      <div className="relative flex size-16 shrink-0 flex-wrap items-center justify-center drop-shadow-md md:size-24">
         <Skeleton className="h-full w-full rounded-lg" />
       </div>
       <div className="flex flex-col justify-center overflow-hidden flex-1">
@@ -174,7 +174,7 @@ function ApplicationCardContent({
 
   return (
     <>
-      <div className="relative flex h-[64px] w-[64px] shrink-0 flex-wrap items-center justify-center drop-shadow-md md:h-[96px] md:w-[96px]">
+      <div className="relative flex size-16 shrink-0 flex-wrap items-center justify-center drop-shadow-md md:size-24">
         <LogoImage
           iconUrl={application.icon}
           appName={application.name}

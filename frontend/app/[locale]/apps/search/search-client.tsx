@@ -208,7 +208,7 @@ const SearchClient = (): JSX.Element => {
   }, [q, selectedFilters, locale])
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-6 w-11/12 2xl:w-page 2xl:max-w-page">
+    <div className="page-content mt-6">
       <div className="flex flex-col gap-3 md:flex-row">
         <SearchPanel
           searchResult={search}

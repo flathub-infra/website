@@ -298,7 +298,7 @@ const ReviewCard: FunctionComponent<Props> = ({
       </Modal>
 
       <div
-        className={`${appCardBase} overflow-hidden text-card-foreground dark:shadow-sm [--muted-foreground:var(--flathub-granite-gray)] dark:[--muted-foreground:var(--flathub-gray-x11)]`}
+        className={`${appCardBase} overflow-hidden text-card-foreground dark:shadow-sm contrast-muted`}
       >
         <div className="border-b border-border p-[clamp(18px,2.5vw,28px)]">
           <div className="flex flex-wrap items-start justify-between gap-4">

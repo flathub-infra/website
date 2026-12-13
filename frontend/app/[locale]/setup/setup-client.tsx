@@ -60,7 +60,7 @@ export default function SetupClient({ instructions }: Props) {
 
   return (
     <LayoutGroup>
-      <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 space-y-10 2xl:w-350 2xl:max-w-350">
+      <div className="page-content mt-12 space-y-10">
         <header className="mx-auto max-w-2xl space-y-3 text-center">
           <h1 className="text-balance text-3xl font-bold text-flathub-dark-gunmetal dark:text-flathub-white">
             {t("setup-flathub")}

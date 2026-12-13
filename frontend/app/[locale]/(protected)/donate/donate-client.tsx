@@ -15,7 +15,7 @@ const DonateClient = (): JSX.Element => {
   const t = useTranslations()
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
+    <div className="page-content">
       <ClientAuthGuard
         condition={(info: GetUserinfoAuthUserinfoGet200) =>
           info.permissions.some((a) => a === Permission.moderation) ||

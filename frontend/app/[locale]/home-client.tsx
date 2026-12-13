@@ -350,7 +350,7 @@ function HomeClient({
     ) : null
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-4 w-11/12 space-y-10 2xl:w-350 2xl:max-w-350">
+    <div className="page-content mt-4 space-y-10">
       <YearInReviewBanner />
       <div className="space-y-4">
         {heroBannerData.length > 0 && (

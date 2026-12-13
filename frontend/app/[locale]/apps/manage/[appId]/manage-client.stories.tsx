@@ -173,7 +173,7 @@ export const FullPage: Story = {
   render: (args) => (
     <div className="flex min-h-screen flex-col bg-flathub-lotion dark:bg-flathub-dark-gunmetal">
       <Header />
-      <main className="pt-[68px]">
+      <main className="pt-17">
         <ManageClient {...args} />
       </main>
       <Footer />
