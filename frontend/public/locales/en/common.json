@@ -104,7 +104,9 @@
     "show-more": "Show more apps",
     "no-matches": "No matching apps.",
     "change-language": "Change language",
-    "save-shortcut": "Ctrl + Enter"
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "Listing preview in {language}",
+    "preview-help": "This preview includes your unsaved edits. Empty fields use the original text."
   },
   "app-information": "App information",
   "downloads": "Downloads",

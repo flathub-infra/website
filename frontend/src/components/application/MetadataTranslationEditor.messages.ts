@@ -32,7 +32,6 @@ export const metadataTranslationText = createTranslator({
     load: "Load translations",
     editor: "Listing translation editor",
     preview: "Preview",
-    "preview-label": "Preview",
     "language-heading": "{language} translation",
     "translated-count": "{count, number} of {total, number} translated",
     translated: "translated",

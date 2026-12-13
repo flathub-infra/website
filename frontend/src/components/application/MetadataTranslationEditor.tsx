@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
+import dynamic from "next/dynamic"
 import {
   useIsMutating,
   useMutation,
@@ -39,7 +40,6 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { sanitizeAppstreamDescription } from "@/lib/helpers"
 import {
   saveListingTranslationsMetadataTranslationsAppIdPost,
   dismissRecoveredTranslationMetadataTranslationsAppIdDismissPost,
@@ -71,6 +71,7 @@ import {
 
 export const workspaceStyles = `${contrastSurface} dark:scheme-dark [&_p]:mb-0 [&_p]:leading-[1.6] [&_[data-icon]]:size-4`
 
+const ListingPreview = dynamic(() => import("./ListingPreview"))
 const maxTranslationLength = 20000
 const translationInputStyles =
   "border-0 bg-primary/10 shadow-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-flathub-dark-gunmetal"
@@ -1290,10 +1291,10 @@ export function TranslationForm({
               <div className="grid grid-cols-2 items-center gap-3 @min-[32rem]:flex @min-[32rem]:flex-wrap">
                 <Button
                   type="button"
-                  variant={preview ? "default" : "secondary"}
+                  variant="secondary"
                   className="@min-[32rem]:me-auto"
-                  aria-pressed={preview}
-                  onClick={() => setPreview(!preview)}
+                  aria-haspopup="dialog"
+                  onClick={() => setPreview(true)}
                 >
                   <EyeIcon data-icon="inline-start" />
                   {t("preview")}
@@ -1333,26 +1334,16 @@ export function TranslationForm({
                 </Button>
               </div>
               {preview && (
-                <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
-                  <span className="text-xs font-semibold">
-                    {t("preview-label")}
-                  </span>
-                  <div dir="auto" lang={value ? languageTag : "en"}>
-                    {unit.markup ? (
-                      <div
-                        dangerouslySetInnerHTML={{
-                          __html: sanitizeAppstreamDescription(
-                            value || unit.source,
-                          ),
-                        }}
-                      />
-                    ) : (
-                      <p className="whitespace-pre-wrap break-words">
-                        {value || unit.source}
-                      </p>
-                    )}
-                  </div>
-                </div>
+                <ListingPreview
+                  appId={appId}
+                  language={languageTag}
+                  languageName={languageName}
+                  units={latest.map((item) => ({
+                    ...item,
+                    translation: drafts.get(item)?.text ?? item.translation,
+                  }))}
+                  onClose={() => setPreview(false)}
+                />
               )}
               {mutation.error && !conflicts[unit.id] && (
                 <TranslationError
