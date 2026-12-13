@@ -40,7 +40,7 @@ function DangerAcknowledgement({
         <div className="flex items-start gap-3">
           <ExclamationTriangleIcon
             aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-destructive dark:text-red-300"
+            className="mt-0.5 size-5 shrink-0 text-error-text"
           />
           <div className="space-y-2">
             <h4 className="font-semibold text-foreground">{title}</h4>

@@ -89,7 +89,7 @@ const FavoriteButton = ({ appId }: { appId: string }) => {
   const props = {
     variant: "ghost",
     size: "sm",
-    className: `${actionPill} bg-flathub-celestial-blue/10 text-flathub-celestial-blue-dark hover:bg-flathub-celestial-blue/20 aria-pressed:bg-flathub-celestial-blue/20 aria-pressed:hover:bg-flathub-celestial-blue/30 dark:bg-flathub-celestial-blue/15 dark:text-blue-200 dark:hover:bg-flathub-celestial-blue/25 dark:aria-pressed:bg-flathub-celestial-blue/25 dark:aria-pressed:hover:bg-flathub-celestial-blue/35`,
+    className: `${actionPill} bg-flathub-celestial-blue/10 text-flathub-celestial-blue-dark hover:bg-flathub-celestial-blue/20 aria-pressed:bg-flathub-celestial-blue/20 aria-pressed:hover:bg-flathub-celestial-blue/30 dark:bg-flathub-celestial-blue/15 dark:text-flathub-lotion dark:hover:bg-flathub-celestial-blue/25 dark:aria-pressed:bg-flathub-celestial-blue/25 dark:aria-pressed:hover:bg-flathub-celestial-blue/35`,
   } as const
   const content = (
     <>
@@ -226,7 +226,7 @@ export function AppHeader({
             <Button
               onClick={donateClicked}
               asChild
-              className={`${actionPill} bg-flathub-sunset-pink/10 text-rose-800 hover:bg-flathub-sunset-pink/20 dark:text-rose-200 dark:hover:bg-flathub-sunset-pink/20`}
+              className={`${actionPill} bg-flathub-sunset-pink/10 text-flathub-dark-candy-apple-red hover:bg-flathub-sunset-pink/20 dark:text-flathub-sunset-pink dark:hover:bg-flathub-sunset-pink/20`}
               variant="ghost"
               size="sm"
             >

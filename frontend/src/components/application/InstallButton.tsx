@@ -111,8 +111,8 @@ export default function InstallButton({
         href={`/apps/${appId}/install`}
         onClick={installClicked}
         className={clsx(
-          "transition-colors hover:bg-flathub-celestial-blue-dark dark:hover:bg-flathub-celestial-blue-light",
-          "bg-flathub-celestial-blue text-gray-100 dark:bg-flathub-celestial-blue",
+          "transition-[filter] hover:brightness-90",
+          "bg-flathub-celestial-blue-dark text-flathub-white",
           "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-s-full px-5 py-2 text-center font-bold no-underline [overflow-wrap:anywhere] shadow-xs",
           "focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flathub-celestial-blue",
         )}
@@ -123,8 +123,8 @@ export default function InstallButton({
         <PopoverBackdrop className="fixed inset-0 z-10 bg-black opacity-30" />
         <PopoverButton
           className={clsx(
-            "transition-colors hover:bg-flathub-celestial-blue-dark dark:hover:bg-flathub-celestial-blue-light",
-            "bg-flathub-celestial-blue text-gray-100 dark:bg-flathub-celestial-blue",
+            "transition-[filter] hover:brightness-90",
+            "bg-flathub-celestial-blue-dark text-flathub-white",
             "ms-px flex h-full min-h-11 min-w-11 items-center justify-center rounded-e-full px-3 py-2 shadow-xs focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flathub-celestial-blue",
           )}
         >
