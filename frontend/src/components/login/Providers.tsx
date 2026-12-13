@@ -25,7 +25,7 @@ const LoginProviders: FunctionComponent<Props> = ({
         className={
           compact
             ? "flex w-full flex-col gap-3"
-            : "flex w-full flex-col gap-5 p-5 sm:w-[400px]"
+            : "flex w-full flex-col gap-5 p-5 sm:w-100"
         }
       >
         {children}

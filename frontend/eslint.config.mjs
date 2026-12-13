@@ -75,6 +75,12 @@ export default typescriptEslint.config(
             "max-w-[1400px]",
             "w-[900px]",
             "max-w-[900px]",
+            "px-[5%]",
+            "px-[20%]",
+            "px-[30%]",
+            "ring-[3px]",
+            "min-w-[8rem]",
+            "rounded-[28px]",
           ],
         },
       ],
@@ -87,6 +93,17 @@ export default typescriptEslint.config(
     },
   },
   prettierConfig,
+  {
+    files: [
+      "@/components/ui/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "src/components/{login,search}/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "src/components/application/YearInReview.tsx",
+      "app/\\[locale\\]/{about,badges,builds,consultants,login,privacy-policy,setup,terms-and-conditions,year-in-review}/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+    ],
+    rules: {
+      "shadcn/no-arbitrary-values": ["error", { allow: [] }],
+    },
+  },
   {
     files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
     // These providers specify the SVG fill colors for their logos.

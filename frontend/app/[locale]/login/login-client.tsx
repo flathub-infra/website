@@ -123,7 +123,7 @@ const LoginClient = ({
           className={
             embedded
               ? "flex w-full flex-col gap-3"
-              : "flex w-full flex-col gap-3 px-5 pt-5 pb-3 sm:w-[400px]"
+              : "flex w-full flex-col gap-3 px-5 pt-5 pb-3 sm:w-100"
           }
           onSubmit={submitEmail}
         >
@@ -198,7 +198,7 @@ const LoginClient = ({
                 ? "w-full"
                 : embedded
                   ? "mt-3 w-full"
-                  : "w-full px-5 pb-5 sm:w-[400px] [&_[role=status]:empty]:sr-only"
+                  : "w-full px-5 pb-5 sm:w-100 [&_[role=status]:empty]:sr-only"
           }
         >
           <PasskeyButton

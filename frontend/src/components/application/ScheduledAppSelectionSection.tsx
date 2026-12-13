@@ -159,7 +159,7 @@ export function ScheduledAppSelectionSection({ selection, editor }: Props) {
                     "md:@max-[24rem]:flex-col md:@max-[24rem]:items-start md:@max-[24rem]:gap-2",
                 )}
               >
-                <div className="relative flex h-[64px] w-[64px] shrink-0 flex-wrap items-center justify-center drop-shadow-md md:h-[96px] md:w-[96px]">
+                <div className="relative flex size-16 shrink-0 flex-wrap items-center justify-center drop-shadow-md md:size-24">
                   <LogoImage iconUrl={app.icon} appName={app.name} size={96} />
                 </div>
                 <div className="min-w-0">

@@ -149,7 +149,7 @@ export const SearchFilters = ({
   const t = useTranslations()
 
   return (
-    <div className="flex min-w-[300px] flex-col gap-4">
+    <div className="flex min-w-75 flex-col gap-4">
       <SearchFilterSection
         title={t("categories")}
         filterType="main_categories"

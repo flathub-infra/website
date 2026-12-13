@@ -89,7 +89,7 @@ const ShowIconButton = ({ app }: { app: Pick<DesktopAppstream, "icon"> }) => {
         <div className="flex flex-col sm:flex-row overflow-hidden">
           <div
             className={clsx(
-              "relative m-2 flex h-[256px] min-w-[256px] self-center border",
+              "relative m-2 flex h-64 min-w-64 self-center border",
               "text-flathub-black",
               "bg-flathub-white",
             )}
@@ -101,7 +101,7 @@ const ShowIconButton = ({ app }: { app: Pick<DesktopAppstream, "icon"> }) => {
           </div>
           <div
             className={clsx(
-              "relative m-2 flex h-[256px] min-w-[256px] self-center border",
+              "relative m-2 flex h-64 min-w-64 self-center border",
               "text-flathub-white",
               "bg-flathub-dark-gunmetal",
             )}
@@ -138,12 +138,12 @@ const BrandingPreview = ({
       <div
         style={{ "--branding-color": color?.value } as React.CSSProperties}
         className={clsx(
-          "relative m-2 flex h-[256px] min-w-[256px] self-center border bg-(--branding-color)",
+          "relative m-2 flex h-64 min-w-64 self-center border bg-(--branding-color)",
           "text-flathub-white",
         )}
       >
         <div className="flex flex-col justify-center items-center h-auto w-full">
-          <div className="relative flex shrink-0 flex-wrap items-center justify-center drop-shadow-md lg:h-[128px] lg:w-[128px]">
+          <div className="relative flex shrink-0 flex-wrap items-center justify-center drop-shadow-md lg:size-32">
             <LogoImage
               iconUrl={app.icon}
               appName={app.name}

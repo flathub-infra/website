@@ -118,7 +118,7 @@ function TooltipContent({
       {...props}
     >
       {children as React.ReactNode}
-      <TooltipPrimitive.TooltipArrow className="bg-flathub-white dark:bg-flathub-granite-gray size-2.5 rotate-45 rounded-[2px] data-[side=top]:translate-y-1/2 data-[side=bottom]:-translate-y-1/2 data-[side=left]:translate-x-1/2 data-[side=right]:-translate-x-1/2" />
+      <TooltipPrimitive.TooltipArrow className="bg-flathub-white dark:bg-flathub-granite-gray size-2.5 rotate-45 rounded-xs data-[side=top]:translate-y-1/2 data-[side=bottom]:-translate-y-1/2 data-[side=left]:translate-x-1/2 data-[side=right]:-translate-x-1/2" />
     </TooltipPrimitive.TooltipContent>
   )
 }

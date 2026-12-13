@@ -225,7 +225,7 @@ const Header = () => {
               />
               <Link href="/" onClick={close}>
                 <div
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-black transition hover:bg-black/5 dark:text-white dark:invert dark:hover:bg-black/5 lg:w-fit lg:py-2 lg:pe-[14px] lg:ps-3"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-black transition hover:bg-black/5 dark:text-white dark:invert dark:hover:bg-black/5 lg:w-fit lg:py-2 lg:pe-3.5 lg:ps-3"
                   title={t("go-home")}
                 >
                   <div className="hidden lg:block">
@@ -253,7 +253,7 @@ const Header = () => {
           </div>
           <div className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-4">
             <div className="flex items-center px-6 py-4 md:mx-auto md:max-w-3xl lg:mx-0 lg:max-w-none xl:px-0">
-              <div className="w-full xl:mx-auto xl:w-[400px]">
+              <div className="w-full xl:mx-auto xl:w-100">
                 <SearchBarWithSuspense />
               </div>
             </div>

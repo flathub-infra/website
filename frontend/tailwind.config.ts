@@ -89,6 +89,7 @@ export default {
         input: "oklch(var(--input))",
         "field-background-dark": "var(--color-stone-900)",
         "error-text": "var(--error-text)",
+        warning: "oklch(var(--warning))",
         ring: "oklch(var(--ring))",
         background: "oklch(var(--background))",
         foreground: "oklch(var(--foreground))",

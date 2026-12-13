@@ -131,7 +131,7 @@ const meta = {
   decorators: [
     (Story) => (
       <QueryProvider>
-        <div className="mx-auto max-w-4xl [--muted-foreground:var(--flathub-granite-gray)] [--primary:var(--flathub-celestial-blue-dark)] dark:[--muted-foreground:var(--flathub-gray-x11)] dark:[--primary:var(--flathub-celestial-blue-light)] dark:[--primary-foreground:var(--flathub-dark-gunmetal)] [&_p]:mb-0">
+        <div className="mx-auto max-w-4xl contrast-surface [&_p]:mb-0">
           <NextIntlClientProvider
             locale="en"
             messages={messages}

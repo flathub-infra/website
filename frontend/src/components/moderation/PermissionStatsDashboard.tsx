@@ -310,7 +310,7 @@ export default function PermissionStatsDashboard({
                       </div>
                     </CardHeader>
                     <CardContent className="px-0">
-                      <div className="max-h-[400px] overflow-y-auto">
+                      <div className="max-h-100 overflow-y-auto">
                         <Table
                           className="table-fixed"
                           aria-label="Permission counts"

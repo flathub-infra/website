@@ -268,7 +268,7 @@ export default function OidcClientsClient() {
         )
       }
     >
-      <div className="mx-auto w-11/12 max-w-11/12 2xl:w-page 2xl:max-w-page">
+      <div className="page-content">
         <div className="space-y-8 py-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -312,7 +312,7 @@ export default function OidcClientsClient() {
                 <CardTitle>Registered clients</CardTitle>
               </CardHeader>
               <CardContent className="overflow-x-auto">
-                <table className="w-full min-w-[900px] text-left text-sm">
+                <table className="w-full min-w-225 text-left text-sm">
                   <thead>
                     <tr className="border-b border-border text-muted-foreground">
                       <th className="px-3 py-3 font-medium">Name</th>

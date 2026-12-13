@@ -48,7 +48,7 @@ export default function SubcategoryPageClient({
   ]
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 space-y-12 pt-4 2xl:w-page 2xl:max-w-page">
+    <div className="page-content space-y-12 pt-4">
       <Breadcrumbs pages={pages} />
 
       <ApplicationCollectionSuspense

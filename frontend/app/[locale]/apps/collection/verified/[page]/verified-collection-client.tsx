@@ -18,7 +18,7 @@ export default function VerifiedCollectionClient({
   const t = useTranslations()
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 2xl:w-page 2xl:max-w-page">
+    <div className="page-content mt-12">
       <ApplicationCollectionSuspense
         title={t("verified-apps")}
         applications={applications}

@@ -110,7 +110,7 @@ export const HeroBanner = ({
       className="overflow-hidden shadow-md rounded-xl"
       setApi={setApi}
     >
-      <CarouselContent className="h-[288px] xl:h-[352px] ms-0">
+      <CarouselContent className="h-72 xl:h-88 ms-0">
         {heroBannerData.map((data, i) => {
           const brandingColor = chooseBrandingColor(
             data.appstream?.branding,
@@ -143,7 +143,7 @@ export const HeroBanner = ({
               >
                 <div className="flex justify-center flex-row w-full h-full gap-6 px-16">
                   <div className="flex flex-col justify-center items-center lg:w-1/3 h-auto w-full">
-                    <div className="relative flex shrink-0 flex-wrap items-center justify-center drop-shadow-md lg:h-[128px] lg:w-[128px]">
+                    <div className="relative flex shrink-0 flex-wrap items-center justify-center drop-shadow-md lg:size-32">
                       <LogoImage
                         priority={aboveTheFold && i === 0}
                         iconUrl={data.appstream.icon}

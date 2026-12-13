@@ -20,7 +20,7 @@ export default function Error({ error, retry }: Props) {
   }, [error])
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 sm:w-1/2 2xl:w-page-narrow 2xl:max-w-page-narrow">
+    <div className="page-content-narrow mt-12">
       <title>{t("server-error")}</title>
       <meta name="robots" content="noindex, nofollow" />
       <h1 className="mb-8 text-4xl font-extrabold">{t("whoops")}</h1>

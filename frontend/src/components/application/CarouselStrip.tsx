@@ -104,7 +104,7 @@ export const CarouselStrip = ({
               <ArrowsPointingOutIcon />
             </button>
           )}
-          <div className="aspect-video max-h-[500px] w-full">
+          <div className="aspect-video max-h-125 w-full">
             {/* The inline lightbox needs client-side measurements. Render its
                 first image in HTML so loading can start before hydration. */}
             {!isHydrated &&

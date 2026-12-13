@@ -30,7 +30,7 @@ const MultiToggleBig = ({
             "bg-flathub-gainsborow dark:bg-flathub-arsenic",
           variant === "flat" && "dark:bg-flathub-white/15 bg-flathub-black/10",
           "py-1 text-center",
-          size === "sm" ? "h-[34px]" : "h-14",
+          size === "sm" ? "h-8.5" : "h-14",
         )}
       >
         {items.map((item) => (
