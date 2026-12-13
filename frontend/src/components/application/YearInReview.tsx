@@ -1,13 +1,15 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
+import { toast } from "sonner"
 import { Link } from "src/i18n/navigation"
-import { useState, useMemo, useCallback } from "react"
+import { useState, useMemo, useCallback, useEffect } from "react"
 import { formatDownloadChange } from "src/formatDownloadChange"
 import { yearInReviewSpiral } from "src/yearInReviewSpiral"
 import {
   ArrowDown,
   ArrowUp,
+  Check,
   Crown,
   Download,
   Info,
@@ -23,7 +25,6 @@ import {
 import clsx from "clsx"
 import { cn } from "@/lib/utils"
 import LogoImage from "../LogoImage"
-import CodeCopy from "./CodeCopy"
 import { Button } from "@/components/ui/button"
 import {
   appCardBase,
@@ -972,6 +973,59 @@ export function TrendingCategoriesSection({
   )
 }
 
+function ShareReview({ url }: { url: string }) {
+  const t = useTranslations()
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
+  const Icon = status === "copied" ? Check : Share2
+
+  useEffect(() => {
+    if (status !== "copied") {
+      return
+    }
+    const timer = setTimeout(() => setStatus("idle"), 3000)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setStatus("copied")
+      toast.success(t("copy-success"), { id: "year-in-review-share" })
+    } catch {
+      setStatus("failed")
+    }
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant={null}
+        className="bg-current/10 hover:bg-current/15 active:bg-current/20 print:hidden"
+        onClick={copyLink}
+      >
+        <Icon size={16} data-icon="inline-start" aria-hidden />
+        {t("share")}
+      </Button>
+      <div
+        role="status"
+        className={
+          status === "failed" ? "w-full text-sm print:hidden" : "sr-only"
+        }
+      >
+        {status === "failed" && (
+          <>
+            {t("copy-failed")}
+            <code dir="ltr" className="mt-1 block wrap-anywhere select-all">
+              {url}
+            </code>
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
 export function YearInReview({
   year,
   through,
@@ -1000,7 +1054,6 @@ export function YearInReview({
   const t = useTranslations()
   const locale = useLocale()
 
-  const [sharing, setSharing] = useState(false)
   const seeds = useMemo(() => yearInReviewSpiral(newAppsCount), [newAppsCount])
   const arrivals = newcomersByCategory
     ?.filter(
@@ -1102,28 +1155,11 @@ export function YearInReview({
           <header className="bg-[linear-gradient(115deg,#d9eff4,#e3e2fa_58%,#f6deee)] p-[clamp(26px,4vw,60px)] text-[#28223e] dark:bg-[linear-gradient(115deg,#173c48,#302f52_58%,#492d48)] dark:text-[#f2effa] print:bg-none print:text-black">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
+                <h1 className="flex-1 text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
                   {t("year-in-review.title", { year })}
                 </h1>
-                {shareUrl && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="print:hidden"
-                    aria-expanded={sharing}
-                    onClick={() => setSharing(!sharing)}
-                  >
-                    <Share2 className="size-4" aria-hidden />
-                    {t("share")}
-                  </Button>
-                )}
+                {shareUrl && <ShareReview url={shareUrl} />}
               </div>
-              {shareUrl && sharing && (
-                <CodeCopy
-                  text={shareUrl}
-                  className="mt-4 max-w-xl print:hidden"
-                />
-              )}
               <div className="mt-[18px] max-w-[60ch] text-pretty text-base leading-[1.45]">
                 {t("year-in-review.description")}
               </div>
