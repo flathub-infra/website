@@ -331,6 +331,9 @@ export const ListingPreview: Story = {
     ).toBeVisible()
     await expect(dialog.getByRole("heading", { name: "FileBot" })).toBeVisible()
     await expect(dialog.getByText("media")).toBeVisible()
+    await expect(preview.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      canvasElement.ownerDocument.documentElement.clientHeight,
+    )
   },
 }
 

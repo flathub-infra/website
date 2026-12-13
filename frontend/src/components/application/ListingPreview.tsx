@@ -99,13 +99,13 @@ export default function ListingPreview({
       shown
       onClose={onClose}
       size="lg"
-      className="border-0"
+      className="flex max-h-[calc(100dvh-2rem)] flex-col border-0 sm:max-h-[calc(100dvh-5rem)]"
       title={workspace("preview-title", { language: languageName })}
     >
       <article
         lang={language}
         dir={getLangDir(language)}
-        className="flex flex-col gap-6 wrap-anywhere"
+        className="space-y-6 overflow-y-auto overscroll-contain wrap-anywhere"
       >
         <header className="flex items-center gap-4">
           {app?.icon && (
