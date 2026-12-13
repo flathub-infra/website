@@ -27,10 +27,7 @@ const EmailBody = z.object({
   messageId: z.string().min(3).openapi({
     example: "1212121",
   }),
-  creation_timestamp: z.union([
-    z.number().openapi({ example: 123456789 }),
-    z.undefined(),
-  ]),
+  creation_timestamp: z.number().openapi({ example: 123456789 }),
   to: z.string().min(3).openapi({
     example: "test@flathub.org",
   }),
@@ -218,7 +215,7 @@ const route = createRoute({
     },
   },
 })
-const app = new OpenAPIHono()
+export const app = new OpenAPIHono()
 
 app.use("*", (c, next) => {
   const { SENTRY_DSN, SENTRY_RELEASE } = env<{
@@ -436,10 +433,12 @@ app.doc("/openapi.json", {
 
 app.get("/docs", swaggerUI({ url: "/openapi.json" }))
 
-const port = 8001
-console.log(`Server is running on port ${port}`)
+if (require.main === module) {
+  const port = 8001
+  console.log(`Server is running on port ${port}`)
 
-serve({
-  fetch: app.fetch,
-  port,
-})
+  serve({
+    fetch: app.fetch,
+    port,
+  })
+}
