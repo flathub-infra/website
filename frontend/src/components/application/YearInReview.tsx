@@ -8,6 +8,7 @@ import { yearInReviewSpiral } from "src/yearInReviewSpiral"
 import {
   ArrowDown,
   ArrowUp,
+  Crown,
   Download,
   Layers,
   Percent,
@@ -186,6 +187,15 @@ export function TopAppsSection({
       return null
     }
     const prior = previousCharts[chart].indexOf(id)
+    if (index === 0 && prior === 0) {
+      const label = t("year-in-review.returning-champion", { year: year - 1 })
+      return (
+        <span title={label} className="text-amber-700 dark:text-amber-300">
+          <Crown size={16} aria-hidden />
+          <span className="sr-only">{label}</span>
+        </span>
+      )
+    }
     const outsideTopTen = prior < 0
     if (
       prior === index ||
