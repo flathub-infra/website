@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
-import { Toaster } from "./sonner"
-import { toast } from "sonner"
+import { toast, Toaster } from "./toast"
 import { expect, userEvent, waitFor, within } from "storybook/test"
-import { getLangDir } from "rtl-detect"
 
 const meta = {
   title: "Components/UI/Toaster",
@@ -18,10 +16,7 @@ export const Default: Story = {
   render: () => (
     <div>
       <button onClick={() => toast("Hello world!")}>Click me</button>
-      <Toaster
-        position={getLangDir("en") === "rtl" ? "bottom-left" : "bottom-right"}
-        dir={getLangDir("en")}
-      />
+      <Toaster />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -41,10 +36,7 @@ export const Error: Story = {
   render: () => (
     <div>
       <button onClick={() => toast.error("Hello world!")}>Click me</button>
-      <Toaster
-        position={getLangDir("en") === "rtl" ? "bottom-left" : "bottom-right"}
-        dir={getLangDir("en")}
-      />
+      <Toaster />
     </div>
   ),
 
@@ -65,10 +57,7 @@ export const Success: Story = {
   render: () => (
     <div>
       <button onClick={() => toast.success("Hello world!")}>Click me</button>
-      <Toaster
-        position={getLangDir("en") === "rtl" ? "bottom-left" : "bottom-right"}
-        dir={getLangDir("en")}
-      />
+      <Toaster />
     </div>
   ),
 
@@ -89,10 +78,7 @@ export const Info: Story = {
   render: () => (
     <div>
       <button onClick={() => toast.info("Hello world!")}>Click me</button>
-      <Toaster
-        position={getLangDir("en") === "rtl" ? "bottom-left" : "bottom-right"}
-        dir={getLangDir("en")}
-      />
+      <Toaster />
     </div>
   ),
 

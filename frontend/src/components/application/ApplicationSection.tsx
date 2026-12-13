@@ -63,7 +63,7 @@ const ApplicationSection: FunctionComponent<Props> = (prop) => {
           className={clsx("flex flex-row justify-center", "mt-5")}
         >
           <Button
-            asChild
+            render={<Link href={prop.href} />}
             variant="secondary"
             size="xl"
             className={cn(
@@ -76,7 +76,7 @@ const ApplicationSection: FunctionComponent<Props> = (prop) => {
             aria-label={prop.moreText}
             title={prop.moreText}
           >
-            <Link href={prop.href}>{prop.moreText}</Link>
+            {prop.moreText}
           </Button>
         </div>
       )}

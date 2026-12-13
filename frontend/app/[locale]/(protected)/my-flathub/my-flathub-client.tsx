@@ -16,7 +16,7 @@ import { useRef, type JSX } from "react"
 import CodeCopy from "../../../../src/components/application/CodeCopy"
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
 interface MyFlathubClientProps {
   locale: string

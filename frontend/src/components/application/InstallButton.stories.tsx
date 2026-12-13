@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from "@storybook/nextjs-vite"
 import InstallButton from "./InstallButton"
-import { userEvent, within } from "storybook/test"
+import { expect, userEvent, within } from "storybook/test"
 
 const meta = {
   title: "Components/InstallButton",
@@ -50,6 +50,8 @@ export const OpenDefault: Story = {
     const button = canvas.getByRole("button", { name: "Manual Install" })
 
     await userEvent.click(button)
+    await expect(button).toHaveAttribute("aria-expanded", "true")
+    await expect(button).toHaveFocus()
   },
 }
 
@@ -86,8 +88,10 @@ export const OpenAddon: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
 
-    const button = canvas.getByText("Install")
+    const button = canvas.getByRole("button", { name: "Install" })
 
     await userEvent.click(button)
+    await expect(button).toHaveAttribute("aria-expanded", "true")
+    await expect(button).toHaveFocus()
   },
 }

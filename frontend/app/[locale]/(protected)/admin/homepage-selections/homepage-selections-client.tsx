@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -30,7 +31,11 @@ import {
   ApplicationCardButton,
 } from "src/components/application/ApplicationCard"
 import { ScheduledAppSelectionSection } from "src/components/application/ScheduledAppSelectionSection"
-import { Collapsible } from "radix-ui"
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@ui-sdk/react/collapsible"
 import {
   ArrowUp,
   ArrowDown,
@@ -89,9 +94,9 @@ const LAYOUT_LABELS: Record<HomepageCuratedAppSelectionLayout, string> = {
 
 const FIELD_CLASS =
   "h-12 w-full rounded-xl border-0 bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-field-background-dark"
-const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-[state=open]:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-field-background-dark dark:data-[state=open]:bg-field-background-dark [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
+const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-open:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-field-background-dark dark:data-open:bg-field-background-dark [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
 const SELECT_CONTENT_CLASS =
-  "z-50 border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-field-background-dark dark:text-flathub-lotion"
+  "border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-field-background-dark dark:text-flathub-lotion"
 const SELECT_ITEM_CLASS =
   "cursor-pointer text-flathub-dark-gunmetal hover:bg-flathub-celestial-blue-dark hover:text-flathub-white focus:bg-flathub-celestial-blue-dark focus:text-flathub-white data-[highlighted]:bg-flathub-celestial-blue-dark data-[highlighted]:text-flathub-white dark:text-flathub-lotion"
 
@@ -665,7 +670,8 @@ export default function HomepageSelectionsClient() {
                   <div className="block min-w-0 text-sm font-semibold">
                     <span>Theme</span>
                     <Select
-                      value={form.themeId || undefined}
+                      value={form.themeId || null}
+                      placeholder="Select a theme"
                       onValueChange={(value) =>
                         setForm((current) => ({
                           ...current,
@@ -677,31 +683,34 @@ export default function HomepageSelectionsClient() {
                         className={SELECT_TRIGGER_CLASS}
                         aria-label="Theme"
                       >
-                        <SelectValue placeholder="Select a theme" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent className={SELECT_CONTENT_CLASS}>
-                        {(themesQuery.data ?? []).map((theme) => {
-                          const label = themeLabelsById.get(theme.id)
+                        <SelectGroup>
+                          {(themesQuery.data ?? []).map((theme) => {
+                            const label = themeLabelsById.get(theme.id)
+                            const title = `${label?.title ?? theme.name}${theme.enabled ? "" : " (disabled)"}`
 
-                          return (
-                            <SelectItem
-                              key={theme.id}
-                              value={theme.id.toString()}
-                              disabled={!theme.enabled}
-                              className={SELECT_ITEM_CLASS}
-                              description={
-                                label?.subtitle ? (
-                                  <span className="text-xs opacity-75">
-                                    {label.subtitle}
-                                  </span>
-                                ) : undefined
-                              }
-                            >
-                              {label?.title ?? theme.name}
-                              {!theme.enabled ? " (disabled)" : ""}
-                            </SelectItem>
-                          )
-                        })}
+                            return (
+                              <SelectItem
+                                key={theme.id}
+                                value={theme.id.toString()}
+                                label={title}
+                                disabled={!theme.enabled}
+                                className={SELECT_ITEM_CLASS}
+                                description={
+                                  label?.subtitle ? (
+                                    <span className="text-xs opacity-75">
+                                      {label.subtitle}
+                                    </span>
+                                  ) : undefined
+                                }
+                              >
+                                {title}
+                              </SelectItem>
+                            )
+                          })}
+                        </SelectGroup>
                       </SelectContent>
                     </Select>
                   </div>
@@ -724,15 +733,17 @@ export default function HomepageSelectionsClient() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className={SELECT_CONTENT_CLASS}>
-                        {HOMEPAGE_CURATED_APP_SELECTION_SLOTS.map((slot) => (
-                          <SelectItem
-                            key={slot}
-                            value={slot}
-                            className={SELECT_ITEM_CLASS}
-                          >
-                            {SLOT_LABELS[slot]}
-                          </SelectItem>
-                        ))}
+                        <SelectGroup>
+                          {HOMEPAGE_CURATED_APP_SELECTION_SLOTS.map((slot) => (
+                            <SelectItem
+                              key={slot}
+                              value={slot}
+                              className={SELECT_ITEM_CLASS}
+                            >
+                              {SLOT_LABELS[slot]}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       </SelectContent>
                     </Select>
                   </div>
@@ -755,17 +766,19 @@ export default function HomepageSelectionsClient() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className={SELECT_CONTENT_CLASS}>
-                        {HOMEPAGE_CURATED_APP_SELECTION_LAYOUTS.map(
-                          (layout) => (
-                            <SelectItem
-                              key={layout}
-                              value={layout}
-                              className={SELECT_ITEM_CLASS}
-                            >
-                              {LAYOUT_LABELS[layout]}
-                            </SelectItem>
-                          ),
-                        )}
+                        <SelectGroup>
+                          {HOMEPAGE_CURATED_APP_SELECTION_LAYOUTS.map(
+                            (layout) => (
+                              <SelectItem
+                                key={layout}
+                                value={layout}
+                                className={SELECT_ITEM_CLASS}
+                              >
+                                {LAYOUT_LABELS[layout]}
+                              </SelectItem>
+                            ),
+                          )}
+                        </SelectGroup>
                       </SelectContent>
                     </Select>
                     {form.layout === "featured" ? (
@@ -1305,7 +1318,7 @@ function AppPicker({
   }
   const label = selected ? `Replace ${selected.name}` : "Add app"
   return (
-    <Collapsible.Root
+    <Collapsible
       className={selected && !open ? "w-auto" : "w-full"}
       open={open}
       onOpenChange={(next) => {
@@ -1313,41 +1326,41 @@ function AppPicker({
         setQuery("")
       }}
     >
-      <Collapsible.Trigger
-        asChild
+      <CollapsibleTrigger
         ref={(button) => {
           trigger.current = button
           if (button) {
             onTriggerMount?.(button)
           }
         }}
-      >
-        {selected ? (
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            aria-label={label}
-            className="bg-current/15 hover:bg-current/15 hover:underline dark:hover:bg-current/15"
-          >
-            Replace
-            <ChevronDown className="size-4" />
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="secondary"
-            size="lg"
-            title="Add app"
-            aria-label="Add app"
-            className="absolute end-4 top-4 h-11 gap-2 rounded-full bg-current/15 px-4 font-semibold hover:bg-current/15 hover:underline sm:end-6 sm:top-6 dark:hover:bg-current/15"
-          >
-            <Plus aria-hidden className="size-6" />
-            Add app
-          </Button>
-        )}
-      </Collapsible.Trigger>
-      <Collapsible.Content
+        render={
+          selected ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              aria-label={label}
+              className="bg-current/15 hover:bg-current/15 hover:underline dark:hover:bg-current/15"
+            >
+              Replace
+              <ChevronDown className="size-4" />
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              title="Add app"
+              aria-label="Add app"
+              className="absolute end-4 top-4 h-11 gap-2 rounded-full bg-current/15 px-4 font-semibold hover:bg-current/15 hover:underline sm:end-6 sm:top-6 dark:hover:bg-current/15"
+            >
+              <Plus aria-hidden className="size-6" />
+              Add app
+            </Button>
+          )
+        }
+      />
+      <CollapsiblePanel
         role="region"
         aria-label={label}
         className="mt-3 rounded-xl bg-muted p-3"
@@ -1409,8 +1422,8 @@ function AppPicker({
             </p>
           )}
         </div>
-      </Collapsible.Content>
-    </Collapsible.Root>
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
 

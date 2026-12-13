@@ -117,15 +117,18 @@ const FavoriteButton = ({ appId }: { appId: string }) => {
   )
   if (!user.info && !user.loading) {
     return (
-      <Button {...props} asChild>
-        <Link
-          href={loginHref(`/apps/${appId}`)}
-          title={t("login-to-bookmark")}
-          aria-label={t("login-to-bookmark")}
-          aria-description={description}
-        >
-          {content}
-        </Link>
+      <Button
+        {...props}
+        render={
+          <Link
+            href={loginHref(`/apps/${appId}`)}
+            title={t("login-to-bookmark")}
+            aria-label={t("login-to-bookmark")}
+            aria-description={description}
+          />
+        }
+      >
+        {content}
       </Button>
     )
   }
@@ -225,16 +228,16 @@ export function AppHeader({
           {donationUrl && (
             <Button
               onClick={donateClicked}
-              asChild
+              render={
+                <a target="_blank" rel="noreferrer" href={donationUrl}>
+                  <Heart size={16} />
+                  {t("donate")}
+                </a>
+              }
               className={`${actionPill} bg-flathub-sunset-pink/10 text-flathub-dark-candy-apple-red hover:bg-flathub-sunset-pink/20 dark:text-flathub-sunset-pink dark:hover:bg-flathub-sunset-pink/20`}
               variant="ghost"
               size="sm"
-            >
-              <a target="_blank" rel="noreferrer" href={donationUrl}>
-                <Heart size={16} />
-                {t("donate")}
-              </a>
-            </Button>
+            />
           )}
           <FavoriteButton appId={app.id} />
         </div>
@@ -245,16 +248,12 @@ export function AppHeader({
         {!!vendingSetup?.recommended_donation && !isOwned && (
           <Button
             size="xl"
-            asChild
+            render={<Link href={`/apps/purchase/${app.id}`} />}
             className="h-auto min-h-11 min-w-32 max-w-full flex-1 whitespace-normal break-words sm:flex-none"
           >
-            <Link href={`/apps/purchase/${app.id}`}>
-              {t(
-                vendingSetup.minimum_payment
-                  ? "kind-purchase"
-                  : "action-donate",
-              )}
-            </Link>
+            {t(
+              vendingSetup.minimum_payment ? "kind-purchase" : "action-donate",
+            )}
           </Button>
         )}
       </div>

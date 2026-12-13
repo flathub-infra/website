@@ -1,5 +1,4 @@
 import { Checkbox } from "@/components/ui/checkbox"
-import { CheckedState } from "@radix-ui/react-checkbox"
 import { UseMutationResult } from "@tanstack/react-query"
 import { AxiosResponse } from "axios"
 import { useEffect, useState } from "react"
@@ -31,7 +30,7 @@ const FilterFacette = ({
   label: string
   count: number
   checked: boolean
-  onCheckedChange: (e: CheckedState) => void
+  onCheckedChange: React.ComponentProps<typeof Checkbox>["onCheckedChange"]
 }) => {
   return (
     <label className="flex gap-x-2 pt-1.5">

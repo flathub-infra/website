@@ -6,7 +6,6 @@ import VerificationIcon from "./VerificationIcon"
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useTranslations } from "next-intl"
@@ -68,9 +67,10 @@ const Verification: FunctionComponent<Props> = ({
           {t("developed-by", { developer: developerName })}
         </span>
       )}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild keepOpenOnTouch>
+
+      <Tooltip>
+        <TooltipTrigger
+          render={
             <button
               type="button"
               className={clsx(
@@ -79,20 +79,20 @@ const Verification: FunctionComponent<Props> = ({
                 "bg-flathub-status-yellow-dark dark:bg-flathub-status-yellow",
                 "py-0.5 ps-1 pe-2 cursor-pointer",
               )}
-            >
-              <span className="text-xs flex gap-1 items-center">
-                <InfoIcon className="size-3.5" />
-                {t("unverified")}
-              </span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="right" className="max-w-xs">
-            {t.rich("unverified-tooltip", {
-              appid: (chunks) => <b>{appId}</b>,
-            })}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+            />
+          }
+        >
+          <span className="text-xs flex gap-1 items-center">
+            <InfoIcon className="size-3.5" />
+            {t("unverified")}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="right" className="max-w-xs">
+          {t.rich("unverified-tooltip", {
+            appid: (chunks) => <b>{appId}</b>,
+          })}
+        </TooltipContent>
+      </Tooltip>
     </div>
   )
 }

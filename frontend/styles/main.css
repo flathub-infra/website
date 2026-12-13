@@ -1,3 +1,5 @@
+@layer ui-sdk;
+
 @import "tailwindcss";
 
 @config '../tailwind.config.ts';

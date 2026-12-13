@@ -6,7 +6,6 @@ import { verificationProviderToHumanReadable } from "src/verificationProvider"
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useTranslations } from "next-intl"
@@ -37,54 +36,54 @@ const VerificationIcon: FunctionComponent<Props> = ({
     }
 
     return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild keepOpenOnTouch>
+      <Tooltip>
+        <TooltipTrigger
+          render={
             <button
               type="button"
               aria-label={t("app-is-verified")}
               className="inline-flex size-6 shrink-0 items-center justify-center align-middle"
-            >
-              <CheckBadgeIcon
-                className="size-5 text-flathub-celestial-blue"
-                aria-label={t("app-is-verified")}
-              />
-            </button>
-          </TooltipTrigger>
+            />
+          }
+        >
+          <CheckBadgeIcon
+            className="size-5 text-flathub-celestial-blue"
+            aria-label={t("app-is-verified")}
+          />
+        </TooltipTrigger>
 
-          <TooltipContent side="bottom" className="max-w-xs">
-            {verificationStatus.method === "manual"
-              ? t.rich("verified-manually-tooltip", {
+        <TooltipContent side="bottom" className="max-w-xs">
+          {verificationStatus.method === "manual"
+            ? t.rich("verified-manually-tooltip", {
+                appid: (chunks) => <b>{appId}</b>,
+              })
+            : verificationStatus.method === "website"
+              ? t.rich("verified-website-tooltip", {
                   appid: (chunks) => <b>{appId}</b>,
+                  website: (chunks) => <b>{verificationStatus.website}</b>,
                 })
-              : verificationStatus.method === "website"
-                ? t.rich("verified-website-tooltip", {
+              : verificationStatus.method === "dns"
+                ? t.rich("verified-dns-tooltip", {
                     appid: (chunks) => <b>{appId}</b>,
-                    website: (chunks) => <b>{verificationStatus.website}</b>,
+                    domain: (chunks) => <b>{verificationStatus.website}</b>,
                   })
-                : verificationStatus.method === "dns"
-                  ? t.rich("verified-dns-tooltip", {
+                : verificationStatus.method === "login_provider"
+                  ? t.rich("verified-login-provider-tooltip", {
                       appid: (chunks) => <b>{appId}</b>,
-                      domain: (chunks) => <b>{verificationStatus.website}</b>,
+                      loginname: (chunks) => (
+                        <b>{verificationStatus.login_name}</b>
+                      ),
+                      loginprovider: (chunks) => (
+                        <b>
+                          {verificationProviderToHumanReadable(
+                            verificationStatus.login_provider,
+                          )}
+                        </b>
+                      ),
                     })
-                  : verificationStatus.method === "login_provider"
-                    ? t.rich("verified-login-provider-tooltip", {
-                        appid: (chunks) => <b>{appId}</b>,
-                        loginname: (chunks) => (
-                          <b>{verificationStatus.login_name}</b>
-                        ),
-                        loginprovider: (chunks) => (
-                          <b>
-                            {verificationProviderToHumanReadable(
-                              verificationStatus.login_provider,
-                            )}
-                          </b>
-                        ),
-                      })
-                    : t("verified")}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+                  : t("verified")}
+        </TooltipContent>
+      </Tooltip>
     )
   } else {
     return null

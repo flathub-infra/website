@@ -46,7 +46,6 @@ import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Link } from "src/i18n/navigation"
@@ -362,15 +361,19 @@ https://flathub.org/apps/details/${app.id}
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button className="w-fit" variant="secondary" asChild>
-          <Link
-            target="_blank"
-            rel="noreferrer"
-            className="text-secondary-foreground"
-            href={`${app.id}/bannerpreview`}
-          >
-            {t("quality.banner-preview")}
-          </Link>
+        <Button
+          className="w-fit"
+          variant="secondary"
+          render={
+            <Link
+              target="_blank"
+              rel="noreferrer"
+              className="text-secondary-foreground"
+              href={`${app.id}/bannerpreview`}
+            />
+          }
+        >
+          {t("quality.banner-preview")}
         </Button>
         <ThemeToggle />
       </div>
@@ -738,21 +741,21 @@ const ReadOnlyItem = ({ toggle }: { toggle: boolean }) => {
   }
 
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
+    <Tooltip>
+      <TooltipTrigger
+        render={
           <button
             className="flex items-center justify-center"
             aria-label="read-only"
-          >
-            {content}
-          </button>
-        </TooltipTrigger>
-        <TooltipContent className={clsx("max-w-xs")}>
-          {t(hoverText)}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+          />
+        }
+      >
+        {content}
+      </TooltipTrigger>
+      <TooltipContent className={clsx("max-w-xs")}>
+        {t(hoverText)}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 

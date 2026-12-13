@@ -3,7 +3,7 @@
 import { BuildRequestNotice } from "@/components/build/build-request-notice"
 import { Button } from "../../../../@/components/ui/button"
 import { Link } from "src/i18n/navigation"
-import { ArrowLeftIcon } from "@radix-ui/react-icons"
+import { ArrowLeftIcon } from "lucide-react"
 import { useGetPipelineApiPipelinesPipelineIdGet } from "../../../../src/codegen-pipeline"
 import { useQuery } from "@tanstack/react-query"
 import { formatDistanceStrict, formatDistanceToNow } from "date-fns"
@@ -227,15 +227,13 @@ export default function BuildDetailClient({ pipelineId }: Props) {
             <Button onClick={() => query.refetch()} disabled={query.isFetching}>
               Retry
             </Button>
-            <Button variant="secondary" asChild>
-              <Link href="/builds">
-                <ArrowLeftIcon
-                  aria-hidden="true"
-                  data-icon="inline-start"
-                  className="rtl:rotate-180"
-                />
-                Back to Dashboard
-              </Link>
+            <Button variant="secondary" render={<Link href="/builds" />}>
+              <ArrowLeftIcon
+                aria-hidden="true"
+                data-icon="inline-start"
+                className="rtl:rotate-180"
+              />
+              Back to Dashboard
             </Button>
           </div>
         </section>
@@ -364,18 +362,22 @@ export default function BuildDetailClient({ pipelineId }: Props) {
         }
         actions={
           ((status === "failed" && failureUrl) || log_url) && (
-            <Button asChild>
-              <a
-                href={status === "failed" && failureUrl ? failureUrl : log_url!}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {status === "failed" && failureUrl
-                  ? "View failed job"
-                  : "Build logs"}
-                <ExternalLink data-icon="inline-end" />
-              </a>
-            </Button>
+            <Button
+              render={
+                <a
+                  href={
+                    status === "failed" && failureUrl ? failureUrl : log_url!
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {status === "failed" && failureUrl
+                    ? "View failed job"
+                    : "Build logs"}
+                  <ExternalLink data-icon="inline-end" />
+                </a>
+              }
+            />
           )
         }
       />
@@ -513,29 +515,34 @@ export default function BuildDetailClient({ pipelineId }: Props) {
           {reprocheckResult.result_url && (
             <div className="flex flex-wrap gap-3">
               {reproStatus.hasDiff && (
-                <Button asChild>
+                <Button
+                  render={
+                    <a
+                      href={`https://builds.flathub.org/diffoscope/${pipelineId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="gap-2"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      Open Diffoscope
+                    </a>
+                  }
+                />
+              )}
+              <Button
+                variant="secondary"
+                render={
                   <a
-                    href={`https://builds.flathub.org/diffoscope/${pipelineId}`}
+                    href={reprocheckResult.result_url}
                     target="_blank"
                     rel="noreferrer"
                     className="gap-2"
                   >
-                    <ExternalLink className="h-4 w-4" />
-                    Open Diffoscope
+                    <Download className="h-4 w-4" />
+                    Download Result
                   </a>
-                </Button>
-              )}
-              <Button variant="secondary" asChild>
-                <a
-                  href={reprocheckResult.result_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Download Result
-                </a>
-              </Button>
+                }
+              />
             </div>
           )}
         </section>
@@ -656,19 +663,19 @@ export default function BuildDetailClient({ pipelineId }: Props) {
                       <Button
                         variant="secondary"
                         size="sm"
-                        asChild
+                        render={
+                          <a
+                            href={job.html_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="gap-2"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                            Open Job
+                          </a>
+                        }
                         className="w-fit shrink-0"
-                      >
-                        <a
-                          href={job.html_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="gap-2"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                          Open Job
-                        </a>
-                      </Button>
+                      />
                     </div>
                   </div>
                 )

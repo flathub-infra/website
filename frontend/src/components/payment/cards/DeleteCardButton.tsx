@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { FunctionComponent, useState } from "react"
 import { XCircleIcon, TrashIcon } from "@heroicons/react/24/solid"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import Spinner from "../../Spinner"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { PaymentCardInfo, WalletInfo } from "src/codegen/model"

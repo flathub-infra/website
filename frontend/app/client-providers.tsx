@@ -7,15 +7,13 @@ import { ThemeProvider } from "next-themes"
 import { MatomoContext, createInstance } from "@mitresthen/matomo-tracker-react"
 import { UserInfoProvider } from "../src/context/user-info"
 import { MotionConfig } from "framer-motion"
-import { Toaster } from "@/components/ui/sonner"
+import { toast, Toaster } from "@/components/ui/toast"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
-import { getLangDir } from "rtl-detect"
 import { setDefaultOptions } from "date-fns"
 import { getDateFnsLocale } from "src/localize"
 import { usePathname } from "next/navigation"
 import { isEmailConfirmRoute } from "src/utils/security"
 import { useTranslations } from "next-intl"
-import { toast } from "sonner"
 import { isAxiosError } from "axios"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 
@@ -46,8 +44,6 @@ export default function ClientProviders({
         : null,
     [track],
   )
-  const direction = getLangDir(locale)
-
   setDefaultOptions({ locale: getDateFnsLocale(locale) })
 
   const t = useTranslations()
@@ -81,10 +77,7 @@ export default function ClientProviders({
         <MotionConfig reducedMotion="user">
           <QueryClientProvider client={queryClient}>
             <UserInfoProvider>{children}</UserInfoProvider>
-            <Toaster
-              position={direction === "rtl" ? "bottom-left" : "bottom-right"}
-              dir={direction}
-            />
+            <Toaster />
             {track && <ReactQueryDevtools initialIsOpen={false} />}
           </QueryClientProvider>
         </MotionConfig>

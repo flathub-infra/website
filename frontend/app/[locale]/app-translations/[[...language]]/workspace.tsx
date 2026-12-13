@@ -69,18 +69,19 @@ export default function AppTranslations({ language }: { language?: string }) {
           )}
         </div>
         {canTranslate && language && (
-          <Button variant="secondary" asChild>
-            <Link href="/app-translations">
-              <LanguagesIcon className="size-4" aria-hidden />
-              Change language
-            </Link>
+          <Button
+            variant="secondary"
+            render={<Link href="/app-translations" />}
+          >
+            <LanguagesIcon className="size-4" aria-hidden />
+            Change language
           </Button>
         )}
       </header>
       {!canTranslate ? (
         !user.loading && (
-          <Button asChild className="w-fit">
-            <HeaderLoginLink>{t("login")}</HeaderLoginLink>
+          <Button render={<HeaderLoginLink />} className="w-fit">
+            {t("login")}
           </Button>
         )
       ) : language ? (

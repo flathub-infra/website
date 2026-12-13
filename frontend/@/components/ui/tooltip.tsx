@@ -1,40 +1,25 @@
 "use client"
 
 import * as React from "react"
-import { Tooltip as TooltipPrimitive } from "radix-ui"
+import * as TooltipPrimitive from "@ui-sdk/react/tooltip"
 
 import { cn } from "@/lib/utils"
 
-const TooltipTouchContext = React.createContext<(() => void) | null>(null)
-
-function TooltipProvider({
-  delayDuration = 0,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
-  return (
-    <TooltipPrimitive.Provider
-      data-slot="tooltip-provider"
-      delayDuration={delayDuration}
-      {...props}
-    />
-  )
-}
+const TooltipTouchContext = React.createContext<
+  ((event: Event) => void) | null
+>(null)
 
 function Tooltip({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
+  controller: suppliedController,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  const [radixOpen, setRadixOpen] = React.useState(
-    controlledOpen ?? defaultOpen,
+}: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
+  const [localController] = React.useState(() =>
+    TooltipPrimitive.createTooltipController(),
   )
-  const [touchOpen, setTouchOpen] = React.useState(false)
-  const touchOpenRef = React.useRef(false)
+  const controller = suppliedController ?? localController
   const touchTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null,
   )
-  const isControlled = controlledOpen !== undefined
 
   const clearTouchTimeout = React.useCallback(() => {
     if (touchTimeoutRef.current) {
@@ -43,64 +28,37 @@ function Tooltip({
     }
   }, [])
 
-  const toggleTouchOpen = React.useCallback(() => {
-    clearTouchTimeout()
-    if (touchOpenRef.current) {
-      touchOpenRef.current = false
-      setTouchOpen(false)
-      if (isControlled) {
-        onOpenChange?.(false)
-      } else {
-        setRadixOpen(false)
+  const toggleTouchOpen = React.useCallback(
+    (event: Event) => {
+      clearTouchTimeout()
+      const open = !controller.isOpen()
+      controller.setOpen(open, { reason: "trigger-press", event })
+      if (open) {
+        touchTimeoutRef.current = setTimeout(() => {
+          controller.close()
+          touchTimeoutRef.current = null
+        }, 4000)
       }
-      return
-    }
-
-    touchOpenRef.current = true
-    setTouchOpen(true)
-    if (isControlled) {
-      onOpenChange?.(true)
-    }
-    touchTimeoutRef.current = setTimeout(() => {
-      touchOpenRef.current = false
-      setTouchOpen(false)
-      if (isControlled) {
-        onOpenChange?.(false)
-      } else {
-        setRadixOpen(false)
-      }
-      touchTimeoutRef.current = null
-    }, 4000)
-  }, [clearTouchTimeout, isControlled, onOpenChange])
+    },
+    [clearTouchTimeout, controller],
+  )
 
   React.useEffect(() => clearTouchTimeout, [clearTouchTimeout])
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen && touchOpenRef.current) {
-      return
-    }
-    if (!isControlled) {
-      setRadixOpen(nextOpen)
-    }
-    onOpenChange?.(nextOpen)
-  }
-
   return (
-    <TooltipProvider>
-      <TooltipTouchContext.Provider value={toggleTouchOpen}>
-        <TooltipPrimitive.Root
-          data-slot="tooltip"
-          {...props}
-          open={isControlled ? controlledOpen : radixOpen || touchOpen}
-          onOpenChange={handleOpenChange}
-        />
-      </TooltipTouchContext.Provider>
-    </TooltipProvider>
+    <TooltipTouchContext.Provider value={toggleTouchOpen}>
+      <TooltipPrimitive.Tooltip
+        delay={0}
+        closeOnPress={false}
+        {...props}
+        controller={controller}
+      />
+    </TooltipTouchContext.Provider>
   )
 }
 
 type TooltipTriggerProps = React.ComponentProps<
-  typeof TooltipPrimitive.Trigger
+  typeof TooltipPrimitive.TooltipTrigger
 > & {
   keepOpenOnTouch?: boolean
 }
@@ -108,21 +66,32 @@ type TooltipTriggerProps = React.ComponentProps<
 function TooltipTrigger({
   keepOpenOnTouch = true,
   onClick,
+  onPointerDown,
   ...props
 }: TooltipTriggerProps) {
   const toggleTouchOpen = React.useContext(TooltipTouchContext)
+  const pointerType = React.useRef<string | null>(null)
 
   return (
-    <TooltipPrimitive.Trigger
+    <TooltipPrimitive.TooltipTrigger
       data-slot="tooltip-trigger"
       {...props}
+      onPointerDown={(event) => {
+        pointerType.current = event.pointerType
+        onPointerDown?.(event)
+      }}
       onClick={(event) => {
         onClick?.(event)
+        const clickPointerType =
+          (event.nativeEvent as PointerEvent).pointerType ||
+          (event.detail > 0 ? pointerType.current : null)
+        pointerType.current = null
         if (
           keepOpenOnTouch &&
-          (event.nativeEvent as PointerEvent).pointerType === "touch"
+          !event.defaultPrevented &&
+          clickPointerType === "touch"
         ) {
-          toggleTouchOpen?.()
+          toggleTouchOpen?.(event.nativeEvent)
         }
       }}
     />
@@ -134,26 +103,24 @@ function TooltipContent({
   sideOffset = 0,
   children,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+}: React.ComponentProps<typeof TooltipPrimitive.TooltipContent>) {
   return (
-    <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content
-        data-slot="tooltip-content"
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 overflow-hidden rounded-xl p-3 text-xs animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
-          "drop-shadow-sm",
-          "bg-flathub-white dark:bg-flathub-granite-gray dark:text-flathub-gainsborow text-flathub-arsenic",
-          "font-semibold",
-          className,
-        )}
-        {...props}
-      >
-        {children as React.ReactNode}
-        <TooltipPrimitive.Arrow className="bg-flathub-white dark:bg-flathub-granite-gray fill-flathub-white dark:fill-flathub-granite-gray z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px]" />
-      </TooltipPrimitive.Content>
-    </TooltipPrimitive.Portal>
+    <TooltipPrimitive.TooltipContent
+      data-slot="tooltip-content"
+      sideOffset={sideOffset}
+      className={cn(
+        "overflow-hidden rounded-xl p-3 text-xs animate-in fade-in-0 zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+        "drop-shadow-sm",
+        "bg-flathub-white dark:bg-flathub-granite-gray dark:text-flathub-gainsborow text-flathub-arsenic",
+        "font-semibold",
+        className,
+      )}
+      {...props}
+    >
+      {children as React.ReactNode}
+      <TooltipPrimitive.TooltipArrow className="bg-flathub-white dark:bg-flathub-granite-gray size-2.5 rotate-45 rounded-[2px] data-[side=top]:translate-y-1/2 data-[side=bottom]:-translate-y-1/2 data-[side=left]:translate-x-1/2 data-[side=right]:-translate-x-1/2" />
+    </TooltipPrimitive.TooltipContent>
   )
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+export { Tooltip, TooltipTrigger, TooltipContent }

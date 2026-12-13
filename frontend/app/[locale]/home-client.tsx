@@ -394,22 +394,20 @@ function HomeClient({
                 <div className="flex flex-wrap gap-3">
                   <Button
                     variant="secondary"
-                    asChild
+                    render={<Link href={"/setup"} />}
                     size="xl"
                     aria-label={t("setup-flathub-description")}
                   >
-                    <Link href={"/setup"}>{t("setup-flathub")}</Link>
+                    {t("setup-flathub")}
                   </Button>
                   {!IS_PRODUCTION && (
                     <Button
                       variant="secondary"
-                      asChild
+                      render={<Link href={"/donate"} />}
                       size="xl"
                       aria-label={t("donate-to", { project: t("flathub") })}
                     >
-                      <Link href={"/donate"}>
-                        {t("donate-to", { project: t("flathub") })}
-                      </Link>
+                      {t("donate-to", { project: t("flathub") })}
                     </Button>
                   )}
                 </div>

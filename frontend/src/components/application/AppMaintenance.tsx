@@ -106,11 +106,11 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
           </p>
           <div className="mt-auto flex max-w-full flex-wrap items-center gap-3">
             <Button
-              asChild
+              render={<Link href={`/builds/apps/${appId}`} />}
               variant="secondary"
               className="h-auto min-h-9 max-w-full whitespace-normal text-start text-foreground"
             >
-              <Link href={`/builds/apps/${appId}`}>{t("view-builds")}</Link>
+              {t("view-builds")}
             </Button>
           </div>
         </section>
@@ -127,27 +127,29 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
           </p>
           <div className="mt-auto flex max-w-full flex-wrap items-center gap-x-4 gap-y-1">
             <Button
-              asChild
+              render={
+                <a href={packaging.href} target="_blank" rel="noreferrer">
+                  {t(
+                    packaging.isManifest ? "view-manifest" : "view-repository",
+                  )}
+                </a>
+              }
               variant="secondary"
               className="h-auto min-h-9 max-w-full whitespace-normal text-start text-foreground"
-            >
-              <a href={packaging.href} target="_blank" rel="noreferrer">
-                {t(packaging.isManifest ? "view-manifest" : "view-repository")}
-              </a>
-            </Button>
+            />
             <Button
-              asChild
+              render={
+                <a
+                  href="https://github.com/flathub-infra/flatpak-external-data-checker#readme"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("checker-docs")}
+                </a>
+              }
               variant="link"
               className="h-auto min-h-7 max-w-full whitespace-normal px-0 text-start text-xs text-foreground underline underline-offset-4"
-            >
-              <a
-                href="https://github.com/flathub-infra/flatpak-external-data-checker#readme"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t("checker-docs")}
-              </a>
-            </Button>
+            />
           </div>
         </section>
       </div>

@@ -174,7 +174,7 @@ export default function AppBuildStatusClient({ appId }: { appId: string }) {
               <TabsTrigger
                 key={key}
                 value={key}
-                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+                className="data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:shadow-none"
               >
                 {key === "stable" ? "Stable" : key === "beta" ? "Beta" : "Test"}
               </TabsTrigger>
@@ -189,12 +189,7 @@ export default function AppBuildStatusClient({ appId }: { appId: string }) {
           )}
         </div>
         {repos.map(({ key, label }, index) => (
-          <TabsContent
-            key={key}
-            value={key}
-            forceMount
-            className="data-[state=inactive]:hidden"
-          >
+          <TabsContent key={key} value={key} keepMounted>
             <RepoHistory
               repo={key}
               title={label}

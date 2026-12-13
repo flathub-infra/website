@@ -42,16 +42,16 @@ export default function InstallFallback({
       <div className="mt-5 flex min-w-0 flex-col gap-5 sm:mt-4">
         <p className="m-0 leading-6">{t("download.open-instructions")}</p>
         <Button
-          asChild
+          render={
+            <a
+              href={`flatpak+https://dl.flathub.org/repo/appstream/${app.id}.flatpakref`}
+            >
+              {t("download.open-again")}
+            </a>
+          }
           size="xl"
           className="h-auto min-h-12 w-full whitespace-normal bg-flathub-celestial-blue-dark text-center hover:bg-flathub-celestial-blue-dark/90 sm:w-fit"
-        >
-          <a
-            href={`flatpak+https://dl.flathub.org/repo/appstream/${app.id}.flatpakref`}
-          >
-            {t("download.open-again")}
-          </a>
-        </Button>
+        />
         <p className="m-0 text-sm leading-6">
           {t.rich("manual-install-instructions", {
             distroguide: (chunks) => (

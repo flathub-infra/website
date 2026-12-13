@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { ToggleGroup } from "radix-ui"
+import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle"
 import { cn } from "@/lib/utils"
 import { useGetCheckerHealthAppsAppIdCheckerHealthGet } from "src/codegen/checker-health/checker-health"
 import type {
@@ -85,14 +85,14 @@ function RunLink({
   }
   return (
     <Button
-      asChild
+      render={
+        <a href={url} target="_blank" rel="noreferrer">
+          {children}
+        </a>
+      }
       variant="secondary"
       className="min-h-11 max-w-full whitespace-normal text-start"
-    >
-      <a href={url} target="_blank" rel="noreferrer">
-        {children}
-      </a>
-    </Button>
+    />
   )
 }
 
@@ -589,14 +589,13 @@ function SourceList({
           </NativePicker>
         </div>
         {showFilters && (
-          <ToggleGroup.Root
-            type="single"
-            value={filter}
-            onValueChange={(value) => {
-              if (value) {
-                setFilter(value)
-                setLimit(10)
-              }
+          <ToggleGroup
+            deselectable={false}
+            loop
+            value={[filter]}
+            onValueChange={([value]) => {
+              setFilter(value)
+              setLimit(10)
             }}
             aria-label={t("filter-status")}
             className="hidden max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1 sm:flex"
@@ -607,10 +606,10 @@ function SourceList({
                 (group) => counts[group] > 0 || filter === group,
               ),
             ].map((group) => (
-              <ToggleGroup.Item
+              <Toggle
                 key={group}
                 value={group}
-                className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-pressed:bg-primary data-pressed:text-primary-foreground"
               >
                 {t(`filter-${group}`)}
                 <span className="tabular-nums">
@@ -618,9 +617,9 @@ function SourceList({
                     group === "all" ? sources.length : counts[group],
                   )}
                 </span>
-              </ToggleGroup.Item>
+              </Toggle>
             ))}
-          </ToggleGroup.Root>
+          </ToggleGroup>
         )}
       </div>
       {matches.length ? (

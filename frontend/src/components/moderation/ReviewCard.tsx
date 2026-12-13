@@ -424,16 +424,16 @@ const ReviewCard: FunctionComponent<Props> = ({
                   )}
                 </div>
                 <Button
-                  asChild
+                  render={
+                    <a href={discussionUrl} rel="noreferrer" target="_blank">
+                      <MessagesSquareIcon className="h-4 w-4" />
+                      {t("moderation-view-discussion")}
+                    </a>
+                  }
                   size="lg"
                   variant="secondary"
                   className="w-full px-3 py-2 sm:w-auto"
-                >
-                  <a href={discussionUrl} rel="noreferrer" target="_blank">
-                    <MessagesSquareIcon className="h-4 w-4" />
-                    {t("moderation-view-discussion")}
-                  </a>
-                </Button>
+                />
               </div>
             )}
             {reviewForm}

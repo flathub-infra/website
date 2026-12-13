@@ -16,8 +16,8 @@ vi.mock("src/context/user-info", () => ({
   }),
 }))
 vi.mock("src/i18n/navigation", () => ({
-  Link: ({ href, children }: ComponentProps<"a">) => (
-    <a href={href}>{children}</a>
+  Link: ({ children, ...props }: ComponentProps<"a">) => (
+    <a {...props}>{children}</a>
   ),
 }))
 vi.mock("next-intl", () => ({
@@ -31,7 +31,14 @@ vi.mock("../user/Avatar", () => ({ default: () => null }))
 it.each(["open-user-menu", "open-menu"])(
   "shows the Admin link to an OIDC-only user in %s",
   async (menu) => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+    const scrollIntoView = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = vi.fn()
     const host = document.body.appendChild(document.createElement("div"))
     const root = createRoot(host)
     try {
@@ -47,10 +54,13 @@ it.each(["open-user-menu", "open-menu"])(
       )
       expect(trigger).toBeDefined()
       await act(() => trigger!.click())
-      expect(host.querySelector('a[href="/admin"]')?.textContent).toBe("Admin")
+      expect(document.querySelector('a[href="/admin"]')?.textContent).toBe(
+        "Admin",
+      )
     } finally {
       await act(() => root.unmount())
       host.remove()
+      HTMLElement.prototype.scrollIntoView = scrollIntoView
       vi.unstubAllGlobals()
     }
   },

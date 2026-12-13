@@ -129,12 +129,16 @@ const News = ({ feed }: { feed: DocusaurusFeed }) => {
                 >
                   {format(new UTCDate(feedItem.date_modified), "P")}
                 </time>
-                <Button asChild size="sm" variant="secondary">
-                  <a href={feedItem.url} target="_blank" rel="noreferrer">
-                    {t("read-more")}
-                    <span className="sr-only">: {feedItem.title}</span>
-                  </a>
-                </Button>
+                <Button
+                  render={
+                    <a href={feedItem.url} target="_blank" rel="noreferrer">
+                      {t("read-more")}
+                      <span className="sr-only">: {feedItem.title}</span>
+                    </a>
+                  }
+                  size="sm"
+                  variant="secondary"
+                />
               </CardFooter>
             </Card>
           </article>
@@ -162,11 +166,13 @@ const DeveloperApps = ({ locale }: { locale: string }) => {
       customButtons={
         (!IS_PRODUCTION ||
           user.info?.permissions.some((a) => a === Permission.moderation)) && (
-          <Button size="lg" className="w-full sm:w-auto" asChild>
-            <Link href="/apps/new">
-              <PlusIcon className="size-5" />
-              {t("new-app")}
-            </Link>
+          <Button
+            size="lg"
+            className="w-full sm:w-auto"
+            render={<Link href="/apps/new" />}
+          >
+            <PlusIcon className="size-5" />
+            {t("new-app")}
           </Button>
         )
       }

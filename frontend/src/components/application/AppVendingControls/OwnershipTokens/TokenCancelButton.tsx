@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { FunctionComponent } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useMutation } from "@tanstack/react-query"
 import { TokenModel } from "src/codegen/model"
 import { cancelTokensVendingappAppIdTokensCancelPost } from "src/codegen"

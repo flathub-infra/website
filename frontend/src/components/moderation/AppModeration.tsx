@@ -75,19 +75,23 @@ const NavigatePreviousNext = ({ appId }) => {
   return (
     <div className="flex gap-2">
       {previousAppId && (
-        <Button variant="secondary" size="sm" asChild>
-          <Link href={`/admin/moderation/${previousAppId}`}>
-            <ChevronLeft className="me-2 h-4 w-4" />
-            Previous
-          </Link>
+        <Button
+          variant="secondary"
+          size="sm"
+          render={<Link href={`/admin/moderation/${previousAppId}`} />}
+        >
+          <ChevronLeft className="me-2 h-4 w-4" />
+          Previous
         </Button>
       )}
       {nextAppId && (
-        <Button variant="secondary" size="sm" asChild>
-          <Link href={`/admin/moderation/${nextAppId}`}>
-            Next
-            <ChevronRight className="ms-2 h-4 w-4" />
-          </Link>
+        <Button
+          variant="secondary"
+          size="sm"
+          render={<Link href={`/admin/moderation/${nextAppId}`} />}
+        >
+          Next
+          <ChevronRight className="ms-2 h-4 w-4" />
         </Button>
       )}
     </div>

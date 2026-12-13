@@ -11,12 +11,10 @@ export const EolBadge = () => {
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <span>
-          <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
-            EOL
-          </Badge>
-        </span>
+      <TooltipTrigger render={<span />}>
+        <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
+          EOL
+        </Badge>
       </TooltipTrigger>
       <TooltipContent side="top">{t("app-eol")}</TooltipContent>
     </Tooltip>

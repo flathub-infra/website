@@ -9,6 +9,7 @@ import { getLanguageName, languages } from "../../../src/localize"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -84,11 +85,13 @@ const BadgesClient = (): JSX.Element => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {languages.map((language) => (
-                <SelectItem key={language} value={language}>
-                  {getLanguageName(language)}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                {languages.map((language) => (
+                  <SelectItem key={language} value={language}>
+                    {getLanguageName(language)}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>

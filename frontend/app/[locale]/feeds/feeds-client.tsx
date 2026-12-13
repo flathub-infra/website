@@ -15,22 +15,30 @@ const FeedsClient = (): JSX.Element => {
       <h2 className="my-4 text-xl font-semibold">{t("new-apps")}</h2>
       <div className="flex flex-col pb-4">
         <p>{t("new-description")}</p>
-        <Button className="w-52" asChild size="xl">
-          <a href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/feed/new`}>
-            {t("subscribe")}
-          </a>
-        </Button>
+        <Button
+          className="w-52"
+          render={
+            <a href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/feed/new`}>
+              {t("subscribe")}
+            </a>
+          }
+          size="xl"
+        />
       </div>
       <h2 className="my-4 text-xl font-semibold">{t("updated-apps")}</h2>
       <div className="flex flex-col pb-4">
         <p>{t("updated-description")}</p>
-        <Button className="w-52" asChild size="xl">
-          <a
-            href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/feed/recently-updated`}
-          >
-            {t("subscribe")}
-          </a>
-        </Button>
+        <Button
+          className="w-52"
+          render={
+            <a
+              href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/feed/recently-updated`}
+            >
+              {t("subscribe")}
+            </a>
+          }
+          size="xl"
+        />
       </div>
 
       <h6 className="mt-2 text-xs font-normal">

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { ChevronDown, RefreshCw } from "lucide-react"
 import { useEffect, useReducer, useState, type Dispatch } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -282,20 +283,32 @@ export function CaseEditor({
           {app.app_id}
         </span>
         <div className="flex gap-1">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href={`/apps/${app.app_id}`} target="_blank" rel="noreferrer">
-              App
-            </Link>
+          <Button
+            variant="ghost"
+            size="sm"
+            render={
+              <Link
+                href={`/apps/${app.app_id}`}
+                target="_blank"
+                rel="noreferrer"
+              />
+            }
+          >
+            App
           </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <a
-              href={`https://github.com/flathub/${encodeURIComponent(app.app_id)}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Repository
-            </a>
-          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            render={
+              <a
+                href={`https://github.com/flathub/${encodeURIComponent(app.app_id)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Repository
+              </a>
+            }
+          />
         </div>
       </div>
       <Separator />
@@ -836,11 +849,13 @@ export default function MaintenanceClient() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {queues.map(([id, label]) => (
-                      <SelectItem key={id} value={id}>
-                        {label}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {queues.map(([id, label]) => (
+                        <SelectItem key={id} value={id}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>
@@ -862,9 +877,11 @@ export default function MaintenanceClient() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="180">180 days</SelectItem>
-                    <SelectItem value="365">1 year</SelectItem>
-                    <SelectItem value="730">2 years</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="180">180 days</SelectItem>
+                      <SelectItem value="365">1 year</SelectItem>
+                      <SelectItem value="730">2 years</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>

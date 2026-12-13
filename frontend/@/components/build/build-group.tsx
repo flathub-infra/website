@@ -253,13 +253,17 @@ export function BuildGroup({
                     </td>
                   )}
                   <td className="px-4 py-3 text-end">
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link
-                        href={`/builds/${build.id}`}
-                        aria-label={`Details for build ${build.build_id ?? build.id}`}
-                      >
-                        Details <ArrowRight data-icon="inline-end" />
-                      </Link>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      render={
+                        <Link
+                          href={`/builds/${build.id}`}
+                          aria-label={`Details for build ${build.build_id ?? build.id}`}
+                        />
+                      }
+                    >
+                      Details <ArrowRight data-icon="inline-end" />
                     </Button>
                   </td>
                 </tr>

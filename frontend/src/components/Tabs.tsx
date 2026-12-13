@@ -1,4 +1,9 @@
-import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
+import {
+  Tabs as TabGroup,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+} from "@ui-sdk/react/tabs"
 import { FunctionComponent, type JSX } from "react"
 import { clsx } from "clsx"
 import Tag from "./application/Tag"
@@ -17,21 +22,21 @@ interface Props {
   tabsIdentifier: string
 }
 
-/** A link placed at the top of a page's main container to return to some other page */
 const Tabs: FunctionComponent<Props> = ({ tabs, tabsIdentifier }) => {
   return (
-    <TabGroup className={appCardBase}>
+    <TabGroup className={appCardBase} activation="automatic" loop>
       <LayoutGroup
         id={tabsIdentifier + "-" + tabs.map((tab) => tab.name).join("-")}
       >
-        <TabList className="flex flex-wrap gap-3 px-3">
+        <TabsList className="flex flex-wrap gap-3 px-3">
           {tabs.map((tab, index) => (
-            <Tab
+            <TabsTab
               key={index}
+              value={String(index)}
               className={clsx(
                 "relative",
                 "flex whitespace-nowrap px-1 py-4 text-sm font-medium transition",
-                "focus:outline-hidden  data-focus:outline-1 data-focus:outline-flathub-celestial-blue",
+                "focus:outline-hidden  focus-visible:outline-1 focus-visible:outline-flathub-celestial-blue",
               )}
             >
               {({ selected }) => (
@@ -54,23 +59,24 @@ const Tabs: FunctionComponent<Props> = ({ tabs, tabsIdentifier }) => {
                   )}
                 </>
               )}
-            </Tab>
+            </TabsTab>
           ))}
-        </TabList>
+        </TabsList>
       </LayoutGroup>
-      <TabPanels>
+      <div>
         {tabs.map((tab, index) => (
-          <TabPanel
+          <TabsPanel
             key={index}
+            value={String(index)}
             className={clsx(
               tab.replacePadding ?? "p-4",
-              "focus:outline-hidden data-focus:outline-1 data-focus:outline-flathub-celestial-blue",
+              "focus:outline-hidden focus-visible:outline-1 focus-visible:outline-flathub-celestial-blue",
             )}
           >
             {tab.content}
-          </TabPanel>
+          </TabsPanel>
         ))}
-      </TabPanels>
+      </div>
     </TabGroup>
   )
 }

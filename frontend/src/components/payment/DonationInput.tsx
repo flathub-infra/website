@@ -9,7 +9,7 @@ import React, {
   useId,
   useState,
 } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { FLATHUB_MIN_PAYMENT, STRIPE_MAX_PAYMENT } from "../../env"
 import { NumericInputValue } from "../../types/Input"
 import * as Currency from "../currency"

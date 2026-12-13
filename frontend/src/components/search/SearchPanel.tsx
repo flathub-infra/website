@@ -1,9 +1,8 @@
 import {
-  Disclosure,
-  DisclosureButton,
-  DisclosurePanel,
-  Transition,
-} from "@headlessui/react"
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsiblePanel,
+} from "@ui-sdk/react/collapsible"
 import { FunnelIcon } from "@heroicons/react/24/outline"
 import clsx from "clsx"
 import { SearchFilters } from "src/components/search/SearchFilters"
@@ -90,38 +89,23 @@ export const SearchPanel = ({
             </span>
           }
         </span>
-        <div className="md:hidden">
-          <Disclosure>
-            <DisclosureButton
-              as={Button}
-              size="lg"
-              disabled={searchResult.isPending}
-              variant="secondary"
-              className="w-full"
-            >
-              <div className="flex gap-3">
-                <FunnelIcon className={"size-6 transform duration-150"} />
-                {t("filters")}
-              </div>
-            </DisclosureButton>
-            <Transition
-              enter="transition duration-100 ease-out"
-              enterFrom="transform scale-95 opacity-0"
-              enterTo="transform scale-100 opacity-100"
-              leave="transition duration-75 ease-out"
-              leaveFrom="transform scale-100 opacity-100"
-              leaveTo="transform scale-95 opacity-0"
-            >
-              <DisclosurePanel className={"px-4"}>
-                <SearchFilters
-                  results={searchResult}
-                  selectedFilters={selectedFilters}
-                  setSelectedFilters={setSelectedFilters}
-                />
-              </DisclosurePanel>
-            </Transition>
-          </Disclosure>
-        </div>
+        <Collapsible className="md:hidden" disabled={searchResult.isPending}>
+          <CollapsibleTrigger
+            render={<Button size="lg" variant="secondary" className="w-full" />}
+          >
+            <div className="flex gap-3">
+              <FunnelIcon className={"size-6 transform duration-150"} />
+              {t("filters")}
+            </div>
+          </CollapsibleTrigger>
+          <CollapsiblePanel className="px-4 motion-safe:transition motion-safe:duration-100 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-75">
+            <SearchFilters
+              results={searchResult}
+              selectedFilters={selectedFilters}
+              setSelectedFilters={setSelectedFilters}
+            />
+          </CollapsiblePanel>
+        </Collapsible>
         {searchResult.isError && (
           <div className="flex flex-col gap-3">
             <p role="alert">{t("network-error-try-again")}</p>
