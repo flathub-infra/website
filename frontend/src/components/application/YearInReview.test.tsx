@@ -185,6 +185,32 @@ test("chart meters expose values that round to the same visible label", () => {
   }
 })
 
+test("only crowns a returning leader in the same chart", () => {
+  const entries = ["first", "second"].map((app_id) => ({
+    app_id,
+    name: app_id,
+    downloads: 100,
+    icon: "",
+    summary: "",
+  }))
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={common} timeZone="UTC">
+      <TopAppsSection
+        year={2026}
+        topApps={entries}
+        topGames={[{ ...entries[0], app_id: "game" }]}
+        previousCharts={{
+          limits: { "top-apps": 3, "top-games": 3 },
+          "top-apps": ["first", "second"],
+          "top-games": ["other", "game"],
+        }}
+      />
+    </NextIntlClientProvider>,
+  )
+  expect(html.match(/title="Also ranked first in 2025"/g)).toHaveLength(1)
+  expect(html).toContain('title="#2 in 2025"')
+})
+
 test.each([3, 5, 10])(
   "shows known chart movement and only labels absences with top-ten coverage (%i)",
   (limit) => {
