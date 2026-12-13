@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { useCallback, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import Spinner from "../../../Spinner"
 import { useMutation } from "@tanstack/react-query"
 import {

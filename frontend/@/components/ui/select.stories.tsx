@@ -4,6 +4,7 @@ import { expect, userEvent, within } from "storybook/test"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -21,53 +22,76 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   args: {},
-  render: function Render(args) {
+  render: function Render() {
     return (
-      <Select defaultValue="test" onValueChange={(value) => {}}>
+      <Select defaultValue="test">
         <SelectTrigger className="w-[200px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="test">Test 1</SelectItem>
-          <SelectItem value="test2">Test 2</SelectItem>
-          <SelectItem value="test3">test 3</SelectItem>
+          <SelectGroup>
+            <SelectItem value="test">Test 1</SelectItem>
+            <SelectItem value="test2">Test 2</SelectItem>
+            <SelectItem value="test3">test 3</SelectItem>
+          </SelectGroup>
         </SelectContent>
       </Select>
     )
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const trigger = canvas.getByRole("combobox")
+    await expect(trigger).toHaveTextContent("Test 1")
+    await userEvent.tab()
+    await expect(trigger).toHaveFocus()
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}")
+    await expect(trigger).toHaveTextContent("Test 2")
+    await expect(trigger).toHaveFocus()
+
+    await userEvent.click(trigger)
+    await userEvent.click(canvas.getByRole("option", { name: "Test 1" }))
+    await expect(trigger).toHaveTextContent("Test 1")
+    await expect(trigger).toHaveAttribute("aria-expanded", "false")
   },
 }
 
 export const TitleWithDescription: Story = {
   args: {},
-  render: function Render(args) {
-    const [value, setValue] = React.useState<string>()
+  render: function Render() {
+    const [value, setValue] = React.useState<string | null>(null)
 
     return (
-      <Select value={value} onValueChange={setValue}>
+      <Select
+        value={value}
+        onValueChange={setValue}
+        placeholder="Select a theme"
+      >
         <SelectTrigger className="w-[300px]">
-          <SelectValue placeholder="Select a theme" />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem
-            value="notes"
-            description={
-              <span className="text-xs opacity-75">
-                Find your new favorite note taking tool
-              </span>
-            }
-          >
-            Take Better Notes
-          </SelectItem>
-          <SelectItem
-            value="tasks"
-            description={
-              <span className="text-xs opacity-75">
-                Stay on top of every task
-              </span>
-            }
-          >
-            Get Things Done
-          </SelectItem>
+          <SelectGroup>
+            <SelectItem
+              value="notes"
+              description={
+                <span className="text-xs opacity-75">
+                  Find your new favorite note taking tool
+                </span>
+              }
+            >
+              Take Better Notes
+            </SelectItem>
+            <SelectItem
+              value="tasks"
+              description={
+                <span className="text-xs opacity-75">
+                  Stay on top of every task
+                </span>
+              }
+            >
+              Get Things Done
+            </SelectItem>
+          </SelectGroup>
         </SelectContent>
       </Select>
     )
@@ -77,9 +101,13 @@ export const TitleWithDescription: Story = {
     const page = within(canvasElement.ownerDocument.body)
     const trigger = canvas.getByRole("combobox")
 
+    await expect(trigger).toHaveTextContent("Select a theme")
     await userEvent.click(trigger)
     await userEvent.click(
-      page.getByRole("option", { name: "Take Better Notes" }),
+      await page.findByRole("option", {
+        name: "Take Better Notes",
+        description: "Find your new favorite note taking tool",
+      }),
     )
 
     await expect(trigger).toHaveTextContent("Take Better Notes")

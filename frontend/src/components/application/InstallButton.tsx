@@ -1,10 +1,4 @@
-import {
-  Popover,
-  PopoverButton,
-  PopoverBackdrop,
-  PopoverPanel,
-  Transition,
-} from "@headlessui/react"
+import { Popover, PopoverTrigger, PopoverContent } from "@ui-sdk/react/popover"
 import { ChevronDownIcon } from "@heroicons/react/20/solid"
 import { clsx } from "clsx"
 import { Link, useRouter } from "src/i18n/navigation"
@@ -13,7 +7,7 @@ import CodeCopy from "./CodeCopy"
 import { useTranslations } from "next-intl"
 
 const installPanelClassName =
-  "z-20 mt-2 w-[min(450px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[1.375rem] bg-flathub-white px-4 pb-4 shadow-md [--anchor-padding:1rem] dark:bg-flathub-arsenic"
+  "origin-(--transform-origin) motion-safe:transition motion-safe:duration-100 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 data-ending-style:duration-75 data-ending-style:ease-in backdrop:bg-black/30 w-[min(450px,calc(100vw-2rem))] max-h-(--available-height) overflow-y-auto rounded-[1.375rem] bg-flathub-white px-4 pb-4 shadow-md dark:bg-flathub-arsenic"
 
 export default function InstallButton({
   appId,
@@ -52,9 +46,8 @@ export default function InstallButton({
   if (type === "addon") {
     return (
       <div className="inline-flex justify-end">
-        <Popover as="div" className={clsx("block", "sm:relative")}>
-          <PopoverBackdrop className="fixed inset-0 z-10 bg-black opacity-30" />
-          <PopoverButton
+        <Popover modal>
+          <PopoverTrigger
             className={clsx(
               "transition-colors hover:bg-flathub-celestial-blue-dark/90",
               "bg-flathub-celestial-blue-dark text-flathub-lotion",
@@ -63,42 +56,37 @@ export default function InstallButton({
             )}
           >
             {t("install")}
-          </PopoverButton>
-          <Transition
-            enter="transition ease-out duration-100"
-            enterFrom="transform opacity-0 scale-95"
-            enterTo="transform opacity-100 scale-100"
-            leave="transition ease-in duration-75"
-            leaveFrom="transform opacity-100 scale-100"
-            leaveTo="transform opacity-0 scale-95"
+          </PopoverTrigger>
+          <PopoverContent
+            initialFocus="none"
+            align="end"
+            sideOffset={8}
+            collisionPadding={16}
+            aria-label={t("addon-install-info")}
+            className={installPanelClassName}
           >
-            <PopoverPanel anchor="bottom end" className={installPanelClassName}>
-              <h3 className="my-4 text-xl font-semibold">
-                {t("addon-install-info")}
-              </h3>
-              <p>{t("addon-install-info-text")}</p>
-              <h3 className="my-4 text-xl font-semibold">
-                {t("manual-install")}
-              </h3>
-              <p>
-                {t.rich("manual-install-instructions", {
-                  distroguide: (chunks) => (
-                    <Link
-                      href="/setup/"
-                      className="no-underline hover:underline"
-                    >
-                      {chunks}
-                    </Link>
-                  ),
-                })}
-              </p>
-              <CodeCopy
-                text={`flatpak install flathub ${appId}`}
-                nested
-                onCopy={flatpakInstallCopied}
-              />
-            </PopoverPanel>
-          </Transition>
+            <h3 className="my-4 text-xl font-semibold">
+              {t("addon-install-info")}
+            </h3>
+            <p>{t("addon-install-info-text")}</p>
+            <h3 className="my-4 text-xl font-semibold">
+              {t("manual-install")}
+            </h3>
+            <p>
+              {t.rich("manual-install-instructions", {
+                distroguide: (chunks) => (
+                  <Link href="/setup/" className="no-underline hover:underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+            <CodeCopy
+              text={`flatpak install flathub ${appId}`}
+              nested
+              onCopy={flatpakInstallCopied}
+            />
+          </PopoverContent>
         </Popover>
       </div>
     )
@@ -119,9 +107,8 @@ export default function InstallButton({
       >
         {t("install")}
       </Link>
-      <Popover as="div" className={clsx("block", "sm:relative")}>
-        <PopoverBackdrop className="fixed inset-0 z-10 bg-black opacity-30" />
-        <PopoverButton
+      <Popover modal>
+        <PopoverTrigger
           className={clsx(
             "transition-[filter] hover:brightness-90",
             "bg-flathub-celestial-blue-dark text-flathub-white",
@@ -130,41 +117,37 @@ export default function InstallButton({
         >
           <span className="sr-only">{t("manual-install")}</span>
           <ChevronDownIcon className="size-5" aria-hidden="true" />
-        </PopoverButton>
-        <Transition
-          enter="transition ease-out duration-100"
-          enterFrom="transform opacity-0 scale-95"
-          enterTo="transform opacity-100 scale-100"
-          leave="transition ease-in duration-75"
-          leaveFrom="transform opacity-100 scale-100"
-          leaveTo="transform opacity-0 scale-95"
+        </PopoverTrigger>
+        <PopoverContent
+          initialFocus="none"
+          align="end"
+          sideOffset={8}
+          collisionPadding={16}
+          aria-label={t("manual-install")}
+          className={installPanelClassName}
         >
-          <PopoverPanel anchor="bottom end" className={installPanelClassName}>
-            <h3 className="my-4 text-xl font-semibold">
-              {t("manual-install")}
-            </h3>
-            <p>
-              {t.rich("manual-install-instructions", {
-                distroguide: (chunks) => (
-                  <Link href="/setup/" className="no-underline hover:underline">
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
-            <CodeCopy
-              text={`flatpak install flathub ${appId}`}
-              nested
-              onCopy={flatpakInstallCopied}
-            />
-            <h3 className="my-4 text-xl font-semibold">{t("run")}</h3>
-            <CodeCopy
-              text={`flatpak run ${appId}`}
-              nested
-              onCopy={flatpakRunCopied}
-            />
-          </PopoverPanel>
-        </Transition>
+          <h3 className="my-4 text-xl font-semibold">{t("manual-install")}</h3>
+          <p>
+            {t.rich("manual-install-instructions", {
+              distroguide: (chunks) => (
+                <Link href="/setup/" className="no-underline hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
+          <CodeCopy
+            text={`flatpak install flathub ${appId}`}
+            nested
+            onCopy={flatpakInstallCopied}
+          />
+          <h3 className="my-4 text-xl font-semibold">{t("run")}</h3>
+          <CodeCopy
+            text={`flatpak run ${appId}`}
+            nested
+            onCopy={flatpakRunCopied}
+          />
+        </PopoverContent>
       </Popover>
     </div>
   )

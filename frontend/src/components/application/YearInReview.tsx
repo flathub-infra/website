@@ -1,7 +1,7 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { Link } from "src/i18n/navigation"
 import { useState, useMemo, useCallback, useEffect } from "react"
 import { formatDownloadChange } from "src/formatDownloadChange"

@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react"
 import { useLocale } from "next-intl"
-import { BarChartIcon, CheckIcon } from "@radix-ui/react-icons"
+import { ChartNoAxesColumn, CheckIcon } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -399,7 +399,7 @@ export default function PermissionStatsDashboard({
                                       {active === entry ? (
                                         <CheckIcon data-icon="inline-start" />
                                       ) : (
-                                        <BarChartIcon data-icon="inline-start" />
+                                        <ChartNoAxesColumn data-icon="inline-start" />
                                       )}
                                       <span className="hidden sm:inline">
                                         {active === entry

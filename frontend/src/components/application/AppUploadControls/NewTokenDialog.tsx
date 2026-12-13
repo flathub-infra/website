@@ -9,7 +9,7 @@ import { createUploadTokenUploadTokensAppIdPost } from "src/codegen"
 import { NewTokenResponse } from "src/codegen/model"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useReauth } from "src/hooks/useReauth"
 interface Props {
   app_id: string

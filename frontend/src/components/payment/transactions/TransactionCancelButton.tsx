@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { useTranslations } from "next-intl"
 import { FunctionComponent } from "react"
 import { useMutation } from "@tanstack/react-query"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { cancelTransactionWalletTransactionsTxnCancelPost } from "src/codegen"
 
 interface Props {

@@ -97,26 +97,26 @@ const TransactionDetails: FunctionComponent<Props> = ({ transaction }) => {
           {kind === "purchase" &&
           status === "success" &&
           pending?.missingAppIDs?.includes(transaction.summary.recipient) ? (
-            <Button asChild>
-              <Link href="/purchase">
-                {paymentFlowText("continue-installation")}
-              </Link>
+            <Button render={<Link href="/purchase" />}>
+              {paymentFlowText("continue-installation")}
             </Button>
           ) : (
             kind === "purchase" &&
             status === "success" &&
             transaction.summary.recipient && (
-              <Button asChild>
-                <Link
-                  href={`/apps/${encodeURIComponent(transaction.summary.recipient)}`}
-                >
-                  {paymentFlowText("back-to-app")}
-                </Link>
+              <Button
+                render={
+                  <Link
+                    href={`/apps/${encodeURIComponent(transaction.summary.recipient)}`}
+                  />
+                }
+              >
+                {paymentFlowText("back-to-app")}
               </Button>
             )
           )}
-          <Button asChild variant="secondary">
-            <Link href="/wallet">{t("view-wallet")}</Link>
+          <Button render={<Link href="/wallet" />} variant="secondary">
+            {t("view-wallet")}
           </Button>
         </div>
       )}
@@ -180,12 +180,16 @@ const TransactionDetails: FunctionComponent<Props> = ({ transaction }) => {
                         })
                       }
                     />
-                    <Button asChild size="lg" className="flex-1">
-                      <Link href={`/payment/${transaction.summary.id}`}>
-                        {status === "new"
-                          ? paymentFlowText("continue-to-checkout")
-                          : t("retry-checkout")}
-                      </Link>
+                    <Button
+                      render={
+                        <Link href={`/payment/${transaction.summary.id}`} />
+                      }
+                      size="lg"
+                      className="flex-1"
+                    >
+                      {status === "new"
+                        ? paymentFlowText("continue-to-checkout")
+                        : t("retry-checkout")}
                     </Button>
                   </AlertDescription>
                 </Alert>

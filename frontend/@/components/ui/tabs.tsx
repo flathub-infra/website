@@ -1,19 +1,23 @@
 "use client"
 
 import * as React from "react"
-import { Tabs as TabsPrimitive } from "radix-ui"
+import * as TabsPrimitive from "@ui-sdk/react/tabs"
 
 import { cn } from "@/lib/utils"
 
-const Tabs = TabsPrimitive.Root
+function Tabs<Value extends string>(
+  props: React.ComponentProps<typeof TabsPrimitive.Tabs<Value>>,
+) {
+  return <TabsPrimitive.Tabs activation="automatic" loop {...props} />
+}
 
 const TabsList = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & {
+  React.ElementRef<typeof TabsPrimitive.TabsList>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.TabsList> & {
     variant?: "default" | "rail"
   }
 >(({ className, variant = "default", ...props }, ref) => (
-  <TabsPrimitive.List
+  <TabsPrimitive.TabsList
     ref={ref}
     className={cn(
       variant === "rail"
@@ -24,33 +28,33 @@ const TabsList = React.forwardRef<
     {...props}
   />
 ))
-TabsList.displayName = TabsPrimitive.List.displayName
+TabsList.displayName = "TabsList"
 
 const TabsTrigger = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
+  React.ElementRef<typeof TabsPrimitive.TabsTab>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.TabsTab> & {
     variant?: "default" | "rail"
   }
 >(({ className, variant = "default", ...props }, ref) => (
-  <TabsPrimitive.Trigger
+  <TabsPrimitive.TabsTab
     ref={ref}
     className={cn(
       "inline-flex items-center text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
       variant === "rail"
-        ? "justify-start gap-3 whitespace-normal border-s-2 border-transparent px-3 py-3 text-start text-muted-foreground hover:bg-muted hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-muted data-[state=active]:text-foreground"
-        : "justify-center whitespace-nowrap rounded-md px-3 py-1 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow",
+        ? "justify-start gap-3 whitespace-normal border-s-2 border-transparent px-3 py-3 text-start text-muted-foreground hover:bg-muted hover:text-foreground data-[selected]:border-primary data-[selected]:bg-muted data-[selected]:text-foreground"
+        : "justify-center whitespace-nowrap rounded-md px-3 py-1 data-[selected]:bg-background data-[selected]:text-foreground data-[selected]:shadow",
       className,
     )}
     {...props}
   />
 ))
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
+TabsTrigger.displayName = "TabsTrigger"
 
 const TabsContent = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+  React.ElementRef<typeof TabsPrimitive.TabsPanel>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.TabsPanel>
 >(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
+  <TabsPrimitive.TabsPanel
     ref={ref}
     className={cn(
       "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -59,6 +63,6 @@ const TabsContent = React.forwardRef<
     {...props}
   />
 ))
-TabsContent.displayName = TabsPrimitive.Content.displayName
+TabsContent.displayName = "TabsContent"
 
 export { Tabs, TabsList, TabsTrigger, TabsContent }

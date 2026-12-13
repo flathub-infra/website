@@ -18,20 +18,28 @@ const NewAppClient = (): JSX.Element => {
           {t("community-repository")}
         </h2>
         <p>{t("community-repository-description")}</p>
-        <Button asChild className="w-full" size="xl">
-          <a
-            href="https://docs.flathub.org/docs/for-app-authors/submission#how-to-submit-an-app"
-            rel="noreferrer"
-            target="_blank"
-          >
-            {t("new-community-repository")}
-          </a>
-        </Button>
+        <Button
+          render={
+            <a
+              href="https://docs.flathub.org/docs/for-app-authors/submission#how-to-submit-an-app"
+              rel="noreferrer"
+              target="_blank"
+            >
+              {t("new-community-repository")}
+            </a>
+          }
+          className="w-full"
+          size="xl"
+        />
 
         <h2 className="mb-6 mt-12 text-2xl font-bold">{t("direct-upload")}</h2>
         <p>{t("direct-upload-description")}</p>
-        <Button asChild className="w-full" size="xl">
-          <Link href="/apps/new/register">{t("new-direct-upload")}</Link>
+        <Button
+          render={<Link href="/apps/new/register" />}
+          className="w-full"
+          size="xl"
+        >
+          {t("new-direct-upload")}
         </Button>
       </LoginGuard>
     </div>

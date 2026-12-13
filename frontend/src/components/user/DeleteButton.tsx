@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { FunctionComponent, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useUserDispatch } from "../../context/user-info"
 import ConfirmDialog from "../ConfirmDialog"
 import Spinner from "../Spinner"

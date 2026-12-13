@@ -76,12 +76,10 @@ it("loads section data on first entry and preserves visited panels", async () =>
   const host = document.body.appendChild(document.createElement("div"))
   const root = createRoot(host)
   async function select(title: string) {
-    const tab = Array.from(host.querySelectorAll('[role="tab"]')).find(
-      (el) => el.textContent === title,
-    )!
-    await act(async () =>
-      tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })),
-    )
+    const tab = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    ).find((el) => el.textContent === title)!
+    await act(async () => tab.click())
   }
   try {
     const render = () =>
@@ -166,12 +164,10 @@ describe("app management access", () => {
       )
     try {
       await render()
-      const tab = Array.from(host.querySelectorAll('[role="tab"]')).find(
-        (el) => el.textContent === "Payments",
-      )!
-      await act(async () =>
-        tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })),
-      )
+      const tab = Array.from(
+        host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+      ).find((el) => el.textContent === "Payments")!
+      await act(async () => tab.click())
       const draft = await vi.waitFor(() => {
         const field = host.querySelector<HTMLInputElement>(
           '[aria-label="payment draft"]',

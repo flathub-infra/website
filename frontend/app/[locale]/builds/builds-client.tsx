@@ -87,11 +87,12 @@ function BuildsContent() {
         title="Build activity"
         description="Follow builds, inspect results, and track what’s shipping across every repository."
         actions={
-          <Button variant="secondary" asChild>
-            <Link href="/builds/reproducible">
-              <Repeat2 data-icon="inline-start" />
-              Reproducibility
-            </Link>
+          <Button
+            variant="secondary"
+            render={<Link href="/builds/reproducible" />}
+          >
+            <Repeat2 data-icon="inline-start" />
+            Reproducibility
           </Button>
         }
       />

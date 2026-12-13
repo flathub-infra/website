@@ -1,5 +1,10 @@
 import { paymentFlowText } from "src/components/payment/PaymentFlow.messages"
-import * as Slider from "@radix-ui/react-slider"
+import {
+  Slider,
+  SliderControl,
+  SliderTrack,
+  SliderThumb,
+} from "@ui-sdk/react/slider"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import type {
   GetAppstreamAppstreamAppIdGet200,
@@ -90,7 +95,7 @@ export default function VendingSharesPreview({
               />
             ))}
           </div>
-          <Slider.Root
+          <Slider
             className="absolute inset-y-0 start-(--slider-start) flex w-(--slider-width) touch-none items-center select-none"
             style={
               {
@@ -101,17 +106,22 @@ export default function VendingSharesPreview({
             min={10}
             max={100}
             step={1}
-            value={[appShare]}
-            onValueChange={([value]) => setAppShare?.(value)}
+            value={appShare}
+            onValueChange={(value) => setAppShare?.(value)}
           >
-            <Slider.Track className="h-full grow" />
-            <Slider.Thumb
-              className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-flathub-gainsborow"
-              aria-label={paymentSettingsText("app-share-after-fees", {
-                percentage: format.number(appShare / 100, { style: "percent" }),
-              })}
-            />
-          </Slider.Root>
+            <SliderControl className="relative flex h-full w-full items-center">
+              <SliderTrack className="h-full grow">
+                <SliderThumb
+                  className="block h-6 w-2 cursor-grab rounded-sm bg-white shadow-md focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing dark:bg-flathub-gainsborow"
+                  aria-label={paymentSettingsText("app-share-after-fees", {
+                    percentage: format.number(appShare / 100, {
+                      style: "percent",
+                    }),
+                  })}
+                />
+              </SliderTrack>
+            </SliderControl>
+          </Slider>
         </div>
       )}
       {rows.length > 0 ? (

@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { Label as LabelPrimitive } from "radix-ui"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -11,16 +10,18 @@ const labelVariants = cva(
 )
 
 const Label = React.forwardRef<
-  React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> &
-    VariantProps<typeof labelVariants>
->(({ className, ...props }, ref) => (
-  <LabelPrimitive.Root
+  HTMLLabelElement,
+  React.ComponentPropsWithoutRef<"label"> & VariantProps<typeof labelVariants>
+>(({ children, className, htmlFor, ...props }, ref) => (
+  <label
     ref={ref}
+    htmlFor={htmlFor}
     className={cn(labelVariants(), className)}
     {...props}
-  />
+  >
+    {children}
+  </label>
 ))
-Label.displayName = LabelPrimitive.Root.displayName
+Label.displayName = "Label"
 
 export { Label }

@@ -124,11 +124,7 @@ function ManagementPanel({
   children: ReactNode
 }) {
   return (
-    <TabsContent
-      value={value}
-      forceMount
-      className="mt-0 min-w-0 data-[state=inactive]:hidden"
-    >
+    <TabsContent value={value} keepMounted className="mt-0 min-w-0">
       <h2 className="mb-5 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
         {title}
       </h2>
@@ -374,7 +370,7 @@ export default function ManageClient({ app }: Props) {
                     key={value}
                     value={value}
                     variant="rail"
-                    className="rounded-lg border-s-0 transition-colors data-[state=active]:bg-foreground/10 data-[state=active]:font-semibold"
+                    className="rounded-lg border-s-0 transition-colors data-[selected]:bg-foreground/10 data-[selected]:font-semibold"
                   >
                     {title}
                   </TabsTrigger>

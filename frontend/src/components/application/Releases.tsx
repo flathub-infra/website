@@ -14,7 +14,6 @@ import { ShowMoreButton } from "./ShowMoreButton"
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
@@ -104,32 +103,32 @@ const Releases: FunctionComponent<Props> = ({
                 </h3>
                 <div className="flex gap-2 items-center">
                   {latestReleaseTimestamp && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="text-xs rounded-full bg-flathub-gainsborow px-2.5 py-0.5 text-flathub-granite-gray dark:bg-flathub-dark-gunmetal dark:text-flathub-spanish-gray">
-                            {formatDistanceToNow(latestReleaseTimestamp, {
-                              addSuffix: true,
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <div className="text-xs rounded-full bg-flathub-gainsborow px-2.5 py-0.5 text-flathub-granite-gray dark:bg-flathub-dark-gunmetal dark:text-flathub-spanish-gray" />
+                        }
+                      >
+                        {formatDistanceToNow(latestReleaseTimestamp, {
+                          addSuffix: true,
+                        })}
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <div>
+                          {latestReleaseTimestamp.toLocaleDateString(locale)}
+                        </div>
+                        {summary.timestamp && (
+                          <div>
+                            {t("build-x", {
+                              build_ago: formatDistanceToNow(
+                                new UTCDate(summary.timestamp * 1000),
+                                { addSuffix: true },
+                              ),
                             })}
                           </div>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <div>
-                            {latestReleaseTimestamp.toLocaleDateString(locale)}
-                          </div>
-                          {summary.timestamp && (
-                            <div>
-                              {t("build-x", {
-                                build_ago: formatDistanceToNow(
-                                  new UTCDate(summary.timestamp * 1000),
-                                  { addSuffix: true },
-                                ),
-                              })}
-                            </div>
-                          )}
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                        )}
+                      </TooltipContent>
+                    </Tooltip>
                   )}
                 </div>
               </header>

@@ -85,16 +85,21 @@ export function BuildCard({ pipelineSummary }: PipelineCardProps) {
         <BuildCardContent pipelineSummary={pipelineSummary} />
       </CardContent>
       <CardFooter className="pt-0 flex gap-2">
-        <Button variant="outline" size="sm" className="flex-1 group" asChild>
-          <Link href={`/builds/${id}`}>
-            View Details
-            <ArrowRight className="h-3 w-3 ml-2 group-hover:translate-x-1 transition-transform" />
-          </Link>
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1 group"
+          render={<Link href={`/builds/${id}`} />}
+        >
+          View Details
+          <ArrowRight className="h-3 w-3 ml-2 group-hover:translate-x-1 transition-transform" />
         </Button>
-        <Button variant="ghost" size="sm" asChild>
-          <Link href={`/builds/apps/${app_id}`}>
-            <ExternalLink className="h-4 w-4" />
-          </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          render={<Link href={`/builds/apps/${app_id}`} />}
+        >
+          <ExternalLink className="h-4 w-4" />
         </Button>
       </CardFooter>
     </Card>

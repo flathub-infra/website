@@ -120,10 +120,8 @@ export default function PaymentClient({
     ["success", "pending", "cancelled"].includes(query.data.data.summary.status)
   ) {
     content = (
-      <Button asChild>
-        <Link href={`/payment/details/${transactionId}`}>
-          {t("transaction-summary")}
-        </Link>
+      <Button render={<Link href={`/payment/details/${transactionId}`} />}>
+        {t("transaction-summary")}
       </Button>
     )
   } else if (

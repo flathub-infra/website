@@ -208,23 +208,31 @@ const NavigatePreviousNext = ({ assessmentId }: { assessmentId: number }) => {
   return (
     <div className="flex gap-2">
       {previous && (
-        <Button variant="secondary" size="sm" asChild>
-          <Link
-            href={`/admin/moderation/permissions/${previous.assessment_id}${suffix}`}
-          >
-            <ChevronLeft data-icon="inline-start" />
-            Previous
-          </Link>
+        <Button
+          variant="secondary"
+          size="sm"
+          render={
+            <Link
+              href={`/admin/moderation/permissions/${previous.assessment_id}${suffix}`}
+            />
+          }
+        >
+          <ChevronLeft data-icon="inline-start" />
+          Previous
         </Button>
       )}
       {next && (
-        <Button variant="secondary" size="sm" asChild>
-          <Link
-            href={`/admin/moderation/permissions/${next.assessment_id}${suffix}`}
-          >
-            Next
-            <ChevronRight data-icon="inline-end" />
-          </Link>
+        <Button
+          variant="secondary"
+          size="sm"
+          render={
+            <Link
+              href={`/admin/moderation/permissions/${next.assessment_id}${suffix}`}
+            />
+          }
+        >
+          Next
+          <ChevronRight data-icon="inline-end" />
         </Button>
       )}
     </div>

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { FormEvent, FunctionComponent, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { FLATHUB_MIN_PAYMENT, STRIPE_MAX_PAYMENT } from "../../../env"
 import { NumericInputValue } from "../../../types/Input"
 import * as Currency from "../../currency"
@@ -186,10 +186,8 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
               </p>
             </div>
           </div>
-          <Button asChild>
-            <Link href="/developer-portal#accepting-payment">
-              {paymentSettingsText("set-up-payments")}
-            </Link>
+          <Button render={<Link href="/developer-portal#accepting-payment" />}>
+            {paymentSettingsText("set-up-payments")}
           </Button>
         </div>
       </div>

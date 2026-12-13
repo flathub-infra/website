@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import { FunctionComponent, useCallback, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { LOGIN_PROVIDERS_URL } from "../../env"
 import { useLocalStorage } from "../../hooks/useLocalStorage"
 import { LoginRedirect } from "../../types/Login"

@@ -10,7 +10,7 @@ import {
   useDoChangeDisplayNameAuthDisplayNamePost,
 } from "src/codegen/auth/auth"
 import { useMeUsersMeGet } from "src/codegen/users/users"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { isAxiosError } from "axios"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"

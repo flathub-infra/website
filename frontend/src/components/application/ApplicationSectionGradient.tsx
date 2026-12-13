@@ -35,7 +35,7 @@ export const ApplicationSectionGradient = ({
         <h1 className="lg:pt-3 text-5xl md:text-6xl font-black">{title}</h1>
         {description && <div>{description}</div>}
         <Button
-          asChild
+          render={<Link href={moreLink} />}
           variant="secondary"
           size="xl"
           className={cn(
@@ -47,7 +47,7 @@ export const ApplicationSectionGradient = ({
           aria-label={moreLinkLabel}
           title={moreLinkLabel}
         >
-          <Link href={moreLink}>{moreLinkLabel}</Link>
+          {moreLinkLabel}
         </Button>
       </div>
       <div className="pt-5 lg:pt-0 grid grid-cols-1 md:grid-cols-2 gap-1.5 lg:w-2/3">
@@ -62,7 +62,7 @@ export const ApplicationSectionGradient = ({
       </div>
       <div className="flex justify-center lg:hidden ">
         <Button
-          asChild
+          render={<Link href={moreLink} />}
           variant="secondary"
           size="xl"
           className={cn(
@@ -73,7 +73,7 @@ export const ApplicationSectionGradient = ({
           aria-label={moreLinkLabel}
           title={moreLinkLabel}
         >
-          <Link href={moreLink}>{moreLinkLabel}</Link>
+          {moreLinkLabel}
         </Button>
       </div>
     </div>

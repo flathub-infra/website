@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { FunctionComponent, useEffect, useState } from "react"
 
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useUserContext } from "../../../context/user-info"
 import Spinner from "../../Spinner"
 import { TransactionSummary } from "src/codegen/model/transactionSummary"

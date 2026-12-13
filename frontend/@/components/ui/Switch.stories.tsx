@@ -35,7 +35,7 @@ export const Enabled: Story = {
     const button = canvas.getByRole("switch")
 
     expect(button).toBeInTheDocument()
-    expect(button).toHaveAttribute("data-state", "checked")
+    expect(button).toBeChecked()
   },
 }
 
@@ -60,6 +60,6 @@ export const Disabled: Story = {
     const button = canvas.getByRole("switch")
 
     expect(button).toBeInTheDocument()
-    expect(button).toHaveAttribute("data-state", "unchecked")
+    expect(button).not.toBeChecked()
   },
 }

@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl"
 import Spinner from "src/components/Spinner"
 import ConfirmDialog from "src/components/ConfirmDialog"
 import { useMutation } from "@tanstack/react-query"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { AxiosError } from "axios"
 import Modal from "../Modal"
 import {

@@ -255,11 +255,14 @@ export const QualityModeration = ({
         )}
         <div className="ms-auto flex">
           {canReviewModeration && (
-            <Button size="lg" variant="secondary" asChild className="me-2">
-              <Link href={`/admin/moderation/${app.id}`}>
-                <ScanEyeIcon className="w-5 h-5" />
-                <div className="sr-only sm:not-sr-only">Review</div>
-              </Link>
+            <Button
+              size="lg"
+              variant="secondary"
+              render={<Link href={`/admin/moderation/${app.id}`} />}
+              className="me-2"
+            >
+              <ScanEyeIcon className="w-5 h-5" />
+              <div className="sr-only sm:not-sr-only">Review</div>
             </Button>
           )}
           {canViewQualityStatus && !isExcluded && (
@@ -270,11 +273,14 @@ export const QualityModeration = ({
             />
           )}
           {canManageApp && (
-            <Button size="lg" variant="secondary" asChild className="me-2">
-              <Link href={`/apps/manage/${app.id}`}>
-                <SettingsIcon className="size-5" />
-                <div className="sr-only sm:not-sr-only">{t("manage")}</div>
-              </Link>
+            <Button
+              size="lg"
+              variant="secondary"
+              render={<Link href={`/apps/manage/${app.id}`} />}
+              className="me-2"
+            >
+              <SettingsIcon className="size-5" />
+              <div className="sr-only sm:not-sr-only">{t("manage")}</div>
             </Button>
           )}
           {canViewQualityDetails && !(isExcluded || isGeneric404) && (
