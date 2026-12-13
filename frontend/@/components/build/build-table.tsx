@@ -33,45 +33,44 @@ function getStatusIcon(status: PipelineStatus) {
   switch (status) {
     case "published":
       return (
-        <CheckCircle className={cn(iconClass, "text-build-success-accent")} />
+        <CheckCircle className={cn(iconClass, "text-flathub-status-green")} />
       )
     case "failed":
-      return <XCircle className={cn(iconClass, "text-build-failure-accent")} />
+      return <XCircle className={cn(iconClass, "text-flathub-status-red")} />
     case "cancelled":
     case "expired":
-      return <Ban className={cn(iconClass, "text-build-inactive-accent")} />
+      return <Ban className={cn(iconClass, "text-muted-foreground")} />
     case "running":
       return (
         <Clock
-          className={cn(iconClass, "text-build-running-accent animate-pulse")}
+          className={cn(
+            iconClass,
+            "text-flathub-celestial-blue-dark animate-pulse",
+          )}
         />
       )
     case "publishing":
       return (
         <Rocket
-          className={cn(
-            iconClass,
-            "text-build-publishing-accent animate-pulse",
-          )}
+          className={cn(iconClass, "text-flathub-sunset-pink animate-pulse")}
         />
       )
     case "committed":
-      return <Package className={cn(iconClass, "text-build-success-accent")} />
+      return <Package className={cn(iconClass, "text-flathub-status-green")} />
     case "pending":
-      return (
-        <Clock
-          className={cn(iconClass, "text-build-inactive-foreground-dark")}
-        />
-      )
+      return <Clock className={cn(iconClass, "text-muted-foreground")} />
     case "succeeded":
       return (
         <CheckCircle
-          className={cn(iconClass, "text-build-success-foreground-dark")}
+          className={cn(
+            iconClass,
+            "text-flathub-status-green dark:text-flathub-status-green-dark",
+          )}
         />
       )
     case "superseded":
       return (
-        <AlertCircle className={cn(iconClass, "text-build-waiting-accent")} />
+        <AlertCircle className={cn(iconClass, "text-flathub-status-yellow")} />
       )
     default:
       return null
@@ -196,9 +195,9 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
               className="flex items-center gap-2 hover:text-primary transition-colors group"
             >
               {sourceInfo.type === "pr" ? (
-                <GitPullRequest className="h-4 w-4 text-build-running-accent group-hover:text-primary transition-colors" />
+                <GitPullRequest className="h-4 w-4 text-flathub-celestial-blue-dark group-hover:text-primary transition-colors" />
               ) : (
-                <GitCommit className="h-4 w-4 text-build-running-accent group-hover:text-primary transition-colors" />
+                <GitCommit className="h-4 w-4 text-flathub-celestial-blue-dark group-hover:text-primary transition-colors" />
               )}
               <span className="font-mono font-medium group-hover:underline">
                 {sourceInfo.label}
@@ -344,9 +343,9 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
                 className="flex items-center gap-2 hover:text-primary transition-colors group text-sm text-foreground"
               >
                 {sourceInfo.type === "pr" ? (
-                  <GitPullRequest className="h-4 w-4 text-build-running-accent dark:text-build-running-foreground-dark" />
+                  <GitPullRequest className="h-4 w-4 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light" />
                 ) : (
-                  <GitCommit className="h-4 w-4 text-build-running-accent dark:text-build-running-foreground-dark" />
+                  <GitCommit className="h-4 w-4 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light" />
                 )}
                 <span className="font-mono font-medium group-hover:underline">
                   {sourceInfo.label}

@@ -39,17 +39,19 @@ export function BuildPageHeader({
   technical?: boolean
 }) {
   return (
-    <header className="build-page-header">
+    <header className="flex flex-col items-start justify-between gap-5 py-2 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <h1
           className={cn(
-            "build-page-title",
-            technical && "build-page-title-technical",
+            "leading-tight font-bold tracking-tight wrap-anywhere sm:text-4xl",
+            technical ? "text-2xl" : "text-3xl",
           )}
         >
           {title}
         </h1>
-        <p className="build-page-description">{description}</p>
+        <p className="mt-3 max-w-2xl text-base wrap-anywhere text-muted-foreground">
+          {description}
+        </p>
       </div>
       {actions && (
         <div className="flex shrink-0 flex-wrap items-center gap-2">

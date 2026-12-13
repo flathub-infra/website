@@ -33,11 +33,10 @@ const icons: Record<StatusGroup, React.ReactNode> = {
 }
 const colors: Record<StatusGroup, string> = {
   "in-progress":
-    "text-build-running-foreground dark:text-build-running-foreground-dark",
+    "text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light",
   "awaiting-publishing":
-    "text-build-waiting-foreground dark:text-build-waiting-foreground-dark",
-  completed:
-    "text-build-success-foreground dark:text-build-success-foreground-dark",
+    "text-flathub-status-yellow dark:text-flathub-status-yellow-dark",
+  completed: "text-flathub-status-green dark:text-flathub-status-green-dark",
 }
 
 interface DashboardFilters {

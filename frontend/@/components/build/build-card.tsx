@@ -41,11 +41,11 @@ export function BuildCard({ pipelineSummary }: PipelineCardProps) {
         "group transition-all duration-300 hover:shadow-lg hover:-translate-y-1",
         "border-l-4 bg-card",
         isActive &&
-          "border-l-build-running-accent bg-build-running-tint/80 dark:bg-build-card-dark/50",
+          "border-l-flathub-celestial-blue-dark bg-flathub-celestial-blue-dark/10 dark:bg-flathub-dark-gunmetal/50",
         isSuccess &&
-          "border-l-build-success-accent bg-build-success-tint/80 dark:bg-build-card-dark/50",
+          "border-l-flathub-status-green bg-flathub-status-green/10 dark:bg-flathub-dark-gunmetal/50",
         isFailure &&
-          "border-l-build-failure-accent bg-build-failure-tint/80 dark:bg-build-card-dark/50",
+          "border-l-flathub-status-red bg-flathub-status-red/10 dark:bg-flathub-dark-gunmetal/50",
       )}
     >
       <CardHeader className="pb-3 space-y-3">
@@ -169,8 +169,8 @@ export const BuildCardContent = ({
         )}
         {started_at && !finished_at && (
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-full bg-build-running-surface dark:bg-build-running-surface-dark flex items-center justify-center flex-shrink-0">
-              <PlayCircle className="h-3 w-3 text-build-running-foreground dark:text-build-running-foreground-dark" />
+            <div className="h-6 w-6 rounded-full bg-flathub-celestial-blue-dark/20 flex items-center justify-center flex-shrink-0">
+              <PlayCircle className="h-3 w-3 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-medium text-foreground text-xs">Building</p>
