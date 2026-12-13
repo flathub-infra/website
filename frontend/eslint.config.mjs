@@ -78,6 +78,7 @@ export default typescriptEslint.config(
   {
     files: [
       "@/components/ui/**/*.{js,mjs,cjs,jsx,ts,tsx}",
+      "src/components/payment/**/*.{js,mjs,cjs,jsx,ts,tsx}",
       "app/\\[locale\\]/{builds,login}/**/*.{js,mjs,cjs,jsx,ts,tsx}",
     ],
     rules: {
