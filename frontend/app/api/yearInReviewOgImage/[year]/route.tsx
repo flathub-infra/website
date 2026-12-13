@@ -114,7 +114,7 @@ export async function GET(
           <g transform="translate(-30.558 -32)">
             <g
               transform="matrix(1.7016 0 0 1.7016 -237.69 -115.36)"
-              fill="#28223e"
+              fill="currentColor"
             >
               <circle cx="166.69" cy="95.647" r="9.0478" />
               <rect
