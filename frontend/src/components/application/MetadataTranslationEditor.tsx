@@ -3,7 +3,7 @@
 import { contrastSurface } from "src/components/page-styles"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import {
   useIsMutating,
@@ -17,9 +17,11 @@ import { isAxiosError } from "axios"
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  CheckIcon,
   ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CircleIcon,
+  CircleCheckIcon,
   EyeIcon,
   GitPullRequestIcon,
   LanguagesIcon,
@@ -36,7 +38,6 @@ import {
 } from "./translationLanguages"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { sanitizeAppstreamDescription } from "@/lib/helpers"
 import {
@@ -68,9 +69,11 @@ import {
   useTranslationDrafts,
 } from "./translationDrafts"
 
-const workspaceStyles = `${contrastSurface} dark:scheme-dark [&_p]:mb-0 [&_p]:leading-[1.6] [&_[data-icon]]:size-4`
+export const workspaceStyles = `${contrastSurface} dark:scheme-dark [&_p]:mb-0 [&_p]:leading-[1.6] [&_[data-icon]]:size-4`
 
 const maxTranslationLength = 20000
+const translationInputStyles =
+  "border-0 bg-primary/10 shadow-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-flathub-dark-gunmetal"
 
 function errorCode(error: unknown): string {
   if (isAxiosError(error) && typeof error.response?.data?.detail === "string") {
@@ -188,23 +191,25 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
         workspaceStyles,
         "flex flex-col",
         queue
-          ? "gap-5"
+          ? "gap-3"
           : "mx-auto w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-12",
       )}
     >
       {queue ? (
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="break-words text-2xl font-semibold">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">
               <Link
                 href={`/apps/${appId}`}
-                className="underline decoration-1 underline-offset-4"
+                className="text-foreground underline-offset-4 hover:underline"
               >
                 {queue.name}
               </Link>
             </h2>
             {queue.name !== appId && (
-              <p className="text-sm text-muted-foreground">{appId}</p>
+              <p className="text-sm wrap-anywhere text-muted-foreground">
+                {appId}
+              </p>
             )}
           </div>
           <Button
@@ -513,6 +518,7 @@ export function TranslationForm({
 }) {
   const uiLocale = useLocale()
   const languageTag = source.locale.replaceAll("_", "-").split("@")[0]
+  const workspaceText = useTranslations("translation-workspace")
   let languageName = source.locale
   try {
     languageName =
@@ -726,6 +732,10 @@ export function TranslationForm({
     }
   }
 
+  const nextFieldProps = {
+    disabled: selected === source.units.length - 1 || mutation.isPending,
+    onClick: () => selectUnit(selected + 1),
+  }
   const editorProps = {
     variant: "surface",
     lang: languageTag,
@@ -789,21 +799,15 @@ export function TranslationForm({
   return (
     <section
       data-translation-workspace
-      className={cn(workspaceStyles, "flex min-w-0 flex-col gap-5")}
+      className={cn(workspaceStyles, "flex min-w-0 flex-col gap-4")}
       aria-label={t("editor")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-4 empty:hidden">
+        {!onNextApp && (
           <h2 className="text-2xl font-semibold tracking-tight">
             {t("language-heading", { language: languageName })}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {t("translated-count", {
-              count: translatedCount,
-              total: source.units.length,
-            })}
-          </p>
-        </div>
+        )}
         {(mutation.data?.data.url || source.pull_request_url) && (
           <a
             href={
@@ -907,7 +911,7 @@ export function TranslationForm({
             {source.previous_translations.map((item, index) => (
               <div
                 key={`${item.id}:${index}`}
-                className="min-w-0 border-t pt-4"
+                className="min-w-0 rounded-lg bg-muted p-4"
               >
                 <h3 className="font-medium">{label(item.field)}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -947,14 +951,26 @@ export function TranslationForm({
           </div>
         </DisclosureCard>
       )}
-      <div
-        className={`${appCardBase} grid min-w-0 overflow-hidden md:grid-cols-[15rem_minmax(0,1fr)]`}
-      >
-        <div className="min-w-0">
-          <div className="p-4 md:hidden">
+      <div className="grid min-w-0 overflow-hidden rounded-2xl bg-card md:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)] dark:bg-flathub-arsenic">
+        <div className="min-w-0 bg-foreground/5 dark:bg-black/15">
+          <div className="flex items-center gap-2 p-3 md:p-5">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <span className="text-sm font-semibold tabular-nums">
+                {t("translated-count", {
+                  count: translatedCount,
+                  total: source.units.length,
+                })}
+              </span>
+              <progress
+                aria-hidden
+                value={translatedCount}
+                max={source.units.length || 1}
+                className="h-1.5 w-full appearance-none overflow-hidden rounded-full bg-foreground/10 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-primary"
+              />
+            </div>
             <Button
-              variant="secondary"
-              className="w-full"
+              variant="ghost"
+              className="md:hidden"
               onClick={() => setShowList(!showList)}
               aria-expanded={showList}
               aria-controls="translation-unit-navigation"
@@ -974,7 +990,7 @@ export function TranslationForm({
               !showList && "hidden md:block",
             )}
           >
-            <ol className="flex flex-col p-2">
+            <ol className="flex flex-col gap-1 p-2 pt-0">
               {latest.map((item, index) => {
                 const stored = item.translation
                 const edited = drafts.isEdited(item)
@@ -982,16 +998,22 @@ export function TranslationForm({
                   <li key={item.id}>
                     <button
                       type="button"
-                      className="flex w-full items-start gap-3 rounded-lg px-3 py-3 text-start text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-[current=true]:bg-primary/10"
+                      className="flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-start text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-[current=true]:bg-card aria-[current=true]:text-primary"
                       aria-current={selected === index ? "true" : undefined}
                       disabled={mutation.isPending}
                       onClick={() => selectUnit(index)}
                     >
                       <span className="mt-0.5 shrink-0">
                         {stored ? (
-                          <CheckIcon className="size-4" aria-hidden />
+                          <CircleCheckIcon
+                            className="size-4 text-primary"
+                            aria-hidden
+                          />
                         ) : (
-                          <CircleIcon className="size-4" aria-hidden />
+                          <CircleIcon
+                            className="size-4 text-muted-foreground"
+                            aria-hidden
+                          />
                         )}
                         <span className="sr-only">
                           {edited
@@ -1001,14 +1023,14 @@ export function TranslationForm({
                               : t("untranslated")}
                         </span>
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-sm font-semibold">
                           {label(item.field)}
                           {item.context ? ` (${item.context})` : ""}
                           {edited ? " *" : ""}
                         </span>
                         <span
-                          className="truncate text-xs text-muted-foreground"
+                          className="truncate text-sm text-muted-foreground"
                           lang="en"
                         >
                           {item.source}
@@ -1023,319 +1045,347 @@ export function TranslationForm({
         </div>
         <div className="@container flex min-w-0 flex-col">
           {unit ? (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-xl font-semibold tracking-tight">
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                save()
+              }}
+              className="flex min-w-0 flex-col gap-4 px-4 pb-5 sm:px-6 sm:pb-6"
+            >
+              <div
+                className={cn(
+                  "flex flex-col",
+                  onNextApp && "h-[clamp(22rem,47svh,29rem)]",
+                )}
+              >
+                <div className="flex flex-col items-start gap-1 py-2 @min-[26rem]:flex-row @min-[26rem]:gap-5 @min-[26rem]:py-3">
+                  <div className="-ms-2 flex shrink-0 items-center">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("previous-field")}
+                      disabled={selected === 0 || mutation.isPending}
+                      onClick={() => selectUnit(selected - 1)}
+                    >
+                      <ChevronLeftIcon
+                        data-icon="inline-start"
+                        className="rtl:rotate-180"
+                      />
+                    </Button>
+                    <span className="grid text-center text-sm text-muted-foreground tabular-nums [&>span]:col-start-1 [&>span]:row-start-1">
+                      <span aria-hidden className="invisible">
+                        {t("field-position", {
+                          current: source.units.length,
+                          total: source.units.length,
+                        })}
+                      </span>
+                      <span>
+                        {t("field-position", {
+                          current: selected + 1,
+                          total: source.units.length,
+                        })}
+                      </span>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("next-field")}
+                      {...nextFieldProps}
+                    >
+                      <ChevronRightIcon
+                        data-icon="inline-start"
+                        className="rtl:rotate-180"
+                      />
+                    </Button>
+                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight wrap-anywhere @min-[26rem]:pt-1 @min-[26rem]:text-xl">
                     {label(unit.field)}
                     {unit.context ? ` (${unit.context})` : ""}
                   </h3>
-                  <span className="text-xs text-muted-foreground">
-                    {t("field-position", {
-                      current: selected + 1,
-                      total: source.units.length,
-                    })}
-                  </span>
                 </div>
-                <div className="flex gap-1">
-                  <Button
-                    variant={onNextApp ? "secondary" : "ghost"}
-                    size="icon"
-                    aria-label={t("previous-field")}
-                    disabled={selected === 0 || mutation.isPending}
-                    onClick={() => selectUnit(selected - 1)}
-                  >
-                    <ArrowLeftIcon
-                      data-icon="inline-start"
-                      className="rtl:rotate-180"
-                    />
-                  </Button>
-                  <Button
-                    variant={onNextApp ? "secondary" : "ghost"}
-                    size="icon"
-                    aria-label={t("next-field")}
-                    disabled={
-                      selected === source.units.length - 1 || mutation.isPending
-                    }
-                    onClick={() => selectUnit(selected + 1)}
-                  >
-                    <ArrowRightIcon
-                      data-icon="inline-start"
-                      className="rtl:rotate-180"
-                    />
-                  </Button>
-                </div>
-              </div>
-              <Separator />
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  save()
-                }}
-                className="flex flex-col gap-6 p-5 sm:p-8"
-              >
-                <figure className="flex min-w-0 flex-col gap-2 rounded-lg bg-primary/5 px-4 py-3">
-                  <figcaption className="text-sm font-medium text-muted-foreground">
-                    {t("original-text")}
-                  </figcaption>
-                  {isKeywords ? (
-                    <ul
-                      id="translation-original"
-                      lang="en"
-                      dir="ltr"
-                      className="flex flex-wrap gap-1.5"
-                    >
-                      {unit.source.split("\n").map((term, index) => (
-                        <li
-                          key={index}
-                          className="max-w-full rounded-full border bg-background px-3 py-1 text-sm wrap-anywhere"
-                        >
-                          {term}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p
-                      id="translation-original"
-                      className="max-w-prose text-lg leading-relaxed wrap-anywhere whitespace-pre-wrap"
-                      lang="en"
-                      dir="ltr"
-                    >
-                      {unit.source}
-                    </p>
-                  )}
-                </figure>
-                <FieldGroup>
-                  <Field data-disabled={mutation.isPending}>
-                    {conflicts[unit.id] && (
-                      <h4 role="alert" className="font-semibold">
-                        {t("text-conflict")}
-                      </h4>
+                <div key={unit.id} className="flex min-h-0 grow flex-col gap-4">
+                  <figure
+                    className={cn(
+                      "flex min-w-0 flex-col gap-2",
+                      onNextApp && "max-h-2/5 shrink-0 overflow-y-auto",
                     )}
-                    <div
-                      className={cn(
-                        "grid gap-4",
-                        conflicts[unit.id] && "@min-[34rem]:grid-cols-2",
-                      )}
-                    >
-                      <div className="flex min-w-0 flex-col gap-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <FieldLabel htmlFor="translation-text">
-                            {conflicts[unit.id]
-                              ? t("your-draft")
-                              : t("translation-label", {
-                                  language: languageName,
-                                })}
-                          </FieldLabel>
-                          {changed && (
-                            <span className="text-xs font-medium text-muted-foreground">
-                              {t("not-saved")}
-                            </span>
-                          )}
-                        </div>
-                        {isKeywords ? (
-                          <KeywordInputs
-                            {...editorProps}
-                            firstInputRef={setEditor}
-                            value={value}
-                            onEdit={editText}
-                            languageName={languageName}
-                          />
-                        ) : (
-                          <Textarea
-                            {...editorProps}
-                            ref={setEditor}
-                            className="min-h-24 w-full"
-                            id="translation-text"
-                            value={value}
-                            rows={unit.markup ? 5 : 3}
-                            maxLength={maxTranslationLength}
-                            placeholder={t("translation-placeholder", {
-                              language: languageName,
-                            })}
-                            aria-describedby={
-                              unit.markup
-                                ? "translation-original translation-format-help"
-                                : "translation-original"
-                            }
-                            onChange={(event) => editText(event.target.value)}
-                          />
-                        )}
-                      </div>
+                  >
+                    <figcaption className="text-sm font-semibold text-muted-foreground">
+                      {t("original-text")}
+                    </figcaption>
+                    {isKeywords ? (
+                      <ul
+                        id="translation-original"
+                        lang="en"
+                        dir="ltr"
+                        className="flex flex-wrap gap-1.5"
+                      >
+                        {unit.source.split("\n").map((term, index) => (
+                          <li
+                            key={index}
+                            className="max-w-full rounded-full bg-muted px-3 py-1 text-sm wrap-anywhere"
+                          >
+                            {term}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p
+                        id="translation-original"
+                        className="max-w-prose text-lg leading-relaxed wrap-anywhere whitespace-pre-wrap"
+                        lang="en"
+                        dir="ltr"
+                      >
+                        {unit.source}
+                      </p>
+                    )}
+                  </figure>
+                  <FieldGroup
+                    className={cn(
+                      "-mx-1 min-w-0 grow p-1 w-auto",
+                      onNextApp && "overflow-y-auto",
+                    )}
+                  >
+                    <Field className="grow" data-disabled={mutation.isPending}>
                       {conflicts[unit.id] && (
+                        <h4 role="alert" className="font-semibold">
+                          {t("text-conflict")}
+                        </h4>
+                      )}
+                      <div
+                        className={cn(
+                          "grid grow gap-4",
+                          conflicts[unit.id] && "@min-[34rem]:grid-cols-2",
+                        )}
+                      >
                         <div className="flex min-w-0 flex-col gap-2">
-                          <span className="text-sm font-medium">
-                            {t("current-translation")}
-                          </span>
-                          <div className="flex flex-1 flex-col justify-between gap-3 rounded-lg bg-muted px-3 py-2">
-                            <p
-                              lang={languageTag}
-                              dir="auto"
-                              className="whitespace-pre-wrap break-words"
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <FieldLabel
+                              className="font-semibold text-primary"
+                              htmlFor="translation-text"
                             >
-                              {conflicts[unit.id].translation ||
-                                t("removed-translation")}
-                            </p>
-                            {conflicts[unit.id].last_editor_id != null && (
-                              <p className="text-xs text-muted-foreground">
-                                {t("last-editor", {
-                                  id: String(conflicts[unit.id].last_editor_id),
-                                })}
-                              </p>
+                              {conflicts[unit.id]
+                                ? t("your-draft")
+                                : t("translation-label", {
+                                    language: languageName,
+                                  })}
+                            </FieldLabel>
+                            {changed && (
+                              <span className="text-xs font-medium text-muted-foreground">
+                                {t("not-saved")}
+                              </span>
                             )}
                           </div>
-                        </div>
-                      )}
-                    </div>
-                    {!conflicts[unit.id] && unit.last_editor_id != null && (
-                      <p className="text-sm text-muted-foreground">
-                        {t("last-editor", { id: String(unit.last_editor_id) })}
-                      </p>
-                    )}
-                    {conflicts[unit.id] && (
-                      <div className="flex flex-wrap gap-2">
-                        {([true, false] as const).map((keepDraft) => (
-                          <Button
-                            key={String(keepDraft)}
-                            type="button"
-                            variant={keepDraft ? "default" : "secondary"}
-                            onClick={() => {
-                              if (keepDraft) {
-                                drafts.edit(
-                                  unit,
-                                  value,
-                                  conflicts[unit.id].version,
-                                )
-                              } else {
-                                drafts.discard(unit)
+                          {isKeywords ? (
+                            <KeywordInputs
+                              {...editorProps}
+                              firstInputRef={setEditor}
+                              value={value}
+                              onEdit={editText}
+                              languageName={languageName}
+                            />
+                          ) : (
+                            <Textarea
+                              {...editorProps}
+                              ref={setEditor}
+                              className={cn(
+                                translationInputStyles,
+                                "min-h-28 w-full grow field-sizing-content rounded-lg px-4 py-3 text-lg leading-relaxed",
+                              )}
+                              id="translation-text"
+                              value={value}
+                              rows={unit.markup ? 5 : 3}
+                              maxLength={maxTranslationLength}
+                              placeholder={t("translation-placeholder", {
+                                language: languageName,
+                              })}
+                              aria-describedby={
+                                unit.markup
+                                  ? "translation-original translation-format-help"
+                                  : "translation-original"
                               }
-                              setConflicts((current) => {
-                                const updated = { ...current }
-                                delete updated[unit.id]
-                                return updated
-                              })
-                              mutation.reset()
-                              editor.current?.focus()
-                            }}
-                          >
-                            {t(keepDraft ? "keep-draft" : "use-saved")}
-                          </Button>
-                        ))}
+                              onChange={(event) => editText(event.target.value)}
+                            />
+                          )}
+                        </div>
+                        {conflicts[unit.id] && (
+                          <div className="flex min-w-0 flex-col gap-2">
+                            <span className="text-sm font-medium">
+                              {t("current-translation")}
+                            </span>
+                            <div className="flex flex-1 flex-col justify-between gap-3 rounded-lg bg-muted px-3 py-2">
+                              <p
+                                lang={languageTag}
+                                dir="auto"
+                                className="whitespace-pre-wrap break-words"
+                              >
+                                {conflicts[unit.id].translation ||
+                                  t("removed-translation")}
+                              </p>
+                              {conflicts[unit.id].last_editor_id != null && (
+                                <p className="text-xs text-muted-foreground">
+                                  {t("last-editor", {
+                                    id: String(
+                                      conflicts[unit.id].last_editor_id,
+                                    ),
+                                  })}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {unit.markup && (
-                      <p
-                        id="translation-format-help"
-                        className="text-xs text-muted-foreground"
-                      >
-                        {t("markup-help")}
-                      </p>
-                    )}
-                  </Field>
-                </FieldGroup>
-                <div className="grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap">
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="col-span-2"
-                    disabled={
-                      !source.can_submit ||
-                      !changed ||
-                      savingFields.length > 0 ||
-                      Boolean(conflicts[unit.id]) ||
-                      mutation.isPending ||
-                      recovery.isPending ||
-                      isReloading
-                    }
-                  >
-                    {mutation.isPending
-                      ? t("saving")
-                      : saveDestination === "next-app"
-                        ? "Save and open next app"
-                        : saveDestination === selected
-                          ? t("save")
-                          : t("save-next")}
-                    <ArrowRightIcon
-                      data-icon="inline-end"
-                      className="rtl:rotate-180"
-                    />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={
-                      selected === source.units.length - 1 || mutation.isPending
-                    }
-                    onClick={() => selectUnit(selected + 1)}
-                  >
-                    {t("skip")}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={preview ? "default" : "secondary"}
-                    className="sm:ms-auto"
-                    aria-pressed={preview}
-                    onClick={() => setPreview(!preview)}
-                  >
-                    <EyeIcon data-icon="inline-start" />
-                    {t("preview")}
-                  </Button>
-                </div>
-                {preview && (
-                  <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
-                    <span className="text-xs font-semibold">
-                      {t("preview-label")}
-                    </span>
-                    <div dir="auto" lang={value ? languageTag : "en"}>
-                      {unit.markup ? (
-                        <div
-                          dangerouslySetInnerHTML={{
-                            __html: sanitizeAppstreamDescription(
-                              value || unit.source,
-                            ),
-                          }}
-                        />
-                      ) : (
-                        <p className="whitespace-pre-wrap break-words">
-                          {value || unit.source}
+                      {!conflicts[unit.id] && unit.last_editor_id != null && (
+                        <p className="text-sm text-muted-foreground">
+                          {t("last-editor", {
+                            id: String(unit.last_editor_id),
+                          })}
                         </p>
                       )}
-                    </div>
-                  </div>
-                )}
-                {mutation.error && !conflicts[unit.id] && (
-                  <TranslationError
-                    code={errorCode(mutation.error)}
-                    appId={appId}
+                      {conflicts[unit.id] && (
+                        <div className="flex flex-wrap gap-2">
+                          {([true, false] as const).map((keepDraft) => (
+                            <Button
+                              key={String(keepDraft)}
+                              type="button"
+                              variant={keepDraft ? "default" : "secondary"}
+                              onClick={() => {
+                                if (keepDraft) {
+                                  drafts.edit(
+                                    unit,
+                                    value,
+                                    conflicts[unit.id].version,
+                                  )
+                                } else {
+                                  drafts.discard(unit)
+                                }
+                                setConflicts((current) => {
+                                  const updated = { ...current }
+                                  delete updated[unit.id]
+                                  return updated
+                                })
+                                mutation.reset()
+                                editor.current?.focus()
+                              }}
+                            >
+                              {t(keepDraft ? "keep-draft" : "use-saved")}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+                      {unit.markup && (
+                        <p
+                          id="translation-format-help"
+                          className="text-xs text-muted-foreground"
+                        >
+                          {t("markup-help")}
+                        </p>
+                      )}
+                    </Field>
+                  </FieldGroup>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 items-center gap-3 @min-[32rem]:flex @min-[32rem]:flex-wrap">
+                <Button
+                  type="button"
+                  variant={preview ? "default" : "secondary"}
+                  className="@min-[32rem]:me-auto"
+                  aria-pressed={preview}
+                  onClick={() => setPreview(!preview)}
+                >
+                  <EyeIcon data-icon="inline-start" />
+                  {t("preview")}
+                </Button>
+                <Button type="button" variant="ghost" {...nextFieldProps}>
+                  {t("skip")}
+                </Button>
+                <kbd className="hidden font-sans text-xs text-muted-foreground @min-[40rem]:inline">
+                  {workspaceText("save-shortcut")}
+                </kbd>
+                <Button
+                  type="submit"
+                  size="lg"
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
+                  className="col-span-2 h-auto min-h-10 whitespace-normal @min-[32rem]:w-64"
+                  disabled={
+                    !source.can_submit ||
+                    !changed ||
+                    savingFields.length > 0 ||
+                    Boolean(conflicts[unit.id]) ||
+                    mutation.isPending ||
+                    recovery.isPending ||
+                    isReloading
+                  }
+                >
+                  {mutation.isPending
+                    ? t("saving")
+                    : saveDestination === "next-app"
+                      ? "Save and open next app"
+                      : saveDestination === selected
+                        ? t("save")
+                        : t("save-next")}
+                  <ArrowRightIcon
+                    data-icon="inline-end"
+                    className="rtl:rotate-180"
                   />
-                )}
-                {!source.can_submit && !source.batch_error && (
-                  <Alert>
-                    <AlertTitle role="heading" aria-level={2}>
-                      {t("saving-unavailable")}
-                    </AlertTitle>
-                    <AlertDescription>
-                      {t("submission-unavailable")}
-                    </AlertDescription>
-                  </Alert>
-                )}
-                <p className="text-sm text-muted-foreground" role="status">
-                  {mutation.isSuccess &&
-                  mutation.variables.field.id === unit.id &&
-                  !changed
-                    ? t("saved")
-                    : source.batch_state === "queued"
-                      ? t("queued")
-                      : t("automatic-pr-help")}
-                </p>
-              </form>
-            </>
+                </Button>
+              </div>
+              {preview && (
+                <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
+                  <span className="text-xs font-semibold">
+                    {t("preview-label")}
+                  </span>
+                  <div dir="auto" lang={value ? languageTag : "en"}>
+                    {unit.markup ? (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeAppstreamDescription(
+                            value || unit.source,
+                          ),
+                        }}
+                      />
+                    ) : (
+                      <p className="whitespace-pre-wrap break-words">
+                        {value || unit.source}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+              {mutation.error && !conflicts[unit.id] && (
+                <TranslationError
+                  code={errorCode(mutation.error)}
+                  appId={appId}
+                />
+              )}
+              {!source.can_submit && !source.batch_error && (
+                <Alert>
+                  <AlertTitle role="heading" aria-level={2}>
+                    {t("saving-unavailable")}
+                  </AlertTitle>
+                  <AlertDescription>
+                    {t("submission-unavailable")}
+                  </AlertDescription>
+                </Alert>
+              )}
+              <p className="text-sm text-muted-foreground" role="status">
+                {mutation.isSuccess &&
+                mutation.variables.field.id === unit.id &&
+                !changed
+                  ? t("saved")
+                  : source.batch_state === "queued"
+                    ? t("queued")
+                    : t("automatic-pr-help")}
+              </p>
+            </form>
           ) : (
             <p className="p-8">{t("no-fields")}</p>
           )}
         </div>
       </div>
-      <div className="flex flex-col gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <p>{t("editing-help")}</p>
         <p>
           {t("license", {
@@ -1385,6 +1435,7 @@ function KeywordInputs({
         <Input
           key={index}
           {...editorProps}
+          className={translationInputStyles}
           ref={index === 0 ? firstInputRef : undefined}
           id={index === 0 ? "translation-text" : undefined}
           aria-label={t("keyword-label", {

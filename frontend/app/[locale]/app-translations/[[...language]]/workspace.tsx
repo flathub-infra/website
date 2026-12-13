@@ -1,16 +1,17 @@
 "use client"
 
-import { contrastMuted } from "src/components/page-styles"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
-import { ArrowRightIcon, LanguagesIcon } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover"
+import { ArrowRightIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DisclosureCard } from "@/components/ui/disclosure-card"
 import { appCardBase } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { isValidAppId } from "@/lib/helpers"
 import { getLanguageName, languages } from "src/localize"
+import { cn } from "@/lib/utils"
 import TranslationLanguageSelect from "src/components/application/TranslationLanguageSelect"
 import { resolveTranslationLanguage } from "src/components/application/translationLanguages"
 import { Link, useRouter } from "src/i18n/navigation"
@@ -22,7 +23,9 @@ import {
   translationAccountKey,
   useTranslationQueue,
 } from "src/components/application/useTranslationQueue"
-import MetadataTranslationEditor from "src/components/application/MetadataTranslationEditor"
+import MetadataTranslationEditor, {
+  workspaceStyles,
+} from "src/components/application/MetadataTranslationEditor"
 import { attentionReason } from "src/components/application/MetadataTranslationEditor.messages"
 import {
   readPreference,
@@ -39,7 +42,6 @@ export default function AppTranslations({ language }: { language?: string }) {
     Permission["manage-apps"],
   )
   const account = translationAccountKey(user.info?.default_account)
-  const knownLanguage = languages.find((l) => l === language)
   const [choice, setChoice] = useState<string>(() => {
     const last = readPreference("app-translations.language")
     return (
@@ -55,32 +57,22 @@ export default function AppTranslations({ language }: { language?: string }) {
   }, [language])
   return (
     <main
-      className={`admin-page-content flex flex-col gap-6 ${contrastMuted} [&_p]:mb-0`}
+      className={cn(
+        workspaceStyles,
+        "admin-page-content flex flex-col gap-5",
+        !(language && canTranslate) && "max-w-3xl sm:pt-16",
+      )}
     >
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
+      {!(language && canTranslate) && (
+        <header className="space-y-3">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            {language && canTranslate
-              ? `Translate into ${knownLanguage ? getLanguageName(knownLanguage) : language}`
-              : "App translations"}
+            {t("translation-workspace.title")}
           </h1>
-          {canTranslate && language && (
-            <p className="max-w-prose text-muted-foreground">
-              Translate the app names, summaries, and descriptions in this
-              queue.
-            </p>
-          )}
-        </div>
-        {canTranslate && language && (
-          <Button
-            variant="secondary"
-            render={<Link href="/app-translations" />}
-          >
-            <LanguagesIcon className="size-4" aria-hidden />
-            Change language
-          </Button>
-        )}
-      </header>
+          <p className="max-w-prose text-lg text-muted-foreground">
+            {t("translation-workspace.intro")}
+          </p>
+        </header>
+      )}
       {!canTranslate ? (
         !user.loading && (
           <Button render={<HeaderLoginLink />} className="w-fit">
@@ -95,31 +87,30 @@ export default function AppTranslations({ language }: { language?: string }) {
         />
       ) : (
         <form
-          className={`${appCardBase} max-w-3xl space-y-4 p-5 sm:p-7`}
+          className="space-y-2 py-4"
           onSubmit={(e) => {
             e.preventDefault()
             router.push(`/app-translations/${choice}`)
           }}
         >
-          <label
-            className="block text-xl font-semibold"
-            htmlFor="queue-language"
-          >
+          <label className="block font-semibold" htmlFor="queue-language">
             Choose a translation language
           </label>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <TranslationLanguageSelect
               id="queue-language"
+              className="bg-foreground/10"
               value={choice}
               onChange={(e) => setChoice(e.target.value)}
             />
             <Button type="submit" className="h-11">
               Open translation queue
+              <ArrowRightIcon className="size-4 rtl:rotate-180" aria-hidden />
             </Button>
           </div>
         </form>
       )}
-      <p className="flex flex-wrap gap-x-6 gap-y-3 border-t pt-4 text-sm text-muted-foreground">
+      <p className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
         {canManageApps && (
           <Link
             className="block w-fit underline underline-offset-4"
@@ -161,6 +152,8 @@ function reviewReasons(reasons: string[] | undefined) {
     : "Open the editor to review this app."
 }
 
+const appsPerPage = 50
+
 function AppPicker({
   groups,
   language,
@@ -172,6 +165,8 @@ function AppPicker({
 }) {
   const [filter, setFilter] = useState("")
   const [choosing, setChoosing] = useState(false)
+  const [limits, setLimits] = useState<Record<string, number>>({})
+  const t = useTranslations("translation-workspace")
   const locale = useLocale()
   const search = filter.trim().toLowerCase()
   const matching = choosing
@@ -185,39 +180,61 @@ function AppPicker({
         .filter(({ apps }) => apps.length)
     : []
   return (
-    <DisclosureCard
-      title="Choose an app"
-      count={groups
-        .reduce((count, group) => count + group.apps.length, 0)
-        .toLocaleString(locale)}
-      onToggle={(event) => setChoosing(event.currentTarget.open)}
-      summaryClassName="px-4 py-3"
-    >
-      {choosing && (
-        <div className="space-y-3 px-4 pb-4">
-          <Input
-            aria-label="Find an app by name or ID"
-            placeholder="Find an app by name or ID"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          />
-          <div className="max-h-72 overflow-y-auto">
-            {matching.map(({ title, apps }) => (
+    <Popover open={choosing} onOpenChange={setChoosing}>
+      <PopoverTrigger className="group flex cursor-pointer items-center gap-2 rounded-lg bg-foreground/5 px-3 py-2 text-sm font-medium hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-ring">
+        <SearchIcon className="size-4" aria-hidden />
+        <span>{t("choose-app")}</span>
+        <span className="text-muted-foreground tabular-nums">
+          {groups
+            .reduce((count, group) => count + group.apps.length, 0)
+            .toLocaleString(locale)}
+        </span>
+        <ChevronDownIcon
+          className="size-4 group-aria-expanded:rotate-180"
+          aria-hidden
+        />
+      </PopoverTrigger>
+      <PopoverContent
+        aria-label={t("choose-app")}
+        align="end"
+        sideOffset={8}
+        collisionPadding={16}
+        className="z-30 flex max-h-(--available-height) w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-xl bg-card p-3 shadow-xl dark:bg-flathub-arsenic"
+      >
+        <Input
+          type="search"
+          className="shrink-0 border-0 bg-foreground/5 shadow-none focus-visible:ring-2 dark:bg-flathub-dark-gunmetal"
+          aria-label={t("search")}
+          placeholder={t("search")}
+          value={filter}
+          onChange={(event) => {
+            setFilter(event.target.value)
+            setLimits({})
+          }}
+        />
+        <div
+          key={search}
+          className="max-h-80 overflow-y-auto overscroll-contain"
+        >
+          {matching.map(({ title, apps }) => {
+            const limit = limits[title] ?? appsPerPage
+            return (
               <section key={title}>
                 <h2 className="py-2 text-sm font-semibold text-muted-foreground">
                   {title}
                 </h2>
                 <ul>
-                  {apps.map((a) => (
+                  {apps.slice(0, limit).map((a) => (
                     <li key={a.app_id}>
                       <Link
                         prefetch={false}
                         scroll={false}
+                        onNavigate={() => setChoosing(false)}
                         href={`/app-translations/${language}?app=${encodeURIComponent(a.app_id)}`}
                         aria-current={a.app_id === appId ? "page" : undefined}
-                        className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-md px-2 py-2 hover:bg-foreground/5 aria-[current=page]:bg-foreground/10 aria-[current=page]:font-semibold"
+                        className="flex flex-col rounded-md p-2 text-foreground hover:bg-foreground/5 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary"
                       >
-                        <span>{a.name}</span>
+                        <span className="wrap-anywhere">{a.name}</span>
                         <span className="break-all text-sm text-muted-foreground">
                           {a.app_id}
                         </span>
@@ -225,17 +242,31 @@ function AppPicker({
                     </li>
                   ))}
                 </ul>
+                {apps.length > limit && (
+                  <Button
+                    variant="ghost"
+                    onClick={() =>
+                      setLimits((current) => ({
+                        ...current,
+                        [title]: limit + appsPerPage,
+                      }))
+                    }
+                  >
+                    {t("show-more")}
+                  </Button>
+                )}
               </section>
-            ))}
-            {!matching.length && <p role="status">No matching apps.</p>}
-          </div>
+            )
+          })}
+          {!matching.length && <p role="status">{t("no-matches")}</p>}
         </div>
-      )}
-    </DisclosureCard>
+      </PopoverContent>
+    </Popover>
   )
 }
 
 function Queue({ language, account }: { language: string; account: string }) {
+  const t = useTranslations("translation-workspace")
   const requested = useSearchParams()?.get("app")
   const { info } = useUserContext()
   const mine = new Set(info?.dev_flatpaks)
@@ -272,7 +303,8 @@ function Queue({ language, account }: { language: string; account: string }) {
     { title: "Recently updated", apps: recent },
   ]
   const ordered = [...maintained, ...recent]
-  const available = ordered.filter((a) => !pass.skipped.includes(a.app_id))
+  const skippedIds = new Set(pass.skipped)
+  const available = ordered.filter((a) => !skippedIds.has(a.app_id))
   const [selected, setSelected] = useState<QueueApp>()
   const app = requested
     ? (ordered.find((a) => a.app_id === requested) ??
@@ -305,20 +337,47 @@ function Queue({ language, account }: { language: string; account: string }) {
       JSON.stringify({ ...pass, current: appId ?? pass.current }),
     )
   }, [appId, requested, pass, storageKey])
+  const knownLanguage = languages.find((l) => l === language)
+  const toolbar = (
+    <header className="flex flex-wrap items-center justify-between gap-2">
+      <h1 className="basis-full text-xl font-bold tracking-tight sm:me-auto sm:basis-auto sm:text-2xl">
+        {t("title")}
+      </h1>
+      <Button
+        variant="ghost"
+        render={<Link href="/app-translations" title={t("change-language")} />}
+      >
+        <span className="sr-only">{t("change-language")}: </span>
+        {knownLanguage ? getLanguageName(knownLanguage) : language}
+        <ChevronDownIcon className="size-4" aria-hidden />
+      </Button>
+      {ordered.length > 0 && (
+        <AppPicker groups={groups} language={language} appId={appId} />
+      )}
+    </header>
+  )
   if (queue.isError && !queue.data) {
     return (
-      <div role="alert">
-        Could not load app translations.{" "}
-        <Button variant="secondary" onClick={refreshQueue}>
-          Try again
-        </Button>
-      </div>
+      <>
+        {toolbar}
+        <div role="alert">
+          Could not load app translations.{" "}
+          <Button variant="secondary" onClick={refreshQueue}>
+            Try again
+          </Button>
+        </div>
+      </>
     )
   }
   if (!queue.data) {
-    return <p role="status">Loading translations…</p>
+    return (
+      <>
+        {toolbar}
+        <p role="status">Loading translations…</p>
+      </>
+    )
   }
-  const skipped = ordered.filter((a) => pass.skipped.includes(a.app_id))
+  const skipped = ordered.filter((a) => skippedIds.has(a.app_id))
   const flagged = queue.data.attention.find((a) => a.app_id === requested)
   function finish(id: string) {
     setFinished((previous) => [...previous, id])
@@ -329,6 +388,7 @@ function Queue({ language, account }: { language: string; account: string }) {
   }
   return (
     <>
+      {toolbar}
       {queue.isRefetchError && (
         <p role="alert">
           Could not refresh the queue. Showing the last loaded apps.
@@ -347,9 +407,6 @@ function Queue({ language, account }: { language: string; account: string }) {
         }
       >
         <div className="flex min-w-0 flex-col gap-4">
-          {ordered.length > 0 && (
-            <AppPicker groups={groups} language={language} appId={appId} />
-          )}
           {app ? (
             <MetadataTranslationEditor
               key={app.app_id}
@@ -442,10 +499,11 @@ function Queue({ language, account }: { language: string; account: string }) {
             title="Needs attention"
             count={String(queue.data.attention.length)}
           >
-            <ul className="divide-y border-t">
+            <ul>
               {queue.data.attention.map((a) => (
                 <li key={a.app_id}>
                   <Link
+                    prefetch={false}
                     className="group/row flex items-center justify-between gap-4 px-5 py-3 text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     href={editorHref(a.app_id, language, true)}
                   >

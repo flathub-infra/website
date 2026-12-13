@@ -3,6 +3,7 @@ import { act, type AnchorHTMLAttributes } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { NextIntlClientProvider } from "next-intl"
+import messages from "public/locales/en/common.json"
 import { QueryClient } from "@tanstack/react-query"
 import type { TranslationUnit } from "src/codegen/model/translationUnit"
 import { describe, expect, it, vi } from "vitest"
@@ -76,6 +77,7 @@ function withMessages(children: React.ReactNode) {
       locale="de"
       timeZone="UTC"
       messages={{
+        "translation-workspace": messages["translation-workspace"],
         login: "Log In",
         whoops: "Whoops",
         "unauthorized-to-view": "Access denied",
