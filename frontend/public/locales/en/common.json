@@ -154,6 +154,7 @@
   "manual-install": "Manual Install",
   "run": "Run",
   "copy-text": "Copy Text",
+  "copy-link": "Copy link",
   "copy-success": "Copied to clipboard",
   "copy-failed": "Could not copy automatically. Select the text and copy it manually.",
   "installs-over-time": "Installs over time",

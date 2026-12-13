@@ -14,9 +14,9 @@ import {
   Download,
   Info,
   Layers,
+  Link2,
   Percent,
   RefreshCw,
-  Share2,
   Sprout,
   Star,
   TrendingUp,
@@ -976,7 +976,7 @@ export function TrendingCategoriesSection({
 function ShareReview({ url }: { url: string }) {
   const t = useTranslations()
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
-  const Icon = status === "copied" ? Check : Share2
+  const Icon = status === "copied" ? Check : Link2
 
   useEffect(() => {
     if (status !== "copied") {
@@ -1001,22 +1001,28 @@ function ShareReview({ url }: { url: string }) {
       <Button
         type="button"
         variant={null}
-        className="bg-current/10 hover:bg-current/15 active:bg-current/20 print:hidden"
+        className="min-h-11 max-w-full rounded-full bg-current/10 px-3 font-semibold whitespace-normal hover:bg-current/15 active:bg-current/20 @max-[17.25rem]:size-11 print:hidden"
+        title={t("copy-link")}
         onClick={copyLink}
       >
-        <Icon size={16} data-icon="inline-start" aria-hidden />
-        {t("share")}
+        <Icon size={18} data-icon="inline-start" aria-hidden />
+        <span className="@max-[17.25rem]:sr-only">{t("copy-link")}</span>
       </Button>
       <div
         role="status"
         className={
-          status === "failed" ? "w-full text-sm print:hidden" : "sr-only"
+          status === "failed"
+            ? "order-last w-full text-sm print:hidden"
+            : "sr-only"
         }
       >
         {status === "failed" && (
           <>
             {t("copy-failed")}
-            <code dir="ltr" className="mt-1 block wrap-anywhere select-all">
+            <code
+              dir="ltr"
+              className="mt-2 block w-fit max-w-full cursor-text rounded-lg bg-current/10 px-3 py-2 wrap-anywhere select-all"
+            >
               {url}
             </code>
           </>
@@ -1153,29 +1159,29 @@ export function YearInReview({
       <div>
         <section className={`${reviewCard} mb-10 overflow-hidden`}>
           <header className="bg-[linear-gradient(115deg,#d9eff4,#e3e2fa_58%,#f6deee)] p-[clamp(26px,4vw,60px)] text-[#28223e] dark:bg-[linear-gradient(115deg,#173c48,#302f52_58%,#492d48)] dark:text-[#f2effa] print:bg-none print:text-black">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="flex-1 text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750]">
-                  {t("year-in-review.title", { year })}
-                </h1>
-                {shareUrl && <ShareReview url={shareUrl} />}
+            <div className="@container flex flex-wrap items-center gap-x-3 gap-y-4">
+              <h1 className="flex-[1_1_9.5rem] text-balance text-[clamp(2rem,4vw,3.5rem)] leading-[1.12] font-[750] wrap-anywhere">
+                {t("year-in-review.title", { year })}
+              </h1>
+              {shareUrl && <ShareReview url={shareUrl} />}
+              <div className="w-full">
+                <div className="max-w-[60ch] text-pretty text-base leading-[1.45]">
+                  {t("year-in-review.description")}
+                </div>
+                {through && through < `${year}-12-31` && (
+                  <p className="mt-4 flex items-center gap-2 text-sm font-semibold">
+                    <Info className="size-4 shrink-0" aria-hidden />
+                    <time dateTime={through}>
+                      {t("year-in-review.data-through", {
+                        date: new Intl.DateTimeFormat(locale, {
+                          dateStyle: "long",
+                          timeZone: "UTC",
+                        }).format(new Date(through)),
+                      })}
+                    </time>
+                  </p>
+                )}
               </div>
-              <div className="mt-[18px] max-w-[60ch] text-pretty text-base leading-[1.45]">
-                {t("year-in-review.description")}
-              </div>
-              {through && through < `${year}-12-31` && (
-                <p className="mt-4 flex items-center gap-2 text-sm font-semibold">
-                  <Info className="size-4 shrink-0" aria-hidden />
-                  <time dateTime={through}>
-                    {t("year-in-review.data-through", {
-                      date: new Intl.DateTimeFormat(locale, {
-                        dateStyle: "long",
-                        timeZone: "UTC",
-                      }).format(new Date(through)),
-                    })}
-                  </time>
-                </p>
-              )}
             </div>
           </header>
           <YearStatsGrid
