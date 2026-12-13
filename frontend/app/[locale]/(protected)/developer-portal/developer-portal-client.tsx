@@ -189,7 +189,7 @@ const DeveloperPortalClient = ({
   ]
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
+    <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
       <Breadcrumbs pages={pages} />
       <h1 className="sr-only">{t("developer-portal.title")}</h1>
       <div className="mt-8 space-y-12">

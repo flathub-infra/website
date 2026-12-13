@@ -2,6 +2,11 @@
 
 @config '../tailwind.config.ts';
 
+@theme {
+  --container-page: 1400px;
+  --container-page-narrow: 900px;
+}
+
 @layer components {
   .admin-page-content {
     @apply mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-8 lg:px-10 lg:py-9;
@@ -11,7 +16,7 @@
 /* Build infrastructure: quiet surfaces, precise type, and a shared rhythm. */
 @layer components {
   .build-workspace {
-    @apply mx-auto w-11/12 max-w-[1400px] pb-12;
+    @apply mx-auto w-11/12 max-w-page pb-12;
     --muted-foreground: var(--flathub-granite-gray);
     --primary: var(--flathub-celestial-blue-dark);
   }

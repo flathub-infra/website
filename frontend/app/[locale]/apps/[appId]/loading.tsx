@@ -33,7 +33,7 @@ export default function AppDetailLoading() {
 
       {/* CarouselStrip */}
       <div className="col-start-1 col-end-4 bg-flathub-gainsborow dark:bg-flathub-arsenic">
-        <div className="mx-auto flex w-full max-w-[1400px] items-center justify-center py-6">
+        <div className="mx-auto flex w-full max-w-page items-center justify-center py-6">
           <Skeleton className="aspect-video w-full max-w-[512px] rounded-xl" />
         </div>
       </div>

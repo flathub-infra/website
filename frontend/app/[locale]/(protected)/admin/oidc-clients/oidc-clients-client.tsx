@@ -268,7 +268,7 @@ export default function OidcClientsClient() {
         )
       }
     >
-      <div className="mx-auto w-11/12 max-w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
+      <div className="mx-auto w-11/12 max-w-11/12 2xl:w-page 2xl:max-w-page">
         <div className="space-y-8 py-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>

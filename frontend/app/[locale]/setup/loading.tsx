@@ -4,7 +4,7 @@ import { MagnifyingGlassIcon } from "@heroicons/react/20/solid"
 
 export default function SetupLoading() {
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 space-y-10 2xl:w-[1400px] 2xl:max-w-[1400px]">
+    <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 space-y-10 2xl:w-page 2xl:max-w-page">
       {/* Search Input Skeleton */}
       <div className="relative">
         <div className="absolute inset-y-0 start-0 flex items-center ps-2">

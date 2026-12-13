@@ -6,7 +6,7 @@ import { hasAdminDestination } from "src/components/adminNavigation"
 export default function AdminPageClient() {
   return (
     <AdminLayoutClient condition={hasAdminDestination}>
-      <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
+      <div className="max-w-11/12 mx-auto my-0 w-11/12 2xl:w-page 2xl:max-w-page">
         <div className="space-y-8">
           <h1 className="mt-8 text-4xl font-extrabold">Admin Dashboard</h1>
           <p>

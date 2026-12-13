@@ -25,7 +25,7 @@ export default async function GlobalNotFound() {
   return (
     <html lang="en" className={inter.className}>
       <body>
-        <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 sm:w-1/2 2xl:w-[900px] 2xl:max-w-[900px]">
+        <div className="max-w-11/12 mx-auto my-0 mt-12 w-11/12 sm:w-1/2 2xl:w-page-narrow 2xl:max-w-page-narrow">
           <h1 className="mb-8 text-4xl font-extrabold">404 - Page Not Found</h1>
           <p>The page you are looking for could not be found.</p>
           <p>

@@ -32,7 +32,7 @@ export default function DistroSetupClient({ distroData, locale }: Props) {
 
   return (
     <LayoutGroup>
-      <div className="max-w-11/12 mx-auto w-11/12 space-y-10 pt-4 2xl:w-[1400px] 2xl:max-w-[1400px]">
+      <div className="max-w-11/12 mx-auto w-11/12 space-y-10 pt-4 2xl:w-page 2xl:max-w-page">
         <div className="mx-auto max-w-2xl">
           <Breadcrumbs pages={pages} />
         </div>

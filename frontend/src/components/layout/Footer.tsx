@@ -6,7 +6,7 @@ const Footer = () => {
 
   return (
     <footer className="mt-16 bg-flathub-white p-12 shadow-md dark:bg-flathub-arsenic">
-      <div className="mx-auto gap-5 grid max-w-[900px] grid-cols-1 justify-items-center sm:justify-items-start sm:grid-cols-2 md:grid-cols-4">
+      <div className="mx-auto gap-5 grid max-w-page-narrow grid-cols-1 justify-items-center sm:justify-items-start sm:grid-cols-2 md:grid-cols-4">
         <div>
           <div className="flex justify-center text-2xl font-bold sm:block sm:text-base pb-3">
             {t("apps")}

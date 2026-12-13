@@ -199,7 +199,7 @@ export default function PaymentClient({
   ]
 
   return (
-    <div className="max-w-11/12 mx-auto my-0 w-11/12 pt-4 2xl:w-[1400px] 2xl:max-w-[1400px]">
+    <div className="max-w-11/12 mx-auto my-0 w-11/12 pt-4 2xl:w-page 2xl:max-w-page">
       <LoginGuard>
         <Breadcrumbs pages={pages} />
         {checkoutError && <p role="alert">{checkoutError}</p>}

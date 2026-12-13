@@ -4,7 +4,7 @@ import { FunnelIcon } from "@heroicons/react/24/outline"
 
 export default function SearchLoading() {
   return (
-    <div className="max-w-11/12 mx-auto my-0 mt-6 w-11/12 2xl:w-[1400px] 2xl:max-w-[1400px]">
+    <div className="max-w-11/12 mx-auto my-0 mt-6 w-11/12 2xl:w-page 2xl:max-w-page">
       <div className="flex flex-col gap-3 md:flex-row">
         {/* Desktop filters sidebar */}
         <div className="hidden flex-col gap-3 md:flex">
