@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { appCardBase } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
@@ -93,7 +94,7 @@ export default function UsersClient() {
         info.permissions.some((a) => a === Permission["view-users"])
       }
     >
-      <div className="page-content">
+      <div className={pageContent}>
         <div className="space-y-8">
           <h1 className="mt-8 text-4xl font-extrabold">Users</h1>
           <div className="px-4 sm:px-6 lg:px-8">

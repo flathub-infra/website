@@ -1,3 +1,4 @@
+import { narrowPageContent } from "src/components/page-styles"
 import { Inter } from "next/font/google"
 // We want to use the normal link here
 import Link from "next/link"
@@ -25,7 +26,7 @@ export default async function GlobalNotFound() {
   return (
     <html lang="en" className={inter.className}>
       <body>
-        <div className="page-content-narrow mt-12">
+        <div className={`${narrowPageContent} mt-12`}>
           <h1 className="mb-8 text-4xl font-extrabold">404 - Page Not Found</h1>
           <p>The page you are looking for could not be found.</p>
           <p>

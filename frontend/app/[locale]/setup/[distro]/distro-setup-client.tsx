@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import Breadcrumbs from "../../../../src/components/Breadcrumbs"
 import { DistroSetup } from "../../../../src/distro-setup"
@@ -32,7 +33,7 @@ export default function DistroSetupClient({ distroData, locale }: Props) {
 
   return (
     <LayoutGroup>
-      <div className="page-content space-y-10 pt-4">
+      <div className={`${pageContent} space-y-10 pt-4`}>
         <div className="mx-auto max-w-2xl">
           <Breadcrumbs pages={pages} />
         </div>

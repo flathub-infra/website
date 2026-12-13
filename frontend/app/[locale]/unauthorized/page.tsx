@@ -1,3 +1,4 @@
+import { pageContent } from "src/components/page-styles"
 import { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { Link } from "src/i18n/navigation"
@@ -19,7 +20,7 @@ export default async function UnauthorizedPage() {
   const t = await getTranslations()
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
         <h1 className="text-4xl font-extrabold mb-6">{t("whoops")}</h1>
         <p className="text-xl mb-4 text-flathub-sonic-silver dark:text-flathub-gainsborow">

@@ -1,5 +1,6 @@
 "use client"
 
+import { narrowPageContent } from "src/components/page-styles"
 import { useEffect } from "react"
 import * as Sentry from "@sentry/nextjs"
 import { Button } from "@/components/ui/button"
@@ -29,7 +30,7 @@ export default function GlobalError({ error, retry }: Props) {
         <meta httpEquiv="Surrogate-Control" content="no-cache" />
       </head>
       <body>
-        <main className="page-content-narrow mt-12">
+        <main className={`${narrowPageContent} mt-12`}>
           <h1 className="mb-8 text-4xl font-extrabold">
             Something went wrong!
           </h1>

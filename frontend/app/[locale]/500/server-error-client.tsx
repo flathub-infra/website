@@ -1,12 +1,13 @@
 "use client"
 
+import { narrowPageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 
 export default function ServerErrorClient() {
   const t = useTranslations()
 
   return (
-    <div className="page-content-narrow mt-12">
+    <div className={`${narrowPageContent} mt-12`}>
       <h1 className="mb-8 text-4xl font-extrabold">{t("whoops")}</h1>
       <p>{t("an-error-occurred-server", { errorCode: "500" })}</p>
       <p>

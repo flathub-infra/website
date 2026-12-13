@@ -1,3 +1,4 @@
+import { narrowPageContent } from "src/components/page-styles"
 import { isDesktopAppstreamTypeGuard } from "@/lib/helpers"
 import { AppHeader } from "./AppHeader"
 import { FunctionComponent } from "react"
@@ -167,7 +168,7 @@ const Details: FunctionComponent<Props> = ({
     )
   } else {
     return (
-      <div className="page-content-narrow">
+      <div className={narrowPageContent}>
         <div>{t("loading")}</div>
       </div>
     )

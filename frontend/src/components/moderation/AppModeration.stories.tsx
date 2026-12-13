@@ -1,3 +1,4 @@
+import { pageContent } from "src/components/page-styles"
 import { Meta, StoryObj } from "@storybook/nextjs-vite"
 import AppModeration from "./AppModeration"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -28,7 +29,7 @@ export default {
     (Story) => {
       return (
         <QueryClientProvider client={queryClient}>
-          <div className="page-content">
+          <div className={pageContent}>
             <Story />
           </div>
         </QueryClientProvider>

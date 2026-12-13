@@ -1,5 +1,6 @@
 "use client"
 
+import { proseContent } from "src/components/page-styles"
 import { Button } from "@/components/ui/button"
 import { Link } from "src/i18n/navigation"
 import type { JSX } from "react"
@@ -295,7 +296,7 @@ const AboutClient = (): JSX.Element => {
 
   return (
     <div className="flex max-w-full flex-col">
-      <section className="prose-content">
+      <section className={proseContent}>
         <h1 className="mt-8 mb-6 text-4xl font-extrabold">
           {t("about-pagename")}
         </h1>
@@ -306,7 +307,7 @@ const AboutClient = (): JSX.Element => {
       </section>
 
       {/* <!-- main content --> */}
-      <section className="prose-content gap-8">
+      <section className={`${proseContent} gap-8`}>
         <div className="flex flex-col  sm:flex-row gap-12">
           <Users />
           <Developers />

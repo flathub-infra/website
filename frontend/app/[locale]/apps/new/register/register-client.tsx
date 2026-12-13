@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -89,7 +90,7 @@ const RegisterClient = (): JSX.Element => {
   }
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <LoginGuard>{content}</LoginGuard>
     </div>
   )

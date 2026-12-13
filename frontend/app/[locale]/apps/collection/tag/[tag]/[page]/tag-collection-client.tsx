@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import ApplicationCollectionSuspense from "../../../../../../../src/components/application/ApplicationCollectionSuspense"
 import type { AppstreamListItem } from "src/types/Appstream"
@@ -22,7 +23,7 @@ export default function TagCollectionClient({
   const t = useTranslations()
 
   return (
-    <div className="page-content mt-12">
+    <div className={`${pageContent} mt-12`}>
       <ApplicationCollectionSuspense
         title={t("apps-by-tag", { tag })}
         applications={applications}

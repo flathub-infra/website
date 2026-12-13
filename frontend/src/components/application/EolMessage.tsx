@@ -1,3 +1,4 @@
+import { proseContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import { FunctionComponent } from "react"
 import React from "react"
@@ -13,7 +14,7 @@ const EolMessage: FunctionComponent<Props> = ({ message }) => {
 
   return (
     <>
-      <div className="prose-content mt-8 max-w-full">
+      <div className={`${proseContent} mt-8 max-w-full`}>
         <Alert>
           <TriangleAlertIcon className="size-5" />
           <AlertTitle>{t("app-eol")}</AlertTitle>

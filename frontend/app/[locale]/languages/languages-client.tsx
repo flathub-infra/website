@@ -1,5 +1,6 @@
 "use client"
 
+import { narrowPageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import {
   getLanguageFlag,
@@ -13,7 +14,7 @@ const LanguagesClient = (): JSX.Element => {
   const t = useTranslations()
 
   return (
-    <div className="page-content-narrow mt-12">
+    <div className={`${narrowPageContent} mt-12`}>
       <h1 className="mb-8 text-4xl font-extrabold">{t("languages")}</h1>
       <p>{t("languages-description")}</p>
       <ul className="columns-1 space-y-2 text-lg sm:columns-2 sm:gap-0 sm:space-y-0 sm:text-base 2xl:columns-3">

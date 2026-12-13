@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -268,7 +269,7 @@ export default function OidcClientsClient() {
         )
       }
     >
-      <div className="page-content">
+      <div className={pageContent}>
         <div className="space-y-8 py-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>

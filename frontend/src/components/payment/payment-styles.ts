@@ -1,1 +1,3 @@
-export const paymentSurface = "contrast-surface dark:scheme-dark"
+import { contrastSurface } from "src/components/page-styles"
+
+export const paymentSurface = `${contrastSurface} dark:scheme-dark`

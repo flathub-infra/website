@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useEffect, useMemo, useState, useRef } from "react"
 import { useMatomo } from "@mitresthen/matomo-tracker-react"
 import { SearchPanel } from "../../../../src/components/search/SearchPanel"
@@ -208,7 +209,7 @@ const SearchClient = (): JSX.Element => {
   }, [q, selectedFilters, locale])
 
   return (
-    <div className="page-content mt-6">
+    <div className={`${pageContent} mt-6`}>
       <div className="flex flex-col gap-3 md:flex-row">
         <SearchPanel
           searchResult={search}

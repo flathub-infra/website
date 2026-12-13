@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
@@ -136,7 +137,7 @@ export default function UserAdminClient({ userId }: UserAdminClientProps) {
   })
 
   return (
-    <div className="page-content">
+    <div className={pageContent}>
       <LoginGuard
         condition={(info: GetUserinfoAuthUserinfoGet200) =>
           info.permissions.some((a) => a === Permission["view-users"])

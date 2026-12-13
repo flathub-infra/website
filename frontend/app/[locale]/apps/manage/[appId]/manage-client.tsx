@@ -1,5 +1,6 @@
 "use client"
 
+import { contrastSurface } from "src/components/page-styles"
 import { useFormatter, useTranslations } from "next-intl"
 import dynamic from "next/dynamic"
 import { useState, type ReactNode } from "react"
@@ -291,7 +292,9 @@ export default function ManageClient({ app }: Props) {
   ]
 
   return (
-    <div className="mx-auto mb-16 mt-6 w-11/12 max-w-300 contrast-surface [&_p]:mb-0 [&_p_a:not([data-slot=button])]:text-foreground [&_p_a:not([data-slot=button])]:underline [&_p_a:not([data-slot=button])]:underline-offset-[3px]">
+    <div
+      className={`mx-auto mb-16 mt-6 w-11/12 max-w-300 ${contrastSurface} [&_p]:mb-0 [&_p_a:not([data-slot=button])]:text-foreground [&_p_a:not([data-slot=button])]:underline [&_p_a:not([data-slot=button])]:underline-offset-[3px]`}
+    >
       <LoginGuard
         condition={(info: GetUserinfoAuthUserinfoGet200) =>
           info.dev_flatpaks?.includes(app.id) ||

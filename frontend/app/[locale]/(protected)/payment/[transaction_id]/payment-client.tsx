@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { Elements, useStripe } from "@stripe/react-stripe-js"
 import { useMutation } from "@tanstack/react-query"
 import { loadStripe, StripeElementsOptions } from "@stripe/stripe-js"
@@ -197,7 +198,7 @@ export default function PaymentClient({
   ]
 
   return (
-    <div className="page-content pt-4">
+    <div className={`${pageContent} pt-4`}>
       <LoginGuard>
         <Breadcrumbs pages={pages} />
         {checkoutError && <p role="alert">{checkoutError}</p>}

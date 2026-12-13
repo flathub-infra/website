@@ -1,5 +1,6 @@
 "use client"
 
+import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import Breadcrumbs from "../../../../../../../../src/components/Breadcrumbs"
 import ApplicationCollectionSuspense from "../../../../../../../../src/components/application/ApplicationCollectionSuspense"
@@ -48,7 +49,7 @@ export default function SubcategoryPageClient({
   ]
 
   return (
-    <div className="page-content space-y-12 pt-4">
+    <div className={`${pageContent} space-y-12 pt-4`}>
       <Breadcrumbs pages={pages} />
 
       <ApplicationCollectionSuspense

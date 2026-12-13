@@ -1,3 +1,4 @@
+import { contrastSurface } from "src/components/page-styles"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { delay, http, HttpResponse } from "msw"
@@ -131,7 +132,7 @@ const meta = {
   decorators: [
     (Story) => (
       <QueryProvider>
-        <div className="mx-auto max-w-4xl contrast-surface [&_p]:mb-0">
+        <div className={`mx-auto max-w-4xl ${contrastSurface} [&_p]:mb-0`}>
           <NextIntlClientProvider
             locale="en"
             messages={messages}
