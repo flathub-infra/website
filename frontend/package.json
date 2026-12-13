@@ -95,6 +95,7 @@
     "@types/topojson-specification": "^1.0.5",
     "@vitest/browser": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "babel-plugin-react-compiler": "^1.0.0",
     "chromatic": "^18.15.3",
     "msw": "^3.0.8",
     "msw-storybook-addon": "^3.0.3",
