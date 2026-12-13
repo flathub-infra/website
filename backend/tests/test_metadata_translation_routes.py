@@ -8,7 +8,6 @@ from github import GithubException
 
 from app import login_info
 from app import metadata_translation_batches as batches
-from app.login_info import LoginInformation, LoginState, login_state
 from app.metadata_translation_github import MetadataSource
 from app.metadata_translations import MetadataDocument, MetadataError
 from app.routes import metadata_translations as routes
@@ -23,11 +22,14 @@ def client(monkeypatch, *, authenticated=True, permissions=(), disabled=False):
     database = MagicMock()
     database.__enter__.return_value.session.get.return_value = user
     monkeypatch.setattr(login_info, "get_db", lambda *args: database)
-    app.dependency_overrides[login_state] = lambda: LoginInformation(
-        state=LoginState.LOGGED_IN if authenticated else LoginState.LOGGED_OUT,
-        user=user if authenticated else None,
-        method=None,
-    )
+
+    @app.middleware("http")
+    async def session(request, call_next):
+        request.scope["session"] = (
+            {"user-id": user.id, "auth-method": "github"} if authenticated else {}
+        )
+        return await call_next(request)
+
     repo = MagicMock()
     monkeypatch.setattr(routes, "_repo", lambda *args, **kwargs: repo)
     monkeypatch.setattr(

@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from .. import cache, config
 from ..database import get_db
-from ..login_info import ActiveUserDep, ManageAppsDep
+from ..login_info import LoggedInDep, ManageAppsDep
 from ..metadata_translation_artifacts import PublishedListingUnavailable
 from ..metadata_translation_batches import (
     TextConflict,
@@ -110,7 +110,7 @@ def _error(error: MetadataError | GithubException) -> HTTPException:
 
 @router.get("/queue")
 @cache.no_store
-def get_translation_queue(locale: Locale, login: ActiveUserDep) -> TranslationQueue:
+def get_translation_queue(locale: Locale, login: LoggedInDep) -> TranslationQueue:
     return language_queue(locale)
 
 
@@ -131,7 +131,7 @@ def get_listing_check(
 @router.get("/{app_id}")
 @cache.no_store
 def get_translation_source(
-    app_id: AppId, locale: Locale, login: ActiveUserDep
+    app_id: AppId, locale: Locale, login: LoggedInDep
 ) -> TranslationSource:
     try:
         repo = _repo(app_id)
@@ -183,7 +183,7 @@ def save_listing_translations(
     app_id: AppId,
     locale: Locale,
     body: TranslationChanges,
-    login: ActiveUserDep,
+    login: LoggedInDep,
 ) -> TranslationSave:
     try:
         result = queue_translation(
@@ -210,7 +210,7 @@ def rebase_translation_source(
     app_id: AppId,
     locale: Locale,
     body: TranslationRevision,
-    login: ActiveUserDep,
+    login: LoggedInDep,
 ) -> None:
     try:
         rebase_translation(_repo(app_id, write=True), app_id, locale, body.revision)
@@ -221,7 +221,7 @@ def rebase_translation_source(
 @router.post("/{app_id}/dismiss")
 @cache.private
 def dismiss_recovered_translation(
-    app_id: AppId, locale: Locale, body: TranslationUnit, login: ActiveUserDep
+    app_id: AppId, locale: Locale, body: TranslationUnit, login: LoggedInDep
 ) -> list[TranslationUnit]:
     return dismiss_previous_translation(app_id, locale, body.model_dump())
 
