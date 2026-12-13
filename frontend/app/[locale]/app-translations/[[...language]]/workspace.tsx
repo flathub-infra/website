@@ -121,6 +121,8 @@ export default function AppTranslations({ language }: { language?: string }) {
         )}
         <a
           href="https://hosted.weblate.org/engage/flathub/"
+          target="_blank"
+          rel="noreferrer"
           className="underline underline-offset-4"
         >
           Translate the Flathub website on Weblate

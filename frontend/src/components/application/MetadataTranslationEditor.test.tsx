@@ -113,6 +113,39 @@ async function mounted(
 }
 
 describe("listing translation access", () => {
+  it("opens translation workspace and editor links to external sites in a new tab", () => {
+    const repository = "https://github.com/flathub/org.example.Reader"
+    const sourceUrl = `${repository}/blob/master/reader.xml`
+    const pullRequestUrl = `${repository}/pull/1`
+    const html = render(
+      <>
+        <AppTranslations />
+        <TranslationForm
+          appId="org.example.Reader"
+          source={{
+            revision: "a".repeat(40),
+            path: "reader.xml",
+            source_url: sourceUrl,
+            pull_request_url: pullRequestUrl,
+            metadata_license: "CC0",
+            locale: "de",
+            can_submit: true,
+            units: [],
+          }}
+        />
+      </>,
+    )
+    const page = new DOMParser().parseFromString(html, "text/html")
+    for (const url of [
+      "https://hosted.weblate.org/engage/flathub/",
+      sourceUrl,
+      pullRequestUrl,
+    ]) {
+      const link = page.querySelector(`a[href="${url}"]`)
+      expect(link?.getAttribute("target"), url).toBe("_blank")
+    }
+  })
+
   it("restores a navigation draft without attaching it to a changed source", () => {
     const unit = {
       id: "summary",
