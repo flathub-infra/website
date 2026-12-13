@@ -98,7 +98,7 @@ function PurchaseAmount({ app, vendingConfig }: Props) {
           <LogoImage iconUrl={app.icon} appName={app.name} size={96} priority />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-balance text-3xl font-bold tracking-tight [overflow-wrap:anywhere]">
+          <h1 className="text-balance text-3xl font-bold tracking-tight wrap-anywhere">
             {t(isDonationOnly ? "kind-donate-app" : "kind-purchase-app", {
               appName: app.name,
             })}

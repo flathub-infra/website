@@ -175,7 +175,7 @@ function Source({
         >
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span
-              className="font-medium [overflow-wrap:anywhere]"
+              className="font-medium wrap-anywhere"
               title={showManifest ? source.manifest : undefined}
             >
               {source.module || source.manifest}
@@ -241,10 +241,7 @@ function Source({
             {!!errors?.length && (
               <ul className="flex flex-col gap-3">
                 {errors.map((error, index) => (
-                  <li
-                    key={index}
-                    className="flex flex-col gap-1 [overflow-wrap:anywhere]"
-                  >
+                  <li key={index} className="flex flex-col gap-1 wrap-anywhere">
                     <span className="text-xs font-semibold">{error.type}</span>
                     <p className="max-w-prose">{error.message}</p>
                   </li>
@@ -314,19 +311,19 @@ function Source({
                 <dt className="text-muted-foreground">
                   {t("current-version")}
                 </dt>
-                <dd className="mt-1 [overflow-wrap:anywhere]">
+                <dd className="mt-1 wrap-anywhere">
                   {currentVersion || t("version-unknown")}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">{t("checker")}</dt>
-                <dd className="mt-1 [overflow-wrap:anywhere]">
+                <dd className="mt-1 wrap-anywhere">
                   {source.checker_type || t("no-checker")}
                 </dd>
               </div>
               <div className="col-span-2 min-w-0 sm:col-span-1">
                 <dt className="text-muted-foreground">{t("location")}</dt>
-                <dd className="mt-1 [overflow-wrap:anywhere]" dir="ltr">
+                <dd className="mt-1 wrap-anywhere" dir="ltr">
                   {showManifest || !sharedManifest ? (
                     <>
                       {source.manifest}
@@ -351,7 +348,7 @@ function Source({
                   <dt className="text-muted-foreground">
                     {t("selected-version")}
                   </dt>
-                  <dd className="mt-1 [overflow-wrap:anywhere]">
+                  <dd className="mt-1 wrap-anywhere">
                     {source.selected_version}
                   </dd>
                 </div>
@@ -638,7 +635,7 @@ function SourceList({
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h5
                     id={`${id}-branch-${index}`}
-                    className="flex min-w-0 items-center gap-2 text-xs font-medium [overflow-wrap:anywhere]"
+                    className="flex min-w-0 items-center gap-2 text-xs font-medium wrap-anywhere"
                   >
                     <GitBranch
                       className="size-4 shrink-0 text-muted-foreground"
@@ -662,7 +659,7 @@ function SourceList({
                 </div>
                 {group.sharedManifest && (
                   <p
-                    className="text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]"
+                    className="text-xs leading-relaxed text-muted-foreground wrap-anywhere"
                     dir="ltr"
                   >
                     {group.sharedManifest}
@@ -726,7 +723,7 @@ function CheckoutDetails({ checkout }: { checkout?: Checkout | null }) {
     <details
       className={cn(
         detailsClass,
-        "mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]",
+        "mt-1 text-xs text-muted-foreground wrap-anywhere",
       )}
     >
       <DisclosureTitle>{t("packaging-checkout")}</DisclosureTitle>
@@ -759,10 +756,7 @@ function SubmoduleUpdates({ updates }: { updates?: Submodule[] | null }) {
         {updates.map((update) => (
           <li key={update.path} className="min-w-0 py-3 first:pt-1 last:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p
-                className="min-w-0 font-medium [overflow-wrap:anywhere]"
-                dir="ltr"
-              >
+              <p className="min-w-0 font-medium wrap-anywhere" dir="ltr">
                 {update.path}
               </p>
               <Badge
@@ -792,7 +786,7 @@ function SubmoduleUpdates({ updates }: { updates?: Submodule[] | null }) {
               </DisclosureTitle>
               <ul className="flex flex-col gap-2 pb-2 text-muted-foreground">
                 {update.files.map((file) => (
-                  <li key={file} dir="ltr" className="[overflow-wrap:anywhere]">
+                  <li key={file} dir="ltr" className="wrap-anywhere">
                     {file}
                   </li>
                 ))}
@@ -823,7 +817,7 @@ function ReportDetails({ data }: { data: Health }) {
               {data.diagnostics.map((item, index) => (
                 <li
                   key={index}
-                  className="flex flex-col gap-2 border-s-2 border-border ps-4 [overflow-wrap:anywhere]"
+                  className="flex flex-col gap-2 border-s-2 border-border ps-4 wrap-anywhere"
                 >
                   <p className="font-semibold">{item.error.type}</p>
                   <p className="max-w-prose">{item.error.message}</p>
@@ -874,7 +868,7 @@ function ReportDetails({ data }: { data: Health }) {
                     <details
                       className={cn(
                         detailsClass,
-                        "text-xs text-muted-foreground [overflow-wrap:anywhere]",
+                        "text-xs text-muted-foreground wrap-anywhere",
                       )}
                     >
                       <DisclosureTitle>{t("checker-revision")}</DisclosureTitle>
@@ -904,7 +898,7 @@ function ReportDetails({ data }: { data: Health }) {
                 </div>
                 <div className="flex min-w-0 flex-col gap-4">
                   {run.branches.map((branch, index) => (
-                    <div key={index} className="[overflow-wrap:anywhere]">
+                    <div key={index} className="wrap-anywhere">
                       <p className="font-medium">
                         {branch.branch ?? t("default-branch")}
                       </p>

@@ -66,6 +66,10 @@ export default typescriptEslint.config(
       "react-compiler/react-compiler": "error",
       "shadcn/require-static-classes": "error",
       "shadcn/no-unknown-classes": "error",
+      "shadcn/no-arbitrary-values": [
+        "error",
+        { deny: ["[overflow-wrap:anywhere]"] },
+      ],
       "prettier/prettier": "error",
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",

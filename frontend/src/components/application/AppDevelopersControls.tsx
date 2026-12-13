@@ -230,7 +230,7 @@ const DeveloperRow: FunctionComponent<DeveloperRowProps> = ({
         key={developer.id}
         className="flex flex-wrap items-center justify-between gap-3 py-4"
       >
-        <div className="flex min-w-0 flex-col gap-1 font-semibold [overflow-wrap:anywhere]">
+        <div className="flex min-w-0 flex-col gap-1 font-semibold wrap-anywhere">
           {developer.name}
           {developer.is_primary && (
             <span className="text-sm font-normal text-muted-foreground">

@@ -320,11 +320,11 @@ export default function ManageClient({ app }: Props) {
                 />
               </div>
               <div className="min-w-0">
-                <h1 className="m-0 text-2xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere] lg:text-3xl">
+                <h1 className="m-0 text-2xl font-bold leading-tight tracking-tight wrap-anywhere lg:text-3xl">
                   {app.name}
                 </h1>
                 <p
-                  className="mt-1 font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]"
+                  className="mt-1 font-mono text-xs text-muted-foreground wrap-anywhere"
                   dir="ltr"
                 >
                   {app.id}

@@ -16,7 +16,7 @@ const diffValueVariants = cva("", {
 })
 
 const diffValueClassName =
-  "border-s px-4 py-4 font-mono text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] before:mb-3 before:block before:font-sans before:text-xs before:font-semibold before:content-[attr(data-label)] sm:before:hidden"
+  "border-s px-4 py-4 font-mono text-xs leading-relaxed whitespace-pre-wrap wrap-anywhere before:mb-3 before:block before:font-sans before:text-xs before:font-semibold before:content-[attr(data-label)] sm:before:hidden"
 
 type Difference = { path: string[]; before: unknown; after: unknown }
 
@@ -194,7 +194,7 @@ const AlignedValue = ({
   const lines = alignLines(beforeLines, afterLines)
 
   return (
-    <div className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+    <div className="whitespace-pre-wrap wrap-anywhere">
       {lines.map((line, index) => {
         const text = side === "old" ? line.before : line.after
         const otherText = side === "old" ? line.after : line.before
@@ -289,7 +289,7 @@ const PermissionDiffTable: FunctionComponent<Props> = ({
                 >
                   <th
                     scope="row"
-                    className="border-b bg-muted/40 px-4 py-4 text-start font-mono text-xs leading-relaxed font-medium [overflow-wrap:anywhere] sm:border-b-0 sm:bg-transparent"
+                    className="border-b bg-muted/40 px-4 py-4 text-start font-mono text-xs leading-relaxed font-medium wrap-anywhere sm:border-b-0 sm:bg-transparent"
                   >
                     {row.path.slice(1).join(" / ") || arch}
                   </th>

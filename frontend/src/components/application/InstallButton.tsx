@@ -113,7 +113,7 @@ export default function InstallButton({
         className={clsx(
           "transition-[filter] hover:brightness-90",
           "bg-flathub-celestial-blue-dark text-flathub-white",
-          "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-s-full px-5 py-2 text-center font-bold no-underline [overflow-wrap:anywhere] shadow-xs",
+          "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-s-full px-5 py-2 text-center font-bold no-underline wrap-anywhere shadow-xs",
           "focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flathub-celestial-blue",
         )}
       >

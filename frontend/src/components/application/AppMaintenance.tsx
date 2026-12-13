@@ -74,7 +74,7 @@ export default function AppMaintenance({ appId, manifestUrl }: Props) {
           ) : (
             <>
               <code
-                className="rounded-md bg-foreground/5 px-2 py-1 text-[13px] [overflow-wrap:anywhere]"
+                className="rounded-md bg-foreground/5 px-2 py-1 text-[13px] wrap-anywhere"
                 dir="ltr"
               >
                 {runtime}

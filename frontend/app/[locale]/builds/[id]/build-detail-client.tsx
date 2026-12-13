@@ -481,7 +481,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
           {(reprocheckResult.status_code ||
             reprocheckResult.timestamp ||
             buildPipelineId) && (
-            <dl className="build-metadata lg:grid-cols-3 [overflow-wrap:anywhere]">
+            <dl className="build-metadata lg:grid-cols-3 wrap-anywhere">
               {reprocheckResult.status_code && (
                 <div>
                   <dt>Status code</dt>
@@ -544,7 +544,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
       {shouldFetchGitHubJobs && (
         <section
           aria-labelledby="github-actions-heading"
-          className={`${appCardBase} flex flex-col gap-5 p-5 sm:p-6 [overflow-wrap:anywhere]`}
+          className={`${appCardBase} flex flex-col gap-5 p-5 sm:p-6 wrap-anywhere`}
         >
           <h2
             id="github-actions-heading"
@@ -698,7 +698,7 @@ export default function BuildDetailClient({ pipelineId }: Props) {
             />
             Build source
           </h2>
-          <dl className="build-metadata lg:grid-cols-3 [overflow-wrap:anywhere]">
+          <dl className="build-metadata lg:grid-cols-3 wrap-anywhere">
             {sourceRepo && (
               <div>
                 <dt>Repository</dt>

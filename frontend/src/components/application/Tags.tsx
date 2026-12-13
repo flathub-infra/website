@@ -37,7 +37,7 @@ const Tags: FunctionComponent<Props> = ({ keywords }) => {
                       : `/apps/collection/tag/${item}`
                   }
                 >
-                  <span className="[overflow-wrap:anywhere]">{item}</span>
+                  <span className="wrap-anywhere">{item}</span>
                 </Link>
               )
             })}

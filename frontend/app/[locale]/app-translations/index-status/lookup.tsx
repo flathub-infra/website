@@ -70,9 +70,7 @@ function LookupResult({
   }
   return (
     <div role="status" className={`${appCardBase} space-y-2 px-4 py-3`}>
-      <h3 className="break-words font-semibold [overflow-wrap:anywhere]">
-        {appId}
-      </h3>
+      <h3 className="font-semibold wrap-break-word">{appId}</h3>
       {reason && <p>{reason}</p>}
       {data.queue_state === "attention" ? (
         <p>

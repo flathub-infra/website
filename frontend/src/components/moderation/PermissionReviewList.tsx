@@ -234,7 +234,7 @@ export default function PermissionReviewList() {
                       href={`/admin/moderation/permissions/${item.assessment_id}${reviewListQuery(searchParams)}`}
                       className="group flex items-center gap-3 text-foreground hover:text-primary"
                     >
-                      <span className="min-w-0 flex-1 font-mono text-[13px] [overflow-wrap:anywhere]">
+                      <span className="min-w-0 flex-1 font-mono text-[13px] wrap-anywhere">
                         {item.app_id}
                       </span>
                       <ArrowUpRight

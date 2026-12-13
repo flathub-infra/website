@@ -137,7 +137,7 @@ export default function UploadTokenControls({
               {query.data.data.tokens.map((token) => (
                 <TableRow key={token.id}>
                   <TableCell>{token.id}</TableCell>
-                  <TableCell className="max-w-64 whitespace-normal [overflow-wrap:anywhere]">
+                  <TableCell className="max-w-64 whitespace-normal wrap-anywhere">
                     {token.comment}
                   </TableCell>
                   <TableCell>{token.repos.join(", ")}</TableCell>
