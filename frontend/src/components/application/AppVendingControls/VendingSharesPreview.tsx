@@ -67,8 +67,10 @@ export default function VendingSharesPreview({
         <div className="relative mb-2 mt-7 h-4 w-full max-w-md">
           <span
             aria-hidden
-            className="absolute -top-8 -translate-x-1/2 rounded-full bg-flathub-celestial-blue/10 px-2 py-0.5 text-sm font-semibold text-flathub-celestial-blue rtl:translate-x-1/2"
-            style={{ insetInlineStart: `${appPercentage}%` }}
+            className="absolute -top-8 start-(--app-share) -translate-x-1/2 rounded-full bg-flathub-celestial-blue/10 px-2 py-0.5 text-sm font-semibold text-flathub-celestial-blue rtl:translate-x-1/2"
+            style={
+              { "--app-share": `${appPercentage}%` } as React.CSSProperties
+            }
           >
             {format.number(appPercentage / 100, { style: "percent" })}
           </span>
@@ -79,17 +81,23 @@ export default function VendingSharesPreview({
             {rows.map(([id, cents], i) => (
               <span
                 key={id}
-                className={color(i)}
-                style={{ width: `${(100 * cents) / total}%` }}
+                className={`w-(--share) ${color(i)}`}
+                style={
+                  {
+                    "--share": `${(100 * cents) / total}%`,
+                  } as React.CSSProperties
+                }
               />
             ))}
           </div>
           <Slider.Root
-            className="absolute inset-y-0 flex touch-none items-center select-none"
-            style={{
-              insetInlineStart: `${distributable / 10}%`,
-              width: `${distributable * 0.9}%`,
-            }}
+            className="absolute inset-y-0 start-(--slider-start) flex w-(--slider-width) touch-none items-center select-none"
+            style={
+              {
+                "--slider-start": `${distributable / 10}%`,
+                "--slider-width": `${distributable * 0.9}%`,
+              } as React.CSSProperties
+            }
             min={10}
             max={100}
             step={1}
@@ -113,8 +121,12 @@ export default function VendingSharesPreview({
               {rows.map(([id, cents], i) => (
                 <span
                   key={id}
-                  className={color(i)}
-                  style={{ width: `${(100 * cents) / total}%` }}
+                  className={`w-(--share) ${color(i)}`}
+                  style={
+                    {
+                      "--share": `${(100 * cents) / total}%`,
+                    } as React.CSSProperties
+                  }
                 />
               ))}
             </div>

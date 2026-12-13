@@ -80,7 +80,15 @@ export default typescriptEslint.config(
     // These providers specify the SVG fill colors for their logos.
     ignores: ["src/components/login/{Gitlab,Google,Kde}Logo.tsx"],
     rules: {
-      "shadcn/no-raw-colors": "error",
+      "shadcn/no-raw-colors": ["error", { scanAllStrings: true }],
+    },
+  },
+  {
+    files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
+    // Server-rendered images do not load the frontend stylesheet.
+    ignores: ["app/api/{appOgImage,yearInReviewOgImage,badge}/**/route.tsx"],
+    rules: {
+      "shadcn/no-inline-styles": "error",
     },
   },
   {

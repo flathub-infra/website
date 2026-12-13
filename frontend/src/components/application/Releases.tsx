@@ -137,21 +137,23 @@ const Releases: FunctionComponent<Props> = ({
                 <div
                   ref={contentRef}
                   className={clsx(
-                    "prose prose-p:my-0 prose-ul:my-0 relative overflow-hidden transition-all duration-300 ease-in-out dark:prose-invert dark:prose-p:text-flathub-lotion",
+                    "prose prose-p:my-0 prose-ul:my-0 relative max-h-(--description-height) overflow-hidden transition-all duration-300 ease-in-out dark:prose-invert dark:prose-p:text-flathub-lotion",
                     !isExpanded &&
                       showCollapseButton &&
                       "before:from-flathub-white before:absolute before:bottom-0 before:start-0 before:h-1/2 before:w-full before:bg-linear-to-t before:content-[''] dark:before:from-flathub-arsenic",
                   )}
-                  style={{
-                    maxHeight:
-                      isExpanded || !showCollapseButton
-                        ? fullHeight
-                          ? `${fullHeight}px`
-                          : "none"
-                        : collapsedHeight
-                          ? `${collapsedHeight}px`
-                          : "none",
-                  }}
+                  style={
+                    {
+                      "--description-height":
+                        isExpanded || !showCollapseButton
+                          ? fullHeight
+                            ? `${fullHeight}px`
+                            : "none"
+                          : collapsedHeight
+                            ? `${collapsedHeight}px`
+                            : "none",
+                    } as React.CSSProperties
+                  }
                 >
                   <div
                     dangerouslySetInnerHTML={{

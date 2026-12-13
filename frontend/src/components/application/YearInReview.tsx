@@ -805,11 +805,13 @@ export function PlatformDiversitySection({
         {platformStats.map((platform, index) => (
           <span
             key={platform.architecture}
-            className="forced-colors:border-s forced-colors:border-[Canvas] forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:even:bg-[CanvasText]!"
-            style={{
-              width: `${platform.percentage}%`,
-              backgroundColor: platformColor(index),
-            }}
+            className="w-(--share) bg-(--platform-color) forced-colors:border-s forced-colors:border-[Canvas] forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:even:bg-[CanvasText]!"
+            style={
+              {
+                "--share": `${platform.percentage}%`,
+                "--platform-color": platformColor(index),
+              } as React.CSSProperties
+            }
           />
         ))}
       </div>
@@ -822,8 +824,12 @@ export function PlatformDiversitySection({
             <div className="flex flex-wrap items-baseline gap-x-1.5">
               <span
                 aria-hidden="true"
-                className="size-2 self-center rounded-xs forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:group-even:bg-[CanvasText]!"
-                style={{ backgroundColor: platformColor(index) }}
+                className="size-2 self-center rounded-xs bg-(--platform-color) forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none forced-colors:group-even:bg-[CanvasText]!"
+                style={
+                  {
+                    "--platform-color": platformColor(index),
+                  } as React.CSSProperties
+                }
               />
               <bdi aria-hidden="true">{platform.architecture}</bdi>
               <strong
@@ -918,12 +924,16 @@ export function TrendingCategoriesSection({
                 className="mt-3 flex h-3 overflow-hidden rounded-sm"
               >
                 <span
-                  className="bg-muted-foreground forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
-                  style={{ flexGrow: cat.previous_year_downloads }}
+                  className="grow-(--downloads) bg-muted-foreground forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
+                  style={
+                    {
+                      "--downloads": cat.previous_year_downloads,
+                    } as React.CSSProperties
+                  }
                 />
                 <span
-                  className="bg-[repeating-linear-gradient(120deg,var(--chart-1)_0_4px,transparent_4px_6px)] forced-colors:[--chart-1:Highlight] forced-colors:forced-color-adjust-none"
-                  style={{ flexGrow: cat.growth }}
+                  className="grow-(--downloads) bg-[repeating-linear-gradient(120deg,var(--chart-1)_0_4px,transparent_4px_6px)] forced-colors:[--chart-1:Highlight] forced-colors:forced-color-adjust-none"
+                  style={{ "--downloads": cat.growth } as React.CSSProperties}
                 />
               </div>
               <div className="mt-1.5 flex justify-between gap-3 text-sm text-[var(--subtle)] tabular-nums">

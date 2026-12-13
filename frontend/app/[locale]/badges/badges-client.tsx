@@ -164,7 +164,7 @@ const BadgesClient = (): JSX.Element => {
               key={`badge-html-padded-${locale}`}
               width={308}
               height={119}
-              style={{ height: 80, width: "auto" }}
+              className="h-20 w-auto"
               alt="Get it on Flathub"
               src={`/api/badge?locale=${locale}&size=padded`}
             />

@@ -208,7 +208,7 @@ const Header = () => {
                             alt={t("flathub-logo")}
                             width={24}
                             height={22}
-                            style={{ width: 24, height: 22 }}
+                            className="h-5.5 w-6"
                             priority
                           />
                         </div>

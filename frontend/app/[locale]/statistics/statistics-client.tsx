@@ -581,7 +581,6 @@ function PercentageDistributionChart({
         ariaLabel={title}
         ariaDescription={t("chart-description", { chart: title })}
         height={Math.max(300, data.length * 40)}
-        style={{ height: Math.max(300, data.length * 40) }}
         className="w-full"
       />
     </>

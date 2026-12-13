@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   decorators: [
     (Story) => (
-      <div style={{ height: "900px" }}>
+      <div className="h-[900px]">
         <Story />
       </div>
     ),
