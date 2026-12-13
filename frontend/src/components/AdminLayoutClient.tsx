@@ -41,9 +41,7 @@ export function AdminWorkspace({ children }: { children: ReactNode }) {
 
   const adminNavigation = adminNavigationGroups.flatMap((group) => group.items)
 
-  const firstPage =
-    adminNavigation.find((item) => item.href.startsWith("/admin/"))?.href ??
-    adminNavigation[0]?.href
+  const firstPage = adminNavigation[0]?.href
   useEffect(() => {
     if (pathname === "/admin" && firstPage) {
       router.replace(firstPage)

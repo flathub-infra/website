@@ -29,11 +29,11 @@ const LoginGuard = ({
     }
   }, [user, router, href])
 
-  if (!user.info && user.loading) {
-    return <Spinner size="m" />
+  if (!user.info) {
+    return user.loading ? <Spinner size="m" /> : null
   }
 
-  if (condition === undefined || (user.info && condition(user.info))) {
+  if (!condition || condition(user.info)) {
     return <>{children}</>
   }
 
