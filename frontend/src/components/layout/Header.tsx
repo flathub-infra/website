@@ -379,7 +379,7 @@ const Header = () => {
                     )}
                   </div>
                   {user.info && (
-                    <div className="border-t border-header-divider pb-3 pt-4">
+                    <div className="border-t border-border pb-3 pt-4">
                       <div className="mx-auto flex max-w-3xl items-center px-4 sm:px-6">
                         <div className="shrink-0">
                           <Avatar

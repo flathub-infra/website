@@ -47,66 +47,63 @@ function StatusIcon({ status }: { status: PipelineStatus }) {
       )
     case "running":
       return (
-        <div className="p-2 rounded-full bg-build-running-surface dark:bg-build-running-surface-dark/30">
+        <div className="p-2 rounded-full bg-flathub-celestial-blue-dark/15">
           <Loader2
             className={cn(
               iconClass,
-              "text-build-running-foreground dark:text-build-running-foreground-dark animate-spin",
+              "text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light animate-spin",
             )}
           />
         </div>
       )
     case "succeeded":
       return (
-        <div className="p-2 rounded-full bg-build-success-surface dark:bg-build-success-surface-dark/30">
+        <div className="p-2 rounded-full bg-flathub-status-green/15">
           <CheckCheck
             className={cn(
               iconClass,
-              "text-build-success-foreground dark:text-build-success-foreground-dark",
+              "text-flathub-status-green dark:text-flathub-status-green-dark",
             )}
           />
         </div>
       )
     case "committed":
       return (
-        <div className="p-2 rounded-full bg-build-committed-surface dark:bg-build-committed-surface-dark/30">
+        <div className="p-2 rounded-full bg-flathub-status-green/15">
           <Package
             className={cn(
               iconClass,
-              "text-build-committed-foreground dark:text-build-committed-foreground-dark",
+              "text-flathub-status-green dark:text-flathub-status-green-dark",
             )}
           />
         </div>
       )
     case "publishing":
       return (
-        <div className="p-2 rounded-full bg-build-publishing-surface dark:bg-build-publishing-surface-dark/30">
+        <div className="p-2 rounded-full bg-flathub-sunset-pink/15">
           <Rocket
-            className={cn(
-              iconClass,
-              "text-build-publishing-foreground dark:text-build-publishing-foreground-dark animate-pulse",
-            )}
+            className={cn(iconClass, "text-flathub-sunset-pink animate-pulse")}
           />
         </div>
       )
     case "published":
       return (
-        <div className="p-2 rounded-full bg-build-success-surface dark:bg-build-success-surface-dark/30">
+        <div className="p-2 rounded-full bg-flathub-status-green/15">
           <CheckCircle
             className={cn(
               iconClass,
-              "text-build-success-foreground dark:text-build-success-foreground-dark",
+              "text-flathub-status-green dark:text-flathub-status-green-dark",
             )}
           />
         </div>
       )
     case "failed":
       return (
-        <div className="p-2 rounded-full bg-build-failure-surface dark:bg-build-failure-surface-dark/30">
+        <div className="p-2 rounded-full bg-flathub-status-red/15">
           <XCircle
             className={cn(
               iconClass,
-              "text-build-failure-foreground dark:text-build-failure-foreground-dark",
+              "text-flathub-status-red dark:text-flathub-electric-red",
             )}
           />
         </div>
@@ -114,22 +111,17 @@ function StatusIcon({ status }: { status: PipelineStatus }) {
     case "cancelled":
     case "expired":
       return (
-        <div className="p-2 rounded-full bg-build-inactive-surface dark:bg-build-inactive-surface-dark/30">
-          <Ban
-            className={cn(
-              iconClass,
-              "text-build-inactive-foreground dark:text-build-inactive-foreground-dark",
-            )}
-          />
+        <div className="p-2 rounded-full bg-muted-foreground/15">
+          <Ban className={cn(iconClass, "text-muted-foreground")} />
         </div>
       )
     case "superseded":
       return (
-        <div className="p-2 rounded-full bg-build-waiting-surface dark:bg-build-waiting-surface-dark/30">
+        <div className="p-2 rounded-full bg-flathub-status-yellow/15">
           <AlertCircle
             className={cn(
               iconClass,
-              "text-build-waiting-foreground dark:text-build-waiting-foreground-dark",
+              "text-flathub-status-yellow dark:text-flathub-status-yellow-dark",
             )}
           />
         </div>

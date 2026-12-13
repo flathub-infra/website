@@ -646,7 +646,7 @@ export default function HomepageSelectionsClient() {
                 {formError && (
                   <div
                     role="alert"
-                    className="rounded-xl bg-notice-error p-3 text-sm text-notice-error-foreground"
+                    className="rounded-xl bg-destructive/10 p-3 text-sm text-error-text"
                   >
                     {formError}
                   </div>
@@ -655,7 +655,7 @@ export default function HomepageSelectionsClient() {
                 {formSuccess && (
                   <div
                     role="status"
-                    className="rounded-xl bg-notice-success p-3 text-sm text-notice-success-foreground"
+                    className="rounded-xl bg-flathub-status-green/15 p-3 text-sm text-foreground"
                   >
                     {formSuccess}
                   </div>
@@ -1045,12 +1045,12 @@ function DaySchedule({
                   aria-label={label}
                   title={label}
                   onClick={() => pickDate(date)}
-                  className={`relative aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-calendar-blocked" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
+                  className={`relative aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-flathub-celestial-blue-dark dark:bg-flathub-celestial-blue-light" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
                 >
                   {inDraft && (
                     <span
                       aria-hidden
-                      className="absolute inset-0 m-auto size-2 rounded-full bg-calendar-draft"
+                      className="absolute inset-0 m-auto size-2 rounded-full bg-flathub-status-yellow dark:bg-flathub-status-yellow-dark"
                     />
                   )}
                 </button>
@@ -1066,11 +1066,11 @@ function DaySchedule({
             Available
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-3 rounded-sm bg-calendar-blocked" />
+            <span className="size-3 rounded-sm bg-flathub-celestial-blue-dark dark:bg-flathub-celestial-blue-light" />
             Blocked
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-calendar-draft" />
+            <span className="size-2 rounded-full bg-flathub-status-yellow dark:bg-flathub-status-yellow-dark" />
             Draft range
           </span>
         </div>

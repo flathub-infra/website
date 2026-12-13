@@ -28,11 +28,10 @@ interface Props {
 const statusBadgeClasses = cva("gap-1 border-0", {
   variants: {
     status: {
-      success: "bg-transaction-success text-transaction-success-foreground",
-      cancelled:
-        "bg-transaction-cancelled text-transaction-cancelled-foreground",
-      pending: "bg-transaction-pending text-transaction-pending-foreground",
-      new: "bg-transaction-new text-transaction-new-foreground",
+      success: "bg-flathub-status-green/20 text-foreground",
+      cancelled: "bg-secondary text-secondary-foreground",
+      pending: "bg-flathub-celestial-blue/20 text-foreground",
+      new: "bg-flathub-status-yellow/20 text-foreground",
     },
   },
 })
