@@ -88,7 +88,6 @@ export default {
         border: "oklch(var(--border))",
         input: "oklch(var(--input))",
         "field-background-dark": "var(--color-stone-900)",
-        "error-text": "var(--error-text)",
         ring: "oklch(var(--ring))",
         background: "oklch(var(--background))",
         foreground: "oklch(var(--foreground))",
