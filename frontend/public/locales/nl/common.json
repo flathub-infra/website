@@ -749,7 +749,77 @@
   "curated-app-selection-themes": {
     "new-year-new-workflows": {
       "header": "Nieuw jaar, nieuwe werk­processen"
+    },
+    "winter-comforts": {
+      "header": "Kom tot rust",
+      "description": "Apps om te ontspannen en uw gedachten even te verzetten"
     }
   },
-  "moderation-manifest-removed": "Verwijderd"
+  "moderation-manifest-removed": "Verwijderd",
+  "country-downloads": {
+    "summary": "Downloads, niet gebruikers.",
+    "higher": "Meer",
+    "country": "Land",
+    "lower": "Minder"
+  },
+  "passkey-rename": "Hernoemen",
+  "moderation-approved": "Goedgekeurd",
+  "email-login-sending": "Verzenden…",
+  "app-management": {
+    "reviews": "Beoordelingen"
+  },
+  "platform-support": {
+    "touchscreens": "touchscreens",
+    "keyboards": "toetsenborden",
+    "adaptive": "Adaptief",
+    "gamepads": "gamepads",
+    "control-required": "Vereist {device}",
+    "control-recommended": "Beveelt {device} aan",
+    "control-supported": "Ondersteunt {device}",
+    "control-unknown": "Onbekende onstersteuning voor {device}",
+    "gamepad-support": "Gamepad-ondersteuning",
+    "touchscreen-support": "Touchscreen-ondersteuning",
+    "mouse-support": "Muis-ondersteuning",
+    "keyboard-support": "Toetsenbord-ondersteuning",
+    "pointing-devices": "muizen of aanwijs­apparaten",
+    "mobile-support": "Mobiel-ondersteuning",
+    "desktop-support": "Desktop-ondersteuning",
+    "appname-works-on-most-devices": "{appName} werkt op de meeste apparaten",
+    "support-unknown": "Ondersteuning onbekend",
+    "appname-works-best-on-specific-hardware": "{appName} werkt het beste op specifieke hardware",
+    "appname-hardware-support": "Informatie over hardware-ondersteuning voor {appName}",
+    "mobile-support-unknown": "Mobiel-ondersteuning onbekend",
+    "desktop-support-unknown": "Desktop-ondersteuning onbekend",
+    "mobile-only": "Enkel mobiel",
+    "desktop-only": "Enkel desktop",
+    "works-well-on-large-screens": "Werkt goed op grote schermen",
+    "works-well-on-mobile": "Werkt goed op mobiele apparaten",
+    "may-not-work-well-on-mobile": "Werkt mogelijk niet goed op mobiele apparaten",
+    "may-not-work-well-on-large-screens": "Werkt mogelijk niet goed op grote schermen",
+    "mobile-display-support-unknown": "Onvoldoende informatie om te weten of kleine schermen worden ondersteund",
+    "desktop-display-support-unknown": "Onvoldoende informatie om te weten of grote schermen worden ondersteund"
+  },
+  "runtime": "Runtime",
+  "dns-record-value": "Waarde",
+  "app-maintenance": {
+    "title": "Onderhoud"
+  },
+  "category": "Categorie",
+  "moderation-rejected": "Afgewezen",
+  "email-account": "E-mail",
+  "save": "Opslaan",
+  "moderation-permissions-title": "Rechten",
+  "passkeys": "Wachtwoord­sleutels",
+  "moderation-manifest-added": "Toegevoegd",
+  "passkey-added": "Wachtwoordsleutel toegevoegd.",
+  "moderation-view-discussion": "Discussie bekijken",
+  "user-login-heading": "Inloggen op Flathub",
+  "email-login-session-conflict": "U bent ingelogd met een ander account. Log uit om deze inloglink te gebruiken.",
+  "passkeys-description": "Met wachtwoord­sleutels kunt u inloggen op dit account zonder een e-maillink of externe aanbieder te gebruiken.",
+  "passkey-never-used": "Nog niet gebruikt om in te loggen",
+  "reauth-method-email": "Mail me een inloglink",
+  "login-with-passkey": "Inloggen met een wachtwoord­sleutel",
+  "email-login-email-address": "E-mailadres",
+  "developer-login-hint-link": "Op zoek naar de <link>inlog­pagina voor ontwikkelaars</link>?",
+  "developer-login-title": "Inloggen voor ontwikkelaars"
 }

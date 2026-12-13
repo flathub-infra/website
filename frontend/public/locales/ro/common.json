@@ -850,7 +850,6 @@
     "platform-downloads": "Descărcări pe platformă",
     "x-growth-formatted": "Creștere de {percentage}",
     "per-capita-description": "Țările fără date despre populație sunt excluse.",
-    "all-categories": "Afișează toate categoriile",
     "award-guide": "Cum alegem câștigătorii",
     "more-downloads": "{count, number} descărcări în plus",
     "arrivals": "{count, number} aplicații s-au alăturat Flathub în {year}.",
@@ -858,7 +857,9 @@
     "outside-previous-top-ten": "În afara topului 10 din anul trecut",
     "previous-rank": "#{rank, number} în {year}",
     "category-gain": "Cea mai mare creștere: <link>{app}</link> (+{count, number} descărcări)",
-    "annual-growth": "Creștere anuală"
+    "annual-growth": "Creștere anuală",
+    "returning-champion": "De asemenea, s-a clasat pe primul loc în {year}",
+    "data-through": "Date până la {date}"
   },
   "year-in-review-banner": {
     "description": "Revedeți cele mai bune aplicații și tendințe ale anului",
@@ -1049,5 +1050,6 @@
   "email-login-signing-in": "Autentificare în curs…",
   "email-login-retry-sign-in": "Reîncercați autentificarea",
   "email-login-logout-error": "Nu v-ați putut deconecta. Încercați din nou.",
-  "email-login-logging-out": "Deconectare în curs…"
+  "email-login-logging-out": "Deconectare în curs…",
+  "app-translations": "Traduceri ale aplicației"
 }

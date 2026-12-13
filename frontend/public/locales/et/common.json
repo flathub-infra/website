@@ -706,14 +706,14 @@
     "x-growth-formatted": "{percentage} kasv",
     "per-capita-description": "Rahvaarvuta riigid on jäänud välja.",
     "annual-growth": "Aastane kasv",
-    "all-categories": "Näita kõiki kategooriaid",
     "award-guide": "Kuidad me valime välja võitjad",
     "arrivals": "Flathubiga liitus {year}. aastal {count, number} rakendust.",
     "more-downloads": "{count, number} täiendavat allalaadimist",
     "previous-rank": "#{rank, number} {year}. aastal",
     "outside-previous-top-ten": "Väljaspool eelmise aasta kümmet parimat",
     "meet-arrivals": "Nende seas:",
-    "category-gain": "Suurim kasv: <link>{app}</link> (+{count, number} allalaadimist)"
+    "category-gain": "Suurim kasv: <link>{app}</link> (+{count, number} allalaadimist)",
+    "returning-champion": "Oli ka esimene {year}. aastal"
   },
   "year-in-review-banner": {
     "title": "Flathubi {year}. aasta kokkuvõte",
@@ -1049,5 +1049,6 @@
   "email-login-logout-error": "Väljalogimine ei õnnestunud. Proovi uuesti.",
   "email-login-logging-out": "Login välja…",
   "donation-hosting": "Sinu toetus aitab katta rakendusi ja nende uuendusi jagavate serverite kulusid. Samuti aitab see meil hallata Flathubi ja rakenduste avaldamiseks kasutatavaid tööriistu.",
-  "donation-development": "Annetused toetavad Flatpaki ja töölaua portaalide arendustööd. Portaalide kaudu saavad rakendused küsida juurdepääsu failidele ja muudele süsteemiteenustele."
+  "donation-development": "Annetused toetavad Flatpaki ja töölaua portaalide arendustööd. Portaalide kaudu saavad rakendused küsida juurdepääsu failidele ja muudele süsteemiteenustele.",
+  "app-translations": "Rakenduse tõlked"
 }

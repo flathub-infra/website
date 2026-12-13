@@ -3,14 +3,261 @@
     "distroName": "Ubuntu",
     "step-1": {
       "name": "Instal·lar Flatpak",
-      "text": "<text>Per instal·lar Flatpak a <strong>Ubuntu 18.10 (Cosmic Cuttlefish) o posterior</strong>, obriu l’aplicació Terminal i executeu:</text> <code></code>"
+      "text": "<text>Per instal·lar Flatpak a <strong>Ubuntu 18.10 (Cosmic Cuttlefish) o posterior</strong>, obri l’aplicació Terminal i executi:</text> <code></code>"
     },
     "step-3": {
-      "name": "Afegir el repositori Flathub",
-      "text": "<text>Flathub és el millor lloc per obtenir aplicacions Flatpak. Per activar-lo, executeu:</text> <code></code>"
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per a aconseguir aplicacions Flatpak. Per a activar-lo, descarregui i instal·li el <filelink>fitxer del repositori de Flathub</filelink> o executi:</text> <code></code>"
     },
     "step-4": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    },
+    "install-bazaar": {
+      "name": "Instal·la el Bazaar",
+      "text": "<text>Amb el Flathub habilitat, instal·la el Bazaar directament des del Flathub executant:</text> <code></code> <text>Després, llança'l des del teu escriptori per a instal·lar aplicacions Flatpak gràficament.</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak ve instal·lat per defecte al Fedora Workstation, Fedora Silverblue i Fedora Kinoite. Per a començar, només cal que habiliti Flathub, que és la millor manera d'obtenir aplicacions Flatpak. Flathub està preconfigurat com a part dels <repolink>repositoris de tercers</repolink>. Alternativament, pot descarregar i instal·lar el <filelink>fitxer del repositori Flathub</filelink>. </text> <text>Ara només queda <applink>instal·lar aplicacions</applink>! </text> <text>Els enllaços anteriors haurien de funcionar en les instal·lacions de GNOME i KDE per defecte, però si fallen per alguna raó, vostè pot afegir manualment el repositori remot de Flathub executant: </text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-2": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    },
+    "step-1": {
+      "name": "Habilitar Flatpak a través del Gestor de programari",
+      "text": "<text>Flatpak ve instal·lat per defecte a Manjaro 20 i versions posteriors.</text> <text>Per habilitar-ne el suport, vagi al <strong>Gestor de programari</strong> (Afegir/Suprimir Programes)</text> <text>Cliqui al menú de tres línies [o punts, depenent de l'entorn d'escriptori] a la part superior dreta i al menú desplegable seleccioni \"Preferències\"</text> <text>Navegui a la pestanya \"Tercers\" i commuti l'interruptor per a Habilitar el suport de Flatpak (també pot habilitar la comprovació d'actualitzacions, cosa que es recomana).</text>"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>La compatibilitat amb el Flatpak ve integrada a Endless OS 3.0.0 i versions posteriors—no cal configurar res!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Per a instal·lar Flatpak en sistemes operatius de la família Alt, obri la seva aplicació de Terminal i executi:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Afegir el repositori Flathub",
+      "text": "<text>Flathub és el millor lloc per a obtenir aplicacions Flatpak. Per habilitar-lo al seu sistema Alt, executi:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la instal·lació de Flatpak, reinicïi el sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "introduction": "<text>Les aplicacions Flatpak es poden instal·lar a ChromeOS mitjançant la capa de compatibilitat amb el Linux Crostini. Això no està disponible per a tots els dispositius ChromeOS, per tant, s'ha d'assegurar que el seu dispositiu és compatible abans de continuar. Pot trobar una llista dels dispositius compatibles <link>aquí</link>.</text>",
+    "step-1": {
+      "name": "Activar la compatibilitat amb Linux",
+      "text": "<text>Navegui a <settingslink>chrome://os-settings</settingslink>, desplaci's cap avall fins a la secció <strong>Desenvolupadors</strong> i habiliti <em>Entorn de desenvolupament Linux</em>. Llavors, ChromeOS descarregarà i instal·larà Linux (pot tardar una estona).</text>"
+    },
+    "step-4": {
+      "text": "<text>Flathub és el millor lloc per obtenir aplicacions Flatpak. Per activar-lo, executi:</text> <code></code>",
+      "name": "Afegir el repositori de Flathub"
+    },
+    "step-5": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reiniciï Linux. Pot fer-ho fent clic dret a la icona de la terminal i clicant \"Apaga Linux\". Ara només queda <link>instal·lar aplicacions</link>!</text>"
+    },
+    "step-2": {
+      "name": "Iniciï una terminal Linux",
+      "text": "<text>Premi la tecla Cercar/Iniciar, escrigui \"Terminal\" i iniciï l'aplicació Terminal. </text>"
+    },
+    "step-3": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Per a instal·lar Flatpak, executi la comanda següent a la terminal:</text> <code></code>"
+    }
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak ve instal·lat per defecte a Red Hat Enterprise Linux Workstation 9 i versions posteriors. Per a començar, tot el que necessita dur a terme és habilitar el Flathub, que és la millor manera d'obtenir aplicacions Flatpak. Només ha de descarregar i instal·lar el <filelink>fitxer del repositori de Flathub</filelink>.</text> <text>Per a instal·lar Flatpak a Red Hat Enterprise Linux Workstation 8 o versions anteriors, executi la següent comanda en una terminal:</text>  <code></code> <text>Ara només queda <link>instal·lar aplicacions</link>!</text> <text>Els enllaços anteriors haurien de funcionar en una instal·lació del Red Hat Enterprise Linux Workstation 9 per defecte, però si per alguna raó fallen vostè pot afegir manualment el repositori remot de Flathub executant:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>El suport de Flatpak ve integrat a Linux Mint 18.3 i versions posteriors—no cal configurar res!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Flatpak està disponible als repositoris predeterminats de totes les versions actuals de openSUSE Leap i openSUSE Tumbleweed. </text> <text>Si prefereix una instal·lació gràfica, pot instal·lar Flatpak utilitzant un \"instal·lador de 1 clic\" de <link>software.opensuse.org</link>. Si la versió de la seva distribució no es mostra per defecte, faci clic a <em>Mostra</em> a la categoria Distribucions sense suport i després seleccioni de la llista. </text> <text>Alternativament, instal·li Flatpak des de la línia de comandes mitjançant Zypper:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per a obtenir aplicacions Flatpak. Per a activar-lo, descarregui i instal·li el <filelink>fitxer del repositori de Flathub</filelink> o executi:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Per a instal·lar Flatpak a Arch, obri la seva aplicació de terminal i executi:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Un paquet del Flatpak està disponible a Debian 10 (Buster) i versions posteriors. Per instal·lar-lo, executi el següent amb permisos de root:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per a obtenir aplicacions Flatpak. Per a habilitar-lo, descarregui i instal·li el <filelink>fitxer del repositori Flathub</filelink> o executi la següent comanda en una terminal:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Instal·lar el Bazaar",
+      "text": "<text>Amb el Flathub habilitat, instal·la el Bazaar directament des del Flathub executant:</text> <code></code><text>Després, llança'l des del teu escriptori per a instal·lar aplicacions Flatpak gràficament.</text>"
+    },
+    "step-4": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Flatpak ve instal·lat per defecte a Rocky Linux 8 i versions posteriors, quan s'instal·la amb una seleccio de software que inclou GNOME (Server amb interfície gràfica d'usuari, Workstation). Si utilitza un sistema d'aquest tipus, pot ometre aquest pas. Per a instal·lar Flatpak a Rocky Linux, executi la següent comanda en una terminal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per a obtenir aplicacions Flatpak. Per a habilitar-lo, descarregui i instal·li el <filelink>fitxer del repositori Flathub</filelink> o executi la següent comanda en una terminal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS Stream",
+    "introduction": "<text>Flatpak ve instal·lat per defecte a CentOS Stream 8 i versions posteriors, quan s'utilitza GNOME. Per a començar, només cal habilitar Flathub, que és la millor manera d'obtenir aplicacions Flatpak. Per a fer-ho, descarregui i instal·li el <filelink>fitxer de repositori del Flathub</filelink>.</text> <text>Ara només queda <link>instal·lar aplicacions</link>!</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak ve instal·lat per defecte a AlmaLinux 8 i versions posteriors, quan s'utilitza GNOME. Per a començar, només cal habilitar Flathub, que és la millor manera d'obtenir aplicacions Flatpak. Només cal descarregar i instal·lar el <filelink>fitxer del repositori de Flathub</filelink>.</text> <text>Ara només queda <link>instal·lar aplicacions</link>!</text>"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Per a instal·lar Flatpak a Gentoo, obri la seva aplicació de terminal i executi:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per obtenir aplicacions Flatpak. Per activar-lo, executi:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reiniciï el sistema. Ara només queda <link>instal·lar aplicacions</link>!</text> <text>Nota: la instal·lació gràfica d'aplicacions Flatpak podria no ser possible a Gentoo.</text>"
+    }
+  },
+  "gnu_guix": {
+    "step-2": {
+      "text": "<text>Flathub és el millor lloc per obtenir aplicacions Flatpak. Per activar-lo, executi:</text> <code></code>"
+    }
+  },
+  "alpine": {
+    "step-4": {
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>",
       "name": "Reiniciar"
+    },
+    "install-bazaar": {
+      "text": "<text>Amb el Flathub habilitat, instal·la el Bazaar directament des del Flathub executant:</text> <code></code><text>Després, llança'l des del teu escriptori per a instal·lar aplicacions Flatpak gràficament.</text>",
+      "name": "Instal·lar el Bazaar"
+    },
+    "distroName": "Alpine",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Pot instal·lar Flatpak des del repositori de la comunitat. Executi la següent comanda en una terminal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per a obtenir aplicacions Flatpak. Per a habilitar-lo, descarregui i instal·li el <filelink>fitxer del repositori Flathub</filelink> o executi la següent comanda en una terminal:</text> <code></code>"
+    }
+  },
+  "kubuntu": {
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Per a instal·lar Flatpak a Kubuntu, obri la seva aplicació de terminal i executi:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per obtenir aplicacions Flatpak. Per activar-lo, executi:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Instal·lar el Bazaar",
+      "text": "<text>Amb el Flathub habilitat, instal·li el Bazaar directament des del Flathub executant:</text> <code></code><text>Després, iniciï'l des del seu escriptori per a instal·lar aplicacions Flatpak gràficament.</text>"
+    },
+    "step-4": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    },
+    "distroName": "Kubuntu"
+  },
+  "solus": {
+    "distroName": "Solus",
+    "introduction": "<text>El Flatpak ve instal·lat per defecte a Solus 4.7 i versions posteriors—no cal configurar res! Pot instal·lar aplicacions Flatpak mitjançant Bazaar.</text> <text>Si Flatpak no està instal·lat, pot seguir les instruccions següents per a començar a utilitzar-lo.</text>",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Per a instal·lar Flatpak a Solus, obri la seva aplicació de terminal i executi:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per a obtenir aplicacions Flatpak. Per a habilitar-lo, descarregui i instal·li el <filelink>fitxer del repositori Flathub</filelink> o executi la següent comanda en una terminal:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Instal·lar el Bazaar",
+      "text": "<text>Amb el Flathub habilitat, instal·li el Bazaar directament des del Flathub executant:</text> <code></code><text>Després, iniciï'l des del seu escriptori per a instal·lar aplicacions Flatpak gràficament.</text>"
+    },
+    "step-3": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>"
+    }
+  },
+  "mageia": {
+    "distroName": "Mageia",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Un paquet del Flatpak està disponible per a Mageia 6 i versions posteriors. Per a instal·lar-lo mitjançant DNF, executi la següent comanda amb permisos de root:</text> <code></code> <text>Alternativament, per instal·lar-lo amb <strong>urpmi</strong>, executi:</text> <codeUrpmi></codeUrpmi>"
+    },
+    "step-2": {
+      "name": "Afegir el repositori de Flathub",
+      "text": "<text>Flathub és el millor lloc per a obtenir aplicacions Flatpak. Per a habilitar-lo, descarregui i instal·li el <filelink>fitxer del repositori Flathub</filelink> o executi la següent comanda en una terminal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Reiniciar",
+      "text": "<text>Per a completar la configuració, reinicïi el seu sistema. Ara només queda <link>instal·lar aplicacions</link>! </text>. <text>Nota: la instal·lació gràfica d'aplicacions Flatpak podria no ser possible a Mageia.</text>"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx",
+    "introduction": "<header>El suport de Flatpak ve habilitat a OpenMandriva per a totes les versions mantingudes de forma activa, començant des del llançament estable/fixat “Rock 5.0”, passant pel llançament de desenvolupament “Cooker” i finalitzant amb el llançament progressiu “ROME”.</header> <text>Flatpak ve amb el repositori de Flathub ja configurat.</text>"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>El suport de Flatpak ve integrat a Pop!_OS 20.04 i versions posteriors—no cal configurar res!</text>"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Instal·lar aplicacions",
+      "text": "<text>El suport de Flatpak ve integrat a elementary OS 5.1 i versions posteriors. Per a aplicacions no seleccionades, dirigeixi's a <link>Flathub</link> per a instal·lar qualsevol aplicació utilitzant el botó “Instal·la” i obrint el fitxer `.flatpakref` descarregat amb Sideload.</text> <text>Nota: Després d'instal·lar una aplicació des d'un repositori remot com ara el Flathub, totes les altres aplicacions d'aquell repositori també es mostraran automàticament al Centre d'Aplicacions.</text>"
     }
   }
 }
