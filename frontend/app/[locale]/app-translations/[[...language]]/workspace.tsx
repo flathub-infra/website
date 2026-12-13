@@ -15,7 +15,7 @@ import { resolveTranslationLanguage } from "src/components/application/translati
 import { Link, useRouter } from "src/i18n/navigation"
 import { useUserContext } from "src/context/user-info"
 import { Permission } from "src/codegen/model/permission"
-import { canTranslateListings } from "src/components/adminNavigation"
+import HeaderLoginLink from "src/components/layout/HeaderLoginLink"
 import type { QueueApp } from "src/codegen/model/queueApp"
 import {
   translationAccountKey,
@@ -33,7 +33,7 @@ export default function AppTranslations({ language }: { language?: string }) {
   const locale = useLocale()
   const t = useTranslations()
   const user = useUserContext()
-  const canTranslate = canTranslateListings(user.info)
+  const canTranslate = Boolean(user.info)
   const canManageApps = user.info?.permissions.includes(
     Permission["manage-apps"],
   )
@@ -78,7 +78,11 @@ export default function AppTranslations({ language }: { language?: string }) {
         )}
       </header>
       {!canTranslate ? (
-        !user.loading && <p>{t("permission-denied")}</p>
+        !user.loading && (
+          <Button asChild className="w-fit">
+            <HeaderLoginLink>{t("login")}</HeaderLoginLink>
+          </Button>
+        )
       ) : language ? (
         <Queue
           key={`${account}:${language}`}

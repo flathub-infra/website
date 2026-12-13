@@ -1,7 +1,7 @@
 "use client"
 
 import { ReactNode, useEffect } from "react"
-import { usePathname, useRouter } from "src/i18n/navigation"
+import { useRouter } from "src/i18n/navigation"
 import { useUserContext } from "../../../../src/context/user-info"
 import { hasAdminDestination } from "src/components/adminNavigation"
 import Spinner from "../../../../src/components/Spinner"
@@ -18,11 +18,7 @@ export default function AdminLayoutClient({
   const router = useRouter()
   const user = useUserContext()
 
-  const pathname = usePathname()
-  const allowed = hasAdminDestination(
-    user.info,
-    pathname === "/admin" ? "/" : "/admin/",
-  )
+  const allowed = hasAdminDestination(user.info)
 
   useEffect(() => {
     if (!user.loading && user.info && !allowed) {

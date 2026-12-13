@@ -252,12 +252,12 @@ def manage_apps_only(login: LoggedInDep):
     )
 
 
-def listing_translator_only(login: LoggedInDep):
-    return _require_permissions(
-        login,
-        {"moderation", "quality-moderation", models.MANAGE_APPS_PERMISSION},
-        "no_permission_to_translate_listings",
-    )
+def active_user(login: LoggedInDep):
+    with get_db("writer") as db:
+        user = require_active_user(db, login.user.id)
+        db.session.expunge(user)
+        login.user = user
+        return login
 
 
 def moderator_or_app_author_only(app_id: str, login: LoggedInDep):
@@ -300,7 +300,7 @@ QualityModeratorDep = Annotated[LoggedInInformation, Depends(quality_moderator_o
 ViewUsersDep = Annotated[LoggedInInformation, Depends(view_users_only)]
 ModifyUsersDep = Annotated[LoggedInInformation, Depends(modify_users_only)]
 ManageAppsDep = Annotated[LoggedInInformation, Depends(manage_apps_only)]
-ListingTranslatorDep = Annotated[LoggedInInformation, Depends(listing_translator_only)]
+ActiveUserDep = Annotated[LoggedInInformation, Depends(active_user)]
 ManageOidcClientsDep = Annotated[LoggedInInformation, Depends(manage_oidc_clients_only)]
 ModeratorDep = Annotated[LoggedInInformation, Depends(moderator_only)]
 ModeratorOrAppAuthorDep = Annotated[

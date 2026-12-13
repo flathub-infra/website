@@ -6,12 +6,6 @@ import {
   KeyIcon,
 } from "@heroicons/react/24/outline"
 
-const listingTranslationPermissions: Permission[] = [
-  Permission["manage-apps"],
-  Permission.moderation,
-  Permission["quality-moderation"],
-]
-
 export function hasAnyPermission(
   user: GetUserinfoAuthUserinfoGet200 | undefined,
   permissions: Permission[],
@@ -19,12 +13,6 @@ export function hasAnyPermission(
   return permissions.some((permission) =>
     user?.permissions?.includes(permission),
   )
-}
-
-export function canTranslateListings(
-  user: GetUserinfoAuthUserinfoGet200 | undefined,
-) {
-  return hasAnyPermission(user, listingTranslationPermissions)
 }
 
 export const navigationGroups = [
@@ -78,11 +66,6 @@ export const navigationGroups = [
         href: "/admin/homepage-selections",
         permissions: [Permission["quality-moderation"]],
       },
-      {
-        name: "App translations",
-        href: "/app-translations",
-        permissions: listingTranslationPermissions,
-      },
     ],
   },
   {
@@ -115,12 +98,7 @@ export const navigationGroups = [
 
 export const hasAdminDestination = (
   user: GetUserinfoAuthUserinfoGet200 | undefined,
-  prefix = "/",
 ) =>
   navigationGroups.some((group) =>
-    group.items.some(
-      (item) =>
-        item.href.startsWith(prefix) &&
-        hasAnyPermission(user, item.permissions),
-    ),
+    group.items.some((item) => hasAnyPermission(user, item.permissions)),
   )

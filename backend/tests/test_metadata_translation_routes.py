@@ -14,11 +14,11 @@ from app.metadata_translations import MetadataDocument, MetadataError
 from app.routes import metadata_translations as routes
 
 
-def client(monkeypatch, *, authenticated=True, permissions=("manage-apps",)):
+def client(monkeypatch, *, authenticated=True, permissions=(), disabled=False):
     app = FastAPI()
     routes.register_to_app(app)
     user = SimpleNamespace(
-        id=42, login_disabled=False, permissions=lambda: set(permissions)
+        id=42, login_disabled=disabled, permissions=lambda: set(permissions)
     )
     database = MagicMock()
     database.__enter__.return_value.session.get.return_value = user
@@ -45,11 +45,6 @@ def client(monkeypatch, *, authenticated=True, permissions=("manage-apps",)):
     return TestClient(app), repo
 
 
-listing_permissions = pytest.mark.parametrize(
-    "permission", ["manage-apps", "moderation", "quality-moderation"]
-)
-
-
 INDEX_STATUS_PATHS = (
     "/metadata-translations/index-status",
     "/metadata-translations/index-status/org.example.App?locale=de",
@@ -61,8 +56,11 @@ PROTECTED_GET_PATHS = (
 )
 
 
-def test_metadata_translation_routes_require_login(monkeypatch):
-    http, repo = client(monkeypatch, authenticated=False)
+@pytest.mark.parametrize("authenticated,disabled", [(False, False), (True, True)])
+def test_metadata_translation_routes_require_active_login(
+    monkeypatch, authenticated, disabled
+):
+    http, repo = client(monkeypatch, authenticated=authenticated, disabled=disabled)
     url = "/metadata-translations/org.example.App?locale=de"
     for path in PROTECTED_GET_PATHS:
         assert http.get(path).status_code == 401
@@ -79,36 +77,6 @@ def test_metadata_translation_routes_require_login(monkeypatch):
         ).status_code
         == 401
     )
-    repo.create_pull.assert_not_called()
-
-
-@pytest.mark.parametrize("permissions", [(), ("view-users",), ("modify-users",)])
-def test_metadata_translation_routes_deny_unrelated_permissions(
-    monkeypatch, permissions
-):
-    http, repo = client(monkeypatch, permissions=permissions)
-    queue = MagicMock()
-    source = MagicMock()
-    monkeypatch.setattr(routes, "queue_translation", queue)
-    monkeypatch.setattr(routes, "read_source", source)
-    url = "/metadata-translations/org.example.App?locale=de"
-    for path in PROTECTED_GET_PATHS:
-        assert http.get(path).status_code == 403
-    assert (
-        http.post(
-            "/metadata-translations/org.example.App/rebase?locale=de",
-            json={"revision": "a" * 40},
-        ).status_code
-        == 403
-    )
-    assert (
-        http.post(
-            url, json={"revision": "a" * 40, "changes": {"/component/summary": "Text"}}
-        ).status_code
-        == 403
-    )
-    queue.assert_not_called()
-    source.assert_not_called()
     repo.create_pull.assert_not_called()
 
 
@@ -129,9 +97,8 @@ def test_revision_conflict_is_actionable(monkeypatch):
     assert submit.call_args.args[-1] == 42
 
 
-@listing_permissions
-def test_save_returns_queued_without_a_pull_request_url(monkeypatch, permission):
-    http, repo = client(monkeypatch, permissions=[permission])
+def test_save_returns_queued_without_a_pull_request_url(monkeypatch):
+    http, repo = client(monkeypatch)
     queue = MagicMock(return_value={"url": None, "state": "queued", "units": []})
     monkeypatch.setattr(routes, "queue_translation", queue)
     response = http.post(
@@ -173,12 +140,10 @@ def test_collaboration_precondition_and_conflict_payload(monkeypatch):
     }
 
 
-@listing_permissions
 def test_read_source_returns_existing_translations_and_submission_availability(
     monkeypatch,
-    permission,
 ):
-    http, _ = client(monkeypatch, permissions=[permission])
+    http, _ = client(monkeypatch)
     monkeypatch.setattr(routes.config.settings, "github_bot_token", None)
     monkeypatch.setattr(
         routes,
@@ -272,9 +237,11 @@ def test_published_branch_conflict_returns_recoverable_snapshot(monkeypatch, con
         assert data["units"][0]["translation"] == "Saved translation"
 
 
-@pytest.mark.parametrize("permission", ["moderation", "quality-moderation"])
-def test_moderators_can_open_queue_but_not_index_status(monkeypatch, permission):
-    http, _ = client(monkeypatch, permissions=[permission])
+@pytest.mark.parametrize(
+    "permissions", [(), ("modify-users",), ("moderation",), ("quality-moderation",)]
+)
+def test_users_can_open_queue_but_not_index_status(monkeypatch, permissions):
+    http, _ = client(monkeypatch, permissions=permissions)
     monkeypatch.setattr(
         routes,
         "language_queue",
@@ -290,14 +257,9 @@ def test_moderators_can_open_queue_but_not_index_status(monkeypatch, permission)
         assert http.get(path).status_code == 403
 
 
-@pytest.mark.parametrize(
-    "permissions",
-    [(), ("modify-users",), ("manage-apps",), ("moderation",), ("quality-moderation",)],
-)
-def test_dismiss_recovered_translation_requires_listing_access(
-    monkeypatch, permissions
-):
-    http, _ = client(monkeypatch, permissions=permissions)
+@pytest.mark.parametrize("authenticated", [True, False])
+def test_dismiss_recovered_translation_requires_login(monkeypatch, authenticated):
+    http, _ = client(monkeypatch, authenticated=authenticated)
     dismiss = MagicMock(return_value=[])
     monkeypatch.setattr(routes, "dismiss_previous_translation", dismiss)
     item = {
@@ -311,12 +273,12 @@ def test_dismiss_recovered_translation_requires_listing_access(
     response = http.post(
         "/metadata-translations/org.example.App/dismiss?locale=de", json=item
     )
-    if permissions and permissions != ("modify-users",):
+    if authenticated:
         assert response.status_code == 200
         assert response.json() == []
         dismiss.assert_called_once_with("org.example.App", "de", item)
     else:
-        assert response.status_code == 403
+        assert response.status_code == 401
         dismiss.assert_not_called()
 
 
@@ -362,9 +324,8 @@ def test_missing_source_exposes_read_only_snapshot(monkeypatch, catalog_removed)
     snapshot.assert_called_once_with("org.example.App", "de")
 
 
-@listing_permissions
-def test_rebase_passes_revision(monkeypatch, permission):
-    http, repo = client(monkeypatch, permissions=[permission])
+def test_rebase_passes_revision(monkeypatch):
+    http, repo = client(monkeypatch)
     rebase = MagicMock()
     monkeypatch.setattr(routes, "rebase_translation", rebase)
     url = "/metadata-translations/org.example.App/rebase?locale=de"

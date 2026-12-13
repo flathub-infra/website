@@ -47,7 +47,6 @@ import {
 import type { TranslationSource } from "src/codegen/model/translationSource"
 import type { TranslationUnit } from "src/codegen/model/translationUnit"
 import type { SharedTranslationUnit } from "src/codegen/model/sharedTranslationUnit"
-import { canTranslateListings } from "src/components/adminNavigation"
 import { useUserContext } from "src/context/user-info"
 import {
   translationAccountKey,
@@ -103,11 +102,13 @@ export default function MetadataTranslationEditor(props: EditorProps) {
       ? resolveTranslationLanguage(params.get("language"))
       : props.initialLanguage)
   return (
-    <ListingEditor
-      key={JSON.stringify([props.appId, language])}
-      {...props}
-      initialLanguage={language}
-    />
+    <LoginGuard returnLanguage={language}>
+      <ListingEditor
+        key={JSON.stringify([props.appId, language])}
+        {...props}
+        initialLanguage={language}
+      />
+    </LoginGuard>
   )
 }
 
@@ -116,7 +117,6 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
     useSearchParams()?.get("review") === "1" && !queue && !!initialLanguage
   const uiLocale = useLocale()
   const user = useUserContext()
-  const canTranslate = canTranslateListings(user.info)
   const userKey = translationAccountKey(user.info?.default_account)
   const [language, setLanguage] = useState(
     initialLanguage ?? (isTranslationLanguage(uiLocale) ? uiLocale : ""),
@@ -154,7 +154,7 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
         { locale: selectedLanguage },
         { withCredentials: true },
       ),
-    enabled: Boolean(selectedLanguage && canTranslate),
+    enabled: Boolean(selectedLanguage),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -182,218 +182,211 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
   )
 
   return (
-    <LoginGuard
-      returnLanguage={initialLanguage}
-      condition={canTranslateListings}
+    <section
+      data-translation-workspace
+      className={cn(
+        workspaceStyles,
+        "flex flex-col",
+        queue
+          ? "gap-5"
+          : "mx-auto w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-12",
+      )}
     >
-      <section
-        data-translation-workspace
-        className={cn(
-          workspaceStyles,
-          "flex flex-col",
-          queue
-            ? "gap-5"
-            : "mx-auto w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-12",
-        )}
-      >
-        {queue ? (
-          <header className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="break-words text-2xl font-semibold">
-                <Link
-                  href={`/apps/${appId}`}
-                  className="underline decoration-1 underline-offset-4"
-                >
-                  {queue.name}
-                </Link>
-              </h2>
-              {queue.name !== appId && (
-                <p className="text-sm text-muted-foreground">{appId}</p>
-              )}
-            </div>
-            <Button
-              variant="secondary"
-              disabled={isSaving || isDismissing}
-              onClick={() => {
-                if (confirmDiscard()) {
-                  discardTranslationDrafts(draftKey)
-                  queue.advance(true)
-                }
-              }}
-            >
-              Skip app
-            </Button>
-          </header>
-        ) : (
-          <>
-            <Link
-              href={
-                review && initialLanguage
-                  ? `/app-translations/${initialLanguage}`
-                  : `/apps/${appId}`
-              }
-              className="flex items-center gap-2 self-start break-all text-sm underline-offset-4 hover:underline"
-            >
-              <ArrowLeftIcon
-                className="size-4 shrink-0 rtl:rotate-180"
-                aria-hidden
-              />
-              {review && initialLanguage ? "Back to translation queue" : appId}
-            </Link>
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
-              <header className="flex max-w-2xl flex-col gap-3">
-                <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                  {review ? "Review saved translations" : t("title")}
-                </h1>
-                <p className="wrap-anywhere text-muted-foreground">
-                  {review ? (
-                    <Link className="underline" href={`/apps/${appId}`}>
-                      {appId}
-                    </Link>
-                  ) : (
-                    t("intro")
-                  )}
-                </p>
-              </header>
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  if (isDismissing || isSaving) {
-                    return
-                  }
-                  if (!confirmDiscard()) {
-                    return
-                  }
-                  discardTranslationDrafts(draftKey)
-                  const url = new URL(window.location.href)
-                  url.searchParams.set("language", language)
-                  if (language !== selectedLanguage) {
-                    url.searchParams.delete("review")
-                  }
-                  window.history.replaceState(null, "", url)
-                  if (language === selectedLanguage) {
-                    void query.refetch()
-                  } else {
-                    setSelectedLanguage(language)
-                  }
-                }}
-                className={review ? undefined : `${appCardBase} p-4 sm:p-5`}
+      {queue ? (
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="break-words text-2xl font-semibold">
+              <Link
+                href={`/apps/${appId}`}
+                className="underline decoration-1 underline-offset-4"
               >
-                {review ? (
-                  <DisclosureCard title="Change language">
-                    {languageControls}
-                  </DisclosureCard>
-                ) : (
-                  languageControls
-                )}
-              </form>
-            </div>
-          </>
-        )}
-        {query.isFetching && <Spinner size="m" />}
-        {query.error && (
-          <TranslationError code={errorCode(query.error)} appId={appId} />
-        )}
-        {review && (
-          <QueueReviewStatus
-            appId={appId}
-            language={selectedLanguage}
-            account={userKey}
-            source={query.data?.data}
-          />
-        )}
-        {queue &&
-        query.data &&
-        !query.data.data.batch_error &&
-        !query.data.data.previous_translations?.length &&
-        !query.data.data.units.some((u) =>
-          missingQueueText(u, query.data?.data.queue_fields),
-        ) &&
-        !dirty &&
-        !hasTranslationDrafts(draftKey) ? (
-          <div className="space-y-3">
-            <p>No more listing texts in this queue.</p>
-            <Button onClick={() => queue.advance(false)}>
-              Continue to next app
-            </Button>
+                {queue.name}
+              </Link>
+            </h2>
+            {queue.name !== appId && (
+              <p className="text-sm text-muted-foreground">{appId}</p>
+            )}
           </div>
-        ) : (
-          query.data && (
-            <TranslationForm
-              key={`${userKey}:${query.data.data.locale}:${query.data.data.revision}:${query.dataUpdatedAt}`}
-              appId={appId}
-              draftKey={draftKey}
-              source={query.data.data}
-              review={review}
-              onNextApp={queue && (() => queue.advance(false))}
-              dismissalKey={dismissalKey}
-              saveKey={saveKey}
-              savingFields={savingFields}
-              isReloading={query.isFetching}
-              onRecovered={() => Promise.all([query.refetch(), refreshQueue()])}
-              onDirtyChange={setDirty}
-              onSharedSave={async (result, revision) => {
-                if (review || query.data.data.batch_error) {
-                  await refreshQueue()
-                }
-                await queryClient.cancelQueries({ queryKey, exact: true })
-                const current =
-                  queryClient.getQueryData<AxiosResponse<TranslationSource>>(
-                    queryKey,
-                  )
-                if (current?.data.revision !== revision) {
-                  await queryClient.invalidateQueries({ queryKey, exact: true })
+          <Button
+            variant="secondary"
+            disabled={isSaving || isDismissing}
+            onClick={() => {
+              if (confirmDiscard()) {
+                discardTranslationDrafts(draftKey)
+                queue.advance(true)
+              }
+            }}
+          >
+            Skip app
+          </Button>
+        </header>
+      ) : (
+        <>
+          <Link
+            href={
+              review && initialLanguage
+                ? `/app-translations/${initialLanguage}`
+                : `/apps/${appId}`
+            }
+            className="flex items-center gap-2 self-start break-all text-sm underline-offset-4 hover:underline"
+          >
+            <ArrowLeftIcon
+              className="size-4 shrink-0 rtl:rotate-180"
+              aria-hidden
+            />
+            {review && initialLanguage ? "Back to translation queue" : appId}
+          </Link>
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
+            <header className="flex max-w-2xl flex-col gap-3">
+              <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                {review ? "Review saved translations" : t("title")}
+              </h1>
+              <p className="wrap-anywhere text-muted-foreground">
+                {review ? (
+                  <Link className="underline" href={`/apps/${appId}`}>
+                    {appId}
+                  </Link>
+                ) : (
+                  t("intro")
+                )}
+              </p>
+            </header>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (isDismissing || isSaving) {
                   return
                 }
-                queryClient.setQueryData<AxiosResponse<TranslationSource>>(
-                  queryKey,
-                  (current) =>
-                    current && {
-                      ...current,
-                      data: {
-                        ...current.data,
-                        units: result.units,
-                        batch_state: result.state,
-                        batch_error: null,
-                        pull_request_url: result.url,
-                      },
-                    },
-                  {
-                    updatedAt:
-                      queryClient.getQueryState(queryKey)?.dataUpdatedAt,
-                  },
-                )
-                if (
-                  !result.units.some((u) =>
-                    missingQueueText(u, current.data.queue_fields),
-                  ) &&
-                  !hasTranslationDrafts(draftKey)
-                ) {
-                  queue?.finishInBackground()
+                if (!confirmDiscard()) {
+                  return
+                }
+                discardTranslationDrafts(draftKey)
+                const url = new URL(window.location.href)
+                url.searchParams.set("language", language)
+                if (language !== selectedLanguage) {
+                  url.searchParams.delete("review")
+                }
+                window.history.replaceState(null, "", url)
+                if (language === selectedLanguage) {
+                  void query.refetch()
+                } else {
+                  setSelectedLanguage(language)
                 }
               }}
-              onDismissed={async (previous_translations) => {
-                await queryClient.cancelQueries({ queryKey, exact: true })
-                queryClient.setQueryData<AxiosResponse<TranslationSource>>(
-                  queryKey,
-                  (current) =>
-                    current && {
-                      ...current,
-                      data: { ...current.data, previous_translations },
-                    },
-                  // The form key includes this timestamp. Changing it would reset the editor.
-                  {
-                    updatedAt:
-                      queryClient.getQueryState(queryKey)?.dataUpdatedAt,
-                  },
-                )
+              className={review ? undefined : `${appCardBase} p-4 sm:p-5`}
+            >
+              {review ? (
+                <DisclosureCard title="Change language">
+                  {languageControls}
+                </DisclosureCard>
+              ) : (
+                languageControls
+              )}
+            </form>
+          </div>
+        </>
+      )}
+      {query.isFetching && <Spinner size="m" />}
+      {query.error && (
+        <TranslationError code={errorCode(query.error)} appId={appId} />
+      )}
+      {review && (
+        <QueueReviewStatus
+          appId={appId}
+          language={selectedLanguage}
+          account={userKey}
+          source={query.data?.data}
+        />
+      )}
+      {queue &&
+      query.data &&
+      !query.data.data.batch_error &&
+      !query.data.data.previous_translations?.length &&
+      !query.data.data.units.some((u) =>
+        missingQueueText(u, query.data?.data.queue_fields),
+      ) &&
+      !dirty &&
+      !hasTranslationDrafts(draftKey) ? (
+        <div className="space-y-3">
+          <p>No more listing texts in this queue.</p>
+          <Button onClick={() => queue.advance(false)}>
+            Continue to next app
+          </Button>
+        </div>
+      ) : (
+        query.data && (
+          <TranslationForm
+            key={`${userKey}:${query.data.data.locale}:${query.data.data.revision}:${query.dataUpdatedAt}`}
+            appId={appId}
+            draftKey={draftKey}
+            source={query.data.data}
+            review={review}
+            onNextApp={queue && (() => queue.advance(false))}
+            dismissalKey={dismissalKey}
+            saveKey={saveKey}
+            savingFields={savingFields}
+            isReloading={query.isFetching}
+            onRecovered={() => Promise.all([query.refetch(), refreshQueue()])}
+            onDirtyChange={setDirty}
+            onSharedSave={async (result, revision) => {
+              if (review || query.data.data.batch_error) {
                 await refreshQueue()
-              }}
-            />
-          )
-        )}
-      </section>
-    </LoginGuard>
+              }
+              await queryClient.cancelQueries({ queryKey, exact: true })
+              const current =
+                queryClient.getQueryData<AxiosResponse<TranslationSource>>(
+                  queryKey,
+                )
+              if (current?.data.revision !== revision) {
+                await queryClient.invalidateQueries({ queryKey, exact: true })
+                return
+              }
+              queryClient.setQueryData<AxiosResponse<TranslationSource>>(
+                queryKey,
+                (current) =>
+                  current && {
+                    ...current,
+                    data: {
+                      ...current.data,
+                      units: result.units,
+                      batch_state: result.state,
+                      batch_error: null,
+                      pull_request_url: result.url,
+                    },
+                  },
+                {
+                  updatedAt: queryClient.getQueryState(queryKey)?.dataUpdatedAt,
+                },
+              )
+              if (
+                !result.units.some((u) =>
+                  missingQueueText(u, current.data.queue_fields),
+                ) &&
+                !hasTranslationDrafts(draftKey)
+              ) {
+                queue?.finishInBackground()
+              }
+            }}
+            onDismissed={async (previous_translations) => {
+              await queryClient.cancelQueries({ queryKey, exact: true })
+              queryClient.setQueryData<AxiosResponse<TranslationSource>>(
+                queryKey,
+                (current) =>
+                  current && {
+                    ...current,
+                    data: { ...current.data, previous_translations },
+                  },
+                // The form key includes this timestamp. Changing it would reset the editor.
+                {
+                  updatedAt: queryClient.getQueryState(queryKey)?.dataUpdatedAt,
+                },
+              )
+              await refreshQueue()
+            }}
+          />
+        )
+      )}
+    </section>
   )
 }
 
