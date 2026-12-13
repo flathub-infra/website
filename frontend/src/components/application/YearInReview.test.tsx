@@ -272,11 +272,16 @@ test("growth leaders match the displayed category and link only to available app
   expect(render("utility", [])).toContain('href="/apps/org.example.App"')
 })
 
-test("a year without arrivals reports zero without drawing an empty spiral", () => {
-  const html = renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={common} timeZone="UTC">
+function renderReview(through?: string) {
+  return renderToStaticMarkup(
+    <NextIntlClientProvider
+      locale="en"
+      messages={common}
+      timeZone="America/Los_Angeles"
+    >
       <YearInReview
         year={2025}
+        through={through}
         totalDownloads={200}
         newAppsCount={0}
         totalApps={4}
@@ -288,6 +293,16 @@ test("a year without arrivals reports zero without drawing an empty spiral", () 
       />
     </NextIntlClientProvider>,
   )
+}
+
+test("only incomplete reviews show the last included UTC date", () => {
+  expect(renderReview("2025-12-13")).toContain("Data through December 13, 2025")
+  expect(renderReview("2025-12-31")).not.toContain("Data through")
+  expect(renderReview()).not.toContain("Data through")
+})
+
+test("a year without arrivals reports zero without drawing an empty spiral", () => {
+  const html = renderReview()
   expect(html).toContain("0 apps joined Flathub in 2025.")
   expect(html).not.toContain("review-spectrum-")
 })

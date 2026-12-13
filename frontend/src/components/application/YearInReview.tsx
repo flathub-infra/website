@@ -9,6 +9,7 @@ import {
   ArrowDown,
   ArrowUp,
   Download,
+  Info,
   Layers,
   Percent,
   RefreshCw,
@@ -61,6 +62,7 @@ const categoryOrder: MainCategory[] = [
 
 interface YearInReviewProps {
   year: number
+  through?: string | null
   totalDownloads: number
   newAppsCount: number
   totalApps: number
@@ -955,6 +957,7 @@ export function TrendingCategoriesSection({
 
 export function YearInReview({
   year,
+  through,
   totalDownloads,
   newAppsCount,
   totalApps,
@@ -977,6 +980,7 @@ export function YearInReview({
   hasGeographicData = true,
 }: YearInReviewProps) {
   const t = useTranslations()
+  const locale = useLocale()
 
   const seeds = useMemo(() => yearInReviewSpiral(newAppsCount), [newAppsCount])
   const arrivals = newcomersByCategory
@@ -1084,6 +1088,19 @@ export function YearInReview({
               <div className="mt-[18px] max-w-[60ch] text-pretty text-base leading-[1.45]">
                 {t("year-in-review.description")}
               </div>
+              {through && through < `${year}-12-31` && (
+                <p className="mt-4 flex items-center gap-2 text-sm font-semibold">
+                  <Info className="size-4 shrink-0" aria-hidden />
+                  <time dateTime={through}>
+                    {t("year-in-review.data-through", {
+                      date: new Intl.DateTimeFormat(locale, {
+                        dateStyle: "long",
+                        timeZone: "UTC",
+                      }).format(new Date(through)),
+                    })}
+                  </time>
+                </p>
+              )}
             </div>
           </header>
           <YearStatsGrid
