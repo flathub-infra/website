@@ -35,6 +35,7 @@ from ..models import (
     StripeExpressAccount,
     Transaction,
 )
+from ..types import AppTokenState
 from ..utils import PLATFORMS, Platform
 from ..vending import prices
 from ..wallet import Wallet, WalletError
@@ -627,7 +628,7 @@ def post_app_vending_status(
                 db, login["user"], vend.minimum_payment > 0, data.currency, shares
             )
             db.commit()
-            full_txn = Wallet().transaction(request, login["user"], txn.id)
+            full_txn = Wallet().transaction(request, login["user"], str(txn.id))
     except WalletError:
         raise
     except Exception as base_exc:
@@ -641,7 +642,7 @@ def post_app_vending_status(
 
 class TokenModel(BaseModel):
     id: str
-    state: Literal["unredeemed", "redeemed", "cancelled"]
+    state: AppTokenState
     name: str
     token: str | None = None
     created: datetime.datetime

@@ -48,7 +48,7 @@ from sqlalchemy.orm import (
 
 from . import localize, utils
 from .db_session import DBSession
-from .types import JSONObject
+from .types import AppTokenState, JSONObject, TransactionKind, TransactionStatus
 
 logger = logging.getLogger(__name__)
 
@@ -731,7 +731,7 @@ class GithubAccount(Base):
             provider=self.provider,
             id=self.id,
             github_userid=self.github_userid,
-            login=self.login,
+            login=cast("str", self.login),
             avatar_url=self.avatar_url,
             display_name=self.display_name,
             email=self.email,
@@ -756,7 +756,7 @@ class GithubAccount(Base):
         if account := GithubAccount.by_user(db, user):
             hasher.add_string("github")
             hasher.add_number(account.github_userid)
-            hasher.add_string(account.login)
+            hasher.add_string(cast("str", account.login))
             repos = [
                 repo.reponame for repo in GithubRepository.all_by_account(db, account)
             ]
@@ -902,7 +902,7 @@ class GitlabAccount(Base):
             provider=self.provider,
             id=self.id,
             gitlab_userid=self.gitlab_userid,
-            login=self.login,
+            login=cast("str", self.login),
             avatar_url=self.avatar_url,
             display_name=self.display_name,
             email=self.email,
@@ -994,7 +994,7 @@ class GnomeAccount(Base):
             provider=self.provider,
             id=self.id,
             gnome_userid=self.gnome_userid,
-            login=self.login,
+            login=cast("str", self.login),
             avatar_url=self.avatar_url,
             display_name=self.display_name,
             email=self.email,
@@ -1084,7 +1084,7 @@ class GoogleAccount(Base):
             provider=self.provider,
             id=self.id,
             google_userid=self.google_userid,
-            login=self.login,
+            login=cast("str", self.login),
             avatar_url=self.avatar_url,
             display_name=self.display_name,
             email=self.email,
@@ -1176,7 +1176,7 @@ class KdeAccount(Base):
             provider=self.provider,
             id=self.id,
             kde_userid=self.kde_userid,
-            login=self.login,
+            login=cast("str", self.login),
             avatar_url=self.avatar_url,
             display_name=self.display_name,
             email=self.email,
@@ -1939,8 +1939,8 @@ class Transaction(Base):
     )
     value = mapped_column(Integer, nullable=False)
     currency = mapped_column(String, nullable=False)
-    kind = mapped_column(String, nullable=False)
-    status = mapped_column(String, nullable=False, index=True)
+    kind: Mapped[TransactionKind] = mapped_column(String, nullable=False)
+    status: Mapped[TransactionStatus] = mapped_column(String, nullable=False, index=True)
     reason = mapped_column(String)
     created = mapped_column(DateTime, nullable=False)
     updated = mapped_column(DateTime, nullable=False)
@@ -2342,9 +2342,9 @@ FlathubUser.TABLES_FOR_DELETE.append(ApplicationVendingConfig)
 
 
 class RedeemableAppTokenState:
-    UNREDEEMED = "unredeemed"
-    REDEEMED = "redeemed"
-    CANCELLED = "cancelled"
+    UNREDEEMED: ClassVar[AppTokenState] = "unredeemed"
+    REDEEMED: ClassVar[AppTokenState] = "redeemed"
+    CANCELLED: ClassVar[AppTokenState] = "cancelled"
 
 
 class RedeemableAppToken(Base):
@@ -2359,7 +2359,7 @@ class RedeemableAppToken(Base):
     created = mapped_column(DateTime, nullable=False)
     token = mapped_column(String, nullable=True)
     name = mapped_column(String, nullable=False)
-    state = mapped_column(String, nullable=False)
+    state: Mapped[AppTokenState] = mapped_column(String, nullable=False)
     changed = mapped_column(DateTime, nullable=False)
 
     @classmethod
@@ -2660,18 +2660,24 @@ class PermissionAssessmentObservation(Base):
     pull_request_number = mapped_column(Integer)
     pull_request_url = mapped_column(String)
 
-    expected_arches = mapped_column(JSONB, nullable=False)
+    expected_arches: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
     canonicalization_version = mapped_column(
         Integer, nullable=False, server_default=text("5")
     )
 
     candidate_artifacts = mapped_column(JSONB, nullable=False)
-    published_artifacts = mapped_column(JSONB, nullable=False)
+    published_artifacts: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False
+    )
     uploaded_refs = mapped_column(JSONB, nullable=False)
     candidate_snapshot = mapped_column(JSONB(none_as_null=True))
-    published_snapshot = mapped_column(JSONB(none_as_null=True))
-    differences = mapped_column(JSONB(none_as_null=True))
-    build_checks = mapped_column(
+    published_snapshot: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB(none_as_null=True)
+    )
+    differences: Mapped[list[dict[str, Any]] | None] = mapped_column(
+        JSONB(none_as_null=True)
+    )
+    build_checks: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
     linked_assessment_id = mapped_column(
@@ -3677,17 +3683,25 @@ class App(Base):
         nullable=True,
     )
     last_updated_at = mapped_column(DateTime, nullable=True)
-    localization = mapped_column(JSONB, nullable=True)
-    content_rating_details = mapped_column(JSONB, nullable=True)
-    summary = mapped_column(JSONB, nullable=True)
-    appstream = mapped_column(JSONB, nullable=True)
-    quality_metadata_updated_at = mapped_column(JSONB, nullable=True)
+    localization: Mapped[dict[str, dict[str, str]] | None] = mapped_column(
+        JSONB, nullable=True
+    )
+    content_rating_details: Mapped[dict[str, dict[str, Any]] | None] = mapped_column(
+        JSONB, nullable=True
+    )
+    summary: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    appstream: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    quality_metadata_updated_at: Mapped[dict[str, str] | None] = mapped_column(
+        JSONB, nullable=True
+    )
     is_eol = mapped_column(Boolean, nullable=False, server_default=false())
-    eol_branches = mapped_column(JSONB, nullable=True)
+    eol_branches: Mapped[list[str] | str | None] = mapped_column(JSONB, nullable=True)
     eol_message = mapped_column(String, nullable=True)
-    eol_dates = mapped_column(JSONB, nullable=True)
+    eol_dates: Mapped[dict[str, str] | None] = mapped_column(JSONB, nullable=True)
     main_category = mapped_column(String, nullable=True, index=True)
-    sub_categories = mapped_column(ARRAY(String), nullable=True)
+    sub_categories: Mapped[list[str] | None] = mapped_column(
+        ARRAY(String), nullable=True
+    )
     excluded_from_app_picks = mapped_column(
         Boolean, nullable=False, server_default=false(), default=False
     )

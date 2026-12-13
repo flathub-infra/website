@@ -179,7 +179,7 @@ def refresh_repo_list(gh_access_token: str, accountId: int):
     refresh_github_repo_list.send(gh_access_token, accountId)
 
 
-def _refresh_token(account: _OAuthRefreshableAccount, method: str) -> str:
+def _refresh_token(account: _OAuthRefreshableAccount, method: str) -> str | None:
     if account.token_expiry is None or account.token_expiry > utils.utcnow():
         return account.token
 
@@ -226,7 +226,7 @@ def _refresh_token(account: _OAuthRefreshableAccount, method: str) -> str:
     return account.token
 
 
-def refresh_oauth_token(account: models.ConnectedAccount) -> str:
+def refresh_oauth_token(account: models.ConnectedAccount) -> str | None:
     """Makes sure the account has an up to date access token, refreshing it with the refresh token if needed.
     If the token is updated, db.session.commit() is called to save the change."""
 
@@ -1089,7 +1089,10 @@ def _upgrade_email_user(
     )
     if "refresh_token" in login_result:
         refreshable = cast("_OAuthRefreshableAccount", account)
-        refreshable.refresh_token = login_result["refresh_token"]
+        refresh_token = login_result["refresh_token"]
+        if refresh_token is not None and not isinstance(refresh_token, str):
+            raise TypeError("OAuth refresh token must be a string or null")
+        refreshable.refresh_token = refresh_token
         expires_in = login_result.get("expires_in", "7200")
         if not isinstance(expires_in, (str, int, float)):
             raise TypeError("OAuth token expiry must be numeric or a string")
@@ -1572,7 +1575,7 @@ def get_userinfo(login: LoginStatusDep, response: Response) -> UserInfo | None:
         auths = {}
         for account in user.connected_accounts(db):
             auth_info = AuthInfo(
-                login=account.login,
+                login=cast("str", account.login),
                 avatar=account.avatar_url,
                 provider=account.provider,
             )
@@ -1632,7 +1635,7 @@ def do_refresh_dev_flatpaks(
         account = models.GithubAccount.by_user(db, user)
 
         # We need to have a github account to refresh dev flatpaks
-        if account is None:
+        if account is None or account.token is None:
             raise HTTPException(status_code=401, detail="no_github_account")
 
         refresh_repo_list(account.token, account.id)

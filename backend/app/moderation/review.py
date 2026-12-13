@@ -609,7 +609,11 @@ def get_moderation_app(
                     id=row.id,
                     app_id=row.appid,
                     request_type=row.request_type,
-                    request_data=json.loads(row.request_data),
+                    request_data=(
+                        json.loads(row.request_data)
+                        if row.request_data is not None
+                        else None
+                    ),
                     build_id=row.build_id,
                     build_log_url=row.build_log_url,
                     job_id=row.job_id,
@@ -691,9 +695,11 @@ def _manifest_request_data(
 
 
 def _manifest_request_matches(
-    stored_data: str,
+    stored_data: str | None,
     candidate_data: str,
 ) -> bool:
+    if stored_data is None:
+        return False
     try:
         stored = ManifestSourceOriginRequestData.model_validate_json(stored_data)
         candidate = ManifestSourceOriginRequestData.model_validate_json(candidate_data)
@@ -2125,7 +2131,7 @@ def submit_review(
         job_app_ids = {row.appid for row in job_requests}
         channel = next(
             (
-                json.loads(row.request_data)["channel"]
+                json.loads(row.request_data or "")["channel"]
                 for row in actionable
                 if row.request_type == permissions
             ),
@@ -2187,8 +2193,12 @@ def submit_review(
         request_data = request.request_data
         is_new_submission = request.is_new_submission
         comment = review.comment
-        request_ids = [grouped_request.id for grouped_request in requests]
-        request_types = [grouped_request.request_type for grouped_request in requests]
+        request_ids: list[JSONValue] = [
+            grouped_request.id for grouped_request in requests
+        ]
+        request_types: list[JSONValue] = [
+            grouped_request.request_type for grouped_request in requests
+        ]
         worker_should_be_triggered = False
         approved_origins: dict[tuple[ModerationOriginKind, str], int] = {}
         if is_approved:
@@ -2284,7 +2294,7 @@ def submit_review(
                         .first(),
                     )
                     issue = create_github_build_issue(
-                        request, request.comment, discussion=False
+                        request, cast("str", request.comment), discussion=False
                     )
 
     if app_metadata := get_json_key(f"apps:{appid}"):
@@ -2300,7 +2310,9 @@ def submit_review(
         "buildLogUrl": build_log_url,
         "request": {
             "requestType": request_type,
-            "requestData": json.loads(request_data),
+            "requestData": (
+                json.loads(request_data) if request_data is not None else None
+            ),
             "isNewSubmission": is_new_submission,
         },
         "references": f"{appid}/{build_id}/held",
@@ -2362,8 +2374,7 @@ def submit_discussion(
         ]
         pending = [row for row in build_requests if row.handled_at is None]
         existing = next((row for row in build_requests if row.discussion_url), None)
-        if existing is not None:
-            discussion_url = existing.discussion_url
+        if existing is not None and (discussion_url := existing.discussion_url):
             discussion_comment = existing.discussion_comment
             discussion_opened_by = existing.discussion_opened_by
         else:
@@ -2397,8 +2408,8 @@ def submit_discussion(
         appid = request.appid
         build_id = request.build_id
         build_log_url = request.build_log_url
-        request_ids = [row.id for row in pending]
-        request_types = [row.request_type for row in pending]
+        request_ids: list[JSONValue] = [row.id for row in pending]
+        request_types: list[JSONValue] = [row.request_type for row in pending]
 
         if existing is None:
             models.AuditLog.create(

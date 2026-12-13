@@ -186,11 +186,12 @@ def update_maintenance_case(
         state = db.session.get(models.MaintenanceTriage, app_id)
         if (state.version if state else 0) != body.version:
             raise HTTPException(409, "This case changed. Refresh it before editing.")
+        expected_fingerprint = body.expected_fingerprint or ""
         if body.action == "snooze":
             viewed_case = load_cases(db, now, 365, app_id)[0]
             # New snoozes must review the current schema. Existing stored
             # snoozes remain comparable using their original schema version.
-            if not same_fingerprint(body.expected_fingerprint, viewed_case.fingerprint):
+            if not same_fingerprint(expected_fingerprint, viewed_case.fingerprint):
                 raise HTTPException(
                     409, "Maintenance evidence changed. Refresh it before snoozing."
                 )
@@ -210,7 +211,7 @@ def update_maintenance_case(
             state.snooze_reason = body.reason.strip()
             # Preserve the reviewed snapshot. Later package/runtime changes
             # must invalidate this snooze, not become part of its baseline.
-            state.fingerprint = body.expected_fingerprint
+            state.fingerprint = expected_fingerprint
         elif body.action == "wake":
             state.snoozed_until = None
             state.snooze_reason = ""
