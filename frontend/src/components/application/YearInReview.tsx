@@ -216,10 +216,10 @@ export function TopAppsSection({
         className={clsx(
           "inline-flex items-center justify-center gap-0.5 rounded px-1 py-0.5 text-[11px] leading-none font-bold tabular-nums",
           outsideTopTen
-            ? "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200"
+            ? "bg-flathub-celestial-blue/15 text-flathub-celestial-blue-dark dark:text-flathub-celestial-blue-light"
             : movedUp
-              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-              : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+              ? "bg-flathub-status-green/20 text-foreground dark:text-flathub-status-green-dark"
+              : "bg-flathub-status-yellow/25 text-foreground dark:text-flathub-status-yellow-dark",
         )}
       >
         <Icon size={12} strokeWidth={2.5} aria-hidden />
