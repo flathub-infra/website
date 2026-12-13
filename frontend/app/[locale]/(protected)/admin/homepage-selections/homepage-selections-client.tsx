@@ -88,10 +88,10 @@ const LAYOUT_LABELS: Record<HomepageCuratedAppSelectionLayout, string> = {
 }
 
 const FIELD_CLASS =
-  "h-12 w-full rounded-xl border-0 bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-stone-900"
-const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-[state=open]:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-stone-900 dark:data-[state=open]:bg-stone-900 [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
+  "h-12 w-full rounded-xl border-0 bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-field-background-dark"
+const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-[state=open]:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-field-background-dark dark:data-[state=open]:bg-field-background-dark [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
 const SELECT_CONTENT_CLASS =
-  "z-50 border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-stone-900 dark:text-flathub-lotion"
+  "z-50 border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-field-background-dark dark:text-flathub-lotion"
 const SELECT_ITEM_CLASS =
   "cursor-pointer text-flathub-dark-gunmetal hover:bg-flathub-celestial-blue-dark hover:text-flathub-white focus:bg-flathub-celestial-blue-dark focus:text-flathub-white data-[highlighted]:bg-flathub-celestial-blue-dark data-[highlighted]:text-flathub-white dark:text-flathub-lotion"
 
@@ -646,7 +646,7 @@ export default function HomepageSelectionsClient() {
                 {formError && (
                   <div
                     role="alert"
-                    className="rounded-xl bg-red-100 p-3 text-sm text-red-950 dark:bg-red-950 dark:text-red-100"
+                    className="rounded-xl bg-notice-error p-3 text-sm text-notice-error-foreground"
                   >
                     {formError}
                   </div>
@@ -655,7 +655,7 @@ export default function HomepageSelectionsClient() {
                 {formSuccess && (
                   <div
                     role="status"
-                    className="rounded-xl bg-emerald-100 p-3 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100"
+                    className="rounded-xl bg-notice-success p-3 text-sm text-notice-success-foreground"
                   >
                     {formSuccess}
                   </div>
@@ -1045,12 +1045,12 @@ function DaySchedule({
                   aria-label={label}
                   title={label}
                   onClick={() => pickDate(date)}
-                  className={`relative aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-blue-800 dark:bg-blue-300" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
+                  className={`relative aspect-square w-full cursor-pointer rounded-sm hover:outline-2 focus-visible:outline-2 aria-pressed:outline-2 aria-pressed:outline-offset-1 ${item ? "bg-calendar-blocked" : "bg-flathub-gainsborow dark:bg-flathub-granite-gray"}`}
                 >
                   {inDraft && (
                     <span
                       aria-hidden
-                      className="absolute inset-0 m-auto size-2 rounded-full bg-amber-700 dark:bg-amber-400"
+                      className="absolute inset-0 m-auto size-2 rounded-full bg-calendar-draft"
                     />
                   )}
                 </button>
@@ -1066,11 +1066,11 @@ function DaySchedule({
             Available
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-3 rounded-sm bg-blue-800 dark:bg-blue-300" />
+            <span className="size-3 rounded-sm bg-calendar-blocked" />
             Blocked
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-amber-700 dark:bg-amber-400" />
+            <span className="size-2 rounded-full bg-calendar-draft" />
             Draft range
           </span>
         </div>

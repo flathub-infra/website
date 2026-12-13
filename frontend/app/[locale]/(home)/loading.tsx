@@ -7,7 +7,7 @@ export default function Loading() {
       <div className="space-y-4">
         {/* Hero Banner Skeleton */}
         <div className="overflow-hidden shadow-md rounded-xl">
-          <div className="h-[288px] xl:h-[352px] bg-gradient-to-r from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center">
+          <div className="h-[288px] xl:h-[352px] bg-gradient-to-r from-loading-start to-loading-end flex items-center justify-center">
             <div className="flex justify-center flex-row w-full h-full gap-6 px-16">
               <div className="flex flex-col justify-center items-center lg:w-1/3 h-auto w-full">
                 {/* App Icon */}
@@ -35,7 +35,7 @@ export default function Loading() {
         {/* App of the Day and Info Section Skeleton */}
         <div className="flex flex-col lg:flex-row gap-4">
           {/* App of the Day Skeleton */}
-          <div className="lg:w-1/2 rounded-xl bg-gradient-to-r bg-bottom bg-repeat p-6 shadow-md bg-slate-100/90 dark:bg-slate-800/90">
+          <div className="lg:w-1/2 rounded-xl bg-gradient-to-r bg-bottom bg-repeat p-6 shadow-md bg-loading-surface/90">
             <div className="flex items-center gap-4 mb-4">
               <Skeleton className="h-16 w-16 rounded-xl" />
               <div className="flex-1">
@@ -50,7 +50,7 @@ export default function Loading() {
 
           {/* Flathub Info Section Skeleton */}
           <div className="lg:w-1/2 rounded-xl bg-repeat bg-[length:420px_420px] bg-bottom shadow-md overflow-hidden">
-            <div className="p-8 w-full h-full bg-slate-100/90 dark:bg-slate-800/90">
+            <div className="p-8 w-full h-full bg-loading-surface/90">
               <Skeleton className="h-8 w-64 mb-4" />
               <Skeleton className="h-4 w-full mb-2" />
               <Skeleton className="h-4 w-3/4 mb-6" />

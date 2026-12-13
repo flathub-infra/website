@@ -31,7 +31,7 @@ export default function DistroSetupLoading() {
               <Skeleton className="h-6 w-32" /> {/* Step number/title */}
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-16 w-full rounded-xl bg-slate-100 dark:bg-slate-800" />{" "}
+              <Skeleton className="h-16 w-full rounded-xl bg-loading-surface" />{" "}
               {/* Code block */}
             </div>
 
@@ -40,7 +40,7 @@ export default function DistroSetupLoading() {
               <Skeleton className="h-6 w-40" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-20 w-full rounded-xl bg-slate-100 dark:bg-slate-800" />
+              <Skeleton className="h-20 w-full rounded-xl bg-loading-surface" />
             </div>
 
             {/* Step 3 */}
