@@ -8,7 +8,8 @@ import AppVerificationSetup from "./AppVerificationSetup"
 const mocks = vi.hoisted(() => ({
   user: { permissions: [] as string[], dev_flatpaks: [] as string[] },
   status: { verified: false, method: "none" } as
-    { verified: boolean; method: string } | undefined,
+    | { verified: boolean; method: string }
+    | undefined,
   refreshStatus: vi.fn(),
   statusError: null as Error | null,
   methods: vi.fn(

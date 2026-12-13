@@ -10,7 +10,7 @@ export default defineConfig({
       client: "react-query",
       httpClient: "axios",
       mock: { generators: [{ type: "msw" }] },
-      formatter: "prettier",
+      formatter: "oxfmt",
       clean: true,
       baseUrl: "",
       override: {
@@ -42,7 +42,7 @@ export default defineConfig({
       client: "react-query",
       httpClient: "axios",
       mock: { generators: [{ type: "msw" }] },
-      formatter: "prettier",
+      formatter: "oxfmt",
       clean: true,
       baseUrl: "https://builds.flathub.org",
       override: {

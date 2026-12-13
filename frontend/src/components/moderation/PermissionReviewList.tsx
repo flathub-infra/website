@@ -90,7 +90,8 @@ export default function PermissionReviewList() {
     { axios: { withCredentials: true } },
   )
   const data = query.data?.data as unknown as
-    { items: PermissionReviewDetail[]; total: number } | undefined
+    | { items: PermissionReviewDetail[]; total: number }
+    | undefined
 
   const setParams = (params: { [param: string]: string | undefined }) =>
     setQueryParams(router, { ...params, page: "1" }, pathname, searchParams)

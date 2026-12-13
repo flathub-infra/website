@@ -8,4 +8,5 @@ import type { OauthLoginResponseFailure } from "./oauthLoginResponseFailure"
 import type { OauthLoginResponseSuccess } from "./oauthLoginResponseSuccess"
 
 export type ContinueGithubFlowAuthLoginGithubPostBody =
-  OauthLoginResponseSuccess | OauthLoginResponseFailure
+  | OauthLoginResponseSuccess
+  | OauthLoginResponseFailure

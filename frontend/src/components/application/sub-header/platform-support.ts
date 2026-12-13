@@ -1,9 +1,16 @@
 type AppstreamCondition = Record<string, string> | string
 type Relation = "required" | "recommended" | "supported" | "unknown"
 export type PlatformSupportStatus =
-  "adaptive" | "mobile-only" | "desktop-only" | "specific" | "unknown"
+  | "adaptive"
+  | "mobile-only"
+  | "desktop-only"
+  | "specific"
+  | "unknown"
 export type DisplaySupport =
-  "required" | "supported" | "unsupported" | "unknown"
+  | "required"
+  | "supported"
+  | "unsupported"
+  | "unknown"
 
 const includesCondition = (
   conditions: AppstreamCondition[] | null | undefined,

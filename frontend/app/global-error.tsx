@@ -38,7 +38,7 @@ export default function GlobalError({ error, retry }: Props) {
           <p>
             {/* A full navigation also rebuilds the failed root layout. The
                 locale middleware resolves the home page without a provider. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            {/* oxlint-disable-next-line nextjs/no-html-link-for-pages */}
             <a className="no-underline hover:underline" href="/">
               Go back to the home page
             </a>

@@ -177,7 +177,7 @@ export default function CountryStatistics({
             )}
             <div
               role="list"
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need a focus target to scroll country rankings.
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need a focus target to scroll country rankings.
               tabIndex={0}
               aria-label={valueLabel}
               className="min-h-0 max-h-80 overflow-y-auto px-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:max-h-none lg:flex-1 sm:px-5"

@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
+import { useNow } from "next-intl"
 import {
   format,
   formatDistanceToNow,
@@ -24,6 +25,7 @@ import { UTCDate } from "@date-fns/utc"
 
 export const AppOfTheDayChanger = ({ selectableApps, day }) => {
   const user = useUserContext()
+  const now = useNow({ updateInterval: 60_000 })
 
   const queryAppOfTheDay = useQuery({
     queryKey: ["app-of-the-day", day],
@@ -96,7 +98,7 @@ export const AppOfTheDayChanger = ({ selectableApps, day }) => {
         <AppOfTheDay appOfTheDay={queryAppOfTheDay.data} />
       )}
       <FlathubCombobox
-        disabled={isBefore(day, new Date()) && !isSameDay(day, new Date())}
+        disabled={isBefore(day, now) && !isSameDay(day, now)}
         items={selectableApps}
         selectedItem={queryAppOfTheDay.data ?? null}
         setSelectedItem={changeAppOfTheDay}

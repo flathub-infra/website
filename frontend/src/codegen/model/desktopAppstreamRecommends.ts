@@ -7,4 +7,5 @@
 import type { DesktopAppstreamRecommendsAnyOfItem } from "./desktopAppstreamRecommendsAnyOfItem"
 
 export type DesktopAppstreamRecommends =
-  DesktopAppstreamRecommendsAnyOfItem[] | null
+  | DesktopAppstreamRecommendsAnyOfItem[]
+  | null

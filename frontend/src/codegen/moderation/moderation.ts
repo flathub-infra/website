@@ -2373,7 +2373,8 @@ export type PreviewPermissionRulesModerationPermissionRulesPreviewPostMutationRe
     >
   >
 export type PreviewPermissionRulesModerationPermissionRulesPreviewPostMutationBody =
-  PreviewPermissionRulesModerationPermissionRulesPreviewPostBody | undefined
+  | PreviewPermissionRulesModerationPermissionRulesPreviewPostBody
+  | undefined
 export type PreviewPermissionRulesModerationPermissionRulesPreviewPostMutationError =
   AxiosError<HTTPValidationError>
 export type PreviewPermissionRulesModerationPermissionRulesPreviewPostMutationVariables =

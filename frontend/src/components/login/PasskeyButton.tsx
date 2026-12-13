@@ -31,7 +31,12 @@ interface Props {
 }
 
 type PasskeyState =
-  "idle" | "busy" | "canceled" | "rate-limited" | "unavailable" | "failed"
+  | "idle"
+  | "busy"
+  | "canceled"
+  | "rate-limited"
+  | "unavailable"
+  | "failed"
 
 const PasskeyIcon = (): JSX.Element => (
   <svg

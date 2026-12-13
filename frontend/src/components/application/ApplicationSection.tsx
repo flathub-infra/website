@@ -16,7 +16,8 @@ type SectionHeader =
     }
 
 type MoreLink =
-  { showMore: boolean; href: string; moreText: string } | { showMore?: false }
+  | { showMore: boolean; href: string; moreText: string }
+  | { showMore?: false }
 
 type Props = SectionHeader &
   MoreLink & {

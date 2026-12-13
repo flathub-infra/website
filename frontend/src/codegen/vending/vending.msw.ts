@@ -547,7 +547,8 @@ export const getAppInfoVendingappAppIdInfoGetMockHandler = (
     | ((
         info: Parameters<HttpResponseResolver<{ appId: string }>>[0],
       ) =>
-        Promise<VendingApplicationInformation> | VendingApplicationInformation),
+        | Promise<VendingApplicationInformation>
+        | VendingApplicationInformation),
   options?: RequestHandlerOptions,
 ) => {
   return http.get<{ appId: string }>(
