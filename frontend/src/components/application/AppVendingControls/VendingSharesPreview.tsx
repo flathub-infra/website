@@ -44,10 +44,14 @@ export default function VendingSharesPreview({
   ]
   const distributable = rows.length ? 100 * (1 - rows.at(-1)[1] / total) : 100
   const appPercentage = rows.length ? (100 * rows[0][1]) / total : appShare
-  const color = (i: number) =>
-    i === rows.length - 1
-      ? "bg-flathub-granite-gray"
-      : colors[i % colors.length]
+  const color = (i: number) => {
+    if (i === rows.length - 1) {
+      return interactive
+        ? "bg-flathub-status-yellow"
+        : "bg-flathub-granite-gray"
+    }
+    return colors[i % colors.length]
+  }
 
   return (
     <section className="flex flex-col gap-3">
@@ -75,7 +79,7 @@ export default function VendingSharesPreview({
             {rows.map(([id, cents], i) => (
               <span
                 key={id}
-                className={`bg-gradient-to-r ${i === 0 ? "from-flathub-celestial-blue to-flathub-celestial-blue-light" : id === "Flathub" ? "from-flathub-status-yellow to-flathub-status-orange" : "from-flathub-sunset-pink to-flathub-electric-red"}`}
+                className={color(i)}
                 style={{ width: `${(100 * cents) / total}%` }}
               />
             ))}
@@ -125,12 +129,7 @@ export default function VendingSharesPreview({
                     : formatRuntimeLabel(id),
               cents,
               currency: "USD",
-              marker:
-                interactive && i > 0
-                  ? id === "Flathub"
-                    ? "bg-flathub-status-yellow"
-                    : "bg-flathub-sunset-pink"
-                  : color(i),
+              marker: color(i),
             }))}
           />
         </>
