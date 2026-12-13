@@ -14,9 +14,9 @@ import {
   Download,
   Info,
   Layers,
-  Link2,
   Percent,
   RefreshCw,
+  Share2,
   Sprout,
   Star,
   TrendingUp,
@@ -976,7 +976,7 @@ export function TrendingCategoriesSection({
 function ShareReview({ url }: { url: string }) {
   const t = useTranslations()
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
-  const Icon = status === "copied" ? Check : Link2
+  const Icon = status === "copied" ? Check : Share2
 
   useEffect(() => {
     if (status !== "copied") {
@@ -1002,11 +1002,11 @@ function ShareReview({ url }: { url: string }) {
         type="button"
         variant={null}
         className="min-h-11 max-w-full rounded-full bg-current/10 px-3 font-semibold whitespace-normal hover:bg-current/15 active:bg-current/20 @max-[17.25rem]:size-11 print:hidden"
-        title={t("copy-link")}
+        title={t("share")}
         onClick={copyLink}
       >
         <Icon size={18} data-icon="inline-start" aria-hidden />
-        <span className="@max-[17.25rem]:sr-only">{t("copy-link")}</span>
+        <span className="@max-[17.25rem]:sr-only">{t("share")}</span>
       </Button>
       <div
         role="status"
