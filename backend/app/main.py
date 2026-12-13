@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 import sentry_sdk
@@ -5,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from granian.utils.proxies import wrap_asgi_with_proxy_headers
 from sentry_sdk.integrations.fastapi import FastApiIntegration
+from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.integrations.redis import RedisIntegration
 from sentry_sdk.integrations.sqlalchemy import SqlalchemyIntegration
 from sentry_sdk.integrations.starlette import StarletteIntegration
@@ -53,17 +55,19 @@ from .routes import (
 if config.settings.sentry_dsn:
     sentry_sdk.init(
         dsn=config.settings.sentry_dsn,
-        traces_sample_rate=0.02,
-        profiles_sample_rate=0.02,
+        traces_sampler=emails.sentry_traces_sampler,
+        profile_session_sample_rate=0.02,
+        profile_lifecycle="trace",
         environment="production",
+        data_collection=emails.SENTRY_DATA_COLLECTION,
         integrations=[
             StarletteIntegration(),
             FastApiIntegration(),
             SqlalchemyIntegration(),
             RedisIntegration(),
+            LoggingIntegration(level=None, event_level=logging.ERROR),
         ],
         before_send=emails.sentry_before_send,
-        before_send_transaction=emails.sentry_before_send_transaction,
         before_breadcrumb=emails.sentry_before_breadcrumb,
     )
 

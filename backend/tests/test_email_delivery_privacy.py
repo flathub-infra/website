@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT_DIR))
 
@@ -145,23 +147,32 @@ def test_sentry_breadcrumb_filter_drops_email_auth_and_mail_payloads():
     )
 
 
-def test_sentry_transaction_filter_drops_email_auth_transactions():
-    auth_transaction = {
-        "type": "transaction",
-        "transaction": "/auth/email/confirm",
-        "request": {"url": "https://api.example.test/auth/email/confirm"},
-    }
-    unrelated_transaction = {
-        "type": "transaction",
-        "transaction": "/auth/login",
-        "request": {"url": "https://api.example.test/auth/login"},
+def test_sentry_breadcrumb_filter_drops_email_auth_url_full():
+    breadcrumb = {
+        "category": "httplib",
+        "data": {"url.full": "https://api.example.test/auth/email/request"},
     }
 
-    assert emails.sentry_before_send_transaction(auth_transaction, {}) is None
-    assert (
-        emails.sentry_before_send_transaction(unrelated_transaction, {})
-        is unrelated_transaction
-    )
+    assert emails.sentry_before_breadcrumb(breadcrumb, {}) is None
+
+
+@pytest.mark.parametrize(
+    ("path", "parent_sampled", "expected_rate"),
+    [
+        ("/auth/email/request", None, 0.0),
+        ("/api/v2/auth/email/confirm", True, 0.0),
+        ("/auth/login", None, 0.02),
+        ("/auth/login", True, 1.0),
+        ("/auth/login", False, 0.0),
+    ],
+)
+def test_sentry_trace_sampling_excludes_email_auth(path, parent_sampled, expected_rate):
+    sampling_context = {
+        "asgi_scope": {"path": path},
+        "parent_sampled": parent_sampled,
+    }
+
+    assert emails.sentry_traces_sampler(sampling_context) == expected_rate
 
 
 def test_sentry_filter_keeps_unrelated_errors_in_email_login_module():

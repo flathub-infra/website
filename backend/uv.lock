@@ -530,7 +530,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.3,<7" },
     { name = "redis", specifier = ">=5.2.1,<9.0.0" },
     { name = "requests", specifier = ">=2.34.2,<3.0.0" },
-    { name = "sentry-sdk", extras = ["httpx"], specifier = ">=2.66.1,<4.0.0" },
+    { name = "sentry-sdk", specifier = ">=3.0.0,<4.0.0" },
     { name = "sqlalchemy", specifier = "==2.1.9" },
     { name = "stripe", specifier = ">=15.4.0,<17.0" },
     { name = "vcrpy", specifier = ">=8.3.0,<10.0.0" },
