@@ -9,9 +9,9 @@ export function YearInReviewBanner() {
   const t = useTranslations()
 
   const now = new Date()
-  const currentMonth = now.getMonth()
-  const currentDay = now.getDate()
-  const currentYear = now.getFullYear()
+  const currentMonth = now.getUTCMonth()
+  const currentDay = now.getUTCDate()
+  const currentYear = now.getUTCFullYear()
 
   const isLateDecember = currentMonth === 11 && currentDay >= 15
   const isEarlyJanuary = currentMonth === 0 && currentDay <= 15
