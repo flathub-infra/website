@@ -1,7 +1,7 @@
 "use client"
 
 import { pageContent } from "src/components/page-styles"
-import { useEffect, useMemo, useState, useRef } from "react"
+import { useEffect, useEffectEvent, useMemo, useState, useRef } from "react"
 import { useMatomo } from "@mitresthen/matomo-tracker-react"
 import { SearchPanel } from "../../../../src/components/search/SearchPanel"
 import {
@@ -75,18 +75,6 @@ const SearchClient = (): JSX.Element => {
     ? currentPage < activeSearchMetadata.totalPages
     : false
 
-  const resetSearch = () => {
-    setCurrentPage(1)
-    setAllHits([])
-    setSearchMetadata(null)
-    setSearchMetadataKey(null)
-    setIsLoadingMore(false)
-    setIsInitialLoading(true)
-    setRecommendations([])
-    setIsRecommendationsLoading(false)
-    setRecommendationKey(null)
-  }
-
   const fetchNextPage = () => {
     if (hasNextPage && !search.isPending && !isLoadingMore) {
       setIsLoadingMore(true)
@@ -128,7 +116,18 @@ const SearchClient = (): JSX.Element => {
     }
   }
 
-  const performInitialSearch = (requestId: number) => {
+  const startSearch = () => {
+    const requestId = ++searchRequestId.current
+    setCurrentPage(1)
+    setAllHits([])
+    setSearchMetadata(null)
+    setSearchMetadataKey(null)
+    setIsLoadingMore(false)
+    setIsInitialLoading(true)
+    setRecommendations([])
+    setIsRecommendationsLoading(false)
+    setRecommendationKey(null)
+
     search.mutate(
       {
         data: {
@@ -193,19 +192,10 @@ const SearchClient = (): JSX.Element => {
     )
   }
 
-  const retrySearch = () => {
-    const requestId = ++searchRequestId.current
-    resetSearch()
-    performInitialSearch(requestId)
-  }
-
-  // Reset and perform initial search when query or filters change
+  const onSearchChange = useEffectEvent(startSearch)
   useEffect(() => {
-    const requestId = ++searchRequestId.current
-    resetSearch()
-    performInitialSearch(requestId)
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [q, selectedFilters, locale])
+    onSearchChange()
+  }, [searchKey])
 
   return (
     <div className={`${pageContent} mt-6`}>
@@ -226,7 +216,7 @@ const SearchClient = (): JSX.Element => {
           }
           isRecommendationsLoading={isRecommendationsLoading}
           clearFilters={() => updateSelectedFilters([])}
-          retrySearch={retrySearch}
+          retrySearch={startSearch}
         />
       </div>
     </div>

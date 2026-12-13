@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useRef, useEffect } from "react"
+import { useCallback, useMemo, useState, useRef, useEffect } from "react"
 import { useRouter } from "../../i18n/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useMatomo } from "@mitresthen/matomo-tracker-react"
@@ -28,6 +28,11 @@ const SearchBar = ({ className }: SearchBarProps) => {
   const [selectedIndex, setSelectedIndex] = useState(-1)
   const searchRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const focusMobileSearch = useCallback((input: HTMLInputElement | null) => {
+    if (input && document.activeElement === inputRef.current) {
+      input.focus()
+    }
+  }, [])
 
   const isEditableElement = (element: Element | null) => {
     if (!element) {
@@ -221,8 +226,7 @@ const SearchBar = ({ className }: SearchBarProps) => {
 
     const debounceTimer = setTimeout(performSearch, 300)
     return () => clearTimeout(debounceTimer)
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [query, searchClient, locale])
+  }, [query, searchClient, locale, trackSiteSearch])
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -311,149 +315,139 @@ const SearchBar = ({ className }: SearchBarProps) => {
 
         {/* Dropdown results */}
         {isOpen && (query.trim() || isLoading) && (
-          <>
-            {/* Mobile overlay backdrop */}
-            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-            <div
-              className="fixed inset-0 z-40 bg-black/50 md:hidden"
-              onClick={() => setIsOpen(false)}
-            />
-
-            <div
-              id="search-results"
-              role="listbox"
-              className={clsx(
-                "z-50 overflow-hidden bg-white shadow-2xl dark:bg-flathub-dark-gunmetal overflow-y-auto",
-                // Mobile: fullscreen with search box at top
-                "fixed inset-0 md:absolute md:inset-auto md:top-full md:mt-2 md:w-full md:rounded-xl md:border-2 md:border-flathub-gray-x11/40 md:dark:border-flathub-sonic-silver/30 md:max-h-[80vh]",
-              )}
-            >
-              {/* Mobile header with search box and close button */}
-              <div className="sticky top-0 z-10 border-b border-flathub-gray-x11/50 bg-white px-4 py-3 dark:border-flathub-sonic-silver/20 dark:bg-flathub-dark-gunmetal md:hidden">
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-1">
-                    <div className="absolute inset-y-0 start-0 flex items-center ps-2">
-                      <Search className="size-5 text-flathub-spanish-gray" />
-                    </div>
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      autoComplete="off"
-                      // oxlint-disable-next-line jsx-a11y/no-autofocus
-                      autoFocus
-                      className={clsx(
-                        "block w-full rounded-full bg-flathub-gainsborow/50 py-2 ps-10 pe-2 text-sm text-flathub-dark-gunmetal",
-                        "placeholder-flathub-dark-gunmetal/50 focus:placeholder-flathub-dark-gunmetal/75 focus:outline-hidden",
-                        "focus:ring-1 focus:ring-flathub-dark-gunmetal dark:bg-flathub-granite-gray/70 dark:text-flathub-gainsborow",
-                        "dark:placeholder-flathub-sonic-silver dark:focus:placeholder-flathub-spanish-gray dark:focus:border-flathub-gainsborow dark:focus:text-white dark:focus:ring-flathub-gainsborow",
-                      )}
-                      placeholder={t("search-apps")}
-                    />
+          <div
+            id="search-results"
+            role="listbox"
+            className={clsx(
+              "z-50 overflow-hidden bg-white shadow-2xl dark:bg-flathub-dark-gunmetal overflow-y-auto",
+              // Mobile: fullscreen with search box at top
+              "fixed inset-0 md:absolute md:inset-auto md:top-full md:mt-2 md:w-full md:rounded-xl md:border-2 md:border-flathub-gray-x11/40 md:dark:border-flathub-sonic-silver/30 md:max-h-[80vh]",
+            )}
+          >
+            {/* Mobile header with search box and close button */}
+            <div className="sticky top-0 z-10 border-b border-flathub-gray-x11/50 bg-white px-4 py-3 dark:border-flathub-sonic-silver/20 dark:bg-flathub-dark-gunmetal md:hidden">
+              <div className="flex items-center gap-3">
+                <div className="relative flex-1">
+                  <div className="absolute inset-y-0 start-0 flex items-center ps-2">
+                    <Search className="size-5 text-flathub-spanish-gray" />
                   </div>
-                  <button
-                    onClick={() => {
-                      setIsOpen(false)
-                      setSelectedIndex(-1)
-                    }}
-                    className="flex-shrink-0 rounded-lg p-2 text-flathub-sonic-silver hover:bg-flathub-gainsborow/50 dark:hover:bg-flathub-arsenic"
-                    aria-label={t("close")}
-                  >
-                    <XIcon className="size-6" />
-                  </button>
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    autoComplete="off"
+                    ref={focusMobileSearch}
+                    className={clsx(
+                      "block w-full rounded-full bg-flathub-gainsborow/50 py-2 ps-10 pe-2 text-sm text-flathub-dark-gunmetal",
+                      "placeholder-flathub-dark-gunmetal/50 focus:placeholder-flathub-dark-gunmetal/75 focus:outline-hidden",
+                      "focus:ring-1 focus:ring-flathub-dark-gunmetal dark:bg-flathub-granite-gray/70 dark:text-flathub-gainsborow",
+                      "dark:placeholder-flathub-sonic-silver dark:focus:placeholder-flathub-spanish-gray dark:focus:border-flathub-gainsborow dark:focus:text-white dark:focus:ring-flathub-gainsborow",
+                    )}
+                    placeholder={t("search-apps")}
+                  />
                 </div>
+                <button
+                  onClick={() => {
+                    setIsOpen(false)
+                    setSelectedIndex(-1)
+                  }}
+                  className="flex-shrink-0 rounded-lg p-2 text-flathub-sonic-silver hover:bg-flathub-gainsborow/50 dark:hover:bg-flathub-arsenic"
+                  aria-label={t("close")}
+                >
+                  <XIcon className="size-6" />
+                </button>
               </div>
+            </div>
 
-              {isLoading && (
-                <div className="px-4 py-8 text-center text-sm text-flathub-sonic-silver">
-                  {t("loading")}
-                </div>
-              )}
+            {isLoading && (
+              <div className="px-4 py-8 text-center text-sm text-flathub-sonic-silver">
+                {t("loading")}
+              </div>
+            )}
 
-              {!isLoading && results.length === 0 && query.trim() && (
-                <div className="px-4 py-8 text-center text-sm text-flathub-sonic-silver">
-                  {t("no-results-found")}
-                </div>
-              )}
+            {!isLoading && results.length === 0 && query.trim() && (
+              <div className="px-4 py-8 text-center text-sm text-flathub-sonic-silver">
+                {t("no-results-found")}
+              </div>
+            )}
 
-              {!isLoading && results.length > 0 && (
-                <div className="py-2">
-                  {results.map((hit, index) => {
-                    const app = mapAppsIndexToAppstreamListItem(hit)
-                    return (
-                      <Link
-                        key={app.id}
-                        id={`search-result-${index}`}
-                        href={`/apps/${app.id}`}
-                        role="option"
-                        aria-selected={selectedIndex === index}
-                        className={clsx(
-                          "flex items-center gap-3 px-4 py-3 transition",
-                          selectedIndex === index
-                            ? "bg-flathub-gainsborow/70 dark:bg-flathub-arsenic/70"
-                            : "hover:bg-flathub-gainsborow/50 dark:hover:bg-flathub-arsenic",
-                        )}
-                        onClick={() => {
-                          // Track instant search result click
-                          trackEvent({
-                            category: "Search",
-                            action: "Instant Search Click",
-                            name: app.id,
-                          })
-                          setIsOpen(false)
-                          setQuery("")
-                          setSelectedIndex(-1)
-                        }}
-                      >
-                        <div className="flex-shrink-0">
-                          <LogoImage
-                            iconUrl={app.icon}
-                            appName={app.name}
-                            size={64}
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-flathub-dark-gunmetal dark:text-flathub-lotion truncate">
-                            {app.name}
-                          </div>
-                          <div className="text-xs text-flathub-sonic-silver dark:text-flathub-spanish-gray truncate">
-                            {app.summary}
-                          </div>
-                        </div>
-                        <div className="flex-shrink-0">
-                          <ChevronRight
-                            aria-hidden="true"
-                            className="size-6 text-flathub-sonic-silver rtl:rotate-180"
-                          />
-                        </div>
-                      </Link>
-                    )
-                  })}
-                  <div className="border-t border-flathub-gray-x11/50 dark:border-flathub-sonic-silver/20 mt-2 pt-2 px-4 pb-2">
+            {!isLoading && results.length > 0 && (
+              <div className="py-2">
+                {results.map((hit, index) => {
+                  const app = mapAppsIndexToAppstreamListItem(hit)
+                  return (
                     <Link
-                      href={`/apps/search?q=${encodeURIComponent(query)}`}
-                      className="text-sm text-flathub-celestial-blue hover:underline flex items-center gap-1"
+                      key={app.id}
+                      id={`search-result-${index}`}
+                      href={`/apps/${app.id}`}
+                      role="option"
+                      aria-selected={selectedIndex === index}
+                      className={clsx(
+                        "flex items-center gap-3 px-4 py-3 transition",
+                        selectedIndex === index
+                          ? "bg-flathub-gainsborow/70 dark:bg-flathub-arsenic/70"
+                          : "hover:bg-flathub-gainsborow/50 dark:hover:bg-flathub-arsenic",
+                      )}
                       onClick={() => {
-                        // Track "see all results" click
+                        // Track instant search result click
                         trackEvent({
                           category: "Search",
-                          action: "See All Results Click",
-                          name: query,
+                          action: "Instant Search Click",
+                          name: app.id,
                         })
                         setIsOpen(false)
+                        setQuery("")
+                        setSelectedIndex(-1)
                       }}
                     >
-                      <span>{t("see-all-results")}</span>
-                      <span aria-hidden="true">
-                        <ArrowRight className="size-4 rtl:rotate-180" />
-                      </span>
+                      <div className="flex-shrink-0">
+                        <LogoImage
+                          iconUrl={app.icon}
+                          appName={app.name}
+                          size={64}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-flathub-dark-gunmetal dark:text-flathub-lotion truncate">
+                          {app.name}
+                        </div>
+                        <div className="text-xs text-flathub-sonic-silver dark:text-flathub-spanish-gray truncate">
+                          {app.summary}
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0">
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="size-6 text-flathub-sonic-silver rtl:rotate-180"
+                        />
+                      </div>
                     </Link>
-                  </div>
+                  )
+                })}
+                <div className="border-t border-flathub-gray-x11/50 dark:border-flathub-sonic-silver/20 mt-2 pt-2 px-4 pb-2">
+                  <Link
+                    href={`/apps/search?q=${encodeURIComponent(query)}`}
+                    className="text-sm text-flathub-celestial-blue hover:underline flex items-center gap-1"
+                    onClick={() => {
+                      // Track "see all results" click
+                      trackEvent({
+                        category: "Search",
+                        action: "See All Results Click",
+                        name: query,
+                      })
+                      setIsOpen(false)
+                    }}
+                  >
+                    <span>{t("see-all-results")}</span>
+                    <span aria-hidden="true">
+                      <ArrowRight className="size-4 rtl:rotate-180" />
+                    </span>
+                  </Link>
                 </div>
-              )}
-            </div>
-          </>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </>

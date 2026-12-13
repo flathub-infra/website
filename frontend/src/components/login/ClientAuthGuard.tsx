@@ -50,7 +50,7 @@ export default function ClientAuthGuard({
         <p>{t("unauthorized-to-view")}</p>
         {t.rich("retry-or-go-home", {
           link: (chunk) => (
-            // oxlint-disable-next-line nextjs/no-html-link-for-pages -- Reload after an authorization failure.
+            // oxlint-disable-next-line nextjs/no-html-link-for-pages
             <a className="no-underline hover:underline" href=".">
               {chunk}
             </a>
