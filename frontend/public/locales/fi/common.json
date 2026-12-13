@@ -696,7 +696,6 @@
     "per-capita-description": "Maat vailla väestötietoa ohitetaan.",
     "annual-growth": "Vuosittainen kasvu",
     "x-growth-formatted": "{percentage} kasvu",
-    "all-categories": "Näytä kaikki luokat",
     "award-guide": "Miten valitsemme voittajat",
     "more-downloads": "{count, number} latausta enemmän",
     "arrivals": "{count, number} sovellusta lisättiin Flathubiin vuonna {year}.",

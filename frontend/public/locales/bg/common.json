@@ -21,7 +21,7 @@
   "badges-description": "Официални значки за рекламиране на вашето приложение във „Flathub“",
   "preferred-badge": "Предпочитана значка",
   "alternative-badge": "Алтернативна значка",
-  "also-available-as-svg": "Налична като <svglink>SVG файл</svglink>",
+  "also-available-as-svg": "Налична и като <svglink>SVG файл</svglink>",
   "code-examples": "Кодове за вграждане",
   "search-for-query": "Търсене на „{query}“",
   "audio-and-video": "Мултимедия",
@@ -706,14 +706,15 @@
     "x-growth-formatted": "{percentage} растеж",
     "per-capita-description": "Държави без данни за населението са изключени.",
     "annual-growth": "Годишен растеж",
-    "all-categories": "Показване на всички категории",
     "more-downloads": "{count, number} повече изтегляния",
     "arrivals": "{count, number} приложения се присъединиха във „Flathub“ през {year} година.",
     "award-guide": "Как избираме победителите",
     "previous-rank": "№{rank, number} през {year} година",
     "meet-arrivals": "Сред тях са:",
     "outside-previous-top-ten": "Извън топ 10 от миналата година",
-    "category-gain": "Най-голям ръст: „<link>{app}</link>“ (+{count, number} изтегляния)"
+    "category-gain": "Най-голям ръст: „<link>{app}</link>“ (+{count, number} изтегляния)",
+    "returning-champion": "На първо място и през {year} година",
+    "data-through": "Данни до {date}"
   },
   "year-in-review-banner": {
     "title": "Равносметка на „Flathub“ за {year} година",
@@ -1049,5 +1050,6 @@
   "transaction-history-load-error": "Зареждането на историята на трансакциите е неуспешно.",
   "donation-welcome": "Ако използвате „Flathub“ и желаете да го подкрепите, ще се радваме на вашето дарение.",
   "donation-hosting": "Даренията помагат за заплащането на сървърите, които доставят приложенията и обновяванията. Също така ни помагат да поддържаме „Flathub“ и инструментите, които използваме за публикуване на приложения.",
-  "donation-development": "Даренията подпомагат работата на „Flatpak“ и системните портали. Порталите позволяват на приложенията да получават достъп до файлове и други системни услуги."
+  "donation-development": "Даренията подпомагат работата на „Flatpak“ и системните портали. Порталите позволяват на приложенията да получават достъп до файлове и други системни услуги.",
+  "app-translations": "Преводи на приложението"
 }
