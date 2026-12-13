@@ -146,7 +146,7 @@ export default async function YearInReviewPage({
               {t("year-in-review.select-year")}:
             </span>
             <div className="flex gap-2">
-              {availableYears.slice(0, 8).map((y) => (
+              {availableYears.map((y) => (
                 <Link
                   key={y}
                   href={`/year-in-review/${y}`}

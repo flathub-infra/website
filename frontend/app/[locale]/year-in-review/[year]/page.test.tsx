@@ -82,8 +82,9 @@ test("keeps published years independent of the visitor's session", async () => {
 
 test("allows public access starting December 15 UTC", async () => {
   vi.setSystemTime(new Date("2026-12-15T00:00:00Z"))
-  await expect(page("2026")).resolves.toBeTruthy()
+  const html = renderToStaticMarkup(await page("2026"))
   expect(headers).not.toHaveBeenCalled()
+  expect(html).toContain('href="/year-in-review/2018"')
 })
 
 test("renders the current edition when the previous chart is unavailable", async () => {
