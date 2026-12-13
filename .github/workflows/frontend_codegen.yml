@@ -31,43 +31,37 @@ jobs:
           ref: ${{ github.head_ref || github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Docker Buildx
-        # 4.0.0
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-
-      - name: Build Docker image
-        # 7.1.0
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: backend
-          tags: backend_backend
-          load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Build Docker backend-node image
-        # 7.1.0
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: backend-node
-          tags: backend-node
-          load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Start stack
-        working-directory: ./backend
-        run: docker compose --env-file .env.ci up --no-build -d
-
-      - name: Wait for OpenAPI
+      - name: Install system dependencies
         run: |
-          for i in $(seq 1 60); do
-            curl -sf http://localhost:8000/openapi.json && exit 0
-            sleep 2
-          done
-          echo "backend did not become ready"
-          docker compose -f backend/docker-compose.yml logs backend
-          exit 1
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcairo2-dev libgirepository-2.0-dev gir1.2-ostree-1.0 gir1.2-appstream-1.0
+
+      - name: Install uv
+        # 7.2.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.9.21"
+          enable-cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+
+      - name: Export OpenAPI schema
+        working-directory: ./backend
+        env:
+          ENV: development
+          DATADIR: tests/data
+          APPSTREAM_REPOS: tests/appstream
+        run: |
+          uv run --frozen --no-dev --env-file .env.ci python - "$RUNNER_TEMP/openapi.json" <<'PY'
+          import json
+          import sys
+          from app.main import router
+
+          with open(sys.argv[1], "w") as schema:
+              json.dump(router.openapi(), schema)
+          PY
 
       - name: Set up Node.js
         # 6.4.0
@@ -84,36 +78,42 @@ jobs:
 
       - name: Regenerate API client
         working-directory: ./frontend
+        env:
+          BACKEND_OPENAPI_URL: ${{ runner.temp }}/openapi.json
         run: pnpm exec orval --project flathub-file-transfomer
 
-      - name: Discard non-backend target churn
-        run: git checkout -- frontend/src/codegen-pipeline || true
+      - name: Check for API client changes
+        id: client
+        run: |
+          git add -- frontend/src/codegen
+          if git diff --cached --quiet -- frontend/src/codegen; then
+            echo "API client already up to date."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Verify build
+        if: steps.client.outputs.changed == 'true'
         working-directory: ./frontend
         run: pnpm build
 
       - name: Commit and push if changed
+        if: steps.client.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -n "$(git status --porcelain frontend/src/codegen)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add frontend/src/codegen
-            git commit -m "chore(codegen): regenerate API client from backend OpenAPI"
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-              BRANCH="chore/codegen-$(date +%Y%m%d-%H%M%S)"
-              git checkout -b "$BRANCH"
-              git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$BRANCH"
-              gh pr create \
-                --title "chore(codegen): regenerate API client from backend OpenAPI" \
-                --body "Automated regeneration triggered via workflow dispatch." \
-                --base "${{ github.ref_name }}" \
-                --head "$BRANCH"
-            else
-              git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:${{ github.head_ref }}
-            fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(codegen): regenerate API client from backend OpenAPI"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            BRANCH="chore/codegen-$(date +%Y%m%d-%H%M%S)"
+            git checkout -b "$BRANCH"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+            gh pr create \
+              --title "chore(codegen): regenerate API client from backend OpenAPI" \
+              --body "Automated regeneration triggered via workflow dispatch." \
+              --base "$GITHUB_REF_NAME" \
+              --head "$BRANCH"
           else
-            echo "API client already up to date."
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$GITHUB_HEAD_REF"
           fi
