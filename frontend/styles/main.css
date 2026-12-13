@@ -168,6 +168,7 @@
 
 :root {
   --error-text: var(--color-red-700);
+  --header-divider: var(--color-gray-200);
   --loading-start: var(--color-slate-200);
   --loading-end: var(--color-slate-300);
   --loading-surface: var(--color-slate-100);
@@ -293,6 +294,7 @@
 /* // shad/cn theme */
 .dark {
   --error-text: var(--color-red-300);
+  --header-divider: var(--color-zinc-600);
   --loading-start: var(--color-slate-700);
   --loading-end: var(--color-slate-800);
   --loading-surface: var(--color-slate-800);
