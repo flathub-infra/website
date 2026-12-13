@@ -89,6 +89,22 @@ export default {
         input: "oklch(var(--input))",
         "field-background-dark": "var(--color-stone-900)",
         "error-text": "var(--error-text)",
+        "transaction-success": {
+          DEFAULT: "var(--transaction-success)",
+          foreground: "var(--transaction-success-foreground)",
+        },
+        "transaction-cancelled": {
+          DEFAULT: "var(--transaction-cancelled)",
+          foreground: "var(--transaction-cancelled-foreground)",
+        },
+        "transaction-pending": {
+          DEFAULT: "var(--transaction-pending)",
+          foreground: "var(--transaction-pending-foreground)",
+        },
+        "transaction-new": {
+          DEFAULT: "var(--transaction-new)",
+          foreground: "var(--transaction-new-foreground)",
+        },
         ring: "oklch(var(--ring))",
         background: "oklch(var(--background))",
         foreground: "oklch(var(--foreground))",
