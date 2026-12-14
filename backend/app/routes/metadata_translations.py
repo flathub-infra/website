@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Path, Query
-from github import Github, GithubException
+from github import Consts, Github, GithubException
 from pydantic import BaseModel, Field, StringConstraints
 
 from .. import cache, config
@@ -93,7 +93,11 @@ def _repo(app_id: str, *, write: bool = False):
         target = RecipeTarget.for_app(db, app_id, app.type, app.appstream)
     if write and not config.settings.github_bot_token:
         raise HTTPException(503, detail="submission_unavailable")
-    return target.open(Github(config.settings.github_bot_token), discover=True)
+    request_interval = Consts.DEFAULT_SECONDS_BETWEEN_REQUESTS if write else 0
+    github = Github(
+        config.settings.github_bot_token, seconds_between_requests=request_interval
+    )
+    return target.open(github, discover=True)
 
 
 def _error(error: MetadataError | GithubException) -> HTTPException:
