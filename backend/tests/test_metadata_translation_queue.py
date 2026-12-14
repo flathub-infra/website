@@ -11,8 +11,9 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from alembic.script import ScriptDirectory
 from github import GithubException
+from psycopg.postgres import types
 from requests.exceptions import Timeout
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from app import metadata_translation_batches as batches
@@ -63,68 +64,75 @@ def test_private_use_translation_does_not_hide_other_languages():
 
 
 def test_queue_reads_shared_saves_before_publication_and_separates_recovery(
-    monkeypatch,
+    translation_db,
 ):
-    app_id = "org.example.App"
-    batch = SimpleNamespace(
-        app_id=app_id,
-        error=None,
-        recovered=False,
-        pending=True,
-        source_sha="sha",
-        missing_texts=0,
-        missing_listing_texts=None,
-        listing_count_failed=False,
+    conn, app_id, _ = translation_db
+    conn.exec_driver_sql(
+        """INSERT INTO apps (app_id, type, is_eol, appstream) VALUES
+            ('org.example.Other', 'desktop-application', false, '{"name":"Other"}'),
+            ('org.example.Optional', 'desktop-application', false, '{"name":"Optional"}'),
+            ('org.example.Unknown', 'desktop-application', false, NULL)"""
     )
-    db = MagicMock()
-    db.query.return_value.filter.return_value = [batch]
-    monkeypatch.setattr(queue, "get_db", lambda _: nullcontext(db))
-    apps = MagicMock()
-    rows = [
-        (app_id, "Example", "sha", {"*": 1}, None, False),
-        ("org.example.Other", "Other", "other", {"*": 2}, None, False),
-        ("org.example.Optional", "Optional", "optional", {"*": 5}, {"*": 0}, False),
-        ("org.example.Unknown", None, None, None, None, True),
-    ]
-    apps.add_columns.return_value.outerjoin.return_value.order_by.return_value = rows
-    monkeypatch.setattr(queue, "_apps", lambda _: apps)
+    conn.exec_driver_sql(
+        """INSERT INTO translationlisting (app_id, checked_at, missing, missing_listing)
+           VALUES ('org.example.Other', now(), '{"*":2}', NULL),
+                  ('org.example.Optional', now(), '{"*":5}', '{"*":0}')"""
+    )
+    conn.exec_driver_sql(
+        """UPDATE apps SET appstream = '{"name":"Example"}' WHERE app_id = %s""",
+        (app_id,),
+    )
+    _insert_legacy_batch(conn, app_id)
+    conn.exec_driver_sql("UPDATE metadatatranslationbatch SET missing_texts = 0")
+
     result = queue.language_queue("fr")
     assert result.indexing and [a.name for a in result.apps] == ["Other"]
     assert result.first_checks_pending
     assert not result.attention
-    batch.error = "source_changed"
+    conn.exec_driver_sql("UPDATE metadatatranslationbatch SET error = 'source_changed'")
     assert queue.language_queue("fr").attention == [
         queue.AttentionApp(app_id=app_id, name="Example", reasons=["source_changed"])
     ]
-    batch.error = None
-    batch.source_sha = "old-sha"
-    rows[0] = (app_id, "Example", "sha", None, None, False)
+    conn.exec_driver_sql(
+        "UPDATE metadatatranslationbatch SET error = NULL, source_sha = 'old-sha'"
+    )
+    conn.exec_driver_sql(
+        "UPDATE translationlisting SET missing = NULL WHERE app_id = %s", (app_id,)
+    )
     assert queue.language_queue("fr").attention[0].reasons == ["source_changed"]
-    batch.recovered = True
+    record_recovery = (
+        "UPDATE metadatatranslationbatch SET previous_translations = '[{}]'"
+    )
+    conn.exec_driver_sql(record_recovery)
     assert queue.language_queue("fr").attention[0].reasons == [
         "source_changed",
         "previous_translations",
     ]
-    batch.error = "github_unavailable"
+    conn.exec_driver_sql(
+        "UPDATE metadatatranslationbatch SET error = 'github_unavailable'"
+    )
     assert queue.language_queue("fr").attention[0].reasons == [
         "github_unavailable",
         "source_changed",
         "previous_translations",
     ]
-    rows.pop(0)
-    batch.recovered = False
-    batch.error = None
+    conn.exec_driver_sql("UPDATE apps SET is_eol = true WHERE app_id = %s", (app_id,))
+    conn.exec_driver_sql(
+        "UPDATE metadatatranslationbatch SET error = NULL, previous_translations = '[]'"
+    )
     assert queue.language_queue("fr").attention[0].reasons == ["outside_queue"]
-    batch.error = "pull_request_closed"
+    conn.exec_driver_sql(
+        "UPDATE metadatatranslationbatch SET error = 'pull_request_closed'"
+    )
     assert queue.language_queue("fr").attention[0].reasons == [
         "pull_request_closed",
         "outside_queue",
     ]
-    batch.pending = False
+    conn.exec_driver_sql("UPDATE metadatatranslationbatch SET changes = '{}'")
     assert not queue.language_queue("fr").attention
-    rows.append((app_id, "Example", "sha", None, None, False))
+    conn.exec_driver_sql("UPDATE apps SET is_eol = false WHERE app_id = %s", (app_id,))
     assert not queue.language_queue("fr").attention
-    batch.recovered = True
+    conn.exec_driver_sql(record_recovery)
     assert queue.language_queue("fr").attention[0].reasons == ["previous_translations"]
 
 
@@ -387,6 +395,47 @@ def test_lookup_uses_catalog_and_legacy_results_without_guessing(translation_db)
     assert completed.queue_state == "absent" and completed.missing == 0
     conn.exec_driver_sql("UPDATE metadatatranslationbatch SET error='source_changed'")
     assert queue.lookup_translation(app_id, "fr").queue_state == "attention"
+
+
+@pytest.mark.parametrize(
+    ("core_counts", "locale", "expected"),
+    [
+        (None, "de", 9),
+        ('{"*":2,"de":0}', "de", 0),
+        ('{"*":2,"de":0}', "fr", 2),
+        ('{"de":1}', "fr", 0),
+        ("{}", "fr", None),
+    ],
+)
+def test_queue_resolves_missing_counts_for_the_requested_locale(
+    translation_db, core_counts, locale, expected
+):
+    conn, app_id, _ = translation_db
+    conn.exec_driver_sql(
+        "UPDATE translationlisting SET missing_listing = %s, index_write_id = 'new'",
+        (core_counts,),
+    )
+    result = queue.lookup_translation(app_id, locale)
+    assert result.missing == expected
+    language_queue = queue.language_queue(locale)
+    assert bool(language_queue.apps) == bool(expected)
+    assert language_queue.indexing == (core_counts is None)
+
+
+def test_queue_keeps_locale_maps_in_postgresql(translation_db):
+    conn, app_id, _ = translation_db
+    columns = []
+
+    @event.listens_for(conn, "after_cursor_execute")
+    def capture_columns(_conn, cursor, _statement, _parameters, _context, _many):
+        if cursor.description and any(
+            column.name == "unchecked" for column in cursor.description
+        ):
+            columns.extend(cursor.description)
+
+    assert [app.app_id for app in queue.language_queue("fr").apps] == [app_id]
+    assert columns
+    assert all(column.type_code != types["jsonb"].oid for column in columns)
 
 
 @pytest.fixture
