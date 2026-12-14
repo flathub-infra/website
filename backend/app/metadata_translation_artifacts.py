@@ -203,7 +203,9 @@ def _check_published_listing(
                         return False
                     subject = commit.get_child_value(3).get_string()
                     if not subject.endswith(f" ({revision[:12]})"):
-                        return False
+                        raise PublishedListingUnavailable(
+                            "published_listing_unavailable"
+                        )
                     _, root, _ = repo.read_commit(checksum, cancel)
                     found = False
                     for path in paths:

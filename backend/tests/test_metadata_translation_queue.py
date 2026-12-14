@@ -90,44 +90,35 @@ def test_queue_reads_shared_saves_before_publication_and_separates_recovery(
     assert result.first_checks_pending
     assert not result.attention
     conn.exec_driver_sql("UPDATE metadatatranslationbatch SET error = 'source_changed'")
-    assert queue.language_queue("fr").attention == [
-        queue.AttentionApp(app_id=app_id, name="Example", reasons=["source_changed"])
-    ]
+    assert not queue.language_queue("fr").attention
     conn.exec_driver_sql(
         "UPDATE metadatatranslationbatch SET error = NULL, source_sha = 'old-sha'"
     )
     conn.exec_driver_sql(
         "UPDATE translationlisting SET missing = NULL WHERE app_id = %s", (app_id,)
     )
-    assert queue.language_queue("fr").attention[0].reasons == ["source_changed"]
+    assert not queue.language_queue("fr").attention
     record_recovery = (
         "UPDATE metadatatranslationbatch SET previous_translations = '[{}]'"
     )
     conn.exec_driver_sql(record_recovery)
-    assert queue.language_queue("fr").attention[0].reasons == [
-        "source_changed",
-        "previous_translations",
-    ]
+    assert queue.language_queue("fr").attention[0].reasons == ["previous_translations"]
     conn.exec_driver_sql(
         "UPDATE metadatatranslationbatch SET error = 'github_unavailable'"
     )
-    assert queue.language_queue("fr").attention[0].reasons == [
-        "github_unavailable",
-        "source_changed",
-        "previous_translations",
-    ]
+    assert queue.language_queue("fr").attention[0].reasons == ["previous_translations"]
+    for error in ("pull_request_closed", "unsupported_metadata"):
+        conn.exec_driver_sql("UPDATE metadatatranslationbatch SET error = %s", (error,))
+        assert not queue.language_queue("fr").attention
     conn.exec_driver_sql("UPDATE apps SET is_eol = true WHERE app_id = %s", (app_id,))
     conn.exec_driver_sql(
         "UPDATE metadatatranslationbatch SET error = NULL, previous_translations = '[]'"
     )
-    assert queue.language_queue("fr").attention[0].reasons == ["outside_queue"]
+    assert not queue.language_queue("fr").attention
     conn.exec_driver_sql(
         "UPDATE metadatatranslationbatch SET error = 'pull_request_closed'"
     )
-    assert queue.language_queue("fr").attention[0].reasons == [
-        "pull_request_closed",
-        "outside_queue",
-    ]
+    assert not queue.language_queue("fr").attention
     conn.exec_driver_sql("UPDATE metadatatranslationbatch SET changes = '{}'")
     assert not queue.language_queue("fr").attention
     conn.exec_driver_sql("UPDATE apps SET is_eol = false WHERE app_id = %s", (app_id,))
@@ -207,7 +198,7 @@ def test_language_queue_filters_addon_hosts_and_orders_by_update_then_id(monkeyp
                 "DesktopPlugin",
                 "VideositePlugin",
             ]
-            assert [app.app_id for app in result.attention] == ["RemovedApp"]
+            assert not result.attention
     finally:
         engine.dispose()
 
@@ -267,6 +258,7 @@ def test_status_counts_first_checks_separately_from_due_rechecks(translation_db)
         "eligible_apps": 2,
         "never_checked": 1,
         "due_for_recheck": 1,
+        "publication_issues": [],
     }
 
 
@@ -394,7 +386,20 @@ def test_lookup_uses_catalog_and_legacy_results_without_guessing(translation_db)
     completed = queue.lookup_translation(app_id, "fr")
     assert completed.queue_state == "absent" and completed.missing == 0
     conn.exec_driver_sql("UPDATE metadatatranslationbatch SET error='source_changed'")
+    assert queue.lookup_translation(app_id, "fr").queue_state == "absent"
+    assert queue.translation_index_status().publication_issues == [
+        queue.TranslationPublicationIssue(
+            app_id=app_id, locale="fr", error="source_changed", url=None
+        )
+    ]
+    conn.exec_driver_sql(
+        """UPDATE metadatatranslationbatch SET error=NULL, previous_translations='[{"translation":"Texte"}]'"""
+    )
     assert queue.lookup_translation(app_id, "fr").queue_state == "attention"
+    conn.exec_driver_sql(
+        """UPDATE metadatatranslationbatch SET previous_translations='[{"translation":"Texte","reviewed":true}]'"""
+    )
+    assert queue.lookup_translation(app_id, "fr").queue_state == "absent"
 
 
 @pytest.mark.parametrize(

@@ -68,13 +68,6 @@ def test_metadata_translation_routes_require_active_login(
         assert http.get(path).status_code == 401
     assert (
         http.post(
-            "/metadata-translations/org.example.App/rebase?locale=de",
-            json={"revision": "a" * 40},
-        ).status_code
-        == 401
-    )
-    assert (
-        http.post(
             url, json={"revision": "a" * 40, "changes": {"/component/summary": "Text"}}
         ).status_code
         == 401
@@ -216,12 +209,15 @@ def test_published_branch_conflict_returns_recoverable_snapshot(monkeypatch, con
         changes={},
         error=None,
         generation=0,
+        published_ids=[document.units()[0].id],
         previous_translations=[],
         url="https://github.com/flathub/org.example.App/pull/1",
     )
-    database = MagicMock()
-    database.__enter__.return_value.query.return_value.filter_by.return_value.first.return_value = batch
-    monkeypatch.setattr(batches, "get_db", lambda *args: database)
+    query = MagicMock()
+    query.first.return_value = batch
+    query.with_for_update.return_value = query
+    monkeypatch.setattr(batches, "_query", lambda *args: query)
+    monkeypatch.setattr(batches, "get_db", MagicMock())
     monkeypatch.setattr(routes, "read_source", lambda *args: source)
     monkeypatch.setattr(
         routes, "read_saved_translation", batches.read_saved_translation
@@ -253,13 +249,21 @@ def test_published_branch_conflict_returns_recoverable_snapshot(monkeypatch, con
         response = http.get("/metadata-translations/org.example.App?locale=de")
         assert response.status_code == 200
         data = response.json()
-        assert data["batch_error"] == "source_changed"
-        assert data["batch_state"] == "failed"
-        assert data["can_submit"] is False
         assert data["revision"] == source.revision
         assert data["pull_request_url"] == batch.url
         assert data["units"][0]["source"] == "Read text"
-        assert data["units"][0]["translation"] == "Saved translation"
+        if conflict == "source":
+            assert data["batch_error"] is None
+            assert data["can_submit"] is True
+            assert data["units"][0]["translation"] == ""
+            assert [item["translation"] for item in data["previous_translations"]] == [
+                "Saved translation"
+            ]
+        else:
+            assert data["batch_error"] == "source_changed"
+            assert data["batch_state"] == "failed"
+            assert data["can_submit"] is False
+            assert data["units"][0]["translation"] == "Saved translation"
 
 
 @pytest.mark.parametrize(
@@ -285,8 +289,8 @@ def test_users_can_open_queue_but_not_index_status(monkeypatch, permissions):
 @pytest.mark.parametrize("authenticated", [True, False])
 def test_dismiss_recovered_translation_requires_login(monkeypatch, authenticated):
     http, _ = client(monkeypatch, authenticated=authenticated)
-    dismiss = MagicMock(return_value=[])
-    monkeypatch.setattr(routes, "dismiss_previous_translation", dismiss)
+    mark_reviewed = MagicMock(return_value=[])
+    monkeypatch.setattr(routes, "mark_translation_reviewed", mark_reviewed)
     item = {
         "id": "/component/summary",
         "field": "summary",
@@ -301,10 +305,10 @@ def test_dismiss_recovered_translation_requires_login(monkeypatch, authenticated
     if authenticated:
         assert response.status_code == 200
         assert response.json() == []
-        dismiss.assert_called_once_with("org.example.App", "de", item)
+        mark_reviewed.assert_called_once_with("org.example.App", "de", item)
     else:
         assert response.status_code == 401
-        dismiss.assert_not_called()
+        mark_reviewed.assert_not_called()
 
 
 @pytest.mark.parametrize("catalog_removed", [False, True])
@@ -349,15 +353,11 @@ def test_missing_source_exposes_read_only_snapshot(monkeypatch, catalog_removed)
     snapshot.assert_called_once_with("org.example.App", "de")
 
 
-def test_rebase_passes_revision(monkeypatch):
+def test_editor_cannot_replace_translation_pull_requests(monkeypatch):
     http, repo = client(monkeypatch)
-    rebase = MagicMock()
-    monkeypatch.setattr(routes, "rebase_translation", rebase)
     url = "/metadata-translations/org.example.App/rebase?locale=de"
-    assert http.post(url, json={"revision": "a" * 40}).status_code == 200
-    rebase.assert_called_once_with(repo, "org.example.App", "de", "a" * 40)
-    rebase.side_effect = MetadataError("source_changed")
-    assert http.post(url, json={"revision": "a" * 40}).status_code == 409
+    assert http.post(url, json={"revision": "a" * 40}).status_code == 404
+    assert not repo.mock_calls
 
 
 def test_invalid_xml_characters_return_validation_error(monkeypatch):

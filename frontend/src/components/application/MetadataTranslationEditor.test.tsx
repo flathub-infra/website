@@ -136,10 +136,10 @@ describe("listing translation access", () => {
       </>,
     )
     const page = new DOMParser().parseFromString(html, "text/html")
+    expect(page.querySelector(`a[href="${pullRequestUrl}"]`)).toBeNull()
     for (const url of [
       "https://hosted.weblate.org/engage/flathub/",
       sourceUrl,
-      pullRequestUrl,
     ]) {
       const link = page.querySelector(`a[href="${url}"]`)
       expect(link?.getAttribute("target"), url).toBe("_blank")
@@ -193,7 +193,7 @@ describe("listing translation access", () => {
       discardTranslationDrafts(key)
     }
   })
-  it("disables loading translations while a dismissal is in flight", () => {
+  it("disables loading translations while marking a text as reviewed", () => {
     user.info.permissions = ["manage-apps"]
     mutating.mockReturnValueOnce(1)
     expect(
@@ -248,55 +248,53 @@ describe("listing translation access", () => {
     render(<MetadataTranslationEditor appId="org.example.App" />)
     const onSuccess = mutation.mock.lastCall?.[0].onSuccess
     expect(onSuccess).toBeDefined()
-    await onSuccess?.({ data: [] })
+    const history = [{ ...item, reviewed: true }]
+    await onSuccess?.({ data: history })
     finishReload(previous)
     await reload
     expect(client.getQueryData(key)).toEqual({
-      data: { ...previous.data, previous_translations: [] },
+      data: { ...previous.data, previous_translations: history },
     })
     expect(client.getQueryState(key)?.dataUpdatedAt).toBe(100)
     expect(client.getQueryState(queueKey)?.isInvalidated).toBe(true)
   })
-  it.each([
-    ["source_changed", "Use current source"],
-    ["pull_request_closed", "Prepare a new pull request"],
-    ["source_unavailable", "You can still copy your saved translations."],
-  ])("shows recovery for %s and retained translations", (error, action) => {
-    const html = render(
-      <TranslationForm
-        appId="org.example.App"
-        onRecovered={async () => {}}
-        onDismissed={async () => {}}
-        isReloading
-        source={{
-          revision: "a".repeat(40),
-          path: "metadata.xml",
-          source_url: "https://github.com/flathub/org.example.App",
-          metadata_license: "CC0-1.0",
-          locale: "de",
-          can_submit: false,
-          batch_error: error,
-          units: [],
-          previous_translations: [
-            {
-              id: "/component/summary",
-              field: "summary",
-              context: "",
-              source: "Previous source",
-              translation: "Gespeicherter Text",
-            },
-          ],
-        }}
-      />,
-    )
-    expect(html).toContain(action)
-    expect(html).toContain("Previous source")
-    expect(html).toContain("Gespeicherter Text")
-    expect(html).toContain("Dismiss saved translation")
-    expect(html).toMatch(
-      /<button\b[^>]*\bdisabled=""[^>]*>Dismiss saved translation<\/button>/,
-    )
-  })
+  it.each(["source_changed", "pull_request_closed", "source_unavailable"])(
+    "keeps saved text readable without publication controls for %s",
+    (error) => {
+      const html = render(
+        <TranslationForm
+          appId="org.example.App"
+          onReviewed={async () => {}}
+          isReloading
+          source={{
+            revision: "a".repeat(40),
+            path: "metadata.xml",
+            source_url: "https://github.com/flathub/org.example.App",
+            metadata_license: "CC0-1.0",
+            locale: "de",
+            can_submit: false,
+            batch_error: error,
+            units: [],
+            previous_translations: [
+              {
+                id: "/component/summary",
+                field: "summary",
+                context: "",
+                source: "Previous source",
+                translation: "Gespeicherter Text",
+              },
+            ],
+          }}
+        />,
+      )
+      expect(html).toContain("You can still copy the saved translations.")
+      expect(html).not.toContain("Use current source")
+      expect(html).not.toContain("Prepare a new pull request")
+      expect(html).toContain("Previous source")
+      expect(html).toContain("Gespeicherter Text")
+      expect(html).not.toContain("Mark as reviewed")
+    },
+  )
   it("keeps the editor and queue private when signed out", () => {
     user.signedOut = true
     try {
@@ -381,7 +379,7 @@ describe("listing translation access", () => {
           {
             app_id: "org.example.Reader",
             name: "Reader",
-            reasons: ["pull_request_closed", "previous_translations"],
+            reasons: ["previous_translations"],
           },
         ],
       },
@@ -391,10 +389,7 @@ describe("listing translation access", () => {
     expect(html).toContain("Refresh queue")
     expect(html).toContain("Needs attention")
     expect(html).toContain(
-      "Flathub could not carry over some saved translations.",
-    )
-    expect(html).toContain(
-      "The closed pull request can’t receive the pending edits",
+      "Some saved translations no longer match the listing.",
     )
     expect(html).toContain(
       'href="/apps/org.example.Reader/translate?language=de&amp;review=1"',
@@ -420,11 +415,11 @@ describe("listing translation access", () => {
     }
   })
 
-  it("explains a publishing failure on review even without editable texts", () => {
+  it("uses the current listing rather than stale queue errors for review", () => {
     user.info.permissions = ["manage-apps"]
     searchParams.set("language", "de")
     searchParams.set("review", "1")
-    const source = { locale: "de", units: [] }
+    const source = { locale: "de", units: [], can_submit: true }
     try {
       query.mockReturnValueOnce({
         data: { data: { ...source, batch_error: "github_unavailable" } },
@@ -433,64 +428,34 @@ describe("listing translation access", () => {
         render(<MetadataTranslationEditor appId="org.example.Reader" />)
       const html = editor()
       expect(html).toContain("Review saved translations")
-      expect(html).toContain(
-        "Flathub could not send the saved translations to GitHub.",
-      )
+      expect(html).toContain("Your translations are saved.")
       expect(html).toContain('href="/app-translations/de"')
       query.mockReturnValueOnce({ data: { data: source } })
       expect(editor()).toContain("There are no saved translations to review")
-      query
-        .mockReturnValueOnce({
-          data: { data: { ...source, batch_state: "queued" } },
-        })
-        .mockReturnValueOnce({
+      const item = {
+        id: "summary",
+        field: "summary",
+        context: "",
+        source: "Old",
+        translation: "Alt",
+      }
+      query.mockReturnValueOnce({
+        data: { data: { ...source, previous_translations: [item] } },
+      })
+      expect(editor()).toContain("Mark as reviewed")
+      query.mockReturnValueOnce({
+        data: {
           data: {
-            attention: [
-              { app_id: "org.example.Reader", reasons: ["outside_queue"] },
-            ],
+            ...source,
+            previous_translations: [{ ...item, reviewed: true }],
           },
-        })
-      expect(editor()).toContain(
-        "This app has saved changes but is no longer in the translation queue.",
-      )
-      query
-        .mockReturnValueOnce({
-          data: { data: { ...source, batch_error: "source_changed" } },
-        })
-        .mockReturnValueOnce({
-          data: {
-            attention: [
-              {
-                app_id: "org.example.Reader",
-                reasons: ["pull_request_closed", "source_changed"],
-              },
-            ],
-          },
-        })
-      const changed = editor()
-      expect(changed).toContain("The source text changed")
-      expect(changed).toContain(
-        "The closed pull request can’t receive the pending edits",
-      )
-      query
-        .mockReturnValueOnce({ error: new Error("offline") })
-        .mockReturnValueOnce({
-          data: {
-            attention: [
-              {
-                app_id: "org.example.Reader",
-                reasons: ["outside_queue", "previous_translations"],
-              },
-            ],
-          },
-        })
-      const unavailable = editor()
-      expect(unavailable).toContain(
-        "This app has saved changes but is no longer in the translation queue.",
-      )
-      expect(unavailable).toContain(
-        "Flathub could not carry over some saved translations.",
-      )
+        },
+      })
+      const reviewed = editor()
+      expect(reviewed).toContain("Translation history")
+      expect(reviewed).toContain("Alt")
+      expect(reviewed).not.toContain("Mark as reviewed")
+      expect(reviewed).not.toContain("Last queue check")
     } finally {
       searchParams.delete("review")
       searchParams.delete("language")

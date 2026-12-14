@@ -11,22 +11,7 @@ export const metadataTranslationText = createTranslator({
     "keep-draft": "Keep editing my draft",
     "use-saved": "Use saved translation",
     "discard-unsaved": "Discard your unsaved edits?",
-    "source-changed": "The source text changed",
-    recover: "Use current source",
-    "pull-request-closed":
-      "The closed pull request can’t receive the pending edits",
-    restart: "Prepare a new pull request",
-    "restart-help":
-      "Flathub will send your saved translations in a new pull request at the next run.",
-    "recovery-help":
-      "Keep translations that still match the source. Review the rest below.",
-    "recovery-unsaved": "Using this button keeps your unsaved drafts.",
-    "previous-translations": "Saved translations to review",
-    "previous-help":
-      "Compare each saved copy with the current listing. Copy any wording you want to keep, then dismiss the saved copy.",
     "removed-translation": "Translation removed",
-    "dismiss-recovered": "Dismiss saved translation",
-    "dismiss-recovered-confirm": "Permanently delete this saved copy?",
     intro: "Save or reload to see other translators' changes.",
     language: "Translation language",
     load: "Load translations",
@@ -49,11 +34,6 @@ export const metadataTranslationText = createTranslator({
     saving: "Saving…",
     skip: "Skip",
     saved: "Translation saved.",
-    queued: "Saved changes go to GitHub every three hours.",
-    "batch-failed": "Saved, but not sent to GitHub.",
-    "view-contribution": "View pull request",
-    "automatic-pr-help":
-      "You can save one text at a time. Flathub sends saved translations to GitHub every three hours.",
     "no-fields": "This file has no editable text.",
     "saving-unavailable": "You can't save this translation",
     "editing-help":
@@ -81,14 +61,8 @@ export const metadataTranslationText = createTranslator({
       agreement: "Agreement",
     } as Record<string, string>,
     errors: {
-      source_unavailable:
-        "Flathub can no longer edit this listing. You can still copy your saved translations.",
       invalid_characters:
         "Remove invalid control characters from the translation.",
-      source_changed:
-        "The source or pull request changed. Copy unsaved text before reloading.",
-      pull_request_closed:
-        "The previous pull request is closed. Prepare a new one to continue.",
       source_locale: "Choose a language other than the source language.",
       invalid_locale: "Select a supported language.",
       metadata_not_found:
@@ -120,22 +94,3 @@ export const metadataTranslationText = createTranslator({
     } as Record<string, string>,
   },
 })
-
-export function attentionReason(reason: string) {
-  switch (reason) {
-    case "source_changed":
-      return metadataTranslationText("source-changed")
-    case "pull_request_closed":
-      return metadataTranslationText("pull-request-closed")
-    case "previous_translations":
-      return "Flathub could not carry over some saved translations."
-    case "outside_queue":
-      return "This app has saved changes but is no longer in the translation queue."
-    case "github_unavailable":
-      return "Flathub could not send the saved translations to GitHub. Try again later."
-    default:
-      return metadataTranslationText.has(`errors.${reason}`)
-        ? metadataTranslationText(`errors.${reason}`)
-        : "Review the saved changes in the translation editor."
-  }
-}

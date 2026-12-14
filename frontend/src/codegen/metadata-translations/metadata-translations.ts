@@ -31,14 +31,13 @@ import type {
   GetTranslationQueueMetadataTranslationsQueueGetParams,
   GetTranslationSourceMetadataTranslationsAppIdGetParams,
   HTTPValidationError,
-  RebaseTranslationSourceMetadataTranslationsAppIdRebasePostParams,
   SaveListingTranslationsMetadataTranslationsAppIdPostParams,
+  SavedTranslation,
   TranslationChanges,
   TranslationConflict,
   TranslationIndexStatus,
   TranslationLookup,
   TranslationQueue,
-  TranslationRevision,
   TranslationSave,
   TranslationSource,
   TranslationUnit,
@@ -1133,158 +1132,6 @@ export const useSaveListingTranslationsMetadataTranslationsAppIdPost = <
   )
 }
 /**
- * @summary Rebase Translation Source
- */
-export const rebaseTranslationSourceMetadataTranslationsAppIdRebasePost = (
-  appId: string,
-  translationRevision: TranslationRevision,
-  params: RebaseTranslationSourceMetadataTranslationsAppIdRebasePostParams,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<unknown>> => {
-  return axios.post(
-    `/metadata-translations/${appId}/rebase`,
-    translationRevision,
-    {
-      ...options,
-      params: { ...params, ...options?.params },
-      paramsSerializer: (params) =>
-        qs.stringify(params, { arrayFormat: "repeat" }),
-    },
-  )
-}
-
-export const getRebaseTranslationSourceMetadataTranslationsAppIdRebasePostUrl =
-  (
-    appId: string,
-    params: RebaseTranslationSourceMetadataTranslationsAppIdRebasePostParams,
-  ) => {
-    return axios
-      .create({
-        baseURL: "",
-        params: null,
-      })
-      .getUri({
-        url: `/metadata-translations/${appId}/rebase`,
-        baseURL: "",
-        params,
-        paramsSerializer: (params) =>
-          qs.stringify(params, { arrayFormat: "repeat" }),
-      })
-  }
-
-export const getRebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationKey =
-  () => ["rebaseTranslationSourceMetadataTranslationsAppIdRebasePost"] as const
-
-export const getRebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationOptions =
-  <TError = AxiosError<HTTPValidationError>, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-      Awaited<
-        ReturnType<
-          typeof rebaseTranslationSourceMetadataTranslationsAppIdRebasePost
-        >
-      >,
-      TError,
-      RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationVariables,
-      TContext
-    >
-    axios?: AxiosRequestConfig
-  }): UseMutationOptions<
-    Awaited<
-      ReturnType<
-        typeof rebaseTranslationSourceMetadataTranslationsAppIdRebasePost
-      >
-    >,
-    TError,
-    RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationVariables,
-    TContext
-  > => {
-    const mutationKey =
-      getRebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationKey()
-    const { mutation: mutationOptions, axios: axiosOptions } = options
-      ? options.mutation &&
-        "mutationKey" in options.mutation &&
-        options.mutation.mutationKey
-        ? options
-        : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, axios: undefined }
-
-    const mutationFn: MutationFunction<
-      Awaited<
-        ReturnType<
-          typeof rebaseTranslationSourceMetadataTranslationsAppIdRebasePost
-        >
-      >,
-      RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationVariables
-    > = (props) => {
-      const { appId, data, params } = props ?? {}
-
-      return rebaseTranslationSourceMetadataTranslationsAppIdRebasePost(
-        appId,
-        data,
-        params,
-        axiosOptions,
-      )
-    }
-
-    return { mutationFn, ...mutationOptions }
-  }
-
-export type RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationResult =
-  NonNullable<
-    Awaited<
-      ReturnType<
-        typeof rebaseTranslationSourceMetadataTranslationsAppIdRebasePost
-      >
-    >
-  >
-export type RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationBody =
-  TranslationRevision
-export type RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationError =
-  AxiosError<HTTPValidationError>
-export type RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationVariables =
-  {
-    appId: string
-    data: TranslationRevision
-    params: RebaseTranslationSourceMetadataTranslationsAppIdRebasePostParams
-  }
-
-/** @summary Rebase Translation Source */
-export const useRebaseTranslationSourceMetadataTranslationsAppIdRebasePost = <
-  TError = AxiosError<HTTPValidationError>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<
-        ReturnType<
-          typeof rebaseTranslationSourceMetadataTranslationsAppIdRebasePost
-        >
-      >,
-      TError,
-      RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationVariables,
-      TContext
-    >
-    axios?: AxiosRequestConfig
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<
-    ReturnType<
-      typeof rebaseTranslationSourceMetadataTranslationsAppIdRebasePost
-    >
-  >,
-  TError,
-  RebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getRebaseTranslationSourceMetadataTranslationsAppIdRebasePostMutationOptions(
-      options,
-    ),
-    queryClient,
-  )
-}
-/**
  * @summary Dismiss Recovered Translation
  */
 export const dismissRecoveredTranslationMetadataTranslationsAppIdDismissPost = (
@@ -1292,7 +1139,7 @@ export const dismissRecoveredTranslationMetadataTranslationsAppIdDismissPost = (
   translationUnit: TranslationUnit,
   params: DismissRecoveredTranslationMetadataTranslationsAppIdDismissPostParams,
   options?: AxiosRequestConfig,
-): Promise<AxiosResponse<TranslationUnit[]>> => {
+): Promise<AxiosResponse<SavedTranslation[]>> => {
   return axios.post(
     `/metadata-translations/${appId}/dismiss`,
     translationUnit,

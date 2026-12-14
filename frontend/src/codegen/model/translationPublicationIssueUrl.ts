@@ -5,7 +5,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface TranslationRevision {
-  /** @pattern ^[0-9a-f]{40}$ */
-  revision: string
-}
+export type TranslationPublicationIssueUrl = string | null

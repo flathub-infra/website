@@ -4,11 +4,11 @@
  * Flathub API
  * OpenAPI spec version: 0.1.0
  */
+import type { SavedTranslation } from "./savedTranslation"
 import type { SharedTranslationUnit } from "./sharedTranslationUnit"
 import type { TranslationSourceBatchError } from "./translationSourceBatchError"
 import type { TranslationSourceBatchState } from "./translationSourceBatchState"
 import type { TranslationSourcePullRequestUrl } from "./translationSourcePullRequestUrl"
-import type { TranslationUnit } from "./translationUnit"
 
 export interface TranslationSource {
   queue_fields?: string[]
@@ -18,7 +18,7 @@ export interface TranslationSource {
   metadata_license: string
   locale: string
   units: SharedTranslationUnit[]
-  previous_translations?: TranslationUnit[]
+  previous_translations?: SavedTranslation[]
   can_submit: boolean
   batch_state?: TranslationSourceBatchState
   batch_error?: TranslationSourceBatchError

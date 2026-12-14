@@ -10,11 +10,11 @@ import { HttpResponse, http } from "msw"
 import type { HttpResponseResolver, RequestHandlerOptions } from "msw"
 
 import type {
+  SavedTranslation,
   TranslationChanges,
   TranslationIndexStatus,
   TranslationLookup,
   TranslationQueue,
-  TranslationRevision,
   TranslationSave,
   TranslationSource,
   TranslationUnit,
@@ -52,6 +52,21 @@ export const getGetIndexStatusMetadataTranslationsIndexStatusGetResponseMock = (
   eligible_apps: faker.number.int(),
   never_checked: faker.number.int(),
   due_for_recheck: faker.number.int(),
+  publication_issues: faker.helpers.arrayElement([
+    Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      app_id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      locale: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      error: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      url: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    })),
+    undefined,
+  ]),
   ...overrideResponse,
 })
 
@@ -128,6 +143,7 @@ export const getGetTranslationSourceMetadataTranslationsAppIdGetResponseMock = (
       source: faker.string.alpha({ length: { min: 10, max: 20 } }),
       translation: faker.string.alpha({ length: { min: 10, max: 20 } }),
       markup: faker.datatype.boolean(),
+      reviewed: faker.datatype.boolean(),
     })),
     undefined,
   ]),
@@ -173,7 +189,7 @@ export const getSaveListingTranslationsMetadataTranslationsAppIdPostResponseMock
   })
 
 export const getDismissRecoveredTranslationMetadataTranslationsAppIdDismissPostResponseMock =
-  (overrideResponse?: TranslationUnit[]): TranslationUnit[] =>
+  (overrideResponse?: SavedTranslation[]): SavedTranslation[] =>
     overrideResponse ??
     Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
@@ -185,6 +201,7 @@ export const getDismissRecoveredTranslationMetadataTranslationsAppIdDismissPostR
       source: faker.string.alpha({ length: { min: 10, max: 20 } }),
       translation: faker.string.alpha({ length: { min: 10, max: 20 } }),
       markup: faker.datatype.boolean(),
+      reviewed: faker.datatype.boolean(),
     }))
 
 export const getGetTranslationQueueMetadataTranslationsQueueGetMockHandler = (
@@ -315,43 +332,15 @@ export const getSaveListingTranslationsMetadataTranslationsAppIdPostMockHandler 
     )
   }
 
-export const getRebaseTranslationSourceMetadataTranslationsAppIdRebasePostMockHandler =
-  (
-    overrideResponse?:
-      | unknown
-      | ((
-          info: Parameters<
-            HttpResponseResolver<{ appId: string }, TranslationRevision>
-          >[0],
-        ) => Promise<unknown> | unknown),
-    options?: RequestHandlerOptions,
-  ) => {
-    return http.post<{ appId: string }, TranslationRevision>(
-      "*/metadata-translations/:appId/rebase",
-      async (
-        info: Parameters<
-          HttpResponseResolver<{ appId: string }, TranslationRevision>
-        >[0],
-      ) => {
-        if (typeof overrideResponse === "function") {
-          await overrideResponse(info)
-        }
-
-        return new HttpResponse(null, { status: 200 })
-      },
-      options,
-    )
-  }
-
 export const getDismissRecoveredTranslationMetadataTranslationsAppIdDismissPostMockHandler =
   (
     overrideResponse?:
-      | TranslationUnit[]
+      | SavedTranslation[]
       | ((
           info: Parameters<
             HttpResponseResolver<{ appId: string }, TranslationUnit>
           >[0],
-        ) => Promise<TranslationUnit[]> | TranslationUnit[]),
+        ) => Promise<SavedTranslation[]> | SavedTranslation[]),
     options?: RequestHandlerOptions,
   ) => {
     return http.post<{ appId: string }, TranslationUnit>(
@@ -379,6 +368,5 @@ export const getMetadataTranslationsMock = () => [
   getGetListingCheckMetadataTranslationsIndexStatusAppIdGetMockHandler(),
   getGetTranslationSourceMetadataTranslationsAppIdGetMockHandler(),
   getSaveListingTranslationsMetadataTranslationsAppIdPostMockHandler(),
-  getRebaseTranslationSourceMetadataTranslationsAppIdRebasePostMockHandler(),
   getDismissRecoveredTranslationMetadataTranslationsAppIdDismissPostMockHandler(),
 ]

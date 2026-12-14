@@ -106,7 +106,8 @@ def test_requires_matching_published_revision_and_xml_on_every_arch(
         publish("aarch64", revision, installed.replace(b"App", b"Plugin"))
         assert not matches()
         publish("aarch64", "0" * 40, installed)
-        assert not matches()
+        with pytest.raises(artifacts.PublishedListingUnavailable):
+            matches()
         publish("aarch64", revision, installed)
         assert matches()
     finally:

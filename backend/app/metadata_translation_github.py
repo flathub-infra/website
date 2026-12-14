@@ -20,7 +20,7 @@ from .metadata_translation_artifacts import (
     is_listing_destination,
     published_listing_matches,
 )
-from .metadata_translation_reconciliation import reconcile
+from .metadata_translation_reconciliation import project_review, reconcile
 from .metadata_translation_target import RecipeRepository, RecipeTarget, target_of
 from .metadata_translations import (
     MAX_XML_BYTES,
@@ -923,6 +923,7 @@ def read_translation_document(
     include_unpublished: bool = False,
     pull_number: int | None = None,
     pull=None,
+    required_fields=(),
 ) -> MetadataDocument:
     document = MetadataDocument(source.content, app_id, locale)
     if pull is None:
@@ -954,7 +955,16 @@ def read_translation_document(
         raise
     if isinstance(current, list) or getattr(current, "encoding", "base64") != "base64":
         raise MetadataError("source_changed")
-    return document.with_pending(current.decoded_content, unpublished=pull is None)
+    if pull is not None:
+        projected, branch_ids = project_review(document, current.decoded_content)
+        if branch_ids is not None and set(required_fields) - branch_ids.keys():
+            raise IncompatiblePullSource("source_changed")
+        return projected
+    return document.with_pending(current.decoded_content, unpublished=True)
+
+
+class IncompatiblePullSource(MetadataError):
+    pass
 
 
 class ClosedTranslationPull(MetadataError):
@@ -1078,7 +1088,13 @@ def submit_translation(
         raise
     if isinstance(current, list) or getattr(current, "encoding", "base64") != "base64":
         raise MetadataError("source_changed")
-    pending = document.with_pending(current.decoded_content, unpublished=reused)
+    branch_ids = None
+    if pull is not None and expected is not None:
+        pending, branch_ids = project_review(document, current.decoded_content)
+        if branch_ids is not None and (missing := changes.keys() - branch_ids.keys()):
+            raise ReviewedFieldsChanged(pending, missing, pull.html_url)
+    else:
+        pending = document.with_pending(current.decoded_content, unpublished=reused)
     confirmed = {}
     if expected is not None:
         expected = dict(expected)
@@ -1100,7 +1116,12 @@ def submit_translation(
     try:
         if not changes:
             raise MetadataError("no_changes")
-        output = pending.apply(changes)
+        if branch_ids is None:
+            output = pending.apply(changes)
+        else:
+            output = MetadataDocument(current.decoded_content, app_id, locale).apply(
+                {branch_ids[key]: value for key, value in changes.items()}
+            )
     except MetadataError as error:
         if str(error) != "no_changes":
             raise
@@ -1109,7 +1130,7 @@ def submit_translation(
         output = current.decoded_content
     if current.decoded_content != output:
         if before_write is not None:
-            written = document.with_pending(output)
+            written = project_review(document, output)[0]
             before_write(
                 {
                     k: [

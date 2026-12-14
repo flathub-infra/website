@@ -7,10 +7,10 @@ from typing import Literal
 from uuid import uuid4
 
 from github import Github, GithubException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from requests.exceptions import RequestException
-from sqlalchemy import case, func, or_
-from sqlalchemy.dialects.postgresql import JSONB, insert
+from sqlalchemy import case, cast, func, or_
+from sqlalchemy.dialects.postgresql import JSONB, JSONPATH, insert
 
 from . import config
 from .database import get_db
@@ -258,10 +258,18 @@ class TranslationQueue(BaseModel):
     first_checks_pending: bool
 
 
+class TranslationPublicationIssue(BaseModel):
+    app_id: str
+    locale: str
+    error: str
+    url: str | None
+
+
 class TranslationIndexStatus(BaseModel):
     eligible_apps: int
     never_checked: int
     due_for_recheck: int
+    publication_issues: list[TranslationPublicationIssue] = Field(default_factory=list)
 
 
 def translation_index_status() -> TranslationIndexStatus:
@@ -278,8 +286,24 @@ def translation_index_status() -> TranslationIndexStatus:
             )
             .one()
         )
+        batch = MetadataTranslationBatch
+        issues = (
+            db.query(batch.app_id, batch.locale, batch.error, batch.url)
+            .filter(
+                batch.error.is_not(None),
+                (batch.error != "pull_request_closed") | (batch.changes != {}),
+            )
+            .order_by(batch.app_id, batch.locale)
+            .all()
+        )
     return TranslationIndexStatus(
-        eligible_apps=eligible, never_checked=unchecked, due_for_recheck=rechecks
+        eligible_apps=eligible,
+        never_checked=unchecked,
+        due_for_recheck=rechecks,
+        publication_issues=[
+            TranslationPublicationIssue.model_validate(row, from_attributes=True)
+            for row in issues
+        ],
     )
 
 
@@ -348,17 +372,6 @@ def language_queue(locale: str) -> TranslationQueue:
         return queue
 
 
-def _attention_reasons(batch, pending_reason=None):
-    reasons = []
-    if batch.error and (batch.error != "pull_request_closed" or batch.pending):
-        reasons.append(batch.error)
-    if batch.pending and pending_reason and pending_reason not in reasons:
-        reasons.append(pending_reason)
-    if batch.recovered:
-        reasons.append("previous_translations")
-    return reasons
-
-
 def _language_queue(db, locale, lookup_id=None):
     queue = TranslationQueue(
         apps=[], attention=[], indexing=False, first_checks_pending=False
@@ -367,8 +380,9 @@ def _language_queue(db, locale, lookup_id=None):
     batch_query = db.query(
         MetadataTranslationBatch.app_id,
         MetadataTranslationBatch.error,
-        (
-            func.jsonb_array_length(MetadataTranslationBatch.previous_translations) > 0
+        func.jsonb_path_exists(
+            MetadataTranslationBatch.previous_translations,
+            cast("$[*] ? (!exists(@.reviewed) || @.reviewed == false)", JSONPATH),
         ).label("recovered"),
         (MetadataTranslationBatch.changes != {}).label("pending"),
         MetadataTranslationBatch.source_sha,
@@ -412,23 +426,37 @@ def _language_queue(db, locale, lookup_id=None):
         app_id = row.app_id
         name = row.name or app_id
         missing_count = row.missing_for_locale
-        batch = batches.pop(app_id, None)
+        batch = batches.get(app_id)
         if row.unchecked:
             queue.first_checks_pending = True
         if row.needs_core_index:
             queue.indexing = True
-        if batch:
-            source_changed = (
-                row.sha is not None or row.has_count_map
-            ) and batch.source_sha != row.sha
-            reasons = _attention_reasons(
-                batch, "source_changed" if source_changed else None
+        if batch and (
+            batch.error == "source_changed"
+            or (batch.pending and batch.error == "pull_request_closed")
+            or batch.error
+            in (
+                "unsupported_metadata",
+                "unsupported_repository",
+                "missing_license",
+                "metadata_not_found",
             )
-            if reasons:
-                queue.attention.append(
-                    AttentionApp(app_id=app_id, name=name, reasons=reasons)
+        ):
+            continue
+        if batch and batch.recovered:
+            queue.attention.append(
+                AttentionApp(
+                    app_id=app_id, name=name, reasons=["previous_translations"]
                 )
-                continue
+            )
+            continue
+        if (
+            batch
+            and batch.pending
+            and row.has_count_map
+            and batch.source_sha != row.sha
+        ):
+            continue
         if (
             batch
             and batch.error != "pull_request_closed"
@@ -445,13 +473,4 @@ def _language_queue(db, locale, lookup_id=None):
             queue.apps.append(QueueApp(app_id=app_id, name=name))
         if lookup_id is not None and isinstance(missing_count, int):
             missing = missing_count
-    queue.attention.extend(
-        AttentionApp(
-            app_id=b.app_id,
-            name=b.app_id,
-            reasons=reasons,
-        )
-        for b in batches.values()
-        if (reasons := _attention_reasons(b, "outside_queue"))
-    )
     return queue, missing

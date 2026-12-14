@@ -4,9 +4,11 @@
  * Flathub API
  * OpenAPI spec version: 0.1.0
  */
+import type { TranslationPublicationIssue } from "./translationPublicationIssue"
 
 export interface TranslationIndexStatus {
   eligible_apps: number
   never_checked: number
   due_for_recheck: number
+  publication_issues?: TranslationPublicationIssue[]
 }

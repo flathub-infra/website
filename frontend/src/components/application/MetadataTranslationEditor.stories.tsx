@@ -407,6 +407,20 @@ export const TranslationIndexStatus: Story = {
             eligible_apps: 120,
             never_checked: 4,
             due_for_recheck: 3,
+            publication_issues: [
+              {
+                app_id: "org.example.Reader",
+                locale: "fr",
+                error: "pull_request_closed",
+                url: "https://github.com/flathub/org.example.Reader/pull/1",
+              },
+              {
+                app_id: "org.example.Editor",
+                locale: "de",
+                error: "unsupported_metadata",
+                url: null,
+              },
+            ],
           }),
         ),
         http.get(
@@ -514,21 +528,6 @@ export const PublicationFailed: Story = {
             }),
           { once: true },
         ),
-        http.post("*/metadata-translations/:appId/rebase", () =>
-          HttpResponse.json(null),
-        ),
-        http.get("*/metadata-translations/:appId", () =>
-          HttpResponse.json({
-            ...meta.args.source,
-            revision: "b".repeat(40),
-            previous_translations: [
-              {
-                ...meta.args.source.units[0],
-                translation: "Mediendateien perfekt umbenennen",
-              },
-            ],
-          }),
-        ),
         ...meta.parameters.msw.handlers,
       ],
     },
@@ -536,6 +535,31 @@ export const PublicationFailed: Story = {
 }
 
 export const Recovered: Story = {
+  render: function RecoveredForm(args) {
+    const [items, setItems] = useState(args.source.previous_translations)
+    return (
+      <TranslationForm
+        {...args}
+        source={{ ...args.source, previous_translations: items }}
+        review
+        onReviewed={async (history) => setItems(history)}
+      />
+    )
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(
+          "*/metadata-translations/:appId/dismiss",
+          async ({ request }) => {
+            const item = (await request.json()) as Record<string, unknown>
+            return HttpResponse.json([{ ...item, reviewed: true }])
+          },
+        ),
+        ...meta.parameters.msw.handlers,
+      ],
+    },
+  },
   args: {
     source: {
       ...meta.args.source,
@@ -561,16 +585,11 @@ export const PullRequestClosed: Story = {
               ...meta.args.source,
               batch_state: "failed",
               batch_error: "pull_request_closed",
+              can_submit: false,
               pull_request_url:
                 "https://github.com/flathub/net.filebot.FileBot/pull/1",
             }),
           { once: true },
-        ),
-        http.post("*/metadata-translations/:appId/rebase", () =>
-          HttpResponse.json(null),
-        ),
-        http.get("*/metadata-translations/:appId", () =>
-          HttpResponse.json({ ...meta.args.source, batch_state: "queued" }),
         ),
         ...meta.parameters.msw.handlers,
       ],

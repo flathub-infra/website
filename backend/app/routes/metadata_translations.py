@@ -10,10 +10,9 @@ from ..login_info import LoggedInDep, ManageAppsDep
 from ..metadata_translation_artifacts import PublishedListingUnavailable
 from ..metadata_translation_batches import (
     TextConflict,
-    dismiss_previous_translation,
+    mark_translation_reviewed,
     queue_translation,
     read_saved_translation,
-    rebase_translation,
     unavailable_source_snapshot,
 )
 from ..metadata_translation_github import (
@@ -44,6 +43,10 @@ AppId = Annotated[
 Locale = Annotated[str, Query(min_length=2, max_length=40, pattern=LOCALE_PATTERN)]
 
 
+class SavedTranslation(TranslationUnit):
+    reviewed: bool = False
+
+
 class TranslationSource(BaseModel):
     queue_fields: list[str] = Field(default_factory=lambda: sorted(QUEUE_FIELDS))
     revision: str
@@ -52,7 +55,7 @@ class TranslationSource(BaseModel):
     metadata_license: str
     locale: str
     units: list[SharedTranslationUnit]
-    previous_translations: list[TranslationUnit] = Field(default_factory=list)
+    previous_translations: list[SavedTranslation] = Field(default_factory=list)
     can_submit: bool
     batch_state: str | None = None
     batch_error: str | None = None
@@ -153,7 +156,7 @@ def get_translation_source(
             previous_translations=previous,
             can_submit=bool(config.settings.github_bot_token)
             and bool(document.license)
-            and error != "source_changed",
+            and error not in ("source_changed", "pull_request_closed"),
             batch_state=state,
             batch_error=error,
             pull_request_url=url,
@@ -208,26 +211,13 @@ def save_listing_translations(
         raise _error(error) from error
 
 
-@router.post("/{app_id}/rebase")
-@cache.private
-def rebase_translation_source(
-    app_id: AppId,
-    locale: Locale,
-    body: TranslationRevision,
-    login: LoggedInDep,
-) -> None:
-    try:
-        rebase_translation(_repo(app_id, write=True), app_id, locale, body.revision)
-    except (MetadataError, GithubException) as error:
-        raise _error(error) from error
-
-
 @router.post("/{app_id}/dismiss")
 @cache.private
 def dismiss_recovered_translation(
     app_id: AppId, locale: Locale, body: TranslationUnit, login: LoggedInDep
-) -> list[TranslationUnit]:
-    return dismiss_previous_translation(app_id, locale, body.model_dump())
+) -> list[SavedTranslation]:
+    history = mark_translation_reviewed(app_id, locale, body.model_dump())
+    return [SavedTranslation.model_validate(item) for item in history]
 
 
 def register_to_app(app: FastAPI):
