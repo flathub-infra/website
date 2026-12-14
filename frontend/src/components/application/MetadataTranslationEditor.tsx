@@ -68,7 +68,7 @@ export const workspaceStyles = `${contrastSurface} dark:scheme-dark [&_p]:mb-0 [
 const ListingPreview = dynamic(() => import("./ListingPreview"))
 const maxTranslationLength = 20000
 const translationInputStyles =
-  "border-0 bg-primary/10 shadow-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-flathub-dark-gunmetal"
+  "bg-muted shadow-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-card"
 
 function errorCode(error: unknown): string {
   if (isAxiosError(error) && typeof error.response?.data?.detail === "string") {
