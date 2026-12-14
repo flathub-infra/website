@@ -29,7 +29,7 @@ from app.metadata_translations import (
     MetadataDocument,
     MetadataError,
 )
-from app.models import MetadataTranslationBatch, MetadataTranslationOrphanPull
+from app.models import MetadataTranslationBatch
 
 APP_ID = "org.example.App"
 XML = b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -63,7 +63,6 @@ XML = b"""<?xml version="1.0" encoding="UTF-8"?>
 def batch_db(monkeypatch):
     engine = create_engine("sqlite://")
     MetadataTranslationBatch.__table__.create(engine)
-    MetadataTranslationOrphanPull.__table__.create(engine)
     with engine.begin() as conn:
         conn.exec_driver_sql(
             "CREATE TABLE apps (app_id text PRIMARY KEY, type text, appstream json, summary json)"
@@ -132,7 +131,7 @@ def test_backfill_does_not_discard_publication_result(
             source = repo.get_contents("", ref=batch.revision)[0]
             source.decoded_content = batch.content
             source.sha = "new-sha"
-            batches._rebase_batch(repo, batch, APP_ID, "de", batch.revision)
+            batches._rebase_batch(repo, batch, read_source(repo, APP_ID), None)
         else:
             batch.state = "submitted"
             batch.url = "https://github.com/flathub/org.example.App/pull/1"
@@ -538,7 +537,7 @@ def test_open_pr_review_before_unrelated_save_keeps_original(batch_db, publishin
     )
 
 
-def test_dismiss_recovered_translation_is_scoped_and_idempotent(batch_db):
+def test_mark_translation_reviewed_is_scoped_and_idempotent(batch_db):
     repo, _ = saving_repo()
     summary = unit(document(), "summary")
     first = summary.model_copy(update={"translation": "First"}).model_dump()
@@ -552,7 +551,10 @@ def test_dismiss_recovered_translation_is_scoped_and_idempotent(batch_db):
                 locale=language
             ).one().previous_translations = [first, second]
     for _ in range(2):
-        assert batches.dismiss_previous_translation(APP_ID, "de", first) == [second]
+        assert batches.mark_translation_reviewed(APP_ID, "de", first) == [
+            {**first, "reviewed": True},
+            second,
+        ]
     with batch_db() as db:
         rows = (
             db.query(MetadataTranslationBatch)
@@ -560,7 +562,7 @@ def test_dismiss_recovered_translation_is_scoped_and_idempotent(batch_db):
             .all()
         )
         assert [row.previous_translations for row in rows] == [
-            [second],
+            [{**first, "reviewed": True}, second],
             [first, second],
         ]
         assert all(row.changes == {summary.id: "Queued"} for row in rows)
@@ -630,6 +632,32 @@ def test_failed_batch_retains_saved_text_and_retries(
         assert db.query(MetadataTranslationBatch).one().changes == {}
 
 
+def test_worker_retries_outdated_build_without_flagging_saved_text(
+    batch_db, publishing_repo, monkeypatch
+):
+    repo, _ = publishing_repo
+    summary = unit(document(), "summary")
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {summary.id: "Neu"}, 42)
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            batches,
+            "read_source",
+            MagicMock(
+                side_effect=batches.PublishedListingUnavailable(
+                    "published_listing_unavailable"
+                )
+            ),
+        )
+        batches.publish_translation_batches()
+    with batch_db() as db:
+        batch = db.query(MetadataTranslationBatch).one()
+        assert (batch.state, batch.error) == ("queued", None)
+        assert batch.changes == {summary.id: "Neu"}
+    repo.create_pull.assert_not_called()
+    batches.publish_translation_batches()
+    repo.create_pull.assert_called_once()
+
+
 def test_batch_source_conflict_keeps_saved_text_without_publishing(
     batch_db, publishing_repo
 ):
@@ -641,12 +669,14 @@ def test_batch_source_conflict_keeps_saved_text_without_publishing(
     source_file.sha = "changed"
     source_file.decoded_content = XML.replace(b"Read &amp; write", b"New source")
     batches.publish_translation_batches()
-    _, loaded, state, error, _, _ = batches.read_saved_translation(
+    _, loaded, state, error, _, previous = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
-    assert (state, error) == ("failed", "source_changed")
-    assert unit(loaded, "summary").source == "Read & write"
-    assert unit(loaded, "summary").translation == "Neu"
+    assert (state, error) == (None, None)
+    assert unit(loaded, "summary").source == "New source"
+    assert [(item["source"], item["translation"]) for item in previous] == [
+        ("Read & write", "Neu")
+    ]
     repo.create_pull.assert_not_called()
 
 
@@ -818,7 +848,7 @@ def test_rebase_retains_changed_text_and_allows_saves_and_publication(
     metadata.sha = "new-sha"
     metadata.decoded_content = XML.replace(b"Read &amp; write", b"New source")
     repo.get_branch.return_value.commit.sha = "b" * 40
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.publish_translation_batches()
     source, loaded, state, error, _, previous = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
@@ -828,8 +858,6 @@ def test_rebase_retains_changed_text_and_allows_saves_and_publication(
     assert [(item["source"], item["translation"]) for item in previous] == [
         (summary.source, "Neu")
     ]
-    with pytest.raises(MetadataError, match="source_changed"):
-        batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
     batches.queue_translation(
         repo, APP_ID, "de", source.revision, {unit(loaded, "summary").id: "Aktuell"}, 42
     )
@@ -843,9 +871,7 @@ def test_rebase_retains_changed_text_and_allows_saves_and_publication(
         assert batch.previous_translations == previous
 
 
-def test_published_source_conflict_blocks_overwrite_until_recovery(
-    batch_db, publishing_repo
-):
+def test_unrelated_update_allows_saves_to_the_same_pull(batch_db, publishing_repo):
     repo, _ = publishing_repo
     summary = unit(document(), "summary")
     batches.queue_translation(
@@ -860,24 +886,20 @@ def test_published_source_conflict_blocks_overwrite_until_recovery(
     source, loaded, state, error, url, _ = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
-    assert (source.revision, state, error) == ("a" * 40, "failed", "source_changed")
+    assert (source.revision, state, error) == ("b" * 40, "submitted", None)
     assert unit(loaded, "summary").translation == "Published"
     assert url == pull.html_url
-    with pytest.raises(MetadataError, match="source_changed"):
-        batches.queue_translation(
-            repo, APP_ID, "de", "b" * 40, {unit(document(), "name").id: "Name"}, 42
-        )
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
-    _, loaded, state, error, _, _ = batches.read_saved_translation(
-        repo, read_source(repo, APP_ID), APP_ID, "de"
+    batches.queue_translation(
+        repo, APP_ID, "de", "b" * 40, {unit(document(), "name").id: "Name"}, 42
     )
-    assert (state, error) == ("queued", None)
-    assert unit(loaded, "summary").translation == "Published"
+    batches.publish_translation_batches()
+    assert pull.state == "open"
+    repo.create_pull.assert_called_once()
 
 
 @pytest.mark.parametrize("queued_edit", [False, True])
 @pytest.mark.parametrize("unrelated_commit", [False, True])
-def test_closed_pull_request_can_restart_without_losing_saved_fields(
+def test_closed_pull_request_does_not_restart_or_lose_pending_edits(
     batch_db, publishing_repo, queued_edit, unrelated_commit
 ):
     repo, saved = publishing_repo
@@ -904,39 +926,18 @@ def test_closed_pull_request_can_restart_without_losing_saved_fields(
     assert (state, error) == (
         ("failed", "pull_request_closed") if queued_edit else ("closed", None)
     )
-    batches.rebase_translation(repo, APP_ID, "de", source.revision)
-    batches.rebase_translation(repo, APP_ID, "de", source.revision)
-    _, loaded, state, error, _, _ = batches.read_saved_translation(
-        repo, read_source(repo, APP_ID), APP_ID, "de"
-    )
-    assert (state, error) == ("queued", None)
-    assert unit(loaded, "summary").translation == "Published"
-    assert unit(loaded, "name").translation == (
-        "Queued name" if queued_edit else name.translation
-    )
+    if queued_edit:
+        with pytest.raises(MetadataError, match="pull_request_closed"):
+            batches.queue_translation(
+                repo, APP_ID, "de", source.revision, {name.id: "Another save"}, 42
+            )
     batches.publish_translation_batches()
-    assert repo.create_pull.call_count == 2
-    heads = [call.kwargs["head"] for call in repo.create_pull.call_args_list]
-    assert heads[0] != heads[1]
-    saved = repo.branches[heads[1]]
-    assert unit(document(saved.decoded_content), "summary").translation == "Published"
-    assert unit(document(saved.decoded_content), "name").translation == (
-        "Queued name" if queued_edit else name.translation
-    )
     assert pull.state == "closed"
+    repo.create_pull.assert_called_once()
     with batch_db() as db:
-        assert db.query(MetadataTranslationBatch).one().generation == 1
-    source, loaded, state, error, url, _ = batches.read_saved_translation(
-        repo, read_source(repo, APP_ID), APP_ID, "de"
-    )
-    assert (state, error) == ("submitted", None)
-    assert url.endswith("/2")
-    assert unit(loaded, "summary").translation == "Published"
-    batches.queue_translation(
-        repo, APP_ID, "de", source.revision, {name.id: "Another save"}, 42
-    )
-    batches.publish_translation_batches()
-    assert repo.create_pull.call_count == 2
+        assert db.query(MetadataTranslationBatch).one().changes == (
+            {name.id: "Queued name"} if queued_edit else {}
+        )
     assert unit(document(saved.decoded_content), "summary").translation == "Published"
 
 
@@ -983,10 +984,13 @@ def test_new_save_after_closed_submission_uses_current_listing(
         versions={name.id: name.version},
     )
     batches.publish_translation_batches()
-    _, loaded, state, error, url, _ = batches.read_saved_translation(
+    _, loaded, state, error, url, history = batches.read_saved_translation(
         repo, current, APP_ID, "de"
     )
     assert (state, error, url) == ("submitted", None, repo.pulls[3].html_url)
+    assert [(item["translation"], item["reviewed"]) for item in history] == [
+        ("Rejected", True)
+    ]
     assert unit(loaded, "summary").translation == summary.translation
     assert unit(loaded, "name").translation == "New name"
 
@@ -1028,18 +1032,18 @@ def test_recovery_clears_transient_publication_conflict(batch_db, publishing_rep
         assert (batch.state, batch.error) == ("failed", "source_changed")
         content, url, generation = batch.content, batch.url, batch.generation
     repo.update_file.side_effect = update
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.publish_translation_batches()
     source, loaded, state, error, loaded_url, _ = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
-    assert (state, error) == ("queued", None)
+    assert (state, error) == ("submitted", None)
     assert unit(loaded, "summary").translation == "Queued edit"
     assert loaded_url == url
     with batch_db() as db:
         batch = db.query(MetadataTranslationBatch).one()
         assert batch.content == content
         assert batch.generation == generation
-        assert batch.changes == {summary.id: "Queued edit"}
+        assert batch.changes == {}
     batches.queue_translation(
         repo, APP_ID, "de", source.revision, {name.id: "Another edit"}, 42
     )
@@ -1122,7 +1126,7 @@ def test_recovery_preserves_merged_review_and_unpublished_edits(
     metadata.sha = "merged-sha"
     metadata.decoded_content = saved.decoded_content.replace(b"Published", b"Reviewed")
     repo.get_branch.return_value.commit.sha = "b" * 40
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.publish_translation_batches()
     _, loaded, state, error, _, previous = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
@@ -1157,7 +1161,7 @@ def test_recovery_preserves_merged_review_and_unpublished_edits(
         "directory",
     ],
 )
-def test_recovery_replaces_conflicting_open_branch(
+def test_retry_preserves_conflicting_branch_and_saved_edits(
     batch_db, publishing_repo, queued_edit, published, conflict
 ):
     repo, saved = publishing_repo
@@ -1208,6 +1212,25 @@ def test_recovery_replaces_conflicting_open_branch(
 
     repo.get_contents.side_effect = get_contents
     batches.publish_translation_batches()
+    if published and conflict == "source":
+        batches.prune_translation_snapshots()
+        _, loaded, state, error, url, previous = batches.read_saved_translation(
+            repo, read_source(repo, APP_ID), APP_ID, "de"
+        )
+        assert (state, error, url) == ("submitted", None, old_pull.html_url)
+        assert [item["translation"] for item in previous] == ["Published"]
+        assert b"PR source" in saved.decoded_content
+        if queued_edit:
+            assert unit(loaded, "name").translation == "Queued name"
+            assert b"Queued name" in saved.decoded_content
+        batches.queue_translation(
+            repo, APP_ID, "de", "a" * 40, {summary.id: "Current listing"}, 42
+        )
+        batches.publish_translation_batches()
+        assert b"Current listing" not in saved.decoded_content
+        assert b"Current listing" in pull_content(repo, saved.path, 2)
+        assert old_pull.state == "open"
+        return
     if queued_edit or not published:
         with batch_db() as db:
             assert db.query(MetadataTranslationBatch).one().error == "source_changed"
@@ -1217,51 +1240,53 @@ def test_recovery_replaces_conflicting_open_branch(
     assert (state, error) == ("failed", "source_changed")
     assert unit(loaded, "summary").translation == "Published"
     assert url == (old_pull.html_url if published else None)
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
-    _, loaded, state, error, _, previous = batches.read_saved_translation(
-        repo, read_source(repo, APP_ID), APP_ID, "de"
-    )
+    if queued_edit:
+        assert unit(loaded, "name").translation == "Queued name"
+    batches.publish_translation_batches()
     if published:
-        unverifiable = queued_edit and conflict != "source"
-        assert [item["translation"] for item in previous] == (
-            ["Published", "Queued name"]
-            if unverifiable
-            else ["Published", "Published"]
-            if conflict == "source"
-            else ["Published"]
-        )
-        batches.queue_translation(
-            repo, APP_ID, "de", "a" * 40, {summary.id: "Published"}, 42
-        )
-        _, loaded, state, error, _, _ = batches.read_saved_translation(
-            repo, read_source(repo, APP_ID), APP_ID, "de"
-        )
-    assert (state, error) == ("queued", None)
-    assert unit(loaded, "summary").translation == "Published"
-    assert unit(loaded, "name").translation == (
-        "Queued name"
-        if queued_edit and (not published or conflict == "source")
-        else name.translation
+        assert old_pull.state == "open"
+    assert repo.branches[old_branch].decoded_content == conflicting_content
+    repo.create_pull.assert_called_once()
+
+
+@pytest.mark.parametrize("published_german", [False, True])
+def test_listing_update_leaves_other_languages_in_the_open_pull(
+    batch_db, publishing_repo, published_german
+):
+    repo, saved = publishing_repo
+    revision = "a" * 40
+    summary = unit(document(), "summary")
+    batches.queue_translation(
+        repo, APP_ID, "fr", revision, {summary.id: "Français"}, 43
     )
     batches.publish_translation_batches()
-    new_branch = repo.create_pull.call_args.kwargs["head"]
-    assert new_branch != old_branch
-    if published:
-        assert old_pull.state == "closed"
-    assert repo.branches[old_branch].decoded_content == conflicting_content
-    assert (
-        unit(document(repo.branches[new_branch].decoded_content), "summary").translation
-        == "Published"
-    )
+    if published_german:
+        batches.queue_translation(
+            repo, APP_ID, "de", revision, {summary.id: "Deutsch"}, 42
+        )
+        batches.publish_translation_batches()
+    batches.queue_translation(repo, APP_ID, "de", revision, {summary.id: "Entwurf"}, 42)
+    before = saved.decoded_content
+    change_listing(repo, XML.replace(b"Keep this comment", b"Updated comment"))
+    batches.publish_translation_batches()
+    assert repo.pulls[1].state == "open"
+    assert saved.decoded_content == before
+    assert "Français" in before.decode()
+    repo.create_pull.assert_called_once()
     with batch_db() as db:
-        batch = db.query(MetadataTranslationBatch).one()
-        assert (batch.state, batch.error, batch.generation) == ("submitted", None, 1)
+        batch = db.query(MetadataTranslationBatch).filter_by(locale="de").one()
+        assert batch.changes == {summary.id: "Entwurf"}
+        assert batch.error is None
+    batches.publish_translation_batches()
+    assert repo.pulls[1].state == "open"
+    repo.create_pull.assert_called_once()
+    updated = saved.decoded_content.decode()
+    assert "Français" in updated and "Entwurf" in updated
 
 
 @pytest.mark.parametrize("source_changed", [False, True])
 @pytest.mark.parametrize("published_translation", ["Published summary", ""])
-def test_rebase_preserves_published_contributions(
+def test_worker_preserves_pending_edits_while_pull_is_open(
     batch_db, publishing_repo, source_changed, published_translation
 ):
     repo, _ = publishing_repo
@@ -1282,24 +1307,282 @@ def test_rebase_preserves_published_contributions(
         else XML.replace(b"Keep this comment", b"Updated comment")
     )
     repo.get_branch.return_value.commit.sha = "b" * 40
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.publish_translation_batches()
     _, loaded, state, error, _, previous = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
-    assert (state, error) == ("queued", None)
+    assert (state, error) == ("submitted" if source_changed else "queued", None)
     assert unit(loaded, "name").translation == "Queued name"
     if source_changed:
-        assert [(item["source"], item["translation"]) for item in previous] == [
+        assert unit(loaded, "summary").source == "New source"
+        assert [(u["source"], u["translation"]) for u in previous] == [
             (summary.source, published_translation)
         ]
     else:
         assert unit(loaded, "summary").translation == published_translation
         assert previous == []
+    assert repo.pulls[1].state == "open"
+
+
+def change_listing(repo, content):
+    metadata = repo.get_contents("", ref="a" * 40)[0]
+    metadata.sha = "new-sha"
+    metadata.decoded_content = content
+
+
+def change_summary(repo):
+    change_listing(repo, XML.replace(b"Read &amp; write", b"New source"))
+
+
+def pull_content(repo, path, number):
+    return repo.get_contents(path, ref=repo.pulls[number].head.sha).decoded_content
+
+
+def publish_german_name(repo):
+    name = unit(document(), "name")
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {name.id: "Beispiel"}, 42)
+    batches.publish_translation_batches()
+    return name
+
+
+@pytest.mark.parametrize("edit_pending", [False, True])
+def test_saving_projected_fields_preserves_versions_and_open_work(
+    batch_db, publishing_repo, edit_pending
+):
+    repo, _ = publishing_repo
+    name = publish_german_name(repo)
+    caption = unit(document(), "caption")
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {caption.id: "Bild"}, 42)
+    change_summary(repo)
+    source, loaded, *_ = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    field = unit(loaded, "caption" if edit_pending else "developer_name")
+    result = batches.queue_translation(
+        repo,
+        APP_ID,
+        "de",
+        source.revision,
+        {field.id: "Neu"},
+        43,
+        versions={field.id: field.version},
+    )
+    assert result["url"] == repo.pulls[1].html_url
+    assert next(u for u in result["units"] if u.id == name.id).translation == "Beispiel"
+    assert (
+        next(u for u in result["units"] if u.field == "summary").source == "New source"
+    )
+    with pytest.raises(batches.TextConflict):
+        batches.queue_translation(
+            repo,
+            APP_ID,
+            "de",
+            source.revision,
+            {field.id: "Stale"},
+            42,
+            versions={field.id: field.version},
+        )
+
+
+@pytest.mark.parametrize("submitted", [False, True])
+def test_worker_reports_changed_license(batch_db, publishing_repo, submitted):
+    repo, _ = publishing_repo
+    if submitted:
+        publish_german_name(repo)
+    else:
+        name = unit(document(), "name")
+        batches.queue_translation(
+            repo, APP_ID, "de", "a" * 40, {name.id: "Beispiel"}, 42
+        )
+    change_listing(repo, XML.replace(b"CC0-1.0", b"MIT"))
+    batches.publish_translation_batches()
+    batches.prune_translation_snapshots()
+    with batch_db() as db:
+        assert db.query(MetadataTranslationBatch).one().error == "source_changed"
+
+
+@pytest.mark.parametrize("license_changed", [False, True])
+def test_open_pull_without_compatible_fields(
+    batch_db, publishing_repo, license_changed
+):
+    repo, saved = publishing_repo
+    publish_german_name(repo)
+    if license_changed:
+        saved.decoded_content = saved.decoded_content.replace(b"CC0-1.0", b"MIT")
+    else:
+        saved.decoded_content = b"""<component>
+          <id>org.example.App</id><metadata_license>CC0-1.0</metadata_license>
+          <summary>Completely different</summary></component>"""
+    repo.pin_head(repo.pulls[1].head.ref)
+    batches.prune_translation_snapshots()
+    if license_changed:
+        with batch_db() as db:
+            assert db.query(MetadataTranslationBatch).one().error == "source_changed"
+    else:
+        source, loaded, _, error, _, _ = batches.read_saved_translation(
+            repo, read_source(repo, APP_ID), APP_ID, "de"
+        )
+        assert error is None
+        summary = unit(loaded, "summary")
+        batches.queue_translation(
+            repo, APP_ID, "de", source.revision, {summary.id: "Neu"}, 42
+        )
+        batches.publish_translation_batches()
+        assert b"Neu" in pull_content(repo, source.path, 2)
+    assert repo.pulls[1].state == "open"
+
+
+def test_auto_rebase_skips_incompatible_open_branch(batch_db, publishing_repo):
+    repo, saved = publishing_repo
+    summary = unit(document(), "summary")
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {summary.id: "Neu"}, 42)
+    change_listing(repo, XML.replace(b"Keep this comment", b"Updated comment"))
+    submit_translation(repo, APP_ID, "fr", "a" * 40, {summary.id: "Autre"})
+    saved.decoded_content = saved.decoded_content.replace(
+        b"Read &amp; write", b"PR source"
+    )
+    repo.pin_head(repo.pulls[1].head.ref)
+    batches.publish_translation_batches()
     batches.publish_translation_batches()
     with batch_db() as db:
         batch = db.query(MetadataTranslationBatch).one()
-        assert batch.state == "submitted"
-        assert batch.previous_translations == previous
+        assert batch.state == "submitted" and not batch.previous_translations
+    assert repo.pulls[1].state == "open" and b"Autre" in saved.decoded_content
+    assert b"Neu" in pull_content(repo, saved.path, 2)
+
+
+def test_restore_original_after_unrelated_change_updates_the_pull(
+    batch_db, publishing_repo
+):
+    repo, saved = publishing_repo
+    name = publish_german_name(repo)
+    batches.queue_translation(
+        repo, APP_ID, "de", "a" * 40, {name.id: name.translation}, 42
+    )
+    change_summary(repo)
+    batches.publish_translation_batches()
+    assert unit(document(saved.decoded_content), "name").translation == name.translation
+    assert repo.pulls[1].state == "open"
+
+
+def test_revised_wording_preserves_other_submissions_without_resending(
+    batch_db, publishing_repo
+):
+    repo, saved = publishing_repo
+    name = publish_german_name(repo)
+    change_summary(repo)
+    source, loaded, *_ = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    summary = unit(loaded, "summary")
+    batches.queue_translation(
+        repo,
+        APP_ID,
+        "de",
+        source.revision,
+        {summary.id: "Neu"},
+        43,
+        versions={summary.id: summary.version},
+    )
+    batches.publish_translation_batches()
+    _, loaded, _, error, _, history = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    assert error is None
+    assert unit(loaded, "summary").translation == "Neu"
+    assert [
+        (item["id"], item["translation"], item["reviewed"]) for item in history
+    ] == [(name.id, "Beispiel", True)]
+    assert repo.pulls[1].state == "open" and b"Beispiel" in saved.decoded_content
+    assert b"Beispiel" not in pull_content(repo, source.path, 2)
+
+
+def test_unrelated_translation_change_does_not_block_an_open_pull(
+    batch_db, publishing_repo
+):
+    repo, saved = publishing_repo
+    summary = unit(document(), "summary")
+    name = publish_german_name(repo)
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {name.id: "Neuer Name"}, 42)
+    change_listing(repo, document().apply({summary.id: "Andere Übersetzung"}))
+    batches.publish_translation_batches()
+    _, loaded, state, error, _, previous = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    assert (state, error, previous) == ("submitted", None, [])
+    assert unit(loaded, "summary").translation == "Andere Übersetzung"
+    assert unit(document(saved.decoded_content), "name").translation == "Neuer Name"
+    repo.create_pull.assert_called_once()
+
+
+def test_open_pull_review_survives_refresh_without_reopening_reviewed_text(
+    batch_db, publishing_repo
+):
+    repo, _ = publishing_repo
+    summary = unit(document(), "summary")
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {summary.id: "Neu"}, 42)
+    batches.publish_translation_batches()
+    change_summary(repo)
+    batches.prune_translation_snapshots()
+    with batch_db() as db:
+        batch = db.query(MetadataTranslationBatch).one()
+        (item,) = batch.previous_translations
+        assert item["translation"] == "Neu"
+    batches.mark_translation_reviewed(APP_ID, "de", item)
+    _, _, _, error, _, previous = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    assert error is None
+    assert previous == [{**item, "reviewed": True}]
+
+
+def test_open_pull_reconciles_pending_fields_individually(batch_db, publishing_repo):
+    repo, saved = publishing_repo
+    summary = unit(document(), "summary")
+    paragraph = next(u for u in document().units() if u.source == "Second paragraph.")
+    batches.queue_translation(
+        repo, APP_ID, "fr", "a" * 40, {summary.id: "Français"}, 43
+    )
+    batches.publish_translation_batches()
+    batches.queue_translation(
+        repo,
+        APP_ID,
+        "de",
+        "a" * 40,
+        {summary.id: "Entwurf", paragraph.id: "Zweiter Absatz"},
+        42,
+    )
+    change_listing(
+        repo,
+        XML.replace(b"Read &amp; write", b"New source").replace(
+            b"<p>Second paragraph.", b'<p xml:lang="fr">Premier</p><p>Second paragraph.'
+        ),
+    )
+    batches.publish_translation_batches()
+    source, loaded, state, error, _, previous = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    assert (state, error) == ("queued", None)
+    assert unit(loaded, "summary").source == "New source"
+    assert [u["translation"] for u in previous] == ["Entwurf"]
+    moved = next(u for u in loaded.units() if u.source == paragraph.source)
+    assert moved.id != paragraph.id and moved.translation == "Zweiter Absatz"
+    batches.publish_translation_batches()
+    assert repo.pulls[1].state == "open"
+    assert "Français" in saved.decoded_content.decode()
+    assert b"Entwurf" not in saved.decoded_content
+    assert b"Zweiter Absatz" in saved.decoded_content
+    batches.mark_translation_reviewed(APP_ID, "de", previous[0])
+    batches.prune_translation_snapshots()
+    with batch_db() as db:
+        batch = db.query(MetadataTranslationBatch).filter_by(locale="de").one()
+        assert batch.previous_translations == [{**previous[0], "reviewed": True}]
+    batches.queue_translation(
+        repo, APP_ID, "de", source.revision, {summary.id: "Neue Fassung"}, 42
+    )
+    batches.publish_translation_batches()
+    assert b"Neue Fassung" not in saved.decoded_content
+    assert b"Neue Fassung" in pull_content(repo, source.path, 2)
 
 
 @pytest.mark.parametrize(
@@ -1353,15 +1636,17 @@ def test_reconciliation_only_uses_duplicate_field_ids_when_anchored():
     assert not result.apply and [u.id for u in result.retain] == [key]
 
 
-def test_rebase_with_no_matching_fields_keeps_saved_text_on_reload(batch_db):
-    repo, _ = saving_repo()
+def test_rebase_with_no_matching_fields_keeps_saved_text_on_reload(
+    batch_db, publishing_repo
+):
+    repo, _ = publishing_repo
     summary = unit(document(), "summary")
     batches.queue_translation(repo, APP_ID, "de", "a" * 40, {summary.id: "Neu"}, 42)
     metadata = repo.get_contents("", ref="a" * 40)[0]
     metadata.sha = "new-sha"
     metadata.decoded_content = XML.replace(b"Read &amp; write", b"New source")
     repo.get_branch.return_value.commit.sha = "b" * 40
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.publish_translation_batches()
     source, loaded, _, error, _, previous = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
@@ -1532,7 +1817,7 @@ def test_publisher_retains_contested_draft_and_sends_independent_fields(
     assert unit(document(saved.decoded_content), "name").translation == "Name"
 
 
-def test_rebase_preserves_reviewed_open_pr_text_and_competing_draft(
+def test_worker_preserves_reviewed_open_pr_text_and_competing_draft(
     batch_db, publishing_repo
 ):
     repo, saved = publishing_repo
@@ -1552,13 +1837,12 @@ def test_rebase_preserves_reviewed_open_pr_text_and_competing_draft(
     metadata.sha = "new"
     repo.pin_head(repo.create_pull.call_args.kwargs["head"])
     metadata.decoded_content = XML.replace(b"Keep this comment", b"Changed comment")
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.publish_translation_batches()
     with batch_db() as db:
         batch = db.query(MetadataTranslationBatch).one()
-        assert not batch.changes
-        assert {
-            (item["field"], item["translation"]) for item in batch.previous_translations
-        } == {("summary", "Reviewed"), ("summary", "Draft"), ("keywords", "")}
+        assert batch.changes == {summary.id: "Draft"}
+        assert batch.url == repo.pulls[1].html_url
+    assert repo.pulls[1].state == "open"
     assert unit(document(saved.decoded_content), "summary").translation == "Reviewed"
 
 
@@ -1642,10 +1926,11 @@ def test_review_reload_uses_one_pr_lookup_outside_the_writer(
     repo.get_pull.side_effect = repo.pulls.__getitem__
     pull = repo.pulls[1]
     pull.state = "closed"
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.prune_translation_snapshots()
     with batch_db() as db:
         batch = db.query(MetadataTranslationBatch).one()
-        assert batch.changes[field.id] == "Draft"
+        assert not batch.changes
+        assert batch.error == "pull_request_closed"
         assert not any(
             item["translation"] == "Draft" for item in batch.previous_translations
         )
@@ -1682,12 +1967,12 @@ def test_review_removing_last_text_reopens_queue_and_survives_branch_deletion(
     pull.state = "closed"
     repo.pin_head(branch)
     del repo.branches[repo.create_pull.call_args.kwargs["head"]]
-    batches.rebase_translation(repo, APP_ID, "de", "a" * 40)
+    batches.publish_translation_batches()
     with batch_db() as db:
         batch = db.query(MetadataTranslationBatch).one()
-        assert {"Reviewed", "Wort"} <= {
-            u["translation"] for u in batch.previous_translations
-        }
+        assert "Wort" in {u["translation"] for u in batch.previous_translations}
+        assert not batch.changes
+    repo.create_pull.assert_called_once()
 
 
 def test_batch_reverted_before_publication_does_not_stay_failed(
@@ -3285,7 +3570,7 @@ def test_save_during_publication_keeps_newer_wording(
     repo.create_pull.assert_called_once()
 
 
-def test_rejected_publication_closes_created_pull_once_github_answers(
+def test_concurrent_batch_replacement_leaves_created_pull_open(
     batch_db, publishing_repo
 ):
     repo, _ = publishing_repo
@@ -3298,39 +3583,12 @@ def test_rejected_publication_closes_created_pull_once_github_answers(
             db.query(MetadataTranslationBatch).one().generation += 1
         return update(*args, **kwargs)
 
-    def orphans():
-        with batch_db() as db:
-            return [orphan.url for orphan in db.query(MetadataTranslationOrphanPull)]
-
     repo.update_file.side_effect = bump_generation
-    repo.get_pull.side_effect = GithubException(502, {"message": "Bad gateway"})
     batches.publish_translation_batches()
     repo.create_pull.assert_called_once()
     assert repo.pulls[1].state == "open"
-    assert orphans() == [repo.pulls[1].html_url]
     with batch_db() as db:
         assert db.query(MetadataTranslationBatch).one().url is None
-
-    repo.get_pull.side_effect = repo.pulls.__getitem__
-    batches._close_orphaned_pulls(SimpleNamespace(get_repo=lambda _: repo))
-    assert repo.pulls[1].state == "closed"
-    assert orphans() == []
-
-
-def test_orphan_cleanup_keeps_pull_used_by_another_batch(batch_db, publishing_repo):
-    repo, _ = publishing_repo
-    key = unit(document(), "summary").id
-    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {key: "First"}, 42)
-    batches.publish_translation_batches()
-    url = repo.pulls[1].html_url
-    with batch_db() as db:
-        db.add(MetadataTranslationOrphanPull(url=url))
-
-    batches._close_orphaned_pulls(SimpleNamespace(get_repo=lambda _: repo))
-
-    assert repo.pulls[1].state == "open"
-    with batch_db() as db:
-        assert db.query(MetadataTranslationOrphanPull).count() == 0
 
 
 @pytest.mark.parametrize("reviewed", [False, True])

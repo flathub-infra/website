@@ -8,6 +8,21 @@ import { useUserContext } from "src/context/user-info"
 import { Link } from "src/i18n/navigation"
 import ListingLookup from "./lookup"
 
+function publicationIssue(error: string) {
+  switch (error) {
+    case "pull_request_closed":
+      return "The pull request closed before Flathub could send the remaining edits."
+    case "source_changed":
+      return "The saved edits conflict with the listing or the open pull request."
+    case "unsupported_metadata":
+      return "Flathub could not verify the listing in the app repository."
+    case "github_unavailable":
+      return "GitHub was unavailable. Flathub will retry."
+    default:
+      return error
+  }
+}
+
 export default function IndexStatus() {
   const format = useFormatter()
   const user = useUserContext()
@@ -114,6 +129,43 @@ export default function IndexStatus() {
               status.isPending && <p role="status">Loading index status…</p>
             )}
           </div>
+          {!!data?.publication_issues?.length && (
+            <section className={`${appCardBase} flex flex-col gap-4 p-5`}>
+              <h2 className="text-xl font-semibold">Publication issues</h2>
+              <ul className="flex flex-col gap-4">
+                {data.publication_issues.map(
+                  ({ app_id, locale, error, url }) => (
+                    <li
+                      key={`${app_id}:${locale}`}
+                      className="flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <Link
+                          className="font-semibold wrap-anywhere underline"
+                          href={`/apps/${app_id}/translate?language=${encodeURIComponent(locale)}`}
+                        >
+                          {app_id} ({locale})
+                        </Link>
+                        <p className="text-sm text-muted-foreground">
+                          {publicationIssue(error)}
+                        </p>
+                      </div>
+                      {url && (
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-sm underline"
+                        >
+                          View pull request
+                        </a>
+                      )}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </section>
+          )}
         </>
       )}
     </main>

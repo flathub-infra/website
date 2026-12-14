@@ -26,7 +26,6 @@ import {
 import MetadataTranslationEditor, {
   workspaceStyles,
 } from "src/components/application/MetadataTranslationEditor"
-import { attentionReason } from "src/components/application/MetadataTranslationEditor.messages"
 import {
   readPreference,
   writePreference,
@@ -142,16 +141,6 @@ function editorHref(appId: string, language: string, review = false) {
     params.set("review", "1")
   }
   return `/apps/${appId}/translate?${params}`
-}
-
-function reviewReasons(reasons: string[] | undefined) {
-  return reasons?.length
-    ? reasons.map((reason) => (
-        <span className="block" key={reason}>
-          {attentionReason(reason)}
-        </span>
-      ))
-    : "Open the editor to review this app."
 }
 
 const appsPerPage = 50
@@ -447,7 +436,7 @@ function Queue({ language, account }: { language: string; account: string }) {
                 </h2>
                 <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">
                   {flagged
-                    ? reviewReasons(flagged.reasons)
+                    ? t("review-reason")
                     : "This app is not in the translation queue for this language."}
                 </p>
               </div>
@@ -498,33 +487,36 @@ function Queue({ language, account }: { language: string; account: string }) {
         {queue.data.attention.length > 0 && (
           <DisclosureCard
             open
-            title="Needs attention"
+            title={t("needs-attention")}
             count={String(queue.data.attention.length)}
           >
             <ul>
               {queue.data.attention.map((a) => (
-                <li key={a.app_id}>
-                  <Link
-                    prefetch={false}
-                    className="group/row flex items-center justify-between gap-4 px-5 py-3 text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                    href={editorHref(a.app_id, language, true)}
-                  >
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="font-semibold wrap-anywhere">
-                        {a.name}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {reviewReasons(a.reasons)}
-                      </span>
+                <li
+                  key={a.app_id}
+                  className="flex items-center justify-between gap-4 px-5 py-3 text-foreground"
+                >
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="font-semibold wrap-anywhere">
+                      {a.name}
                     </span>
-                    <span className="flex shrink-0 items-center gap-2 text-sm font-medium group-hover/row:underline">
-                      Review{" "}
-                      <ArrowRightIcon
-                        className="size-4 rtl:rotate-180"
-                        aria-hidden
+                    <span className="text-sm text-muted-foreground">
+                      {t("review-reason")}
+                    </span>
+                  </span>
+                  <Button
+                    variant="secondary"
+                    className="shrink-0"
+                    aria-label={t("review-app", { app: a.name })}
+                    render={
+                      <Link
+                        prefetch={false}
+                        href={editorHref(a.app_id, language, true)}
                       />
-                    </span>
-                  </Link>
+                    }
+                  >
+                    {t("review")}
+                  </Button>
                 </li>
               ))}
             </ul>
