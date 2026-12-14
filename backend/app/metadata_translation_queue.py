@@ -9,8 +9,8 @@ from uuid import uuid4
 from github import Github, GithubException
 from pydantic import BaseModel
 from requests.exceptions import RequestException
-from sqlalchemy import func, or_
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import case, func, or_
+from sqlalchemy.dialects.postgresql import JSONB, insert
 
 from . import config
 from .database import get_db
@@ -385,52 +385,66 @@ def _language_queue(db, locale, lookup_id=None):
     apps = _apps(db)
     if lookup_id is not None:
         apps = apps.filter(App.app_id == lookup_id)
+    counts = func.coalesce(
+        TranslationListing.missing_listing, TranslationListing.missing, type_=JSONB
+    )
+    has_count_map = func.jsonb_typeof(counts) == "object"
+    has_nonempty_count_map = has_count_map & (counts != {})
+    missing_for_locale = case(
+        (
+            has_nonempty_count_map,
+            func.coalesce(counts[locale].as_integer(), counts["*"].as_integer(), 0),
+        )
+    )
     rows = (
         apps.add_columns(
-            App.appstream["name"].astext,
+            App.appstream["name"].astext.label("name"),
             TranslationListing.sha,
-            TranslationListing.missing,
-            TranslationListing.missing_listing,
+            has_count_map.label("has_count_map"),
+            TranslationListing.missing_listing.is_(None).label("needs_core_index"),
+            missing_for_locale.label("missing_for_locale"),
             TranslationListing.checked_at.is_(None).label("unchecked"),
         )
         .outerjoin(TranslationListing, TranslationListing.app_id == App.app_id)
         .order_by(App.last_updated_at.desc().nullslast(), App.app_id)
     )
-    for app_id, name, sha, previous_counts, listing_counts, unchecked in rows:
-        item = QueueApp(app_id=app_id, name=name or app_id)
+    for row in rows:
+        app_id = row.app_id
+        name = row.name or app_id
+        missing_count = row.missing_for_locale
         batch = batches.pop(app_id, None)
-        if unchecked:
+        if row.unchecked:
             queue.first_checks_pending = True
-        if listing_counts is None:
+        if row.needs_core_index:
             queue.indexing = True
-        counts = previous_counts if listing_counts is None else listing_counts
         if batch:
-            changed = (
-                sha is not None or counts is not None
-            ) and batch.source_sha != sha
-            reasons = _attention_reasons(batch, "source_changed" if changed else None)
+            source_changed = (
+                row.sha is not None or row.has_count_map
+            ) and batch.source_sha != row.sha
+            reasons = _attention_reasons(
+                batch, "source_changed" if source_changed else None
+            )
             if reasons:
                 queue.attention.append(
-                    AttentionApp(app_id=app_id, name=item.name, reasons=reasons)
+                    AttentionApp(app_id=app_id, name=name, reasons=reasons)
                 )
                 continue
-        needs_work = counts and counts.get(locale, counts.get("*", 0))
         if (
             batch
             and batch.error != "pull_request_closed"
-            and (batch.source_sha == sha or counts is None)
+            and (batch.source_sha == row.sha or not row.has_count_map)
         ):
             if batch.missing_listing_texts is not None:
-                needs_work = batch.missing_listing_texts
+                missing_count = batch.missing_listing_texts
             elif batch.missing_texts is not None:
-                if listing_counts is None:
-                    needs_work = batch.missing_texts
+                if row.needs_core_index:
+                    missing_count = batch.missing_texts
                 elif not batch.listing_count_failed:
                     queue.indexing = True
-        if needs_work:
-            queue.apps.append(item)
-        if lookup_id is not None and isinstance(needs_work, int):
-            missing = needs_work
+        if missing_count:
+            queue.apps.append(QueueApp(app_id=app_id, name=name))
+        if lookup_id is not None and isinstance(missing_count, int):
+            missing = missing_count
     queue.attention.extend(
         AttentionApp(
             app_id=b.app_id,
