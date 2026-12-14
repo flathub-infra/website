@@ -1037,5 +1037,13 @@
   "read-more": "En savoir plus",
   "developer-invite-code": "Code d'invitation du développeur",
   "developer-invite-code-help": "Demander le code au développeur depuis le <portal>Portail développeur</portal>.",
-  "view-all-add-ons": "Voir tous les modules complémentaires"
+  "view-all-add-ons": "Voir tous les modules complémentaires",
+  "translation-workspace": {
+    "mark-reviewed": "Marquer comme révisé",
+    "reviewed": "Historique de traduction",
+    "intro": "Traduire les noms d'applications, résumés et descriptions pour Flathub.",
+    "choose-app": "Choisir une application",
+    "search": "Rechercher une application par nom ou ID"
+  },
+  "app-translations": "Traductions de l'application"
 }

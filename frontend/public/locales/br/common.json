@@ -307,5 +307,18 @@
   },
   "view-all-add-ons": "Gwelet an holl askouezhioù",
   "email-login-logging-out": "O tigevreañ…",
-  "email-login-signing-in": "O kevreañ…"
+  "email-login-signing-in": "O kevreañ…",
+  "translation-workspace": {
+    "save-shortcut": "Ctrl + Enter",
+    "show-more": "Diskouez muioc'h a arloadoù",
+    "mark-reviewed": "Merkañ evel adwelet",
+    "reviewed": "Istor an droidigezh",
+    "review-app": "Adwelet {app}",
+    "review-saved": "Adwelet troidigezhioù enrollet",
+    "review": "Adwelet",
+    "intro": "Treiñ anv an arloadoù, diverradennoù ha deskrivadurioù evit Flathub.",
+    "choose-app": "Dibab un arload",
+    "search": "Klask un arload dre anv pe ID"
+  },
+  "app-translations": "Troidigezhioù an arload"
 }
