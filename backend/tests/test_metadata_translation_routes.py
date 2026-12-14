@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
-from github import GithubException
+from github import Consts, GithubException
 
 from app import login_info
 from app import metadata_translation_batches as batches
@@ -167,6 +167,29 @@ def test_read_source_returns_existing_translations_and_submission_availability(
     assert data["metadata_license"] == "CC0-1.0"
     assert data["can_submit"] is False
     assert "/blob/" + "a" * 40 in data["source_url"]
+
+
+def test_editor_reads_without_github_request_delay(monkeypatch):
+    app_id = "org.example.App"
+    database = MagicMock()
+    monkeypatch.setattr(routes, "get_db", lambda _: database)
+    app = SimpleNamespace(type="desktop-application", appstream={})
+    monkeypatch.setattr(routes.App, "by_appid", lambda *_: app)
+    monkeypatch.setattr(routes.config.settings, "github_bot_token", "test-token")
+    github = MagicMock()
+    monkeypatch.setattr(routes, "Github", github)
+
+    routes._repo(app_id)
+
+    github.assert_called_once_with("test-token", seconds_between_requests=0)
+    github.return_value.get_repo.assert_called_once_with(f"flathub/{app_id}")
+
+    github.reset_mock()
+    routes._repo(app_id, write=True)
+
+    github.assert_called_once_with(
+        "test-token", seconds_between_requests=Consts.DEFAULT_SECONDS_BETWEEN_REQUESTS
+    )
 
 
 @pytest.mark.parametrize(
