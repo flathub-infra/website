@@ -99,7 +99,7 @@
     "chromatic": "^18.15.3",
     "msw": "^3.0.8",
     "msw-storybook-addon": "^3.0.3",
-    "openapi3-ts": "^4.6.2",
+    "openapi3-ts": "^4.6.3",
     "orval": "8.49.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
