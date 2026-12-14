@@ -22,8 +22,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@meilisearch/instant-meilisearch':
-        specifier: ^0.31.5
-        version: 0.31.5(meilisearch@0.57.0)
+        specifier: ^0.31.6
+        version: 0.31.6(meilisearch@0.57.0)
       '@mitresthen/matomo-tracker-react':
         specifier: ^0.1.1
         version: 0.1.1(react@19.3.1)
@@ -1144,8 +1144,8 @@ packages:
       '@types/react': 19.3.3
       react: '>=16'
 
-  '@meilisearch/instant-meilisearch@0.31.5':
-    resolution: {integrity: sha512-k/2uEKkA1qh3Tox2jvZZjSQrvgxKlmrzMmu0A0zpBc9wW4/z+YeaeqLjzGBhMDGWYMs+2W67yFNxkB8CwQZ5Lg==}
+  '@meilisearch/instant-meilisearch@0.31.6':
+    resolution: {integrity: sha512-K1Hj78QvaCbb0z30G6a4hTCL6vkDLzYceL14iMvyK6UO/02bZfpt8lq5NpTNQinSHE9HG1d8mNNY8bJ4965lZw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       meilisearch: ^0.57
@@ -3683,6 +3683,11 @@ packages:
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
+  acorn@8.19.1:
+    resolution: {integrity: sha512-mInUbZ0iZgx5X8kwOZ+LK7J5K/B4Ykb9KSZ63JVNFtbyFH2k7yj+dsjntynqwms6O3q9ck37mK22aDRoqi7+KA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -6619,7 +6624,7 @@ snapshots:
       '@types/react': 19.3.3
       react: 19.3.1
 
-  '@meilisearch/instant-meilisearch@0.31.5(meilisearch@0.57.0)':
+  '@meilisearch/instant-meilisearch@0.31.6(meilisearch@0.57.0)':
     dependencies:
       meilisearch: 0.57.0
 
@@ -8535,17 +8540,20 @@ snapshots:
   '@xtuc/long@4.2.2':
     optional: true
 
-  acorn-import-phases@1.0.4(acorn@8.19.0):
+  acorn-import-phases@1.0.4(acorn@8.19.1):
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.1
     optional: true
 
-  acorn-jsx@5.3.2(acorn@8.19.0):
+  acorn-jsx@5.3.2(acorn@8.19.1):
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.1
     optional: true
 
   acorn@8.19.0: {}
+
+  acorn@8.19.1:
+    optional: true
 
   agent-base@6.0.2:
     dependencies:
@@ -9152,8 +9160,8 @@ snapshots:
 
   espree@10.4.0:
     dependencies:
-      acorn: 8.19.0
-      acorn-jsx: 5.3.2(acorn@8.19.0)
+      acorn: 8.19.1
+      acorn-jsx: 5.3.2(acorn@8.19.1)
       eslint-visitor-keys: 4.2.1
     optional: true
 
@@ -10574,7 +10582,7 @@ snapshots:
   terser@5.51.2:
     dependencies:
       '@jridgewell/source-map': 0.3.11
-      acorn: 8.19.0
+      acorn: 8.19.1
       commander: 2.20.3
       source-map-support: 0.5.21
     optional: true
@@ -10797,8 +10805,8 @@ snapshots:
       '@webassemblyjs/ast': 1.14.1
       '@webassemblyjs/wasm-edit': 1.14.1
       '@webassemblyjs/wasm-parser': 1.14.1
-      acorn: 8.19.0
-      acorn-import-phases: 1.0.4(acorn@8.19.0)
+      acorn: 8.19.1
+      acorn-import-phases: 1.0.4(acorn@8.19.1)
       browserslist: 4.29.6
       chrome-trace-event: 1.0.4
       enhanced-resolve: 5.27.2
