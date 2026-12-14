@@ -716,7 +716,9 @@
     "meet-arrivals": "Wśród nich:",
     "outside-previous-top-ten": "Poza zeszłoroczną dziesiątką",
     "previous-rank": "#{rank, number} w {year}",
-    "category-gain": "Największy wzrost: <link>{app}</link> (+{count, number} pobrań)"
+    "category-gain": "Największy wzrost: <link>{app}</link> (+{count, number} pobrań)",
+    "returning-champion": "Zajęło również pierwsze miejsce w {year}",
+    "data-through": "Dane do {date}"
   },
   "quality-moderation-excluded": "Ta aplikacja nie podlega kontroli jakości",
   "app-information": "Informacje o aplikacji",
@@ -1048,5 +1050,6 @@
   "email-login-signing-in": "Logowanie…",
   "email-login-retry-sign-in": "Spróbuj zalogować się ponownie",
   "email-login-logout-error": "Nie udało się wylogować. Spróbuj ponownie.",
-  "email-login-logging-out": "Wylogowywanie…"
+  "email-login-logging-out": "Wylogowywanie…",
+  "app-translations": "Tłumaczenia aplikacji"
 }
