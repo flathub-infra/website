@@ -695,8 +695,20 @@
     "year-over-year-growth": "Meziroční růst",
     "downloads-vs-previous-year": "Stažení vs rok {year}",
     "hidden-gems": "Skryté poklady",
-    "hidden-gems-description": "Aplikace s rostoucí popularitou",
-    "platform-downloads": "Stažení z platformy"
+    "hidden-gems-description": "Několik aplikací, které vám letos možná unikly.",
+    "platform-downloads": "Stažení z platformy",
+    "data-through": "Údaje k {date}",
+    "per-capita-description": "Země bez údajů o populaci jsou vyloučeny.",
+    "award-guide": "Jak vybíráme vítěze",
+    "more-downloads": "o {count, number} více stažení",
+    "arrivals": "{count, number} aplikací přibylo na Flathub v roce {year}",
+    "meet-arrivals": "Mezi nimi",
+    "outside-previous-top-ten": "Mimo loňskou top 10",
+    "previous-rank": "#{rank, number} v roce {year}",
+    "returning-champion": "Také na prvním místě v roce {year}",
+    "category-gain": "Největší nárůst: <link>{app}</link> (+{count, number} stažení)",
+    "annual-growth": "Roční růst",
+    "x-growth-formatted": "růst o {percentage}"
   },
   "year-in-review-banner": {
     "description": "Znovu si prohlédněte nejlepší aplikace a trendy roku",
@@ -946,5 +958,29 @@
   "reauth-method-email": "Pošlete mi přihlašovací odkaz e-mailem",
   "reauth-sign-out": "Odhlaste se a znovu přihlaste",
   "passkey-remove-prompt": "Odebrat passkey „{name}“?",
-  "passkey-remove-description": "Už se nebudete moci tímto passkey přihlašovat. Relace, které jsou jím přihlášené, budou ukončeny."
+  "passkey-remove-description": "Už se nebudete moci tímto passkey přihlašovat. Relace, které jsou jím přihlášené, budou ukončeny.",
+  "country-downloads": {
+    "summary": "Stažení, ne uživatelé.",
+    "no-country-data": "Zatím žádné údaje o zemi.",
+    "population-source": "Údaje o populaci za rok {year}",
+    "methodology": "Míry zohledňují počty stažení, nikoli uživatele. Bez údajů o populaci nelze míru stanovit.",
+    "description": "Stažení, ne uživatelé.",
+    "country": "Země",
+    "lower": "Méně",
+    "higher": "Více",
+    "total-downloads": "Celkový počet stažení",
+    "per-100000": "Na 100 000 lidí",
+    "per-capita-map-label": "Počet stažení na 100 000 lidí v každé zemi",
+    "x-per-100000": "{x} stažení na 100 000 lidí",
+    "x-total": "{x} celkem",
+    "population-unavailable": "Údaje o populaci nejsou k dispozici",
+    "source": "Projekce ke středu roku {year} z <source>UN World Population Prospects {revision}</source>, licencováno pod <license>CC BY 3.0 IGO</license>."
+  },
+  "country-installs": {
+    "title": "Instalací podle země",
+    "total-installs": "Celkový počet instalací",
+    "description": "Míry zohledňují instalace, nikoli uživatele.",
+    "per-capita-map-label": "Počet instalací na 100 000 lidí v každé zemi",
+    "x-per-100000": "{x} instalací na 100 000 lidí"
+  }
 }
