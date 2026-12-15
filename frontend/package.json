@@ -103,7 +103,7 @@
     "orval": "8.49.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "postcss": "^8.5.34",
     "redis": "4.7.0",
     "storybook": "^11.0.3",
