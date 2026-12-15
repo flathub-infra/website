@@ -3,7 +3,7 @@ import copy
 import datetime
 import json
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
 
@@ -11,27 +11,36 @@ from app.country_population import CountryPopulation
 
 
 @pytest.mark.parametrize("population_available", [True, False])
+@pytest.mark.parametrize("saved_totals", [True, False])
 def test_population_ranking_uses_all_countries_and_review_year(
-    monkeypatch, population_available
+    monkeypatch, population_available, saved_totals
 ):
     with patch("meilisearch.Client"):
         from app import stats
 
     base = {
-        "through": "2024-12-18",
+        "_snapshot": {"version": 3, "through": "2024-12-18"},
         "geographic_stats": {
             "top_countries": [{"country_code": "US", "downloads": 100_000}],
             "total_countries": 8,
         },
     }
+    countries = {
+        "US": 100_000,
+        "DE": 9_000,
+        "FR": 8_000,
+        "JP": 7_000,
+        "CA": 6_000,
+        "GB": 5_000,
+        "VA": 100,
+        "XX": 999_999,
+    }
+    if saved_totals:
+        base["_country_downloads"] = countries
     original = copy.deepcopy(base)
     monkeypatch.setattr(stats, "_load_year_in_review_base", lambda year: base)
     monkeypatch.setattr(stats, "_year_in_review_is_finalized", lambda data, year: True)
-    monkeypatch.setattr(
-        stats,
-        "_add_translations_to_year_in_review",
-        AsyncMock(side_effect=lambda data, locale: copy.deepcopy(data)),
-    )
+    monkeypatch.setattr(stats.database, "get_db", MagicMock())
 
     def get_population(year):
         assert year == 2024
@@ -53,26 +62,17 @@ def test_population_ranking_uses_all_countries_and_review_year(
 
     monkeypatch.setattr(stats, "get_country_population", get_population)
 
-    def get_countries(year, through):
-        assert population_available
-        assert year == 2024
-        assert through == datetime.date(2024, 12, 18)
-        return {
-            "US": 100_000,
-            "DE": 9_000,
-            "FR": 8_000,
-            "JP": 7_000,
-            "CA": 6_000,
-            "GB": 5_000,
-            "VA": 100,
-            "XX": 999_999,
-        }
-
+    get_countries = Mock(return_value=countries)
     monkeypatch.setattr(stats, "_get_country_downloads_for_year", get_countries)
     result = asyncio.run(stats.get_year_stats(2024))
     geography = result["geographic_stats"]
+    assert "_country_downloads" not in result
     assert geography["top_countries"] == original["geographic_stats"]["top_countries"]
     assert base == original
+    if population_available and not saved_totals:
+        get_countries.assert_called_once_with(2024, datetime.date(2024, 12, 18))
+    else:
+        get_countries.assert_not_called()
     if population_available:
         ranking = geography["top_countries_per_capita"]
         assert [country["country_code"] for country in ranking] == [
@@ -134,7 +134,8 @@ def test_saved_review_survives_incomplete_country_data(monkeypatch, reason):
 
 
 def test_population_ranking_matches_annual_smoke_snapshots(monkeypatch, stats_database):
-    from sqlalchemy import text
+    from sqlalchemy import event, text
+    from sqlalchemy.engine import Engine
 
     from app import stats, stats_db
     from app.routes.year_in_review import YearInReviewGeographicStats
@@ -163,6 +164,11 @@ def test_population_ranking_matches_annual_smoke_snapshots(monkeypatch, stats_da
             json.loads((tests / "stats" / filename).read_text()),
             fetched,
         )
+    statements = []
+
+    def capture_query(conn, cursor, statement, parameters, context, executemany):
+        statements.append(statement)
+
     for snapshot in (tests / "snapshots").glob("year_in_review_smoke__*.json"):
         expected = json.loads(snapshot.read_text())["geographic_stats"]
         base = {
@@ -183,7 +189,18 @@ def test_population_ranking_matches_annual_smoke_snapshots(monkeypatch, stats_da
             "_add_translations_to_year_in_review",
             AsyncMock(return_value=copy.deepcopy(base)),
         )
-        result = asyncio.run(stats.get_year_stats(2024))
+        statements.clear()
+        event.listen(Engine, "before_cursor_execute", capture_query)
+        try:
+            result = asyncio.run(stats.get_year_stats(2024))
+        finally:
+            event.remove(Engine, "before_cursor_execute", capture_query)
+
+        country_queries = [query for query in statements if "ref_by_country" in query]
+        assert len(country_queries) == 1
+        assert not any(
+            "stats_daily_ref" in query or "'updates'" in query for query in statements
+        )
         assert (
             YearInReviewGeographicStats.model_validate(
                 result["geographic_stats"]
