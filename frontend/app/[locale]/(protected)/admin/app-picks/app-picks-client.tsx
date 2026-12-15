@@ -288,6 +288,7 @@ export default function AppPicksClient() {
                 {weeklyPickPositions.map((position, index) => (
                   <FlathubCombobox
                     key={position}
+                    variant="card"
                     items={selectableAppsAppsOfTheWeek}
                     label={`Pick ${position}`}
                     placeholder="Choose an app"

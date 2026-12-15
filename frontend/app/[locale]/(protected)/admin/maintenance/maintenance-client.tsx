@@ -835,7 +835,7 @@ export default function MaintenanceClient() {
               setPage(1)
             }}
           >
-            <FieldGroup className="grid grid-cols-2 items-end gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,1.6fr)]">
+            <FieldGroup className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,1.6fr)]">
               <Field className="min-w-0 gap-2">
                 <FieldLabel htmlFor="maintenance-queue">Queue</FieldLabel>
                 <Select
@@ -844,14 +844,15 @@ export default function MaintenanceClient() {
                 >
                   <SelectTrigger
                     id="maintenance-queue"
-                    className="w-full min-w-0 data-[size=default]:h-12"
+                    variant="filled"
+                    className="min-w-0 data-[size=default]:h-12"
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent variant="filled">
                     <SelectGroup>
                       {queues.map(([id, label]) => (
-                        <SelectItem key={id} value={id}>
+                        <SelectItem key={id} value={id} variant="filled">
                           {label}
                         </SelectItem>
                       ))}
@@ -872,20 +873,27 @@ export default function MaintenanceClient() {
                 >
                   <SelectTrigger
                     id="maintenance-threshold"
-                    className="w-full min-w-0 data-[size=default]:h-12"
+                    variant="filled"
+                    className="min-w-0 data-[size=default]:h-12"
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent variant="filled">
                     <SelectGroup>
-                      <SelectItem value="180">180 days</SelectItem>
-                      <SelectItem value="365">1 year</SelectItem>
-                      <SelectItem value="730">2 years</SelectItem>
+                      <SelectItem value="180" variant="filled">
+                        180 days
+                      </SelectItem>
+                      <SelectItem value="365" variant="filled">
+                        1 year
+                      </SelectItem>
+                      <SelectItem value="730" variant="filled">
+                        2 years
+                      </SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>
-              <Field className="col-span-2 min-w-0 gap-2 xl:col-span-1">
+              <Field className="min-w-0 gap-2 sm:col-span-2 xl:col-span-1">
                 <FieldLabel htmlFor="maintenance-search">Search</FieldLabel>
                 <div className="flex min-w-0 gap-2">
                   <Input

@@ -120,15 +120,20 @@ export default function PermissionReviewList() {
                 value={outcome}
                 onValueChange={(value) => setParams({ outcome: value })}
               >
-                <SelectTrigger id="review-outcome" className="w-40 capitalize">
+                <SelectTrigger
+                  id="review-outcome"
+                  variant="filled"
+                  className="capitalize"
+                >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent variant="filled">
                   <SelectGroup>
                     {Object.values(Outcome).map((value) => (
                       <SelectItem
                         key={value}
                         value={value}
+                        variant="filled"
                         className="capitalize"
                       >
                         {value}
