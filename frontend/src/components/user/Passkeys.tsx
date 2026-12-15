@@ -103,37 +103,35 @@ const Passkeys = (): JSX.Element => {
     }
     setBusy(true)
     setStatus(null)
-    try {
-      const options = await withReauth(() =>
-        passkeyRegistrationOptionsAuthPasskeysRegistrationOptionsPost(
-          {},
-          withCredentials,
-        ),
-      )
-      if (options === undefined) {
-        return
-      }
-      const credential = await startRegistration({
-        optionsJSON: options.data
-          .options as unknown as PublicKeyCredentialCreationOptionsJSON,
-      })
-      await passkeyRegistrationVerifyAuthPasskeysRegistrationVerifyPost(
-        {
-          challenge_id: options.data.challenge_id,
-          credential:
-            credential as unknown as PasskeyRegistrationVerifyRequestCredential,
-          name: trimmed,
-        },
+    await withReauth(() =>
+      passkeyRegistrationOptionsAuthPasskeysRegistrationOptionsPost(
+        {},
         withCredentials,
-      )
-      setName("")
-      setStatus(t("passkey-added"))
-      await passkeys.refetch()
-    } catch (error) {
-      await fail(error)
-    } finally {
-      setBusy(false)
-    }
+      ),
+    )
+      .then(async (options) => {
+        if (options === undefined) {
+          return
+        }
+        const credential = await startRegistration({
+          optionsJSON: options.data
+            .options as unknown as PublicKeyCredentialCreationOptionsJSON,
+        })
+        await passkeyRegistrationVerifyAuthPasskeysRegistrationVerifyPost(
+          {
+            challenge_id: options.data.challenge_id,
+            credential:
+              credential as unknown as PasskeyRegistrationVerifyRequestCredential,
+            name: trimmed,
+          },
+          withCredentials,
+        )
+        setName("")
+        setStatus(t("passkey-added"))
+        await passkeys.refetch()
+      })
+      .catch(fail)
+      .finally(() => setBusy(false))
   }
 
   const rename = async (event: FormEvent<HTMLFormElement>) => {
@@ -143,20 +141,18 @@ const Passkeys = (): JSX.Element => {
     }
     setBusy(true)
     setStatus(null)
-    try {
-      await renamePasskeyAuthPasskeysPasskeyIdPatch(
-        renaming.id,
-        { name: renaming.name.trim() },
-        withCredentials,
-      )
-      setRenaming(null)
-      setStatus(t("passkey-renamed"))
-      await passkeys.refetch()
-    } catch (error) {
-      await fail(error)
-    } finally {
-      setBusy(false)
-    }
+    await renamePasskeyAuthPasskeysPasskeyIdPatch(
+      renaming.id,
+      { name: renaming.name.trim() },
+      withCredentials,
+    )
+      .then(async () => {
+        setRenaming(null)
+        setStatus(t("passkey-renamed"))
+        await passkeys.refetch()
+      })
+      .catch(fail)
+      .finally(() => setBusy(false))
   }
 
   const remove = async () => {
@@ -167,23 +163,21 @@ const Passkeys = (): JSX.Element => {
     setRemoving(null)
     setBusy(true)
     setStatus(null)
-    try {
-      const deleted = await withReauth(() =>
-        deletePasskeyAuthPasskeysPasskeyIdDelete(passkeyId, withCredentials),
-      )
-      if (deleted === undefined) {
-        return
-      }
-      setStatus(t("passkey-removed"))
-      const refreshed = await passkeys.refetch()
-      if (refreshed.error) {
-        await fail(refreshed.error)
-      }
-    } catch (error) {
-      await fail(error)
-    } finally {
-      setBusy(false)
-    }
+    await withReauth(() =>
+      deletePasskeyAuthPasskeysPasskeyIdDelete(passkeyId, withCredentials),
+    )
+      .then(async (deleted) => {
+        if (deleted === undefined) {
+          return
+        }
+        setStatus(t("passkey-removed"))
+        const refreshed = await passkeys.refetch()
+        if (refreshed.error) {
+          await fail(refreshed.error)
+        }
+      })
+      .catch(fail)
+      .finally(() => setBusy(false))
   }
 
   if (!user.info) {

@@ -107,8 +107,8 @@ const LoginVerification: FunctionComponent<Props> = ({
     </div>
   )
 
-  var description: ReactNode
-  var content: ReactElement
+  let description: ReactNode
+  let content: ReactElement
 
   if (method.login_is_organization) {
     description = t.rich(

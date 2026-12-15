@@ -148,7 +148,7 @@ export default function ListingLookup() {
             required
             minLength={6}
             maxLength={255}
-            pattern={String.raw`[A-Za-z_][\w.\-]+`}
+            pattern="[A-Za-z_][\w.\-]+"
             title="Enter an app ID such as net.filebot.FileBot."
             value={appId}
             onChange={(e) => setAppId(e.target.value)}

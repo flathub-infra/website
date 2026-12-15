@@ -661,29 +661,11 @@ export function TranslationForm({
     }
   }
 
-  const nextFieldProps = {
-    disabled: selected === source.units.length - 1 || mutation.isPending,
-    onClick: () => selectUnit(selected + 1),
-  }
-  const editorProps = {
-    variant: "surface",
-    lang: languageTag,
-    dir: "auto",
-    disabled: mutation.isPending,
-    readOnly: isReloading || !source.can_submit,
-    onKeyDown: (event: React.KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-        event.preventDefault()
-        save()
-      }
-    },
-  } as const
-
   function setEditor(node: HTMLInputElement | HTMLTextAreaElement | null) {
     editor.current = node
   }
 
-  function save() {
+  const save = () => {
     if (
       !unit ||
       !changed ||
@@ -716,6 +698,24 @@ export function TranslationForm({
       },
     )
   }
+
+  const nextFieldProps = {
+    disabled: selected === source.units.length - 1 || mutation.isPending,
+    onClick: () => selectUnit(selected + 1),
+  }
+  const editorProps = {
+    variant: "surface",
+    lang: languageTag,
+    dir: "auto",
+    disabled: mutation.isPending,
+    readOnly: isReloading || !source.can_submit,
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault()
+        save()
+      }
+    },
+  } as const
 
   const saved = source.previous_translations ?? []
   const groups = [

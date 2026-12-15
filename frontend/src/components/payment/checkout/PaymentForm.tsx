@@ -52,6 +52,17 @@ const PaymentForm: FunctionComponent<Props> = ({
     onError,
   })
 
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+
+    // Can't submit when Stripe isn't ready
+    if (!stripe || !elements || mutation.isPending) {
+      return
+    }
+
+    mutation.mutate()
+  }
+
   return (
     <form
       className="flex flex-col gap-5 rounded-xl bg-card p-5 sm:p-7"
@@ -109,17 +120,6 @@ const PaymentForm: FunctionComponent<Props> = ({
       )}
     </form>
   )
-
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-
-    // Can't submit when Stripe isn't ready
-    if (!stripe || !elements || mutation.isPending) {
-      return
-    }
-
-    mutation.mutate()
-  }
 }
 
 export default PaymentForm

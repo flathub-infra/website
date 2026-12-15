@@ -148,130 +148,127 @@ export default async function AppDetailPage({
     )
   }
 
-  try {
-    // Fetch critical data first (parallel)
-    const [
-      appResponse,
-      statsResponse,
-      summaryResponse,
-      addonsListResponse,
-      verificationStatusResponse,
-    ] = await Promise.all([
-      getAppstreamAppstreamAppIdGet(cleanAppId, { locale }),
-      getStatsForAppStatsAppIdGet(cleanAppId).catch(() => ({ data: null })),
-      getSummarySummaryAppIdGet(cleanAppId),
-      getAddonsAddonAppIdGet(cleanAppId).catch(() => ({ data: [] })),
-      getVerificationStatusVerificationAppIdStatusGet(cleanAppId).catch(() => ({
-        data: {
-          verified: false,
-          method: "none",
-          detail: null,
-        },
-      })),
-    ])
+  const details = await getAppDetails(cleanAppId, locale).catch((error) => {
+    console.error("Error fetching app data:", error)
+    return null
+  })
+  if (!details) {
+    notFound()
+  }
 
-    const app = appResponse.data
-    const stats: StatsResultApp | null = statsResponse.data
-    const summary = summaryResponse.data as unknown as Summary
-    const addonsList: string[] = addonsListResponse.data
-    const verificationStatus =
-      verificationStatusResponse.data as GetVerificationStatusVerificationAppIdStatusGet200
+  return <AppDetailClient {...details} eolMessage="" locale={locale} />
+}
 
-    // Fetch addon details in parallel (if any addons exist)
-    const [addonAppstreams, addonAppStats] =
-      addonsList.length > 0
-        ? await Promise.all([
-            Promise.all(
-              addonsList.map((addonId) =>
-                getAppstreamAppstreamAppIdGet(addonId, { locale }).catch(
-                  () => ({ data: null }),
-                ),
-              ),
+async function getAppDetails(cleanAppId: string, locale: string) {
+  // Fetch critical data first (parallel)
+  const [
+    appResponse,
+    statsResponse,
+    summaryResponse,
+    addonsListResponse,
+    verificationStatusResponse,
+  ] = await Promise.all([
+    getAppstreamAppstreamAppIdGet(cleanAppId, { locale }),
+    getStatsForAppStatsAppIdGet(cleanAppId).catch(() => ({ data: null })),
+    getSummarySummaryAppIdGet(cleanAppId),
+    getAddonsAddonAppIdGet(cleanAppId).catch(() => ({ data: [] })),
+    getVerificationStatusVerificationAppIdStatusGet(cleanAppId).catch(() => ({
+      data: {
+        verified: false,
+        method: "none",
+        detail: null,
+      },
+    })),
+  ])
+
+  const app = appResponse.data
+  const stats: StatsResultApp | null = statsResponse.data
+  const summary = summaryResponse.data as unknown as Summary
+  const addonsList: string[] = addonsListResponse.data
+  const verificationStatus =
+    verificationStatusResponse.data as GetVerificationStatusVerificationAppIdStatusGet200
+
+  // Fetch addon details in parallel (if any addons exist)
+  const [addonAppstreams, addonAppStats] =
+    addonsList.length > 0
+      ? await Promise.all([
+          Promise.all(
+            addonsList.map((addonId) =>
+              getAppstreamAppstreamAppIdGet(addonId, { locale }).catch(() => ({
+                data: null,
+              })),
             ),
-            Promise.all(
-              addonsList.map((addonId) =>
-                getStatsForAppStatsAppIdGet(addonId).catch(() => ({
-                  data: { id: null, installs_last_month: 0 },
-                })),
-              ),
+          ),
+          Promise.all(
+            addonsList.map((addonId) =>
+              getStatsForAppStatsAppIdGet(addonId).catch(() => ({
+                data: { id: null, installs_last_month: 0 },
+              })),
             ),
-          ])
-        : [[], []]
+          ),
+        ])
+      : [[], []]
 
-    // Combine addon data and sort by installs
-    const combined = addonAppstreams
-      .filter((response) => response.data && "id" in response.data)
-      .map((response) => {
-        const addonApp = response.data
-        return {
-          id: addonApp.id,
-          appstream: addonApp,
-          stats: addonAppStats.find(
-            (statsResponse) => statsResponse.data?.id === addonApp.id,
-          )?.data,
-        }
-      })
-
-    combined.sort((a, b) => {
-      return (
-        (b.stats?.installs_last_month ?? 0) -
-        (a.stats?.installs_last_month ?? 0)
-      )
+  // Combine addon data and sort by installs
+  const combined = addonAppstreams
+    .filter((response) => response.data && "id" in response.data)
+    .map((response) => {
+      const addonApp = response.data
+      return {
+        id: addonApp.id,
+        appstream: addonApp,
+        stats: addonAppStats.find(
+          (statsResponse) => statsResponse.data?.id === addonApp.id,
+        )?.data,
+      }
     })
 
-    const addons = combined.map((item) => item.appstream) as AddonAppstream[]
-
-    // If no app found and no EOL message, show 404
-    if (!app) {
-      notFound()
-    }
-
-    // Additional check for app detail error (matching pages router logic)
-    //@ts-ignore
-    if (!!app?.detail?.[0]?.type) {
-      notFound()
-    }
-
-    // Fetch developer apps only for non-addon apps
-    const developerAppsResponse =
-      app && app.type !== "addon" && app.developer_name
-        ? await getDeveloperCollectionDeveloperDeveloperGet(
-            app.developer_name,
-            {
-              page: 1,
-              per_page: 7,
-              locale,
-            },
-          )
-        : null
-
-    const developerApps = developerAppsResponse?.data ?? null
-
-    // Get date published (matching original pages router logic)
-    const datePublished = formatISO(new UTCDate(summary?.timestamp ?? 0 * 1000))
-
+  combined.sort((a, b) => {
     return (
-      <AppDetailClient
-        app={app}
-        summary={summary}
-        stats={stats}
-        developerApps={
-          developerApps
-            ? removeAppIdFromSearchResponse(
-                developerApps as MeilisearchResponseAppsIndex,
-                app?.id,
-              )
-            : null
-        }
-        verificationStatus={verificationStatus}
-        eolMessage=""
-        addons={addons}
-        locale={locale}
-        datePublished={datePublished}
-      />
+      (b.stats?.installs_last_month ?? 0) - (a.stats?.installs_last_month ?? 0)
     )
-  } catch (error) {
-    console.error("Error fetching app data:", error)
-    notFound()
+  })
+
+  const addons = combined.map((item) => item.appstream) as AddonAppstream[]
+
+  // If no app found and no EOL message, show 404
+  if (!app) {
+    return null
+  }
+
+  // Additional check for app detail error (matching pages router logic)
+  //@ts-ignore
+  if (!!app?.detail?.[0]?.type) {
+    return null
+  }
+
+  // Fetch developer apps only for non-addon apps
+  const developerAppsResponse =
+    app && app.type !== "addon" && app.developer_name
+      ? await getDeveloperCollectionDeveloperDeveloperGet(app.developer_name, {
+          page: 1,
+          per_page: 7,
+          locale,
+        })
+      : null
+
+  const developerApps = developerAppsResponse?.data ?? null
+
+  // Get date published (matching original pages router logic)
+  const datePublished = formatISO(new UTCDate(summary?.timestamp ?? 0 * 1000))
+
+  return {
+    app,
+    summary,
+    stats,
+    developerApps: developerApps
+      ? removeAppIdFromSearchResponse(
+          developerApps as MeilisearchResponseAppsIndex,
+          app.id,
+        )
+      : null,
+    verificationStatus,
+    addons,
+    datePublished,
   }
 }
