@@ -198,6 +198,7 @@
     "nextjs/no-head-import-in-document": "error",
     "nextjs/no-script-component-in-head": "error",
     "react/rules-of-hooks": "error",
+    "react/capitalized-calls": "error",
     "react/exhaustive-deps": "warn",
     "react/static-components": "error",
     "react/use-memo": "error",
