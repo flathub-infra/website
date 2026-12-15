@@ -329,6 +329,6 @@ test("only incomplete reviews show the last included UTC date", () => {
 
 test("a year without arrivals reports zero without drawing an empty spiral", () => {
   const html = renderReview()
-  expect(html).toContain("0 apps joined Flathub in 2025.")
+  expect(html).toContain("0 apps joined Flathub in 2025")
   expect(html).not.toContain("review-spectrum-")
 })
