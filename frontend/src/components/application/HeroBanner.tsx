@@ -14,8 +14,8 @@ import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
 import { chooseBrandingColor, getContrastColor } from "@/lib/helpers"
 import { Carousel } from "@/components/ui/carousel"
-import Autoplay, { AutoplayType } from "embla-carousel-autoplay"
-import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures"
+import createAutoplay, { AutoplayType } from "embla-carousel-autoplay"
+import { WheelGesturesPlugin as createWheelGestures } from "embla-carousel-wheel-gestures"
 import { getLangDir } from "rtl-detect"
 import { useLocale } from "next-intl"
 import { Link } from "src/i18n/navigation"
@@ -101,8 +101,8 @@ export const HeroBanner = ({
         direction,
       }}
       plugins={[
-        WheelGesturesPlugin(),
-        Autoplay({
+        createWheelGestures(),
+        createAutoplay({
           delay: 5000,
           active: autoplay,
         }),
