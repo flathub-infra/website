@@ -100,7 +100,7 @@ function SelectItem<Value>({
   className,
   variant,
   children,
-  label = typeof children === "string" ? children : undefined,
+  label,
   description,
   ...props
 }: Omit<
@@ -113,11 +113,13 @@ function SelectItem<Value>({
   }) {
   const labelId = React.useId()
   const descriptionId = `${labelId}-description`
+  const itemLabel =
+    label === undefined && typeof children === "string" ? children : label
 
   return (
     <SelectPrimitive.SelectItem
       data-slot="select-item"
-      label={label}
+      label={itemLabel}
       aria-labelledby={description ? labelId : undefined}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(

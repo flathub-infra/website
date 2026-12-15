@@ -47,18 +47,19 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
 
   const handleSetDefault = async (provider: string) => {
     setChangingDefault(true)
-    try {
-      await changeDefaultMutation.mutateAsync({
+    await changeDefaultMutation
+      .mutateAsync({
         params: { provider: provider as unknown as ConnectedAccountProvider },
       })
-      toast.success(t("default-account-changed"))
-      // Refresh user info to show updated default
-      window.location.reload()
-    } catch (error) {
-      toast.error(t("network-error-try-again"))
-    } finally {
-      setChangingDefault(false)
-    }
+      .then(() => {
+        toast.success(t("default-account-changed"))
+        // Refresh user info to show updated default
+        window.location.reload()
+      })
+      .catch(() => {
+        toast.error(t("network-error-try-again"))
+      })
+      .finally(() => setChangingDefault(false))
   }
 
   const savedDisplayName = (user.info.displayname ?? "").trim()

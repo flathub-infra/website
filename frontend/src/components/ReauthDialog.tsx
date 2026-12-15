@@ -100,54 +100,55 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
     const current = generation.current
     setBusy(true)
     setStatus(null)
-    try {
-      const options =
-        await passkeyReauthenticationOptionsAuthPasskeysReauthenticationOptionsPost(
-          {},
+    await passkeyReauthenticationOptionsAuthPasskeysReauthenticationOptionsPost(
+      {},
+      credentials,
+    )
+      .then(async (options) => {
+        if (generation.current !== current) {
+          return
+        }
+        const credential = await startAuthentication({
+          optionsJSON: options.data
+            .options as unknown as PublicKeyCredentialRequestOptionsJSON,
+        })
+        if (generation.current !== current) {
+          return
+        }
+        await passkeyReauthenticationVerifyAuthPasskeysReauthenticationVerifyPost(
+          {
+            challenge_id: options.data.challenge_id,
+            credential:
+              credential as unknown as PasskeyReauthenticationVerifyRequestCredential,
+          },
           credentials,
         )
-      if (generation.current !== current) {
-        return
-      }
-      const credential = await startAuthentication({
-        optionsJSON: options.data
-          .options as unknown as PublicKeyCredentialRequestOptionsJSON,
+        if (generation.current === current) {
+          onReauthenticated()
+        }
       })
-      if (generation.current !== current) {
-        return
-      }
-      await passkeyReauthenticationVerifyAuthPasskeysReauthenticationVerifyPost(
-        {
-          challenge_id: options.data.challenge_id,
-          credential:
-            credential as unknown as PasskeyReauthenticationVerifyRequestCredential,
-        },
-        credentials,
-      )
-      if (generation.current === current) {
-        onReauthenticated()
-      }
-    } catch (error) {
-      if (generation.current !== current) {
-        return
-      }
-      const responseStatus = isAxiosError(error)
-        ? error.response?.status
-        : undefined
-      if (error instanceof Error && error.name === "NotAllowedError") {
-        setStatus(t("passkey-login-canceled"))
-      } else if (responseStatus === 429) {
-        setStatus(t("passkey-rate-limited"))
-      } else if (responseStatus === 503 || responseStatus === undefined) {
-        setStatus(t("passkey-unavailable"))
-      } else {
-        setStatus(t("passkey-login-failed"))
-      }
-    } finally {
-      if (generation.current === current) {
-        setBusy(false)
-      }
-    }
+      .catch((error) => {
+        if (generation.current !== current) {
+          return
+        }
+        const responseStatus = isAxiosError(error)
+          ? error.response?.status
+          : undefined
+        if (error instanceof Error && error.name === "NotAllowedError") {
+          setStatus(t("passkey-login-canceled"))
+        } else if (responseStatus === 429) {
+          setStatus(t("passkey-rate-limited"))
+        } else if (responseStatus === 503 || responseStatus === undefined) {
+          setStatus(t("passkey-unavailable"))
+        } else {
+          setStatus(t("passkey-login-failed"))
+        }
+      })
+      .finally(() => {
+        if (generation.current === current) {
+          setBusy(false)
+        }
+      })
   }
 
   const authenticateEmail = async () => {
@@ -157,23 +158,25 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
     const current = generation.current
     setBusy(true)
     setStatus(null)
-    try {
-      await requestEmailLoginAuthEmailRequestPost(
-        { email: user.info.email_login.email, locale, return_to: pathname },
-        credentials,
-      )
-      if (generation.current === current) {
-        setEmailSent(true)
-      }
-    } catch {
-      if (generation.current === current) {
-        setStatus(t("network-error-try-again"))
-      }
-    } finally {
-      if (generation.current === current) {
-        setBusy(false)
-      }
-    }
+    await requestEmailLoginAuthEmailRequestPost(
+      { email: user.info.email_login.email, locale, return_to: pathname },
+      credentials,
+    )
+      .then(() => {
+        if (generation.current === current) {
+          setEmailSent(true)
+        }
+      })
+      .catch(() => {
+        if (generation.current === current) {
+          setStatus(t("network-error-try-again"))
+        }
+      })
+      .finally(() => {
+        if (generation.current === current) {
+          setBusy(false)
+        }
+      })
   }
 
   const signOut = async () => {
@@ -183,26 +186,28 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
     const current = generation.current
     setBusy(true)
     setStatus(null)
-    try {
-      const response = await fetch(`${getApiBaseUrl()}/auth/logout`, {
-        method: "POST",
-        credentials: "include",
+    await fetch(`${getApiBaseUrl()}/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Logout failed")
+        }
+        dispatch({ type: "logout" })
+        cancel()
+        router.push(`/login?returnTo=${encodeURIComponent(pathname)}`)
       })
-      if (!response.ok) {
-        throw new Error("Logout failed")
-      }
-      dispatch({ type: "logout" })
-      cancel()
-      router.push(`/login?returnTo=${encodeURIComponent(pathname)}`)
-    } catch {
-      if (generation.current === current) {
-        setStatus(t("network-error-try-again"))
-      }
-    } finally {
-      if (generation.current === current) {
-        setBusy(false)
-      }
-    }
+      .catch(() => {
+        if (generation.current === current) {
+          setStatus(t("network-error-try-again"))
+        }
+      })
+      .finally(() => {
+        if (generation.current === current) {
+          setBusy(false)
+        }
+      })
   }
 
   const providers =

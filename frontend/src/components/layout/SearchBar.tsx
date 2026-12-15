@@ -174,8 +174,8 @@ const SearchBar = ({ className }: SearchBarProps) => {
 
     const performSearch = async () => {
       setIsLoading(true)
-      try {
-        const response = await searchClient.search([
+      await searchClient
+        .search([
           {
             indexName: "apps",
             params: {
@@ -186,42 +186,42 @@ const SearchBar = ({ className }: SearchBarProps) => {
             },
           },
         ])
+        .then((response) => {
+          const hits = (response.results[0]?.hits as AppsIndex[]) || []
 
-        const hits = (response.results[0]?.hits as AppsIndex[]) || []
-
-        let translatedHits = hits
-        if (locale !== "en") {
-          translatedHits = hits.map((hit) => {
-            if (hit.translations && hit.translations[locale]) {
-              const translation = hit.translations[locale]
-              return {
-                ...hit,
-                name: translation.name
-                  ? (translation.name as string)
-                  : hit.name,
-                summary: translation.summary
-                  ? (translation.summary as string)
-                  : hit.summary,
+          let translatedHits = hits
+          if (locale !== "en") {
+            translatedHits = hits.map((hit) => {
+              if (hit.translations && hit.translations[locale]) {
+                const translation = hit.translations[locale]
+                return {
+                  ...hit,
+                  name: translation.name
+                    ? (translation.name as string)
+                    : hit.name,
+                  summary: translation.summary
+                    ? (translation.summary as string)
+                    : hit.summary,
+                }
               }
-            }
-            return hit
+              return hit
+            })
+          }
+
+          setResults(translatedHits || [])
+          setIsOpen(true)
+
+          // Track instant search to Matomo
+          trackSiteSearch({
+            keyword: query,
+            count: hits?.length || 0,
           })
-        }
-
-        setResults(translatedHits || [])
-        setIsOpen(true)
-
-        // Track instant search to Matomo
-        trackSiteSearch({
-          keyword: query,
-          count: hits?.length || 0,
         })
-      } catch (error) {
-        console.error("Search error:", error)
-        setResults([])
-      } finally {
-        setIsLoading(false)
-      }
+        .catch((error) => {
+          console.error("Search error:", error)
+          setResults([])
+        })
+        .finally(() => setIsLoading(false))
     }
 
     const debounceTimer = setTimeout(performSearch, 300)

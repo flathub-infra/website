@@ -152,29 +152,27 @@ export default function OidcClientsClient() {
     }
     setCreatePending(true)
     setCreateError(null)
-    try {
-      const response = await createOidcClientAdminOidcClientsPost(
-        {
-          ...createForm,
-          name: createForm.name.trim(),
-          redirect_uris: createForm.redirect_uris
-            .map((uri) => uri.trim())
-            .filter(Boolean),
-        },
-        { withCredentials: true },
-      )
-      await invalidateClientQueries(response.data.client_id)
-      setSelectedClientId(response.data.client_id)
-      setCreateForm(emptyCreateForm())
-      setCreateShown(false)
-      setSecret(response.data.client_secret)
-      setSecretAcknowledged(false)
-      setSecretCopied(false)
-    } catch (error) {
-      setCreateError(errorMessage(error))
-    } finally {
-      setCreatePending(false)
-    }
+    await createOidcClientAdminOidcClientsPost(
+      {
+        ...createForm,
+        name: createForm.name.trim(),
+        redirect_uris: createForm.redirect_uris
+          .map((uri) => uri.trim())
+          .filter(Boolean),
+      },
+      { withCredentials: true },
+    )
+      .then(async ({ data }) => {
+        await invalidateClientQueries(data.client_id)
+        setSelectedClientId(data.client_id)
+        setCreateForm(emptyCreateForm())
+        setCreateShown(false)
+        setSecret(data.client_secret)
+        setSecretAcknowledged(false)
+        setSecretCopied(false)
+      })
+      .catch((error) => setCreateError(errorMessage(error)))
+      .finally(() => setCreatePending(false))
   }
 
   const handleRotate = async () => {
@@ -183,22 +181,19 @@ export default function OidcClientsClient() {
     }
     setRotatePending(true)
     setRotateError(null)
-    try {
-      const response =
-        await rotateOidcClientSecretAdminOidcClientsClientIdRotateSecretPost(
-          selectedClientId,
-          { withCredentials: true },
-        )
-      await invalidateClientQueries(selectedClientId)
-      setRotateConfirmShown(false)
-      setSecret(response.data.client_secret)
-      setSecretAcknowledged(false)
-      setSecretCopied(false)
-    } catch (error) {
-      setRotateError(errorMessage(error))
-    } finally {
-      setRotatePending(false)
-    }
+    await rotateOidcClientSecretAdminOidcClientsClientIdRotateSecretPost(
+      selectedClientId,
+      { withCredentials: true },
+    )
+      .then(async ({ data }) => {
+        await invalidateClientQueries(selectedClientId)
+        setRotateConfirmShown(false)
+        setSecret(data.client_secret)
+        setSecretAcknowledged(false)
+        setSecretCopied(false)
+      })
+      .catch((error) => setRotateError(errorMessage(error)))
+      .finally(() => setRotatePending(false))
   }
 
   const handleUpdate = async (event: FormEvent) => {
