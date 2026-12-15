@@ -527,15 +527,7 @@ def test_unlisted_game_below_the_original_games_cutoff(
     assert records[2018]["top_games"] == [*games, returning_game, fifth_game]
 
 
-@pytest.mark.parametrize(
-    "helper",
-    [
-        stats._get_app_downloads_for_year,
-        stats._get_country_downloads_for_year,
-        stats._get_category_downloads_for_year,
-    ],
-)
-def test_comparison_helpers_reject_missing_daily_data(annual_stats, helper):
+def test_legacy_country_ranking_rejects_missing_daily_data(annual_stats):
     clock, _, _, writer = annual_stats
     clock.now = datetime.datetime(2019, 1, 2, tzinfo=datetime.UTC)
     with writer() as db:
@@ -545,7 +537,7 @@ def test_comparison_helpers_reject_missing_daily_data(annual_stats, helper):
             )
         )
     with pytest.raises(stats._IncompleteYearStats):
-        helper(2018)
+        stats._get_country_downloads_for_year(2018)
 
 
 def test_missing_comparison_data_prevents_publication(annual_stats):
@@ -557,6 +549,25 @@ def test_missing_comparison_data_prevents_publication(annual_stats):
     stats.generate_and_store_year_in_review_stats()
     assert records == {}
     assert asyncio.run(stats.get_year_stats(2019)) is None
+
+
+def test_review_build_aggregates_each_year_once(annual_stats, monkeypatch):
+    clock, put, records, _ = annual_stats
+    clock.now = datetime.datetime(2019, 1, 3, tzinfo=datetime.UTC)
+    last_year = datetime.date(2018, 12, 31)
+    this_year = datetime.date(2019, 1, 1)
+    put(last_year, {"ref_by_country": {"app": {"US": [100, 10]}}})
+    put(this_year, {"ref_by_country": {"app": {"US": [150, 20]}}})
+    aggregate = MagicMock(wraps=stats._annual_data)
+    monkeypatch.setattr(stats, "_annual_data", aggregate)
+
+    assert asyncio.run(stats.get_year_stats(2019)) is not None
+
+    assert [call.args for call in aggregate.call_args_list] == [
+        (this_year, this_year),
+        (datetime.date(2018, 12, 29), last_year),
+    ]
+    assert records[2019]["_country_downloads"] == {"US": 130}
 
 
 @pytest.mark.parametrize(

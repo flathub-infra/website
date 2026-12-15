@@ -689,9 +689,25 @@ def _require_complete_year(sdate: datetime.date, edate: datetime.date) -> None:
         raise _IncompleteYearStats(f"Unstable year-in-review daily stats for {stale}")
 
 
+def _country_downloads(
+    sqldb, start: datetime.date, end: datetime.date
+) -> dict[str, int]:
+    rows = sqldb.execute(
+        text("""
+            SELECT country.key, sum(greatest((country.value->>0)::bigint - (country.value->>1)::bigint, 0))
+            FROM stats_daily d
+            CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(d.data->'ref_by_country') = 'object' THEN d.data->'ref_by_country' ELSE '{}'::jsonb END) refs
+            CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(refs.value) = 'object' THEN refs.value ELSE '{}'::jsonb END) country
+            WHERE d.date BETWEEN :start AND :end GROUP BY country.key
+        """),
+        {"start": start, "end": end},
+    )
+    return {country: int(count or 0) for country, count in rows}
+
+
 def _annual_data(sdate: datetime.date, edate: datetime.date):
     _require_complete_year(sdate, edate)
-    apps, arches, countries = defaultdict(int), defaultdict(int), defaultdict(int)
+    apps, arches = defaultdict(int), defaultdict(int)
     with stats_get_db("writer") as sqldb:
         rows = sqldb.execute(
             text("""
@@ -712,20 +728,8 @@ def _annual_data(sdate: datetime.date, edate: datetime.date):
         """),
             {"start": sdate, "end": edate},
         ).scalar_one()
-        for start, end in _date_windows(sdate, edate):
-            rows = sqldb.execute(
-                text("""
-                SELECT country.key, sum(greatest((country.value->>0)::bigint - (country.value->>1)::bigint, 0))
-                FROM stats_daily d
-                CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(d.data->'ref_by_country') = 'object' THEN d.data->'ref_by_country' ELSE '{}'::jsonb END) refs
-                CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(refs.value) = 'object' THEN refs.value ELSE '{}'::jsonb END) country
-                WHERE d.date BETWEEN :start AND :end GROUP BY country.key
-            """),
-                {"start": start, "end": end},
-            ).yield_per(1000)
-            for country, count in rows:
-                countries[country] += int(count or 0)
-    return dict(apps), dict(arches), dict(countries), int(updates)
+        countries = _country_downloads(sqldb, sdate, edate)
+    return dict(apps), dict(arches), countries, int(updates)
 
 
 def _first_seen():
@@ -749,32 +753,13 @@ def _get_country_downloads_for_year(
     if not date_range:
         return {}
     start, end = date_range
-    return _annual_data(start, min(end, through) if through else end)[2]
-
-
-def _get_category_downloads_for_year(
-    year: int, db_type: Literal["writer", "replica"] = "replica"
-) -> dict[str, int]:
-    app_downloads = _get_app_downloads_for_year(year)
-    result = defaultdict(int)
-    with database.get_db(db_type) as sqldb:
-        rows = (
-            sqldb.query(models.App.app_id, models.App.main_category)
-            .filter(
-                models.App.type == "desktop-application",
-                models.App.app_id.in_(app_downloads),
-            )
-            .all()
-        )
-        for app_id, category in rows:
-            if category:
-                result[category.lower()] += app_downloads[app_id]
-    return dict(result)
-
-
-def _get_app_downloads_for_year(year: int) -> dict[str, int]:
-    date_range = _normalize_year_date_range(year)
-    return _annual_data(*date_range)[0] if date_range else {}
+    if through is not None:
+        end = min(end, through)
+    if start > end:
+        return {}
+    _require_complete_year(start, end)
+    with stats_get_db("writer") as sqldb:
+        return _country_downloads(sqldb, start, end)
 
 
 def _load_year_in_review_base(
@@ -1216,17 +1201,19 @@ async def _build_year_in_review_base(
     most_improved_by_category = []
     total_downloads_change = 0
     total_downloads_change_percentage = 0.0
-    if year > 2018:
-        prev_year_app_downloads = await loop.run_in_executor(
-            None, _get_app_downloads_for_year, year - 1
+    prev_year_app_downloads: dict[str, int] = {}
+    prev_year_countries: dict[str, int] = {}
+    previous_range = _normalize_year_date_range(year - 1) if year > 2018 else None
+    if previous_range:
+        prev_year_app_downloads, _, prev_year_countries, _ = await asyncio.to_thread(
+            _annual_data, *previous_range
         )
-        if _normalize_year_date_range(year - 1):
-            prev_downloads = sum(prev_year_app_downloads.values())
-            total_downloads_change = total_downloads - prev_downloads
-            if prev_downloads:
-                total_downloads_change_percentage = round(
-                    total_downloads_change / prev_downloads * 100, 1
-                )
+        prev_downloads = sum(prev_year_app_downloads.values())
+        total_downloads_change = total_downloads - prev_downloads
+        if prev_downloads:
+            total_downloads_change_percentage = round(
+                total_downloads_change / prev_downloads * 100, 1
+            )
 
         if prev_year_app_downloads and app_downloads:
             app_yoy_growth = _calculate_yoy_growth(
@@ -1263,32 +1250,27 @@ async def _build_year_in_review_base(
             )
 
     fastest_growing_regions = []
-    if year > 2018:  # Need previous year data
-        prev_year_countries = await loop.run_in_executor(
-            None, _get_country_downloads_for_year, year - 1
-        )
+    if prev_year_countries and country_downloads:
+        country_growth = []
+        for country_code, downloads in country_downloads.items():
+            prev_downloads = prev_year_countries.get(country_code, 0)
+            if prev_downloads >= MEANINGFUL_DOWNLOADS_THRESHOLD:
+                growth = downloads - prev_downloads
+                growth_pct = int((growth / prev_downloads) * 100)
+                if growth > 0:
+                    country_growth.append(
+                        {
+                            "country_code": country_code,
+                            "downloads": downloads,
+                            "previous_year_downloads": prev_downloads,
+                            "growth": growth,
+                            "growth_percentage": growth_pct,
+                        }
+                    )
 
-        if prev_year_countries and country_downloads:
-            country_growth = []
-            for country_code, downloads in country_downloads.items():
-                prev_downloads = prev_year_countries.get(country_code, 0)
-                if prev_downloads >= MEANINGFUL_DOWNLOADS_THRESHOLD:
-                    growth = downloads - prev_downloads
-                    growth_pct = int((growth / prev_downloads) * 100)
-                    if growth > 0:
-                        country_growth.append(
-                            {
-                                "country_code": country_code,
-                                "downloads": downloads,
-                                "previous_year_downloads": prev_downloads,
-                                "growth": growth,
-                                "growth_percentage": growth_pct,
-                            }
-                        )
-
-            fastest_growing_regions = sorted(
-                country_growth, key=lambda x: x["growth_percentage"], reverse=True
-            )[:5]
+        fastest_growing_regions = sorted(
+            country_growth, key=lambda x: x["growth_percentage"], reverse=True
+        )[:5]
 
     geographic_stats = {
         "top_countries": top_countries,
@@ -1344,10 +1326,13 @@ async def _build_year_in_review_base(
             )[:5]
 
     trending_categories = []
-    if year > 2018:
-        prev_category_downloads = await loop.run_in_executor(
-            None, _get_category_downloads_for_year, year - 1, catalog_db
-        )
+    if prev_year_app_downloads:
+        prev_category_downloads = defaultdict(int)
+        for app_id, downloads in prev_year_app_downloads.items():
+            category = app_main_category.get(app_id)
+            if category:
+                prev_category_downloads[category.lower()] += downloads
+
         current_category_downloads = defaultdict(int)
 
         for app_id, downloads in app_downloads.items():
@@ -1395,6 +1380,7 @@ async def _build_year_in_review_base(
 
     base_result = {
         "_snapshot": snapshot,
+        "_country_downloads": country_downloads,
         "year": year,
         "total_downloads": total_downloads,
         "new_apps_count": new_apps_count,
@@ -1536,6 +1522,7 @@ async def _add_translations_to_year_in_review(
         return translated_items
 
     result = copy.deepcopy(base_data)
+    result.pop("_country_downloads", None)
     for key, items in flat_charts.items():
         result[key] = _apply_translations(items)
     result.pop("favorite_pairs", None)
@@ -1609,21 +1596,26 @@ async def get_year_stats(year: int, locale: str = "en"):
     population = get_country_population(year)
     geographic_stats = result.get("geographic_stats")
     if population is not None and is_json_object(geographic_stats):
-        try:
-            through = result.get("through")
-            countries = await asyncio.to_thread(
-                _get_country_downloads_for_year,
-                year,
-                datetime.date.fromisoformat(through)
-                if isinstance(through, str)
-                else None,
-            )
-        except (_IncompleteYearStats, *database.STORAGE_UNAVAILABLE_ERRORS):
-            logger.warning(
-                "Country stats unavailable for year-in-review %s; skipping population ranking",
-                year,
-            )
-            return result
+        saved_countries = base_data.get("_country_downloads")
+        countries: Mapping[str, JSONValue]
+        if is_json_object(saved_countries):
+            countries = saved_countries
+        else:
+            try:
+                through = result.get("through")
+                countries = await asyncio.to_thread(
+                    _get_country_downloads_for_year,
+                    year,
+                    datetime.date.fromisoformat(through)
+                    if isinstance(through, str)
+                    else None,
+                )
+            except (_IncompleteYearStats, *database.STORAGE_UNAVAILABLE_ERRORS):
+                logger.warning(
+                    "Country stats unavailable for year-in-review %s; skipping population ranking",
+                    year,
+                )
+                return result
         ranked: list[dict[str, JSONValue]] = [
             {
                 "country_code": country,
@@ -1631,12 +1623,15 @@ async def get_year_stats(year: int, locale: str = "en"):
                 "downloads_per_100000": downloads / count * 100_000,
             }
             for country, downloads in countries.items()
-            if downloads > 0
+            if isinstance(downloads, int)
+            and downloads > 0
             and (count := population.populations.get(country.upper(), 0)) > 0
         ]
         ranked.sort(
-            key=lambda country: cast("float", country["downloads_per_100000"]),
-            reverse=True,
+            key=lambda country: (
+                -cast("float", country["downloads_per_100000"]),
+                cast("str", country["country_code"]),
+            ),
         )
         result["geographic_stats"] = {
             **geographic_stats,
