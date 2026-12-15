@@ -1,12 +1,11 @@
-import { useTranslations } from "next-intl"
+import type { useTranslations } from "next-intl"
 import { verificationProviderToHumanReadable } from "./verificationProvider"
 import { GetVerificationStatusVerificationAppIdStatusGet200 } from "./codegen"
 
-export const VerificationText = (
+export const getVerificationText = (
   verificationStatus: GetVerificationStatusVerificationAppIdStatusGet200,
+  t: ReturnType<typeof useTranslations>,
 ) => {
-  const t = useTranslations()
-
   switch (verificationStatus.method) {
     case "manual":
       return t("verified")
