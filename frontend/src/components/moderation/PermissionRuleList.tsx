@@ -219,15 +219,20 @@ const RuleEditor = ({
                 set({ decision: value as RuleInput["decision"] })
               }
             >
-              <SelectTrigger id="rule-decision" className="capitalize">
+              <SelectTrigger
+                id="rule-decision"
+                variant="filled"
+                className="capitalize"
+              >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent variant="filled">
                 <SelectGroup>
                   {Object.values(Decision).map((value) => (
                     <SelectItem
                       key={value}
                       value={value}
+                      variant="filled"
                       className="capitalize"
                     >
                       {value}

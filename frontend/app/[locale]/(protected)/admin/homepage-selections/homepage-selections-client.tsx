@@ -92,14 +92,6 @@ const LAYOUT_LABELS: Record<HomepageCuratedAppSelectionLayout, string> = {
   featured: "Featured screenshots",
 }
 
-const FIELD_CLASS =
-  "h-12 w-full rounded-xl border-0 bg-flathub-gainsborow px-3 text-sm shadow-xs dark:bg-field-background-dark"
-const SELECT_TRIGGER_CLASS = `${FIELD_CLASS} mt-2 text-flathub-dark-gunmetal hover:bg-flathub-gainsborow data-open:bg-flathub-gainsborow dark:text-flathub-lotion dark:hover:bg-field-background-dark dark:data-open:bg-field-background-dark [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100`
-const SELECT_CONTENT_CLASS =
-  "border-0 bg-flathub-white text-flathub-dark-gunmetal shadow-xl dark:bg-field-background-dark dark:text-flathub-lotion"
-const SELECT_ITEM_CLASS =
-  "cursor-pointer text-flathub-dark-gunmetal hover:bg-flathub-celestial-blue-dark hover:text-flathub-white focus:bg-flathub-celestial-blue-dark focus:text-flathub-white data-[highlighted]:bg-flathub-celestial-blue-dark data-[highlighted]:text-flathub-white dark:text-flathub-lotion"
-
 type ScheduledSelectionView = Omit<
   ScheduledSelectionAdmin,
   "slot" | "layout"
@@ -680,12 +672,13 @@ export default function HomepageSelectionsClient() {
                       }
                     >
                       <SelectTrigger
-                        className={SELECT_TRIGGER_CLASS}
+                        variant="filled"
+                        className="mt-2"
                         aria-label="Theme"
                       >
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className={SELECT_CONTENT_CLASS}>
+                      <SelectContent variant="filled">
                         <SelectGroup>
                           {(themesQuery.data ?? []).map((theme) => {
                             const label = themeLabelsById.get(theme.id)
@@ -697,7 +690,7 @@ export default function HomepageSelectionsClient() {
                                 value={theme.id.toString()}
                                 label={title}
                                 disabled={!theme.enabled}
-                                className={SELECT_ITEM_CLASS}
+                                variant="filled"
                                 description={
                                   label?.subtitle ? (
                                     <span className="text-xs opacity-75">
@@ -727,18 +720,19 @@ export default function HomepageSelectionsClient() {
                       }
                     >
                       <SelectTrigger
-                        className={SELECT_TRIGGER_CLASS}
+                        variant="filled"
+                        className="mt-2"
                         aria-label="Homepage slot"
                       >
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className={SELECT_CONTENT_CLASS}>
+                      <SelectContent variant="filled">
                         <SelectGroup>
                           {HOMEPAGE_CURATED_APP_SELECTION_SLOTS.map((slot) => (
                             <SelectItem
                               key={slot}
                               value={slot}
-                              className={SELECT_ITEM_CLASS}
+                              variant="filled"
                             >
                               {SLOT_LABELS[slot]}
                             </SelectItem>
@@ -760,19 +754,20 @@ export default function HomepageSelectionsClient() {
                       }
                     >
                       <SelectTrigger
-                        className={SELECT_TRIGGER_CLASS}
+                        variant="filled"
+                        className="mt-2"
                         aria-label="Layout"
                       >
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className={SELECT_CONTENT_CLASS}>
+                      <SelectContent variant="filled">
                         <SelectGroup>
                           {HOMEPAGE_CURATED_APP_SELECTION_LAYOUTS.map(
                             (layout) => (
                               <SelectItem
                                 key={layout}
                                 value={layout}
-                                className={SELECT_ITEM_CLASS}
+                                variant="filled"
                               >
                                 {LAYOUT_LABELS[layout]}
                               </SelectItem>

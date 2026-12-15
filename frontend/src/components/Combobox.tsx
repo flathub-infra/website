@@ -7,7 +7,14 @@ import {
   ComboboxList,
   ComboboxLabel,
 } from "@ui-sdk/react/combobox"
-import { CheckIcon, ChevronUpDownIcon } from "@heroicons/react/20/solid"
+import { CheckIcon, ChevronDownIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
+import {
+  selectionContent,
+  selectionField,
+  selectionItem,
+  selectionMotion,
+} from "@/components/ui/selection-styles"
 import clsx from "clsx"
 
 export const FlathubCombobox = <
@@ -28,7 +35,7 @@ export const FlathubCombobox = <
   label?: string
   placeholder?: string
   disabled?: boolean
-  variant?: "default" | "form"
+  variant?: "default" | "form" | "card"
   renderItem?: (
     active: boolean,
     selected: boolean,
@@ -47,42 +54,26 @@ export const FlathubCombobox = <
         disabled={disabled}
       >
         {label && (
-          <ComboboxLabel
-            className={clsx(
-              "block text-sm leading-6 text-foreground dark:text-flathub-lotion",
-              variant === "form" ? "font-semibold" : "font-medium",
-            )}
-          >
+          <ComboboxLabel className="block text-sm font-semibold text-foreground dark:text-flathub-lotion">
             {label}
           </ComboboxLabel>
         )}
-        <div className="relative mt-2">
+        <div className="relative mt-2 rounded-xl transition-control focus-within:ring-3 focus-within:ring-ring/50 has-disabled:opacity-60">
           <ComboboxInput
-            className={clsx(
-              variant === "form"
-                ? [
-                    "h-12 w-full rounded-xl border border-input bg-flathub-gainsborow py-1 ps-3 pe-10",
-                    "text-base text-foreground shadow-xs transition-colors dark:bg-field-background-dark dark:text-flathub-lotion",
-                    "focus:outline-hidden focus:ring-2 focus:ring-flathub-celestial-blue",
-                    disabled &&
-                      "bg-flathub-gainsborow/70 hover:bg-flathub-gainsborow/70 dark:bg-field-background-dark/70 dark:hover:bg-field-background-dark/70",
-                  ]
-                : [
-                    "w-full rounded-md border-0 bg-flathub-white py-1.5 ps-3 pe-10 dark:bg-flathub-arsenic",
-                    "text-foreground shadow-xs ring-1 ring-inset ring-border dark:text-flathub-lotion dark:ring-0 focus:ring-2 focus:ring-inset",
-                    "focus:ring-flathub-celestial-blue sm:text-sm sm:leading-6",
-                    disabled &&
-                      "bg-flathub-gainsborow hover:bg-flathub-gainsborow dark:bg-flathub-granite-gray dark:hover:bg-flathub-granite-gray",
-                  ],
+            className={cn(
+              selectionField,
+              "pe-10 outline-hidden placeholder:text-flathub-granite-gray disabled:cursor-not-allowed dark:placeholder:text-flathub-gainsborow",
+              variant === "card" && "dark:bg-flathub-arsenic",
+              variant === "form" && "h-12 border border-input text-base",
             )}
             placeholder={placeholder}
           />
           <ComboboxTrigger
             aria-label={label ?? placeholder}
-            className="absolute inset-y-0 end-0 flex items-center rounded-e-md px-2 focus:outline-hidden"
+            className="absolute inset-y-0 end-0 flex items-center rounded-e-xl px-3 focus:outline-hidden disabled:cursor-not-allowed"
           >
-            <ChevronUpDownIcon
-              className="size-5 text-muted-foreground"
+            <ChevronDownIcon
+              className="size-4 text-flathub-granite-gray dark:text-flathub-gainsborow"
               aria-hidden="true"
             />
           </ComboboxTrigger>
@@ -90,10 +81,9 @@ export const FlathubCombobox = <
           <ComboboxContent
             sideOffset={4}
             className={clsx(
-              "w-(--anchor-width) max-h-[min(540px,var(--available-height))] not-has-[[role=option]]:hidden overflow-auto py-1 text-base shadow-lg focus:outline-hidden sm:text-sm",
-              variant === "form"
-                ? "rounded-xl border border-input bg-flathub-white dark:bg-field-background-dark"
-                : "rounded-md bg-flathub-white ring-1 ring-black ring-opacity-5 dark:bg-flathub-arsenic",
+              selectionContent,
+              selectionMotion,
+              "w-(--anchor-width) min-w-[min(20rem,var(--available-width))] max-h-[min(540px,var(--available-height))] not-has-[[role=option]]:hidden overflow-auto rounded-md p-1 text-sm focus:outline-hidden",
             )}
           >
             <ComboboxList>
@@ -102,14 +92,10 @@ export const FlathubCombobox = <
                   key={item.id}
                   value={item}
                   label={item.name}
-                  className={({ highlighted: focus }) =>
-                    clsx(
-                      "relative cursor-default select-none py-2 ps-3 pe-9",
-                      focus
-                        ? "bg-flathub-celestial-blue text-flathub-white"
-                        : "text-flathub-dark-gunmetal dark:text-flathub-lotion",
-                    )
-                  }
+                  className={clsx(
+                    selectionItem,
+                    "relative select-none rounded-sm py-2 ps-2 pe-9",
+                  )}
                 >
                   {({ highlighted: focus, selected }) =>
                     renderItem ? (

@@ -32,13 +32,22 @@ export default function PermissionStatsSelect({
         {label}
       </label>
       <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-        <SelectTrigger id={id} aria-label={ariaLabel}>
+        <SelectTrigger
+          id={id}
+          aria-label={ariaLabel}
+          variant="filled"
+          className="w-fit"
+        >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent variant="filled">
           <SelectGroup>
             {options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                variant="filled"
+              >
                 {option.label}
               </SelectItem>
             ))}
