@@ -716,7 +716,9 @@
     "meet-arrivals": "Ina measc:",
     "outside-previous-top-ten": "Lasmuigh de na 10 barr anuraidh",
     "previous-rank": "#{rank, number} i {year}",
-    "category-gain": "An méadú is mó: <link>{app}</link> (+{count, number} íoslódáil)"
+    "category-gain": "An méadú is mó: <link>{app}</link> (+{count, number} íoslódáil)",
+    "returning-champion": "Bhí an chéad áit aige freisin in {year}",
+    "data-through": "Sonraí go dtí {date}"
   },
   "app-information": "Faisnéis faoin aip",
   "sub-header": {
@@ -1048,5 +1050,33 @@
   "email-login-signing-in": "Ag síniú isteach…",
   "email-login-retry-sign-in": "Déan iarracht eile sínigh isteach",
   "email-login-logout-error": "Níorbh fhéidir logáil amach. Bain triail as arís.",
-  "email-login-logging-out": "Ag logáil amach…"
+  "email-login-logging-out": "Ag logáil amach…",
+  "app-translations": "Aistriúcháin Aipeanna",
+  "translation-workspace": {
+    "needs-attention": "Teastaíonn aird",
+    "review": "Léirmheas",
+    "review-app": "Déan léirmheas ar {app}",
+    "review-saved": "Athbhreithnigh aistriúcháin shábháilte",
+    "review-reason": "Ní thagann roinnt aistriúchán sábháilte leis an liostú a thuilleadh.",
+    "review-help": "Déan comparáid idir an téacs atá sábháilte agus an liostú reatha. Cóipeáil aon téacs ar mian leat é a choinneáil sula marcálann tú é mar rud atá athbhreithnithe.",
+    "reviewed": "Stair an aistriúcháin",
+    "mark-reviewed": "Marcáil mar athbhreithnithe",
+    "confirm-review": "An marcálfá an aistriúchán seo mar cheann atá athbhreithnithe, le go mbeidh sé le feiceáil ag gach duine? Beidh sé fós ar fáil i stair na n-aistriúchán.",
+    "no-review": "Níl aon aistriúchán sábháilte ann le hathbhreithniú a dhéanamh air.",
+    "paused": "Ní féidir le Flathub na hathruithe seo a fhoilsiú go fóill. Is féidir leat na haistriúcháin atá sábháilte a chóipeáil fós.",
+    "retry": "Déanfaidh Flathub an liostú a sheiceáil arís. Tá do chuid aistriúchán sábháilte.",
+    "publishing": "Seiceálann Flathub an bhfuil athruithe sábháilte ann gach trí huaire an chloig.",
+    "unavailable": "Ní féidir leat an liostú seo a chur in eagar faoi láthair. Is féidir leat na haistriúcháin atá sábháilte a chóipeáil fós.",
+    "reload-source": "Tá athrú tagtha ar an liostú. Cóipeáil do théacs nár sábháladh sula ndéanann tú athlódáil.",
+    "title": "Aistriúcháin aipeanna",
+    "intro": "Aistrigh ainmneacha aipeanna, achomhairí, agus tuairiscí do Flathub.",
+    "choose-app": "Roghnaigh aip",
+    "search": "Aip a aimsiú de réir ainm nó aitheantais",
+    "show-more": "Taispeáin tuilleadh aipeanna",
+    "no-matches": "Níl aon aipeanna comhoiriúnacha ann.",
+    "change-language": "Athraigh teanga",
+    "save-shortcut": "Ctrl + Iontráil",
+    "preview-title": "Réamhamharc ar an liostú i {language}",
+    "preview-help": "Áirítear do chuid eagruithe nár sábháladh sa réamhamharc seo. Úsáidtear an téacs bunaidh i réimsí atá folamh."
+  }
 }

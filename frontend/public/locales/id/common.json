@@ -716,7 +716,9 @@
     "outside-previous-top-ten": "Di luar 10 besar tahun lalu",
     "previous-rank": "Peringkat #{rank, number} pada tahun {year}",
     "category-gain": "Peningkatan terbesar: <link>{app}</link> (+{count, number} unduhan)",
-    "annual-growth": "Pertumbuhan tahunan"
+    "annual-growth": "Pertumbuhan tahunan",
+    "returning-champion": "Juga peringkat pertama pada {year}",
+    "data-through": "Data hingga {date}"
   },
   "app-information": "Informasi aplikasi",
   "sub-header": {
@@ -1048,5 +1050,33 @@
   "email-login-signing-in": "Sedang masuk…",
   "email-login-retry-sign-in": "Coba masuk lagi",
   "email-login-logout-error": "Tidak dapat keluar. Coba lagi.",
-  "email-login-logging-out": "Sedang keluar…"
+  "email-login-logging-out": "Sedang keluar…",
+  "app-translations": "Terjemahan Aplikasi",
+  "translation-workspace": {
+    "needs-attention": "Perlu perhatian",
+    "review": "Tinjau",
+    "review-app": "Tinjau {app}",
+    "review-saved": "Tinjau terjemahan yang tersimpan",
+    "review-reason": "Beberapa terjemahan yang tersimpan tidak lagi sesuai dengan listing.",
+    "review-help": "Bandingkan teks yang tersimpan dengan listing saat ini. Salin teks yang ingin Anda simpan sebelum menandainya sebagai sudah ditinjau.",
+    "reviewed": "Riwayat terjemahan",
+    "mark-reviewed": "Tandai sebagai sudah ditinjau",
+    "confirm-review": "Tandai terjemahan ini sebagai sudah ditinjau untuk semua orang? Anda masih dapat menemukannya di riwayat terjemahan.",
+    "no-review": "Tidak ada terjemahan tersimpan yang perlu ditinjau.",
+    "paused": "Flathub belum dapat memublikasikan perubahan ini. Anda masih dapat menyalin terjemahan yang tersimpan.",
+    "retry": "Flathub akan memeriksa listing kembali. Terjemahan Anda telah tersimpan.",
+    "publishing": "Flathub memeriksa perubahan yang tersimpan setiap tiga jam.",
+    "unavailable": "Anda tidak dapat menyunting listing ini saat ini. Anda masih dapat menyalin terjemahan yang tersimpan.",
+    "reload-source": "Listing telah berubah. Salin teks Anda yang belum tersimpan sebelum memuat ulang.",
+    "title": "Terjemahan aplikasi",
+    "intro": "Terjemahkan nama, ringkasan, dan deskripsi aplikasi untuk Flathub.",
+    "choose-app": "Pilih aplikasi",
+    "search": "Cari aplikasi berdasarkan nama atau ID",
+    "show-more": "Tampilkan lebih banyak aplikasi",
+    "no-matches": "Tidak ada aplikasi yang cocok.",
+    "change-language": "Ganti bahasa",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "Pratinjau listing dalam {language}",
+    "preview-help": "Pratinjau ini mencakup suntingan Anda yang belum disimpan. Kolom yang kosong menggunakan teks asli."
+  }
 }

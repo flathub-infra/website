@@ -205,7 +205,7 @@
     },
     "staying-connected": {
       "header": "Uzturiet saikni",
-      "description": "Lietotnes koplietošanai, sarunām un kopā pavadītam laikam"
+      "description": "Lietotnes kopīgošanai, sarunām un kopā pavadītam laikam"
     },
     "summer-travel": {
       "header": "Gatavi atvaļinājumam",
@@ -629,7 +629,7 @@
   "os-version-distribution": "Sadalījums pa OS versijām (pēdējās 30 dienas)",
   "flatpak-version-distribution": "Sadalījums pa Flatpak versijām (pēdējās 30 dienas)",
   "os-flatpak-version-distribution": "Flatpak versija pa OS (pēdējās 30 dienas)",
-  "share": "Koplietot",
+  "share": "Kopīgot",
   "flathub-the-linux-app-store": "Flathub ir Linux lietotņu veikals",
   "flathub-index-description": "Iegūstiet visu savu iecienīto lietotņu jaunākās versijas jebkuram Linux distributīvam",
   "app-eol": "Šī lietotne Flathub vairs nav pieejama",
@@ -665,8 +665,8 @@
   "uses-privileged-socket": "Izmanto priviliģētu ligzdu",
   "uses-system-services": "Izmanto sistēmas pakalpojumus",
   "uses-session-services": "Izmanto sesijas pakalpojumus",
-  "can-access-hardware-devices": "Var piekļūt aparatūras ierīcēm, piemēram, tīmekļa kamerām vai spēļu kontrolieriem",
-  "can-access-input-devices": "Var piekļūt ievadierīcēm, piemēram, tastatūrām, pelēm vai spēļu kontrolieriem",
+  "can-access-hardware-devices": "Var piekļūt aparatūras ierīcēm, piemēram, tīmekļa kamerām vai spēļu kontrolleriem",
+  "can-access-input-devices": "Var piekļūt ievadierīcēm, piemēram, tastatūrām, pelēm vai spēļu kontrolleriem",
   "can-access-system-devices": "Var piekļūt sistēmas ierīcēm, kurām vajadzīgas paaugstinātas atļaujas",
   "can-read-all-data-on-file-system": "Var lasīt visus datus datņu sistēmā",
   "can-read-home-folder": "Var lasīt visus datus jūsu mājas mapē",
@@ -732,7 +732,7 @@
   "uses-non-portal-service": "Izmanto pakalpojumus, kas nav portāli",
   "can-talk-to-non-portal-service": "Var pieprasīt datus no pakalpojumiem, kas nav portāli, un iegūt papildu atļaujas",
   "system-device-access": "Piekļuve sistēmas ierīcēm",
-  "no-user-device-access-description": "Lietotne nevar piekļūt nevienai lietotāja ierīcei, piemēram, tīmekļa kamerām vai spēļu kontrolieriem",
+  "no-user-device-access-description": "Lietotne nevar piekļūt nevienai lietotāja ierīcei, piemēram, tīmekļa kamerām vai spēļu kontrolleriem",
   "proprietary-code-description": "Pirmkods nav publisks, tāpēc to nevar neatkarīgi auditēt, un lietotne var būt nedroša",
   "no-file-system-access-description": "Nevar piekļūt datņu sistēmai vispār",
   "legacy-windowing-system-description": "Izmanto novecojušu logu sistēmu",
@@ -863,7 +863,9 @@
     "hidden-gems": "Apslēptās pērles",
     "hidden-gems-description": "Dažas lietotnes, kuras šogad varbūt palaidāt garām.",
     "platform-downloads": "Lejupielādes pa platformām",
-    "x-growth-formatted": "Izaugsme {percentage}"
+    "x-growth-formatted": "Izaugsme {percentage}",
+    "returning-champion": "Pirmajā vietā arī {year}. gadā",
+    "data-through": "Dati līdz {date}"
   },
   "quality": {
     "missing-brand-colors": "Trūkst zīmola krāsu",
@@ -1048,5 +1050,33 @@
   "email-login-signing-in": "Notiek pieteikšanās…",
   "email-login-retry-sign-in": "Mēģināt pieteikties vēlreiz",
   "email-login-logout-error": "Neizdevās izrakstīties. Mēģiniet vēlreiz.",
-  "email-login-logging-out": "Notiek izrakstīšanās…"
+  "email-login-logging-out": "Notiek izrakstīšanās…",
+  "app-translations": "Lietotņu tulkojumi",
+  "translation-workspace": {
+    "needs-attention": "Jāpievērš uzmanība",
+    "review": "Pārskatīt",
+    "review-app": "Pārskatīt {app}",
+    "review-saved": "Pārskatīt saglabātos tulkojumus",
+    "review-reason": "Daži saglabātie tulkojumi vairs neatbilst lietotnes lapai.",
+    "review-help": "Salīdziniet saglabāto tekstu ar pašreizējo lietotnes lapu. Pirms atzīmējat to kā pārskatītu, nokopējiet tekstu, ko vēlaties paturēt.",
+    "reviewed": "Tulkojumu vēsture",
+    "mark-reviewed": "Atzīmēt kā pārskatītu",
+    "confirm-review": "Atzīmēt šo tulkojumu kā pārskatītu visiem? To joprojām varēsiet atrast tulkojumu vēsturē.",
+    "no-review": "Nav saglabātu tulkojumu, ko pārskatīt.",
+    "paused": "Flathub vēl nevar publicēt šīs izmaiņas. Saglabātos tulkojumus joprojām varat nokopēt.",
+    "retry": "Flathub vēlreiz pārbaudīs lietotnes lapu. Jūsu tulkojumi ir saglabāti.",
+    "publishing": "Flathub saglabātās izmaiņas pārbauda ik pēc trim stundām.",
+    "unavailable": "Šo lietotnes lapu pašlaik nevar rediģēt. Saglabātos tulkojumus joprojām varat nokopēt.",
+    "reload-source": "Lietotnes lapa ir mainījusies. Pirms pārlādēšanas nokopējiet nesaglabāto tekstu.",
+    "title": "Lietotņu tulkojumi",
+    "intro": "Tulkojiet lietotņu nosaukumus, kopsavilkumus un aprakstus Flathub vietnei.",
+    "choose-app": "Izvēlieties lietotni",
+    "search": "Meklēt lietotni pēc nosaukuma vai ID",
+    "show-more": "Rādīt vairāk lietotņu",
+    "no-matches": "Nav atbilstošu lietotņu.",
+    "change-language": "Mainīt valodu",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "Lietotnes lapas priekšskatījums ({language})",
+    "preview-help": "Šajā priekšskatījumā ir iekļauti jūsu nesaglabātie labojumi. Tukšajos laukos tiek izmantots oriģinālais teksts."
+  }
 }

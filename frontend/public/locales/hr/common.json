@@ -734,7 +734,8 @@
     "outside-previous-top-ten": "Izvan prošlogodišnjih 10 najboljih",
     "previous-rank": "Broj {rank, number} {year}.",
     "category-gain": "Najveći porast: <link>{app}</link> (više od {count, number} preuzimanja)",
-    "x-growth-formatted": "Rast od {percentage}"
+    "x-growth-formatted": "Rast od {percentage}",
+    "returning-champion": "Također je rangirana na prvom mjestu {year}."
   },
   "developer-tools-description": "IDE-ovi, uređivači koda, terminali i uslužni programi za razvojne programere za Linux.",
   "quality-moderation-excluded": "Ova je aplikacija isključena iz provjera kvalitete",
@@ -1048,5 +1049,33 @@
   "email-login-signing-in": "Prijava u tijeku …",
   "email-login-retry-sign-in": "Ponovo se pokušaj prijaviti",
   "email-login-logout-error": "Odjava nije uspjela. Pokušaj ponovo.",
-  "email-login-logging-out": "Odjava …"
+  "email-login-logging-out": "Odjava …",
+  "app-translations": "Prijevodi aplikacije",
+  "translation-workspace": {
+    "title": "Prijevodi aplikacije",
+    "review": "Pregledaj",
+    "review-app": "Pregledaj {app}",
+    "review-saved": "Pregledaj spremljene prijevode",
+    "review-reason": "Neki spremljeni prijevodi više ne odgovaraju popisu.",
+    "reviewed": "Povijest prijevoda",
+    "mark-reviewed": "Označi kao pregledano",
+    "confirm-review": "Označiti ovaj prijevod kao pregledan za sve? I dalje ga možeš pronaći u povijesti prijevoda.",
+    "no-review": "Nema spremljenih prijevoda za pregled.",
+    "paused": "Flathub još ne može objaviti ove promjene. I dalje možeš kopirati spremljene prijevode.",
+    "retry": "Flathub će ponovo provjeriti popis. Tvoji su prijevodi spremljeni.",
+    "publishing": "Flathub provjerava spremljene promjene svaka tri sata.",
+    "unavailable": "Trenutačno ne možeš uređivati ovaj popis. I dalje možeš kopirati spremljene prijevode.",
+    "reload-source": "Popis se promijenio. Kopiraj nespremljeni tekst prije ponovnog učitavanja.",
+    "intro": "Prevedi imena aplikacija, sažetke i opise za Flathub.",
+    "choose-app": "Odaberi jednu aplikaciju",
+    "search": "Pronađi aplikaciju prema imenu ili ID-u",
+    "show-more": "Prikaži više aplikacija",
+    "no-matches": "Nema odgovarajućih aplikacija.",
+    "change-language": "Promijeni jezik",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "Pregled popisa za {language}",
+    "preview-help": "Ovaj pregled uključuje tvoje nespremljene promjene. Prazna polja koriste izvorni tekst.",
+    "needs-attention": "Zahtijeva pažnju",
+    "review-help": "Usporedi spremljeno formuliranje s trenutačnim popisom. Kopiraj tekst koji želiš zadržati prije nego što ga označiš kao pregledan."
+  }
 }

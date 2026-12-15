@@ -712,7 +712,9 @@
     "meet-arrivals": "在它们中：",
     "previous-rank": "{year} 年第 {rank, number} 名",
     "category-gain": "增加最多： <link>{app}</link> （+{count, number} 次下载）",
-    "outside-previous-top-ten": "不在去年的 top 10 当中"
+    "outside-previous-top-ten": "不在去年的 top 10 当中",
+    "returning-champion": "{year} 年同样排行第一",
+    "data-through": "直到 {date} 的数据"
   },
   "year-in-review-banner": {
     "description": "重温年度热门应用和趋势",
@@ -1048,5 +1050,33 @@
   "email-login-signing-in": "正在登录…",
   "email-login-retry-sign-in": "重试登录",
   "email-login-logout-error": "无法退出登录。请重试。",
-  "email-login-logging-out": "正在退出登录…"
+  "email-login-logging-out": "正在退出登录…",
+  "app-translations": "应用程序翻译",
+  "translation-workspace": {
+    "needs-attention": "需要注意",
+    "review": "审核",
+    "review-app": "审核 {app}",
+    "review-saved": "审核已保存的译文",
+    "review-reason": "一些已保存的译文不再匹配项目。",
+    "review-help": "比较已保存的用词和当前项目。在将它标记为已审核前复制任何希望保留的文本。",
+    "reviewed": "翻译历史",
+    "mark-reviewed": "标记为已审核",
+    "confirm-review": "对所有人将此译文标记为已审核吗？你仍能在翻译历史中找到它。",
+    "no-review": "没有要审核的已保存译文。",
+    "paused": "Flathub 还无法发布这些更改。你仍能复制已保存的译文。",
+    "retry": "Flathub 会再次检查项目。你的译文已保存。",
+    "publishing": "Flathub 每 3 小时检查已保存的更改。",
+    "unavailable": "你当前无法编辑此项目。你仍能复制已保存的译文。",
+    "reload-source": "项目已更改。重新加载前复制未保存的文本。",
+    "title": "应用程序翻译",
+    "intro": "为 Flathub 翻译应用程序名称、概况和描述信息.",
+    "choose-app": "选择一个程序",
+    "search": "根据名称或 ID 寻找程序",
+    "show-more": "显示更多程序",
+    "no-matches": "无匹配的程序。",
+    "change-language": "更改语言",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "{language} 的项目预览",
+    "preview-help": "此预览包含未保存的编辑。空的字段使用原始文本。"
+  }
 }

@@ -960,7 +960,9 @@
     "lower": "Weniger",
     "higher": "Mehr",
     "per-100000": "Pro 100.000 Personen",
-    "x-total": "{x} insgesamt"
+    "x-total": "{x} insgesamt",
+    "population-unavailable": "Bevölkerungsdaten nicht verfügbar",
+    "population-source": "Bevölkerungsdaten für {year}"
   },
   "country-installs": {
     "title": "Installationen nach Land",
@@ -974,5 +976,11 @@
     "uploads": "Hochladetokens",
     "switch-upload-method": "Hochlademethode wechseln",
     "no-active-tokens": "Keine aktiven Hochladetokens."
+  },
+  "translation-workspace": {
+    "show-more": "Weitere Apps anzeigen",
+    "no-matches": "Keine passenden Apps.",
+    "change-language": "Sprache ändern",
+    "save-shortcut": "Strg + Eingabetaste"
   }
 }

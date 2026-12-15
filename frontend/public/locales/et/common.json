@@ -707,13 +707,14 @@
     "per-capita-description": "Rahvaarvuta riigid on jäänud välja.",
     "annual-growth": "Aastane kasv",
     "award-guide": "Kuidad me valime välja võitjad",
-    "arrivals": "Flathubiga liitus {year}. aastal {count, number} rakendust.",
+    "arrivals": "Flathubiga liitus {year}. aastal {count, number} rakendust",
     "more-downloads": "{count, number} täiendavat allalaadimist",
     "previous-rank": "#{rank, number} {year}. aastal",
     "outside-previous-top-ten": "Väljaspool eelmise aasta kümmet parimat",
-    "meet-arrivals": "Nende seas:",
+    "meet-arrivals": "Nende seas",
     "category-gain": "Suurim kasv: <link>{app}</link> (+{count, number} allalaadimist)",
-    "returning-champion": "Oli ka esimene {year}. aastal"
+    "returning-champion": "Oli ka esimene {year}. aastal",
+    "data-through": "Andmed kuni {date}"
   },
   "year-in-review-banner": {
     "title": "Flathubi {year}. aasta kokkuvõte",
@@ -1050,5 +1051,23 @@
   "email-login-logging-out": "Login välja…",
   "donation-hosting": "Sinu toetus aitab katta rakendusi ja nende uuendusi jagavate serverite kulusid. Samuti aitab see meil hallata Flathubi ja rakenduste avaldamiseks kasutatavaid tööriistu.",
   "donation-development": "Annetused toetavad Flatpaki ja töölaua portaalide arendustööd. Portaalide kaudu saavad rakendused küsida juurdepääsu failidele ja muudele süsteemiteenustele.",
-  "app-translations": "Rakenduse tõlked"
+  "app-translations": "Rakenduse tõlked",
+  "translation-workspace": {
+    "needs-attention": "Vajab tähelepanu",
+    "reviewed": "Tõlgete ajalugu",
+    "mark-reviewed": "Märgi ülevaadatuks",
+    "confirm-review": "Kas märgid selle tõlke kõigi jaoks ülevaadatuks? Saad seda endiselt leida tõlkeajaloost.",
+    "paused": "Flathub veel ei saa neid muudatusi avaldada. Salvestatud tõlkeid saad jätkuvalt kopeerida.",
+    "no-review": "Pole salvestatud tõlkeid, mida saaks üle vaadata.",
+    "search": "Otsi rakendust nime või tunnuse alusel",
+    "choose-app": "Vali rakendus",
+    "title": "Rakenduste tõlked",
+    "intro": "Tõlgi Flathubi rakenduste nimesid kokkuvõtteid või kirjeldusi.",
+    "show-more": "Näita veel rakendusi",
+    "no-matches": "Otsingule vastavaid rakendusi pole.",
+    "change-language": "Vaheta keelt",
+    "preview-title": "Sisestuse eelvaade: {language}",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-help": "Selles eelvaates on ka sinu salvestamata muudatusi. Tühjade väljade puhul kuvatakse algne tekst."
+  }
 }

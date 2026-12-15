@@ -712,7 +712,9 @@
     "outside-previous-top-ten": "Ekster la supra deko de la lasta jaro",
     "previous-rank": "la {rank, number}a en {year}",
     "arrivals": "{count, number} apoj aliĝis al Flathub en {year}.",
-    "category-gain": "Plej granda kresko: <link>{app}</link> ({count, number} pliaj elŝutoj)"
+    "category-gain": "Plej granda kresko: <link>{app}</link> ({count, number} pliaj elŝutoj)",
+    "data-through": "Datumoj ĝis {date}",
+    "returning-champion": "Ankaŭ ĉe unua rango en {year}"
   },
   "year-in-review-banner": {
     "title": "{year} retrospekte ĉe Flathub",
@@ -1048,5 +1050,33 @@
   "view-all-add-ons": "Vidi ĉiujn helpprogramojn",
   "saved-cards-load-error": "Ne eblis ŝargi konservitajn kartojn.",
   "transaction-history-load-error": "Ne eblis ŝargi la historion de transakcioj.",
-  "donation-development": "Donacoj subtenas laboradon pri Flatpak kaj pri labortablaj portaloj. Portalo ebligas apon peti por atingi dosierojn kaj aliajn sistemajn servojn."
+  "donation-development": "Donacoj subtenas laboradon pri Flatpak kaj pri labortablaj portaloj. Portalo ebligas apon peti por atingi dosierojn kaj aliajn sistemajn servojn.",
+  "app-translations": "Apaj tradukoj",
+  "translation-workspace": {
+    "needs-attention": "Bezonas atenton",
+    "review": "Revizii",
+    "review-app": "Revizii la apon {app}",
+    "review-saved": "Revizii konservitajn tradukojn",
+    "reviewed": "Historio de tradukoj",
+    "mark-reviewed": "Marki kiel reviziitan",
+    "change-language": "Ŝanĝi lingvon",
+    "title": "Apaj tradukoj",
+    "show-more": "Montri pliajn apojn",
+    "no-matches": "Neniu kongrua apo.",
+    "choose-app": "Elektu apon",
+    "save-shortcut": "Stir + Enig",
+    "intro": "Traduki nomojn de apoj, resumoj, kaj priskriboj por Flathub.",
+    "search": "Trovi apon per nomo aŭ per identigilo",
+    "review-reason": "Kelkaj konservitaj tradukoj ne plu kongruas kun la listero.",
+    "review-help": "Komparu la konservitan lingvaĵon kun la aktuala listero. Kopiu ajnan tekston, kiun vi volas konservi, antaŭ ol vi markos ĝin kiel reviziitan.",
+    "confirm-review": "Ĉu marki ĉi tiun tradukon reviziita por ĉiuj? Vi ankoraŭ troviĝos ĝin en la historio de tradukoj.",
+    "no-review": "Mankas reviziendajn konservitajn tradukojn.",
+    "paused": "Flathub ankoraŭ ne povas publikigi ĉi tiujn ŝanĝojn. Vi tamen povas kopii la konservitajn tradukojn.",
+    "retry": "Flathub kontrolos la listeron denove. Viaj tradukoj estas konservitaj.",
+    "publishing": "Flathub kontrolas konservitajn ŝanĝojn po unu fojo en tri horoj.",
+    "unavailable": "Vi ne rajtas modifi ĉi tiun listeron nun. Vi tamen povas kopii la konservitajn tradukojn.",
+    "reload-source": "La listero ŝanĝiĝis. Kopiu viajn nekonservitajn tekstojn antaŭ reŝargo.",
+    "preview-title": "Antaŭrigardo de listero en {language}",
+    "preview-help": "Jen antaŭrigardo kun viaj nekonservitaj ŝanĝoj. Malplenaj kampoj uzas la originalan tekston."
+  }
 }

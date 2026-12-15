@@ -637,7 +637,9 @@
     "meet-arrivals": "Medzi nimi:",
     "outside-previous-top-ten": "Mimo minuloročnej prvej desiatky",
     "previous-rank": "#{rank, number} v roku {year}",
-    "category-gain": "Najväčší nárast: <link>{app}</link> (+{count, number} stiahnutí)"
+    "category-gain": "Najväčší nárast: <link>{app}</link> (+{count, number} stiahnutí)",
+    "returning-champion": "Na prvom mieste aj v roku {year}",
+    "data-through": "Údaje do {date}"
   },
   "quality": {
     "missing-brand-colors": "Chýbajú farby značky",
@@ -1048,5 +1050,33 @@
   "email-login-request-new-link": "Požiadať o nový odkaz na prihlásenie",
   "email-login-session-conflict": "Ste prihlásení pod iným účtom. Ak chcete použiť tento odkaz na prihlásenie, odhláste sa.",
   "email-login-logout-error": "Nepodarilo sa odhlásiť. Skúste to znova.",
-  "email-login-logging-out": "Odhlasovanie…"
+  "email-login-logging-out": "Odhlasovanie…",
+  "app-translations": "Preklady aplikácií",
+  "translation-workspace": {
+    "needs-attention": "Vyžaduje pozornosť",
+    "review": "Skontrolovať",
+    "review-app": "Skontrolovať aplikáciu {app}",
+    "review-saved": "Skontrolovať uložené preklady",
+    "review-reason": "Niektoré uložené preklady už nezodpovedajú výpisu.",
+    "review-help": "Porovnajte uložené znenie s aktuálnym výpisom. Pred označením za skontrolované si skopírujte text, ktorý si chcete ponechať.",
+    "reviewed": "História prekladov",
+    "mark-reviewed": "Označiť ako skontrolované",
+    "confirm-review": "Označiť tento preklad ako skontrolovaný pre všetkých? Stále ho nájdete v histórii prekladov.",
+    "no-review": "Nie sú k dispozícii žiadne uložené preklady na kontrolu.",
+    "paused": "Flathub zatiaľ nemôže tieto zmeny publikovať. Stále si však môžete skopírovať uložené preklady.",
+    "retry": "Flathub výpis znova skontroluje. Vaše preklady sú uložené.",
+    "publishing": "Flathub kontroluje uložené zmeny každé tri hodiny.",
+    "unavailable": "Tento výpis momentálne nemôžete upravovať. Stále si však môžete skopírovať uložené preklady.",
+    "reload-source": "Výpis sa zmenil. Pred opätovným načítaním si skopírujte neuložený text.",
+    "title": "Preklady aplikácií",
+    "intro": "Prekladajte názvy, zhrnutia a popisy aplikácií pre Flathub.",
+    "choose-app": "Vybrať aplikáciu",
+    "search": "Nájsť aplikáciu podľa názvu alebo ID",
+    "show-more": "Zobraziť viac aplikácií",
+    "no-matches": "Žiadne zodpovedajúce aplikácie.",
+    "change-language": "Zmeniť jazyk",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "Náhľad výpisu v jazyku {language}",
+    "preview-help": "Tento náhľad zahŕňa vaše neuložené úpravy. Prázdne polia používajú pôvodný text."
+  }
 }
