@@ -1,7 +1,7 @@
 import { FunctionComponent } from "react"
 import React from "react"
 
-import { VerificationText } from "src/verification"
+import { getVerificationText } from "src/verification"
 import VerificationIcon from "./VerificationIcon"
 import {
   Tooltip,
@@ -25,8 +25,8 @@ const Verification: FunctionComponent<Props> = ({
   verificationStatus,
 }) => {
   const t = useTranslations()
-  const fallbackText = VerificationText(verificationStatus)
-  const verificationText = developerName || fallbackText
+  const verificationText =
+    developerName || getVerificationText(verificationStatus, t)
   let href: string | undefined
   if (verificationStatus.method === "website") {
     href = `https://${verificationStatus.website}`
