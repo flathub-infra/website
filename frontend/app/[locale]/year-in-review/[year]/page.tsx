@@ -156,7 +156,7 @@ export default async function YearInReviewPage({
                   href={`/year-in-review/${y}`}
                   aria-current={y === year ? "page" : undefined}
                   className={buttonVariants({
-                    variant: y === year ? "selected" : "ghost",
+                    variant: y === year ? "secondary" : "ghost",
                     size: "sm",
                   })}
                 >

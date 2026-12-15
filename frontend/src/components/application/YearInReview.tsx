@@ -128,14 +128,15 @@ export function YearStatsGrid({
   const t = useTranslations()
   const locale = useLocale()
   const comparison = formatDownloadChange(locale, delta, change)
-  const compact = new Intl.NumberFormat(locale, {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  })
+  const compact = (count: number) =>
+    count.toLocaleString(locale, {
+      notation: "compact",
+      maximumFractionDigits: count >= 1_000_000_000 ? 3 : 1,
+    })
   const metrics = [
-    ["total-downloads", compact.format(totalDownloads), Download],
+    ["total-downloads", compact(totalDownloads), Download],
     ["total-apps", totalApps.toLocaleString(locale), Layers],
-    ["app-updates", compact.format(updatesCount), RefreshCw],
+    ["app-updates", compact(updatesCount), RefreshCw],
   ] as const
   return (
     <dl className="grid grid-cols-3 divide-x divide-(--line) py-6.5 max-sm:py-4">
@@ -932,7 +933,7 @@ export function TrendingCategoriesSection({
                   }
                 />
                 <span
-                  className="grow-(--downloads) bg-[repeating-linear-gradient(120deg,var(--chart-1)_0_4px,transparent_4px_6px)] forced-colors:[--chart-1:Highlight] forced-colors:forced-color-adjust-none"
+                  className="grow-(--downloads) bg-(--chart-1) forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
                   style={{ "--downloads": cat.growth } as React.CSSProperties}
                 />
               </div>
