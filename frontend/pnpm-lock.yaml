@@ -43,8 +43,8 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
-        specifier: ^5.108.4
-        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
+        specifier: ^5.108.7
+        version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@tanstack/react-table':
         specifier: ^9.3.1
         version: 9.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -210,7 +210,7 @@ importers:
         version: 0.5.20(tailwindcss@4.3.5)
       '@tanstack/react-query-devtools':
         specifier: ^5.102.2
-        version: 5.102.2(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        version: 5.102.2(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@trieb.work/nextjs-turbo-redis-cache':
         specifier: ^1.19.0
         version: 1.19.0(next@16.5.1(@babel/core@8.1.7)(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(redis@4.7.0)
@@ -264,7 +264,7 @@ importers:
         version: 4.6.3
       orval:
         specifier: 8.53.0
-        version: 8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(msw@3.0.8(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7)
+        version: 8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.8(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7)
       oxfmt:
         specifier: ^0.82.0
         version: 0.82.0
@@ -3334,8 +3334,8 @@ packages:
       vue:
         optional: true
 
-  '@tanstack/query-core@5.108.4':
-    resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
+  '@tanstack/query-core@5.108.7':
+    resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
 
   '@tanstack/query-devtools@5.102.2':
     resolution: {integrity: sha512-sbRVlyRWfhKm2z4cnTdHydHiaMYMcH1mCYVNwreE9oR08VmyCsSz97fhy1253gKB4ycMcaRjbfUxQLO0SSLFYw==}
@@ -3346,8 +3346,8 @@ packages:
       '@tanstack/react-query': ^5.102.2
       react: ^18 || ^19
 
-  '@tanstack/react-query@5.108.4':
-    resolution: {integrity: sha512-GlTa94kfEKTVsbzXe58rFA3GZ0ZE7N1aFtbZAfOS3XxMv8YNn4C+8rsz40LorHLazdm5PsqCroWaYAR+ZkMXMQ==}
+  '@tanstack/react-query@5.108.7':
+    resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
     peerDependencies:
       '@types/react': 19.3.3
       react: ^18 || ^19
@@ -6790,12 +6790,12 @@ snapshots:
       - '@faker-js/faker'
       - '@modelcontextprotocol/server'
 
-  '@orval/query@8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))':
+  '@orval/query@8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))':
     dependencies:
       '@orval/core': 8.53.0(@faker-js/faker@10.6.0)
       '@orval/fetch': 8.53.0(@faker-js/faker@10.6.0)
     optionalDependencies:
-      '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
     transitivePeerDependencies:
       - '@faker-js/faker'
       - '@modelcontextprotocol/server'
@@ -8084,19 +8084,19 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@tanstack/query-core@5.108.4': {}
+  '@tanstack/query-core@5.108.7': {}
 
   '@tanstack/query-devtools@5.102.2': {}
 
-  '@tanstack/react-query-devtools@5.102.2(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-query-devtools@5.102.2(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/query-devtools': 5.102.2
-      '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
 
-  '@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1)':
+  '@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.4
+      '@tanstack/query-core': 5.108.7
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
@@ -9816,7 +9816,7 @@ snapshots:
       word-wrap: 1.2.5
     optional: true
 
-  orval@8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(msw@3.0.8(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7):
+  orval@8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.8(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.53.0(@faker-js/faker@10.6.0)
@@ -9828,7 +9828,7 @@ snapshots:
       '@orval/mcp': 8.53.0(@faker-js/faker@10.6.0)(zod@4.6.7)
       '@orval/mock': 8.53.0(@faker-js/faker@10.6.0)(msw@3.0.8(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))
       '@orval/pinia-colada': 8.53.0(@faker-js/faker@10.6.0)
-      '@orval/query': 8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))
+      '@orval/query': 8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))
       '@orval/solid-start': 8.53.0(@faker-js/faker@10.6.0)
       '@orval/swr': 8.53.0(@faker-js/faker@10.6.0)
       '@orval/valibot': 8.53.0(@faker-js/faker@10.6.0)
