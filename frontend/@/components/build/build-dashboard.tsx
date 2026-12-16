@@ -8,12 +8,13 @@ import { BuildTable } from "./build-table"
 import { BuildRequestNotice } from "./build-request-notice"
 import { Button } from "@/components/ui/button"
 import { appCardBase } from "@/components/ui/card"
-import { Activity, Clock, CheckCircle2 } from "lucide-react"
+import { Activity, ChevronDown, Clock, CheckCircle2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { PipelineRepoWithAll } from "./build-repo-filter"
 import type { PipelineStatusWithAll } from "./build-status-filter"
 
 const PAGE_SIZE = 50
+const COMPLETED_PAGE_SIZE = 10
 const categoryMessageClass = `${appCardBase} px-6 py-8 text-center text-sm text-muted-foreground`
 type StatusGroup = "in-progress" | "awaiting-publishing" | "completed"
 const groups: StatusGroup[] = [
@@ -54,6 +55,9 @@ function DashboardGroup({
   group: StatusGroup
   filters: DashboardFilters
 }) {
+  const collapsible = group === "completed"
+  const pageSize = collapsible ? COMPLETED_PAGE_SIZE : PAGE_SIZE
+  const [open, setOpen] = useState(filters.statusFilter !== "all")
   const [offset, setOffset] = useState(0)
   const [displayOffset, setDisplayOffset] = useState(0)
   const filterKey = useMemo(() => JSON.stringify(filters), [filters])
@@ -66,7 +70,7 @@ function DashboardGroup({
   const params: ListPipelinesApiPipelinesGetParams = {
     type: "build",
     group,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     offset,
     app_id: filters.appId,
     app_id_match: "contains",
@@ -77,6 +81,7 @@ function DashboardGroup({
   }
   const query = useListPipelinesApiPipelinesGet(params, {
     query: {
+      enabled: !collapsible || open,
       refetchInterval: 30000,
       retry: false,
       placeholderData: keepPreviousData,
@@ -89,7 +94,7 @@ function DashboardGroup({
     offset > 0 &&
     pipelines.length === 0
   ) {
-    setOffset(offset - PAGE_SIZE)
+    setOffset(offset - pageSize)
   }
   if (
     !query.isPlaceholderData &&
@@ -99,16 +104,16 @@ function DashboardGroup({
   ) {
     setDisplayOffset(offset)
   }
-  return (
-    <section className="flex flex-col gap-4" aria-label={labels[group]}>
-      <div className="flex flex-wrap items-center justify-between gap-3 py-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className={cn("flex items-center", colors[group])}>
-            {icons[group]}
-          </div>
-          <h2 className="text-lg font-semibold">{labels[group]}</h2>
-        </div>
+  const title = (
+    <>
+      <div className={cn("flex items-center", colors[group])}>
+        {icons[group]}
       </div>
+      <h2 className="text-lg font-semibold">{labels[group]}</h2>
+    </>
+  )
+  const body = (
+    <>
       {query.isRefetchError && pipelines && (
         <BuildRequestNotice
           isFetching={query.isFetching}
@@ -140,50 +145,64 @@ function DashboardGroup({
                 : "No builds in this category"}
             </p>
           ))}
-        {pipelines && (offset > 0 || pipelines.length >= PAGE_SIZE) && (
+        {pipelines && (offset > 0 || pipelines.length >= pageSize) && (
           <div className="flex items-center justify-end gap-2 mt-3">
             <Button
               variant="secondary"
               disabled={
                 offset === 0 || query.isFetching || query.isPlaceholderData
               }
-              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              onClick={() => setOffset(Math.max(0, offset - pageSize))}
             >
               Previous
             </Button>
             <span className="text-sm text-muted-foreground">
-              Page {displayOffset / PAGE_SIZE + 1}
+              Page {displayOffset / pageSize + 1}
             </span>
             <Button
               variant="secondary"
               disabled={
-                pipelines.length < PAGE_SIZE ||
+                pipelines.length < pageSize ||
                 query.isFetching ||
                 query.isPlaceholderData
               }
-              onClick={() => setOffset(offset + PAGE_SIZE)}
+              onClick={() => setOffset(offset + pageSize)}
             >
               Next
             </Button>
           </div>
         )}
       </div>
+    </>
+  )
+  return (
+    <section className="flex flex-col gap-4" aria-label={labels[group]}>
+      {collapsible ? (
+        <details
+          className="group"
+          open={open}
+          onToggle={(e) => setOpen(e.currentTarget.open)}
+        >
+          <summary className="flex cursor-pointer items-center gap-3 py-2 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            {title}
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground group-open:rotate-180"
+            />
+          </summary>
+          <div className="mt-4 flex flex-col gap-4">{body}</div>
+        </details>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-3 py-2">{title}</div>
+          {body}
+        </>
+      )}
     </section>
   )
 }
 
 export function BuildDashboard(filters: DashboardFilters) {
-  const showCompleted =
-    (filters.statusFilter === "committed" && filters.repoFilter === "test") ||
-    (filters.statusFilter !== "all" &&
-      [
-        "published",
-        "failed",
-        "cancelled",
-        "superseded",
-        "succeeded",
-        "expired",
-      ].includes(filters.statusFilter))
   return (
     <div className="flex min-w-0 flex-col gap-8">
       <div className="flex justify-end">
@@ -191,11 +210,13 @@ export function BuildDashboard(filters: DashboardFilters) {
           Refreshes every 30 seconds
         </span>
       </div>
-      {groups
-        .filter((group) => group !== "completed" || showCompleted)
-        .map((group) => (
-          <DashboardGroup key={group} group={group} filters={filters} />
-        ))}
+      {groups.map((group) => (
+        <DashboardGroup
+          key={`${group}:${filters.statusFilter === "all"}`}
+          group={group}
+          filters={filters}
+        />
+      ))}
     </div>
   )
 }
