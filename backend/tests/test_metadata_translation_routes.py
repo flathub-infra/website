@@ -355,6 +355,8 @@ def test_missing_source_exposes_read_only_snapshot(monkeypatch, catalog_removed)
 
 def test_opt_out_takes_precedence_over_saved_snapshot(monkeypatch):
     http, _ = client(monkeypatch)
+    record = MagicMock()
+    monkeypatch.setattr(routes, "record_translation_opt_out", record)
     monkeypatch.setattr(
         routes,
         "read_source",
@@ -365,6 +367,7 @@ def test_opt_out_takes_precedence_over_saved_snapshot(monkeypatch):
     response = http.get("/metadata-translations/org.example.App?locale=de")
     assert response.status_code == 422
     assert response.json()["detail"] == "translations_disabled"
+    record.assert_called_once_with("org.example.App")
     snapshot.assert_not_called()
 
 

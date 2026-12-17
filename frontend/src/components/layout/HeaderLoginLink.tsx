@@ -28,7 +28,7 @@ export default function HeaderLoginLink({
   const pathname = usePathname()
   const param = /^\/apps\/[^/]+\/translate\/?$/.test(pathname)
     ? "language"
-    : /^\/app-translations\/[^/]+\/?$/.test(pathname)
+    : /^\/metainfo-translations\/[^/]+\/?$/.test(pathname)
       ? "app"
       : undefined
   if (param) {

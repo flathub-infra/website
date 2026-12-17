@@ -13,6 +13,7 @@ import type { TranslationLookupQueueState } from "./translationLookupQueueState"
 
 export interface TranslationLookup {
   eligibility: TranslationLookupEligibility
+  disabled: boolean
   checked_at: TranslationLookupCheckedAt
   outcome: TranslationLookupOutcome
   http_status: TranslationLookupHttpStatus

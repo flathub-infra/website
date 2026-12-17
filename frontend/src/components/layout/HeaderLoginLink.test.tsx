@@ -22,9 +22,9 @@ it.each([
     href: "/login?returnTo=%2Fapps%2Forg.example.App%2Ftranslate%3Flanguage%3Dde",
   },
   {
-    pathname: "/app-translations/pl",
+    pathname: "/metainfo-translations/pl",
     mobile: true,
-    href: "/login?returnTo=%2Fapp-translations%2Fpl%3Fapp%3Dorg.example.App",
+    href: "/login?returnTo=%2Fmetainfo-translations%2Fpl%3Fapp%3Dorg.example.App",
   },
   { pathname: "/about", mobile: false, href: "/login?returnTo=%2Fabout" },
   { pathname: "/about", mobile: true, href: "/login" },

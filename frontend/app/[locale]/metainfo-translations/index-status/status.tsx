@@ -39,7 +39,7 @@ export default function IndexStatus() {
       <header className="space-y-3">
         <Link
           className="self-start text-sm underline underline-offset-4"
-          href="/app-translations"
+          href="/metainfo-translations"
         >
           Back to app translations
         </Link>

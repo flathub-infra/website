@@ -7,8 +7,8 @@ import MetadataTranslationEditor, {
 } from "./MetadataTranslationEditor"
 import { UserContext } from "src/context/user-info"
 import { Permission } from "src/codegen/model/permission"
-import AppTranslations from "../../../app/[locale]/app-translations/[[...language]]/workspace"
-import IndexStatus from "../../../app/[locale]/app-translations/index-status/status"
+import AppTranslations from "../../../app/[locale]/metainfo-translations/[[...language]]/workspace"
+import IndexStatus from "../../../app/[locale]/metainfo-translations/index-status/status"
 
 const meta = {
   component: TranslationForm,
@@ -428,6 +428,7 @@ export const TranslationIndexStatus: Story = {
           () =>
             HttpResponse.json({
               eligibility: "eligible",
+              disabled: false,
               checked_at: "2026-11-26T12:00:00Z",
               outcome: "indexed",
               http_status: null,

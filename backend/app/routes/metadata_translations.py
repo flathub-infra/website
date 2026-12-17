@@ -22,6 +22,7 @@ from ..metadata_translation_queue import (
     TranslationQueue,
     language_queue,
     lookup_translation,
+    record_translation_opt_out,
     translation_index_status,
 )
 from ..metadata_translation_target import RecipeTarget, excluded_addon_ids, target_of
@@ -166,6 +167,7 @@ def get_translation_source(
                 return TranslationSource(**snapshot)
         raise
     except TranslationsDisabled as error:
+        record_translation_opt_out(app_id)
         raise _error(error) from error
     except (MetadataError, GithubException) as error:
         if isinstance(error, MetadataError) or error.status == 404:
@@ -207,6 +209,9 @@ def save_listing_translations(
         raise HTTPException(
             409, detail={"code": "text_conflict", "unit": error.unit.model_dump()}
         ) from error
+    except TranslationsDisabled as error:
+        record_translation_opt_out(app_id)
+        raise _error(error) from error
     except (MetadataError, GithubException) as error:
         raise _error(error) from error
 

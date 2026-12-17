@@ -159,7 +159,8 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
   })
   if (
     !queue &&
-    !query.data &&
+    !dirty &&
+    !hasTranslationDrafts(draftKey) &&
     errorCode(query.error) === "translations_disabled"
   ) {
     return (
@@ -191,7 +192,9 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
             </p>
           </div>
           <Button
-            render={<Link href={`/app-translations/${selectedLanguage}`} />}
+            render={
+              <Link href={`/metainfo-translations/${selectedLanguage}`} />
+            }
             className="mt-6 h-auto min-h-10 whitespace-normal"
           >
             {workspaceText("translate-another")}
@@ -272,7 +275,7 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
           <Link
             href={
               review && initialLanguage
-                ? `/app-translations/${initialLanguage}`
+                ? `/metainfo-translations/${initialLanguage}`
                 : `/apps/${appId}`
             }
             className="flex items-center gap-2 self-start break-all text-sm underline-offset-4 hover:underline"

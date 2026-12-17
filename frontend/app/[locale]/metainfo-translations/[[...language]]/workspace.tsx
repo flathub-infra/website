@@ -89,7 +89,7 @@ export default function AppTranslations({ language }: { language?: string }) {
           className="space-y-2 py-4"
           onSubmit={(e) => {
             e.preventDefault()
-            router.push(`/app-translations/${choice}`)
+            router.push(`/metainfo-translations/${choice}`)
           }}
         >
           <label className="block font-semibold" htmlFor="queue-language">
@@ -113,7 +113,7 @@ export default function AppTranslations({ language }: { language?: string }) {
         {canManageApps && (
           <Link
             className="block w-fit underline underline-offset-4"
-            href="/app-translations/index-status"
+            href="/metainfo-translations/index-status"
           >
             Translation index status
           </Link>
@@ -221,7 +221,7 @@ function AppPicker({
                         prefetch={false}
                         scroll={false}
                         onNavigate={() => setChoosing(false)}
-                        href={`/app-translations/${language}?app=${encodeURIComponent(a.app_id)}`}
+                        href={`/metainfo-translations/${language}?app=${encodeURIComponent(a.app_id)}`}
                         aria-current={a.app_id === appId ? "page" : undefined}
                         className="flex flex-col rounded-md p-2 text-foreground hover:bg-foreground/5 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary"
                       >
@@ -336,7 +336,9 @@ function Queue({ language, account }: { language: string; account: string }) {
       </h1>
       <Button
         variant="ghost"
-        render={<Link href="/app-translations" title={t("change-language")} />}
+        render={
+          <Link href="/metainfo-translations" title={t("change-language")} />
+        }
       >
         <span className="sr-only">{t("change-language")}: </span>
         {knownLanguage ? getLanguageName(knownLanguage) : language}

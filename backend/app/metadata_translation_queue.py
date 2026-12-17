@@ -15,6 +15,7 @@ from sqlalchemy.dialects.postgresql import JSONB, JSONPATH, insert
 from . import config
 from .database import get_db
 from .metadata_translation_artifacts import PublishedListingUnavailable
+from .metadata_translation_batches import retire_pending_translations
 from .metadata_translation_github import TranslationsDisabled, read_source
 from .metadata_translation_target import (
     APPLICATION_TYPES,
@@ -146,7 +147,7 @@ def _write_listing(
                 http_status,
                 index.counts.ambiguous_locales if index else (),
             )
-        db.execute(
+        result = db.execute(
             statement.on_conflict_do_update(
                 index_elements=[TranslationListing.app_id],
                 set_=updates,
@@ -160,6 +161,17 @@ def _write_listing(
                 ),
             )
         )
+        if outcome == "translations_disabled" and result.rowcount:
+            retire_pending_translations(db, app_id)
+
+
+def record_translation_opt_out(app_id: str):
+    _write_listing(
+        app_id,
+        datetime.now(UTC).replace(tzinfo=None),
+        _ListingIndex(None, _MissingCounts(all_fields={}, core_fields={})),
+        outcome="translations_disabled",
+    )
 
 
 def _due_for_check(now):
@@ -324,6 +336,7 @@ def translation_index_status() -> TranslationIndexStatus:
 
 class TranslationLookup(BaseModel):
     eligibility: Literal["eligible", "eol", "excluded", "unknown"]
+    disabled: bool
     checked_at: datetime | None
     outcome: CheckOutcome | Literal["ambiguous_translations"] | None
     http_status: int | None
@@ -337,6 +350,7 @@ def lookup_translation(app_id: str, locale: str) -> TranslationLookup:
         row = (
             db.query(
                 App.is_eol,
+                TranslationListing.disabled,
                 func.greatest(
                     TranslationListing.checked_at, TranslationListingCheck.checked_at
                 ).label("checked_at"),
@@ -367,6 +381,7 @@ def lookup_translation(app_id: str, locale: str) -> TranslationLookup:
         outcome = "ambiguous_translations"
     return TranslationLookup(
         eligibility=eligibility,
+        disabled=bool(row and row.disabled),
         checked_at=row.checked_at.replace(tzinfo=UTC)
         if row and row.checked_at
         else None,
