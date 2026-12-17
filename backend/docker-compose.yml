@@ -19,6 +19,7 @@ services:
     image: docker.io/getmeili/meilisearch:v1.47.0
     environment:
       - MEILI_NO_ANALYTICS=true
+      - MEILI_EXPERIMENTAL_EMBEDDING_CACHE_ENTRIES=10000
     ports:
       - "7700:7700"
 
