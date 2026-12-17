@@ -26,13 +26,13 @@ class FakeIndex:
         self.page_index += 1
         return page
 
-    def update_documents(self, documents):
+    def add_documents(self, documents):
         self.documents.append(documents)
         return SimpleNamespace(task_uid=10)
 
-    def delete_all_documents(self):
-        self.delete_all_calls = getattr(self, "delete_all_calls", 0) + 1
-        return SimpleNamespace(task_uid=40)
+    def delete_documents(self, ids):
+        self.deleted_ids = ids
+        return SimpleNamespace(task_uid=50)
 
     def update_sortable_attributes(self, value):
         self.settings["sortableAttributes"] = value
@@ -137,7 +137,10 @@ def test_backfill_pages_documents_waits_and_verifies_parity(monkeypatch):
         ],
         count=2,
     )
-    target = FakeIndex(count=2)
+    target = FakeIndex(
+        pages=[SimpleNamespace(results=[{"id": "a"}, {"id": "b"}], total=2)],
+        count=2,
+    )
     fake_client = FakeClient(source, target)
     monkeypatch.setattr(search_setup, "client", fake_client)
 
@@ -155,7 +158,10 @@ def test_backfill_rejects_count_mismatch(monkeypatch):
         pages=[SimpleNamespace(results=[], offset=0, limit=1000, total=0)],
         count=1,
     )
-    target = FakeIndex(count=0)
+    target = FakeIndex(
+        pages=[SimpleNamespace(results=[], total=0)],
+        count=0,
+    )
     monkeypatch.setattr(search_setup, "client", FakeClient(source, target))
 
     with pytest.raises(RuntimeError, match="count mismatch"):
@@ -248,7 +254,15 @@ def test_reconcile_fences_source_and_configures_embedder_before_backfill(
         ],
         count=1,
     )
-    target = FakeIndex(count=1)
+    target = FakeIndex(
+        pages=[
+            SimpleNamespace(
+                results=[{"id": "org.example.App"}, {"id": "org.example.Gone"}],
+                total=2,
+            )
+        ],
+        count=1,
+    )
     fake_client = FakeClient(source, target, embedded_count=1)
     monkeypatch.setattr(search_setup, "client", fake_client)
     monkeypatch.setattr(config.settings, "fireworks_api_key", "secret")
@@ -271,14 +285,14 @@ def test_reconcile_fences_source_and_configures_embedder_before_backfill(
 
     search_setup.reconcile_hybrid_index()
 
-    assert target.delete_all_calls == 1
     assert target.documents == [[{"id": "org.example.App", "version": 2}]]
+    assert target.deleted_ids == ["org.example.Gone"]
     assert target.embedder_updates
     assert fake_client.wait_calls == [
         (99, 1_800_000, 1_000),
-        (40, 1_800_000, 1_000),
         (20, 1_800_000, 1_000),
         (10, 1_800_000, 1_000),
+        (50, 1_800_000, 1_000),
     ]
 
 
@@ -294,7 +308,10 @@ def test_reconcile_rejects_concurrent_lexical_mutation(monkeypatch):
         ],
         count=1,
     )
-    target = FakeIndex(count=1)
+    target = FakeIndex(
+        pages=[SimpleNamespace(results=[{"id": "org.example.App"}], total=1)],
+        count=1,
+    )
     fake_client = FakeClient(source, target, embedded_count=1)
     monkeypatch.setattr(search_setup, "client", fake_client)
     monkeypatch.setattr(config.settings, "fireworks_api_key", "secret")

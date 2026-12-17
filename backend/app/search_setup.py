@@ -11,6 +11,8 @@ from . import config, search_health
 from .search_index import configure_index
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from meilisearch.index import Index
     from meilisearch.models.task import Task, TaskInfo
 
@@ -138,24 +140,43 @@ def verify_embedding_coverage(index_uid: str = DEFAULT_TARGET_INDEX) -> None:
     )
 
 
+def _document_pages(
+    index: Index, fields: list[str] | None = None
+) -> Iterator[list[dict[str, JSONValue]]]:
+    offset = 0
+    while True:
+        parameters: dict[str, object] = {"offset": offset, "limit": 1000}
+        if fields:
+            parameters["fields"] = fields
+        documents_page = index.get_documents(parameters)
+        documents = [dict(document) for document in documents_page.results]
+        if not documents:
+            return
+        yield documents
+        offset += len(documents)
+        if offset >= documents_page.total:
+            return
+
+
 def backfill_hybrid_index(
     source_uid: str = DEFAULT_SOURCE_INDEX, target_uid: str = DEFAULT_TARGET_INDEX
 ) -> None:
     source_index = client.index(source_uid)
     target_index = client.index(target_uid)
-    offset = 0
+    source_ids = set()
 
-    while True:
-        documents_page = source_index.get_documents({"offset": offset, "limit": 1000})
-        documents = [dict(document) for document in documents_page.results]
-        if not documents:
-            break
+    for documents in _document_pages(source_index):
+        source_ids.update(document["id"] for document in documents)
+        _wait_for_task(target_index.add_documents(documents))
 
-        task = target_index.update_documents(documents)
-        _wait_for_task(task)
-        offset += len(documents)
-        if offset >= documents_page.total:
-            break
+    stale_ids = [
+        document["id"]
+        for documents in _document_pages(target_index, ["id"])
+        for document in documents
+        if document["id"] not in source_ids
+    ]
+    if stale_ids:
+        _wait_for_task(target_index.delete_documents(stale_ids))
 
     source_count = _document_count(source_index)
     target_count = _document_count(target_index)
@@ -182,8 +203,6 @@ def reconcile_hybrid_index(
     if lexical_task_uid is not None:
         _wait_for_task_barrier(lexical_task_uid)
 
-    delete_task = client.index(target_uid).delete_all_documents()
-    _wait_for_task(delete_task)
     configure_hybrid_embedder(target_uid)
     backfill_hybrid_index(source_uid, target_uid)
     verify_embedding_coverage(target_uid)
