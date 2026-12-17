@@ -80,6 +80,7 @@ class TranslationListing(Base):
         ForeignKey("apps.app_id", ondelete="CASCADE"), primary_key=True
     )
     checked_at: Mapped[datetime] = mapped_column(DateTime)
+    disabled: Mapped[bool] = mapped_column(Boolean, server_default="false")
     sha: Mapped[str | None] = mapped_column(String(40))
     missing: Mapped[dict[str, int] | None] = mapped_column(JSONB)
     missing_listing: Mapped[dict[str, int] | None] = mapped_column(

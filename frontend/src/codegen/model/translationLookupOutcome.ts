@@ -8,6 +8,7 @@
 export type TranslationLookupOutcome =
   | "indexed"
   | "no_editable_metadata"
+  | "translations_disabled"
   | "verification_failed"
   | "github_error"
   | "ambiguous_translations"

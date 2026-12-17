@@ -22,6 +22,7 @@ from .metadata_translation_github import (
     IncompatiblePullSource,
     MetadataSource,
     ReviewedFieldsChanged,
+    TranslationsDisabled,
     merged_translation_content,
     read_reviewed_fields,
     read_source,
@@ -234,13 +235,8 @@ def _reviewed_document(repo, pull, path, app_id, locale):
     return None
 
 
-def _closed_history(batch, pull):
-    return (
-        pull is not None
-        and pull.state == "closed"
-        and not pull.merged
-        and not batch.changes
-    )
+def _closed_without_merge(pull):
+    return pull is not None and pull.state == "closed" and not pull.merged
 
 
 def _next_generation(generation, pull):
@@ -344,11 +340,23 @@ def _batch_error(source, batch, pull):
         return "source_changed"
     if changed:
         return "source_changed" if pull is not None and not pull.merged else None
-    if pull is not None and pull.state != "open" and not pull.merged:
-        return "pull_request_closed"
     if pull is not None and batch.error == "pull_request_closed":
         return None
     return batch.error
+
+
+def _store_recovered_edits(batch, history, content):
+    if history == batch.previous_translations:
+        return
+    with get_db("writer") as db:
+        stored = _query(db, batch.app_id, batch.locale).with_for_update().first()
+        if (
+            stored is not None
+            and stored.source_sha == batch.source_sha
+            and stored.content == content
+            and stored.previous_translations == history
+        ):
+            stored.previous_translations = batch.previous_translations
 
 
 def read_saved_translation(repo, source, app_id, locale):
@@ -373,16 +381,7 @@ def read_saved_translation(repo, source, app_id, locale):
         history, content = batch.previous_translations, batch.content
         projected = _refresh_open_source(batch, source)
         if projected is not None:
-            if history != batch.previous_translations:
-                with get_db("writer") as db:
-                    stored = _query(db, app_id, locale).with_for_update().first()
-                    if (
-                        stored is not None
-                        and stored.source_sha == batch.source_sha
-                        and stored.content == content
-                        and stored.previous_translations == history
-                    ):
-                        stored.previous_translations = batch.previous_translations
+            _store_recovered_edits(batch, history, content)
             return (
                 source,
                 _annotate(projected, edits),
@@ -396,7 +395,10 @@ def read_saved_translation(repo, source, app_id, locale):
         source.sha,
         source.path,
     )
-    if batch is not None and _closed_history(batch, pull):
+    if batch is not None and _closed_without_merge(pull):
+        if batch.changes:
+            _retain_pending(batch)
+            _store_recovered_edits(batch, previous, batch.content)
         _archive_submissions(batch)
         generation = _next_generation(batch.generation, pull) if same_source else 0
         _, document = _read_available_document(repo, source, app_id, locale, generation)
@@ -523,6 +525,12 @@ def _drop_obsolete_release_edits(batch):
         }
 
 
+def _retain_pending(batch):
+    original = MetadataDocument(batch.source_content, batch.app_id, batch.locale)
+    saved = original.with_pending(batch.content)
+    _retain(batch, [unit for unit in saved.units() if unit.id in batch.changes])
+
+
 def _archive_submissions(batch):
     original = MetadataDocument(batch.source_content, batch.app_id, batch.locale)
     _retain(
@@ -582,7 +590,6 @@ def queue_translation(
             if batch.url and batch.source_content is not None
             else None
         )
-        closed_history = _closed_history(batch, pull)
         listing = None
         if (
             _open_source_changed(batch, source, pull)
@@ -603,18 +610,17 @@ def queue_translation(
                 _archive_submissions(batch)
                 _rebase_batch(repo, batch, source, None)
                 pull = None
-        if (
-            pull is not None
-            and not pull.merged
-            and pull.state == "closed"
-            and batch.changes
-        ):
-            raise MetadataError("pull_request_closed")
-        if closed_history:
+        if _closed_without_merge(pull):
             _archive_submissions(batch)
+            if batch.changes:
+                _retain_pending(batch)
+                batch.changes = {}
+                batch.publication_base = {}
+                batch.publication_attempt = {}
             batch.generation = _next_generation(batch.generation, pull)
             batch.url = None
             batch.published_ids = []
+            batch.next_review_check = None
             pull = None
         if pull is not None and pull.base.ref != source.base_branch:
             raise MetadataError("source_changed")
@@ -961,6 +967,8 @@ def prune_translation_snapshots():
                 if merged != content
                 else []
             )
+        except TranslationsDisabled:
+            continue
         except (GithubException, MetadataError) as error:
             logger.warning("Could not check translation PR for %s: %s", app_id, error)
             if isinstance(error, MetadataError) and not isinstance(
@@ -1145,7 +1153,7 @@ def publish_translation_batches():
                 recorded = _batch_pull(repo, batch)
                 if recorded is not None:
                     batch.url = recorded.html_url
-                    if recorded.state == "closed" and not recorded.merged:
+                    if _closed_without_merge(recorded):
                         raise ClosedTranslationPull(recorded.html_url)
                 _drop_obsolete_release_edits(batch)
                 if not batch.changes:
@@ -1240,13 +1248,18 @@ def publish_translation_batches():
                 logger.warning("Could not verify published listing for %s", app_id)
                 continue
             except (MetadataError, GithubException) as error:
-                if isinstance(error, MetadataError) and str(error) == "no_changes":
+                if isinstance(error, TranslationsDisabled) or (
+                    isinstance(error, MetadataError) and str(error) == "no_changes"
+                ):
+                    if isinstance(error, TranslationsDisabled):
+                        _retain_pending(batch)
                     batch.state = "submitted"
                     batch.error = None
                     batch.changes = {}
                     batch.publication_base = {}
                     if not batch.url:
                         batch.source_content = batch.content = None
+                    if not batch.url or isinstance(error, TranslationsDisabled):
                         _set_missing_texts(batch, None)
                     continue
                 batch.state = "failed"

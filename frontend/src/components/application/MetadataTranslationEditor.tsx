@@ -157,6 +157,49 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   })
+  if (
+    !queue &&
+    !query.data &&
+    errorCode(query.error) === "translations_disabled"
+  ) {
+    return (
+      <section
+        data-translation-workspace
+        className={cn(
+          workspaceStyles,
+          "mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-6 py-12 text-center sm:flex-row sm:gap-10 sm:py-24 sm:text-start",
+        )}
+      >
+        <TranslationIllustration />
+        <div className="min-w-0">
+          <Link
+            href={`/apps/${appId}`}
+            className="inline-flex max-w-full items-center gap-2 text-sm text-primary underline-offset-4 hover:underline"
+          >
+            <ArrowLeftIcon
+              className="size-4 shrink-0 rtl:rotate-180"
+              aria-hidden
+            />
+            <span className="wrap-anywhere">{appId}</span>
+          </Link>
+          <div role="status" className="mt-3 space-y-3">
+            <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+              {workspaceText("disabled-title")}
+            </h1>
+            <p className="max-w-md text-balance text-muted-foreground">
+              {workspaceText("translations-disabled")}
+            </p>
+          </div>
+          <Button
+            render={<Link href={`/app-translations/${selectedLanguage}`} />}
+            className="mt-6 h-auto min-h-10 whitespace-normal"
+          >
+            {workspaceText("translate-another")}
+          </Button>
+        </div>
+      </section>
+    )
+  }
   const reviewComplete =
     query.data &&
     !query.data.data.batch_error &&
@@ -386,8 +429,55 @@ function ListingEditor({ appId, queue, initialLanguage }: EditorProps) {
   )
 }
 
+function TranslationIllustration() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 180 148"
+      className="w-32 shrink-0 sm:w-44"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <g transform="rotate(-9 64 58)">
+        <path
+          className="fill-flathub-celestial-blue"
+          d="M37 15h54a22 22 0 0 1 22 22v31a22 22 0 0 1-22 22H60l-23 17V90a22 22 0 0 1-22-22V37a22 22 0 0 1 22-22Z"
+        />
+        <path
+          fill="none"
+          className="stroke-flathub-white"
+          strokeWidth="7"
+          d="m40 70 15-37h3l15 37m-26-12h19"
+        />
+      </g>
+      <g transform="rotate(8 123 91)">
+        <path
+          className="fill-flathub-sunset-pink stroke-background"
+          strokeWidth="5"
+          d="M101 52h45a21 21 0 0 1 21 21v26a21 21 0 0 1-21 21v17l-22-17h-23a21 21 0 0 1-21-21V73a21 21 0 0 1 21-21Z"
+        />
+        <path
+          fill="none"
+          className="stroke-flathub-dark-gunmetal"
+          strokeWidth="5"
+          d="M123 67v7m-19 1h38m-9 0q-4 22-26 30m5-22q7 15 27 22"
+        />
+      </g>
+    </svg>
+  )
+}
+
 function TranslationError({ code, appId }: { code: string; appId: string }) {
   const workspaceText = useTranslations("translation-workspace")
+  if (code === "translations_disabled") {
+    return (
+      <Alert role="status">
+        <AlertDescription>
+          {workspaceText("translations-disabled")}
+        </AlertDescription>
+      </Alert>
+    )
+  }
   return (
     <Alert variant="destructive">
       <AlertTitle role="heading" aria-level={2}>

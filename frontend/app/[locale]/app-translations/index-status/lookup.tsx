@@ -58,6 +58,7 @@ function LookupResult({
     return <p role="status">Looking up {appId}…</p>
   }
   const name = new Intl.DisplayNames("en", { type: "language" }).of(language)
+  const disabled = data.outcome === "translations_disabled"
   let reason
   if (data.eligibility === "unknown") {
     reason = "No app with this ID is in the catalog."
@@ -72,7 +73,15 @@ function LookupResult({
     <div role="status" className={`${appCardBase} space-y-2 px-4 py-3`}>
       <h3 className="font-semibold wrap-break-word">{appId}</h3>
       {reason && <p>{reason}</p>}
-      {data.queue_state === "attention" ? (
+      {disabled ? (
+        <>
+          <p className="mb-3">The maintainers disabled listing translations.</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg bg-muted px-3 py-2 text-sm dark:bg-card">
+            <span className="font-medium">flathub.json</span>
+            <code className="wrap-anywhere">{'"app-translations": false'}</code>
+          </div>
+        </>
+      ) : data.queue_state === "attention" ? (
         <p>
           See <strong>Needs attention</strong> in the {name} queue.
         </p>
@@ -104,7 +113,9 @@ function LookupResult({
               UTC
             </time>
           </div>
-          <p className="text-muted-foreground">{checkOutcome(data)}</p>
+          {!disabled && (
+            <p className="text-muted-foreground">{checkOutcome(data)}</p>
+          )}
         </div>
       )}
     </div>
