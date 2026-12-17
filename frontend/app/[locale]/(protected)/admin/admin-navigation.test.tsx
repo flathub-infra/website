@@ -69,7 +69,7 @@ it.each([
     const root = createRoot(host)
     try {
       await act(() => root.render(<AdminWorkspace>Details</AdminWorkspace>))
-      expect(host.textContent).not.toContain("App translations")
+      expect(host.textContent).not.toContain("Metainfo translations")
       const picker = host.querySelector("select")!
       expect(picker).not.toBeNull()
       expect(picker.value).not.toBe(parent)

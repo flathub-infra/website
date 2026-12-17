@@ -41,7 +41,7 @@ export default function IndexStatus() {
           className="self-start text-sm underline underline-offset-4"
           href="/metainfo-translations"
         >
-          Back to app translations
+          Back to Metainfo translations
         </Link>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Translation index status

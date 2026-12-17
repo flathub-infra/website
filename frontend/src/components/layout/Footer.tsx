@@ -84,7 +84,7 @@ const Footer = () => {
               href="/metainfo-translations"
               className="flex h-12 items-center justify-center text-center text-xl text-inherit hover:underline sm:block sm:h-auto sm:text-start sm:text-sm"
             >
-              {t("app-translations")}
+              {t("metainfo-translations")}
             </Link>
           </div>
         </div>
