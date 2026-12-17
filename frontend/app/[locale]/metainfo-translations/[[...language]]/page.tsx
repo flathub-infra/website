@@ -3,7 +3,10 @@ import { Suspense } from "react"
 import { resolveTranslationLanguage } from "src/components/application/translationLanguages"
 import AppTranslations from "./workspace"
 
-export const metadata = { title: "App translations", robots: { index: false } }
+export const metadata = {
+  title: "Metainfo translations",
+  robots: { index: false },
+}
 
 export default async function Page({
   params,

@@ -95,7 +95,7 @@
   "installed-size": "Installed Size",
   "download-size": "Download Size",
   "available-architectures": "Available Architectures",
-  "app-translations": "App Translations",
+  "metainfo-translations": "Metainfo translations",
   "translation-workspace": {
     "needs-attention": "Needs attention",
     "review": "Review",
@@ -115,7 +115,6 @@
     "publishing": "Flathub checks for saved changes every three hours.",
     "unavailable": "You can't edit this listing right now. You can still copy the saved translations.",
     "reload-source": "The listing changed. Copy your unsaved text before reloading.",
-    "title": "App translations",
     "intro": "Translate app names, summaries, and descriptions for Flathub.",
     "choose-app": "Choose an app",
     "search": "Find an app by name or ID",

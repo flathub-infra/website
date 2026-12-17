@@ -65,7 +65,7 @@ export default function AppTranslations({ language }: { language?: string }) {
       {!(language && canTranslate) && (
         <header className="space-y-3">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            {t("translation-workspace.title")}
+            {t("metainfo-translations")}
           </h1>
           <p className="max-w-prose text-lg text-muted-foreground">
             {t("translation-workspace.intro")}
@@ -258,6 +258,7 @@ function AppPicker({
 
 function Queue({ language, account }: { language: string; account: string }) {
   const t = useTranslations("translation-workspace")
+  const tCommon = useTranslations()
   const requested = useSearchParams()?.get("app")
   const { info } = useUserContext()
   const mine = new Set(info?.dev_flatpaks)
@@ -332,7 +333,7 @@ function Queue({ language, account }: { language: string; account: string }) {
   const toolbar = (
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="basis-full text-xl font-bold tracking-tight sm:me-auto sm:basis-auto sm:text-2xl">
-        {t("title")}
+        {tCommon("metainfo-translations")}
       </h1>
       <Button
         variant="ghost"
@@ -354,7 +355,7 @@ function Queue({ language, account }: { language: string; account: string }) {
       <>
         {toolbar}
         <div role="alert">
-          Could not load app translations.{" "}
+          Could not load Metainfo translations.{" "}
           <Button variant="secondary" onClick={refreshQueue}>
             Try again
           </Button>
