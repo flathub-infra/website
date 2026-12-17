@@ -12,7 +12,7 @@ import {
   openTranslationDrafts,
   discardTranslationDrafts,
 } from "./translationDrafts"
-import AppTranslations from "../../../app/[locale]/app-translations/[[...language]]/workspace"
+import AppTranslations from "../../../app/[locale]/metainfo-translations/[[...language]]/workspace"
 import TranslatePage from "../../../app/[locale]/apps/[appId]/translate/page"
 import MetadataTranslationEditor, {
   TranslationForm,
@@ -113,30 +113,35 @@ async function mounted(
 }
 
 describe("listing translation access", () => {
-  it("offers another app in the selected language when the recipe opts out", () => {
-    searchParams.set("language", "de")
-    try {
-      query.mockReturnValueOnce({
-        error: {
-          isAxiosError: true,
-          response: { data: { detail: "translations_disabled" } },
-        },
-      })
-      const html = render(
-        <MetadataTranslationEditor appId="org.example.Reader" />,
-      )
-      const page = new DOMParser().parseFromString(html, "text/html")
-      expect(page.querySelector("select, button")).toBeNull()
-      expect(
-        page.querySelector('a[href="/apps/org.example.Reader"]'),
-      ).toBeTruthy()
-      expect(
-        page.querySelector('a[href="/app-translations/de"]')?.textContent,
-      ).toContain("Translate another app")
-    } finally {
-      searchParams.delete("language")
-    }
-  })
+  it.each([undefined, { data: { locale: "de", units: [], can_submit: true } }])(
+    "offers another app when the recipe opts out with cached data %j",
+    (data) => {
+      searchParams.set("language", "de")
+      try {
+        query.mockReturnValueOnce({
+          data,
+          error: {
+            isAxiosError: true,
+            response: { data: { detail: "translations_disabled" } },
+          },
+        })
+        const html = render(
+          <MetadataTranslationEditor appId="org.example.Reader" />,
+        )
+        const page = new DOMParser().parseFromString(html, "text/html")
+        expect(page.querySelector("select, button")).toBeNull()
+        expect(
+          page.querySelector('a[href="/apps/org.example.Reader"]'),
+        ).toBeTruthy()
+        expect(
+          page.querySelector('a[href="/metainfo-translations/de"]')
+            ?.textContent,
+        ).toContain("Translate another app")
+      } finally {
+        searchParams.delete("language")
+      }
+    },
+  )
 
   it("opens translation workspace and editor links to external sites in a new tab", () => {
     const repository = "https://github.com/flathub/org.example.Reader"
@@ -454,7 +459,7 @@ describe("listing translation access", () => {
       const html = editor()
       expect(html).toContain("Review saved translations")
       expect(html).toContain("Your translations are saved.")
-      expect(html).toContain('href="/app-translations/de"')
+      expect(html).toContain('href="/metainfo-translations/de"')
       query.mockReturnValueOnce({ data: { data: source } })
       expect(editor()).toContain("There are no saved translations to review")
       const item = {
@@ -499,7 +504,7 @@ describe("listing translation access", () => {
       user.info.permissions = permissions
       const workspace = render(<AppTranslations />)
       expect(workspace).toContain("queue-language")
-      expect(workspace.includes("/app-translations/index-status")).toBe(
+      expect(workspace.includes("/metainfo-translations/index-status")).toBe(
         permissions.includes("manage-apps"),
       )
       expect(

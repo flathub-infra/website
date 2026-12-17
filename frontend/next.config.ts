@@ -126,6 +126,16 @@ const nextConfig: (phase: string) => NextConfig = (phase) => ({
   async redirects() {
     return [
       {
+        source: "/app-translations/:path*",
+        destination: "/metainfo-translations/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:locale/app-translations/:path*",
+        destination: "/:locale/metainfo-translations/:path*",
+        permanent: true,
+      },
+      {
         source: "/home",
         destination: "/en/",
         permanent: true,

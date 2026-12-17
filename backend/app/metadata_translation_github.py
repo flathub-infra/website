@@ -682,6 +682,9 @@ def _bundled_contributor(parsed, app_id, read_text):
     return contributors[0]
 
 
+TRANSLATIONS_KEY = "metainfo-translations"
+
+
 class TranslationsDisabled(MetadataError):
     def __init__(self):
         super().__init__("translations_disabled")
@@ -712,7 +715,7 @@ def read_source(repo: Repository | RecipeRepository, app_id: str) -> MetadataSou
     settings = next((entry for entry in entries if entry.name == "flathub.json"), None)
     if settings is not None:
         options = _read_manifest(repo, revision, settings)
-        if options.get("metainfo-translations") is False:
+        if options.get(TRANSLATIONS_KEY) is False:
             raise TranslationsDisabled()
     candidates = [
         entry
@@ -1190,7 +1193,7 @@ def submit_translation(
             title="Update AppStream translations",
             body=(
                 "People translated your app listing through "
-                "[App translations on Flathub](https://flathub.org/app-translations).\n\n"
+                "[App translations on Flathub](https://flathub.org/metainfo-translations).\n\n"
                 "These changes update the listing on Flathub and in software centers "
                 "that use AppStream metadata. They don't change the text in your app.\n\n"
                 "Flathub may add more translations while this pull request is open.\n\n"
@@ -1198,7 +1201,7 @@ def submit_translation(
                 "- **Close** to decline this submission. Flathub won't resubmit it "
                 "automatically. Flathub may open a new pull request for later contributions.\n\n"
                 "To disable app translations for this recipe and its bundled extensions, "
-                'set `"metainfo-translations": false` in '
+                f'set `"{TRANSLATIONS_KEY}": false` in '
                 "[`flathub.json`](https://docs.flathub.org/docs/for-app-authors/maintenance#flathubjson). "
                 "Remove the setting to accept translations again.\n\n"
                 f"[Translate this app on Flathub](https://flathub.org/apps/{app_id}/translate)"

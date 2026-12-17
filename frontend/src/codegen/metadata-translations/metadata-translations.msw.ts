@@ -80,6 +80,7 @@ export const getGetListingCheckMetadataTranslationsIndexStatusAppIdGetResponseMo
       "excluded",
       "unknown",
     ] as const),
+    disabled: faker.datatype.boolean(),
     checked_at: faker.helpers.arrayElement([
       faker.date.past().toISOString().slice(0, 19) + "Z",
       null,

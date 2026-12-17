@@ -951,7 +951,8 @@ def test_closed_pull_request_does_not_restart_or_lose_pending_edits(
         )
         batches.publish_translation_batches()
         assert pull.state == "closed"
-        fresh = document(repo.branches[repo.pulls[2].head.ref].decoded_content)
+        fresh_pull = repo.pulls[2]
+        fresh = document(repo.branches[fresh_pull.head.ref].decoded_content)
         assert unit(fresh, "summary").translation == "New wording"
         assert unit(fresh, "name").translation == name.translation
         with batch_db() as db:
@@ -2717,7 +2718,7 @@ def test_translation_pull_explains_review_and_links_to_editor():
         repo, APP_ID, "de", "a" * 40, {unit(document(), "summary").id: "Hallo"}
     )
     body = repo.create_pull.call_args.kwargs["body"]
-    assert "https://flathub.org/app-translations" in body
+    assert "https://flathub.org/metainfo-translations" in body
     assert f"https://flathub.org/apps/{APP_ID}/translate" in body
     assert "**Merge**" in body and "**Close**" in body
     assert "maintenance#flathubjson" in body

@@ -396,10 +396,11 @@ def read_saved_translation(repo, source, app_id, locale):
         source.path,
     )
     if batch is not None and _closed_without_merge(pull):
+        units = _saved_units(batch)
         if batch.changes:
-            _retain_pending(batch)
+            _retain_pending(batch, units)
             _store_recovered_edits(batch, previous, batch.content)
-        _archive_submissions(batch)
+        _archive_submissions(batch, units)
         generation = _next_generation(batch.generation, pull) if same_source else 0
         _, document = _read_available_document(repo, source, app_id, locale, generation)
         return (
@@ -525,23 +526,48 @@ def _drop_obsolete_release_edits(batch):
         }
 
 
-def _retain_pending(batch):
+def _saved_units(batch):
     original = MetadataDocument(batch.source_content, batch.app_id, batch.locale)
-    saved = original.with_pending(batch.content)
-    _retain(batch, [unit for unit in saved.units() if unit.id in batch.changes])
+    return original.with_pending(batch.content).units()
 
 
-def _archive_submissions(batch):
-    original = MetadataDocument(batch.source_content, batch.app_id, batch.locale)
+def _retain_pending(batch, units):
+    _retain(batch, [unit for unit in units if unit.id in batch.changes])
+
+
+def _archive_submissions(batch, units):
     _retain(
         batch,
         [
             item
-            for item in original.with_pending(batch.content).units()
+            for item in units
             if item.id in batch.published_ids and item.id not in batch.changes
         ],
         reviewed=True,
     )
+
+
+def _retire_pending(batch):
+    _retain_pending(batch, _saved_units(batch))
+    batch.state = "submitted"
+    batch.error = None
+    batch.changes = {}
+    batch.publication_base = {}
+    batch.publication_attempt = {}
+    if not batch.url:
+        batch.source_content = batch.content = None
+    _set_missing_texts(batch, None)
+
+
+def retire_pending_translations(db, app_id):
+    for batch in (
+        db.query(MetadataTranslationBatch)
+        .filter_by(app_id=app_id)
+        .filter(MetadataTranslationBatch.changes != {})
+        .with_for_update()
+    ):
+        _retire_pending(batch)
+        batch.publishing_since = None
 
 
 def queue_translation(
@@ -607,13 +633,14 @@ def queue_translation(
                 if versions is not None:
                     versions = {matches[k].id: v for k, v in versions.items()}
             else:
-                _archive_submissions(batch)
+                _archive_submissions(batch, _saved_units(batch))
                 _rebase_batch(repo, batch, source, None)
                 pull = None
         if _closed_without_merge(pull):
-            _archive_submissions(batch)
+            units = _saved_units(batch)
+            _archive_submissions(batch, units)
             if batch.changes:
-                _retain_pending(batch)
+                _retain_pending(batch, units)
                 batch.changes = {}
                 batch.publication_base = {}
                 batch.publication_attempt = {}
@@ -671,7 +698,7 @@ def queue_translation(
                     required_fields=changes,
                 )
             except IncompatiblePullSource:
-                _archive_submissions(batch)
+                _archive_submissions(batch, _saved_units(batch))
                 batch.generation, document = _read_available_document(
                     repo,
                     source,
@@ -1247,19 +1274,16 @@ def publish_translation_batches():
             except PublishedListingUnavailable:
                 logger.warning("Could not verify published listing for %s", app_id)
                 continue
+            except TranslationsDisabled:
+                _retire_pending(batch)
             except (MetadataError, GithubException) as error:
-                if isinstance(error, TranslationsDisabled) or (
-                    isinstance(error, MetadataError) and str(error) == "no_changes"
-                ):
-                    if isinstance(error, TranslationsDisabled):
-                        _retain_pending(batch)
+                if isinstance(error, MetadataError) and str(error) == "no_changes":
                     batch.state = "submitted"
                     batch.error = None
                     batch.changes = {}
                     batch.publication_base = {}
                     if not batch.url:
                         batch.source_content = batch.content = None
-                    if not batch.url or isinstance(error, TranslationsDisabled):
                         _set_missing_texts(batch, None)
                     continue
                 batch.state = "failed"

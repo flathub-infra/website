@@ -1,3 +1,4 @@
+import json
 import os
 from contextlib import contextmanager, nullcontext
 from datetime import timedelta
@@ -373,8 +374,12 @@ def test_lookup_distinguishes_empty_ambiguous_and_translated_listings(
 def test_opt_out_hides_recovered_edits_from_queue(translation_db, monkeypatch):
     conn, app_id, _ = translation_db
     _insert_legacy_batch(conn, app_id)
+    content = f"<component><id>{app_id}</id><metadata_license>CC0</metadata_license><summary>Hello</summary></component>".encode()
+    document = queue.MetadataDocument(content, app_id, "fr")
+    changes = {document.units()[0].id: "Bonjour"}
     conn.exec_driver_sql(
-        "UPDATE metadatatranslationbatch SET previous_translations = '[{}]'"
+        "UPDATE metadatatranslationbatch SET source_content = %s, content = %s, changes = %s",
+        (content, document.apply(changes), json.dumps(changes)),
     )
     monkeypatch.setattr(queue.config.settings, "github_bot_token", "test")
     monkeypatch.setattr(queue, "Github", lambda _: nullcontext(MagicMock()))
@@ -395,14 +400,19 @@ def test_opt_out_hides_recovered_edits_from_queue(translation_db, monkeypatch):
     queue.refresh_index()
     result = queue.lookup_translation(app_id, "fr")
     assert result.outcome == "github_error"
+    assert result.disabled
     assert result.queue_state == "absent"
 
-    content = f"<component><id>{app_id}</id><metadata_license>CC0</metadata_license><summary>Hello</summary></component>".encode()
     monkeypatch.setattr(
         queue, "read_source", lambda *_: SimpleNamespace(sha="sha", content=content)
     )
     queue.refresh_index()
-    assert queue.lookup_translation(app_id, "fr").queue_state == "attention"
+    result = queue.lookup_translation(app_id, "fr")
+    assert not result.disabled and result.queue_state == "attention"
+    with queue.get_db("writer") as db:
+        batch = db.query(queue.MetadataTranslationBatch).one()
+        assert not batch.changes
+        assert batch.previous_translations[0]["translation"] == "Bonjour"
 
 
 def test_lookup_uses_catalog_and_legacy_results_without_guessing(translation_db):
