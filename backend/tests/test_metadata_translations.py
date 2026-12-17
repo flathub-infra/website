@@ -2695,7 +2695,7 @@ def set_translation_setting(repo, enabled):
         path="flathub.json",
         type="file",
         size=32,
-        decoded_content=json.dumps({"app-translations": enabled}).encode(),
+        decoded_content=json.dumps({"metainfo-translations": enabled}).encode(),
     )
 
     def contents(path, ref):
@@ -2721,7 +2721,7 @@ def test_translation_pull_explains_review_and_links_to_editor():
     assert f"https://flathub.org/apps/{APP_ID}/translate" in body
     assert "**Merge**" in body and "**Close**" in body
     assert "maintenance#flathubjson" in body
-    assert '`"app-translations": false`' in body
+    assert '`"metainfo-translations": false`' in body
 
 
 @pytest.mark.parametrize("open_pull", [False, True])
