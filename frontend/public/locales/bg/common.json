@@ -707,10 +707,10 @@
     "per-capita-description": "Държави без данни за населението са изключени.",
     "annual-growth": "Годишен растеж",
     "more-downloads": "{count, number} повече изтегляния",
-    "arrivals": "{count, number} приложения се присъединиха във „Flathub“ през {year} година.",
+    "arrivals": "{count, number} приложения се присъединиха във „Flathub“ през {year} година",
     "award-guide": "Как избираме победителите",
     "previous-rank": "№{rank, number} през {year} година",
-    "meet-arrivals": "Сред тях са:",
+    "meet-arrivals": "Сред тях са",
     "outside-previous-top-ten": "Извън топ 10 от миналата година",
     "category-gain": "Най-голям ръст: „<link>{app}</link>“ (+{count, number} изтегляния)",
     "returning-champion": "На първо място и през {year} година",
@@ -1056,6 +1056,15 @@
     "title": "Преводи",
     "save-shortcut": "Ctrl + Enter",
     "change-language": "Промяна на езика",
-    "choose-app": "Избиране на приложение"
+    "choose-app": "Избиране на приложение",
+    "review": "Рецензиране",
+    "review-app": "Рецензиране на „{app}“",
+    "review-saved": "Рецензиране на запазените преводи",
+    "reviewed": "История на превода",
+    "needs-attention": "Необходимо е действие",
+    "mark-reviewed": "Маркиране като рецензиран",
+    "no-review": "Няма запазени преводи за рецензиране.",
+    "no-matches": "Няма съвпадащи приложения.",
+    "show-more": "Показване на повече приложения"
   }
 }

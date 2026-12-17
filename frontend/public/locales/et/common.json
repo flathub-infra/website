@@ -1068,6 +1068,15 @@
     "change-language": "Vaheta keelt",
     "preview-title": "Sisestuse eelvaade: {language}",
     "save-shortcut": "Ctrl + Enter",
-    "preview-help": "Selles eelvaates on ka sinu salvestamata muudatusi. Tühjade väljade puhul kuvatakse algne tekst."
+    "preview-help": "Selles eelvaates on ka sinu salvestamata muudatusi. Tühjade väljade puhul kuvatakse algne tekst.",
+    "review-app": "Vaata üle „{app}“",
+    "review-saved": "Vaata üle salvestatud tõlked",
+    "review-reason": "Mõned tõlked enam ei vasta avaldatud andmetele.",
+    "review-help": "Võrdle salvestatud sõnastust avaldatud andmetega. Kopeeri kogu tekst, mida soovid säilitada, enne kui märgid selle läbivaadatuks.",
+    "retry": "Flathub kontrollib avaldatud andmeid uuesti. Sinu tõlked on salvestatud.",
+    "publishing": "Flathub kontrollib salvestatud muudatusi iga kolme tunni järel.",
+    "unavailable": "Sa ei saa neid avaldatud andmeid hetkel muuta. Siiski võid kopeerida salvestatud tõlkeid.",
+    "reload-source": "Avaldatud andmed on muutunud. Kopeeri oma salvestamata tekst enne lehe uuesti laadimist.",
+    "review": "Vaata üle"
   }
 }

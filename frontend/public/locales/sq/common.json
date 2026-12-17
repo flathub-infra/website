@@ -699,14 +699,16 @@
     "hidden-gems-description": "Ca pak aplikacione që mund t’i keni humbur këtë vit.",
     "award-guide": "Si i zgjedhim fituesit",
     "more-downloads": "{count, number} shkarkime më tepër",
-    "meet-arrivals": "Mes tyre:",
+    "meet-arrivals": "Mes tyre",
     "previous-rank": "#{rank, number} në {year}",
     "annual-growth": "Rritje vjetore",
     "x-growth-formatted": "{percentage} rritje",
     "per-capita-description": "Janë përjashtuar vende pa të dhëna popullate.",
-    "arrivals": "{count, number} aplikacione erdhën në Flathub më {year}.",
+    "arrivals": "{count, number} aplikacione erdhën në Flathub më {year}",
     "outside-previous-top-ten": "Jashtë 10 kryesuesve të vitit të shkuar",
-    "category-gain": "Rritja më e madhe: <link>{app}</link> (+{count, number} shkarkime)"
+    "category-gain": "Rritja më e madhe: <link>{app}</link> (+{count, number} shkarkime)",
+    "returning-champion": "I renditur i pari edhe më {year}",
+    "data-through": "Të dhëna përmes {date}"
   },
   "year-in-review-banner": {
     "title": "Shqyrtim i Vitit {year} për Flathub-in",
@@ -841,7 +843,9 @@
     "desktop-display-support-unknown": "S’ka informacion të mjaftueshëm për të ditur në mbulohen a jo ekrane të mëdhenj",
     "pointing-devices": "minj apo pajisje të ngjashme",
     "touchscreen-support": "Mbulim për ekran me prekje",
-    "touchscreens": "ekrane me prekje"
+    "touchscreens": "ekrane me prekje",
+    "gamepad-support": "Mbulim për gamepad",
+    "gamepads": "gamepad-e"
   },
   "contribute-flathub": "Jepni ndihmesë në Flathub",
   "copy-success": "U kopjua në të papastër",
@@ -1038,5 +1042,32 @@
   "email-login-logging-out": "Po dilet…",
   "donation-welcome": "Nëse e përdorni Flathub-in dhe do të donit ta përkrahnit, e mirëpresim dhurimin tuaj.",
   "donation-use-heading": "Ku shkon dhurimi juaj",
-  "donation-hosting": "Dhurimi juaj ndihmon të paguhet për shërbyesit që japin aplikacione dhe përditësime. Na ndihmon gjithashtu të mirëmbajmë Flathub-in dhe mjetet që përdorim për të botuar aplikacione."
+  "donation-hosting": "Dhurimi juaj ndihmon të paguhet për shërbyesit që japin aplikacione dhe përditësime. Na ndihmon gjithashtu të mirëmbajmë Flathub-in dhe mjetet që përdorim për të botuar aplikacione.",
+  "app-translations": "Përkthime Aplikacionesh",
+  "translation-workspace": {
+    "needs-attention": "Lyp vëmendje",
+    "review-app": "Shqyrtoni {app}",
+    "review-saved": "Shqyrtoni përkthime të ruajtur",
+    "review-reason": "Disa përkthime të ruajtur s’përkojnë më me zërin.",
+    "review-help": "Krahasoni fjalët e ruajtura me zërin e tanishëm. Kopjoni çfarëdo teksti që doni të mbahet, para se t’i vini shenjë si i shqyrtuar.",
+    "reviewed": "Historik përkthimesh",
+    "mark-reviewed": "Vëri shenjë si i shqyrtuar",
+    "confirm-review": "T’i vihet shenjë këtij përkthimi si i shqyrtuar për këdo. Mundeni prapë ta gjeni te historiku i përkthimeve.",
+    "no-review": "S’ka përkthime të ruajtura për t’u shqyrtuar.",
+    "paused": "Flathub-i s’mund t’i botojë ende këto ndryshime. Mundeni prapëseprapë t’i kopjoni përkthimet e ruajtura.",
+    "retry": "Flathub-i do të kontrollojë zërin sërish. Përkthimet tuaja u ruajtën.",
+    "publishing": "Flathub-i kontrollon çdo tre orë për ndryshime të ruajtura.",
+    "unavailable": "S’mund ta përpunoni këtë zë tani për tani. Mundeni prapëseprapë të kopjoni përkthimet e ruajtura.",
+    "reload-source": "Ky zë ndryshoi. Kopjoni tekst tuaj të paruajtur, para ringarkimit.",
+    "title": "Përkthime aplikacionesh",
+    "intro": "Përktheni emra, përmbledhje dhe përshkrime aplikacionesh për Flathub-in.",
+    "choose-app": "Zgjidhni një aplikacion",
+    "search": "Gjeni një aplikacione sipas emri apo ID-je",
+    "show-more": "Shfaq më tepër aplikacione",
+    "no-matches": "S’ka aplikacione me përkim.",
+    "change-language": "Zgjidhni gjuhë",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "Paraparje zëri në {language}",
+    "preview-help": "Kjo paraparje përfshin përpunimet tuaj të paruajtur. Fusha të zbrazëta përdorin tekstin origjinal."
+  }
 }
