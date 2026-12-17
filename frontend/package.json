@@ -20,7 +20,7 @@
     "@imgproxy/imgproxy-node": "^1.1.0",
     "@meilisearch/instant-meilisearch": "^0.31.6",
     "@mitresthen/matomo-tracker-react": "^0.1.1",
-    "@sentry/nextjs": "^11.15.0",
+    "@sentry/nextjs": "^11.27.0",
     "@simplewebauthn/browser": "^14.0.0",
     "@stripe/react-stripe-js": "^6.12.0",
     "@stripe/stripe-js": "^9.17.0",
