@@ -107,9 +107,14 @@ def test_queue_reads_shared_saves_before_publication_and_separates_recovery(
         "UPDATE metadatatranslationbatch SET error = 'github_unavailable'"
     )
     assert queue.language_queue("fr").attention[0].reasons == ["previous_translations"]
-    for error in ("pull_request_closed", "unsupported_metadata"):
-        conn.exec_driver_sql("UPDATE metadatatranslationbatch SET error = %s", (error,))
-        assert not queue.language_queue("fr").attention
+    conn.exec_driver_sql(
+        "UPDATE metadatatranslationbatch SET error = 'pull_request_closed'"
+    )
+    assert queue.language_queue("fr").attention[0].reasons == ["previous_translations"]
+    conn.exec_driver_sql(
+        "UPDATE metadatatranslationbatch SET error = 'unsupported_metadata'"
+    )
+    assert not queue.language_queue("fr").attention
     conn.exec_driver_sql("UPDATE apps SET is_eol = true WHERE app_id = %s", (app_id,))
     conn.exec_driver_sql(
         "UPDATE metadatatranslationbatch SET error = NULL, previous_translations = '[]'"
@@ -144,7 +149,7 @@ def test_language_queue_filters_addon_hosts_and_orders_by_update_then_id(monkeyp
             conn.exec_driver_sql(
                 "CREATE TEMP TABLE translationlisting "
                 "(app_id text, sha text, missing jsonb, missing_listing jsonb, "
-                "checked_at timestamp NOT NULL DEFAULT now())"
+                "disabled boolean DEFAULT false, checked_at timestamp NOT NULL DEFAULT now())"
             )
             conn.exec_driver_sql(
                 """CREATE TEMP TABLE metadatatranslationbatch (
@@ -365,6 +370,41 @@ def test_lookup_distinguishes_empty_ambiguous_and_translated_listings(
     assert result.outcome == outcome and result.queue_state == "absent"
 
 
+def test_opt_out_hides_recovered_edits_from_queue(translation_db, monkeypatch):
+    conn, app_id, _ = translation_db
+    _insert_legacy_batch(conn, app_id)
+    conn.exec_driver_sql(
+        "UPDATE metadatatranslationbatch SET previous_translations = '[{}]'"
+    )
+    monkeypatch.setattr(queue.config.settings, "github_bot_token", "test")
+    monkeypatch.setattr(queue, "Github", lambda _: nullcontext(MagicMock()))
+    monkeypatch.setattr(
+        queue,
+        "read_source",
+        MagicMock(side_effect=queue.TranslationsDisabled()),
+    )
+    queue.refresh_index()
+    result = queue.lookup_translation(app_id, "fr")
+    assert result.queue_state == "absent"
+    assert result.outcome == "translations_disabled"
+
+    conn.exec_driver_sql("UPDATE apps SET last_updated_at = now() + interval '1 day'")
+    monkeypatch.setattr(
+        queue, "read_source", MagicMock(side_effect=GithubException(500, {}))
+    )
+    queue.refresh_index()
+    result = queue.lookup_translation(app_id, "fr")
+    assert result.outcome == "github_error"
+    assert result.queue_state == "absent"
+
+    content = f"<component><id>{app_id}</id><metadata_license>CC0</metadata_license><summary>Hello</summary></component>".encode()
+    monkeypatch.setattr(
+        queue, "read_source", lambda *_: SimpleNamespace(sha="sha", content=content)
+    )
+    queue.refresh_index()
+    assert queue.lookup_translation(app_id, "fr").queue_state == "attention"
+
+
 def test_lookup_uses_catalog_and_legacy_results_without_guessing(translation_db):
     conn, app_id, _ = translation_db
     conn.exec_driver_sql("""INSERT INTO apps (app_id, type, is_eol) VALUES
@@ -479,6 +519,7 @@ def translation_db(monkeypatch):
                 migration.module.upgrade()
                 scripts.get_revision("18cc6e5235d9").module.upgrade()
                 scripts.get_revision("d18b529f34bc").module.upgrade()
+                scripts.get_revision("f34b2c1795d8").module.upgrade()
 
             @contextmanager
             def get_db(_, *, repeatable_read=False):

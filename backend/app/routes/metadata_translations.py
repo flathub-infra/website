@@ -15,9 +15,7 @@ from ..metadata_translation_batches import (
     read_saved_translation,
     unavailable_source_snapshot,
 )
-from ..metadata_translation_github import (
-    read_source,
-)
+from ..metadata_translation_github import TranslationsDisabled, read_source
 from ..metadata_translation_queue import (
     TranslationIndexStatus,
     TranslationLookup,
@@ -167,6 +165,8 @@ def get_translation_source(
             if snapshot is not None:
                 return TranslationSource(**snapshot)
         raise
+    except TranslationsDisabled as error:
+        raise _error(error) from error
     except (MetadataError, GithubException) as error:
         if isinstance(error, MetadataError) or error.status == 404:
             snapshot = unavailable_source_snapshot(app_id, locale)

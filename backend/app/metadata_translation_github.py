@@ -682,6 +682,23 @@ def _bundled_contributor(parsed, app_id, read_text):
     return contributors[0]
 
 
+class TranslationsDisabled(MetadataError):
+    def __init__(self):
+        super().__init__("translations_disabled")
+
+
+def _read_manifest(repo, revision, entry):
+    if entry.type != "file" or entry.size > MAX_XML_BYTES:
+        raise MetadataError("unsupported_metadata")
+    file = repo.get_contents(entry.path, ref=revision)
+    if isinstance(file, list) or file.type != "file":
+        raise MetadataError("unsupported_metadata")
+    try:
+        return _load_manifest(file.decoded_content.decode("utf-8"), entry.path)
+    except UnicodeDecodeError as error:
+        raise MetadataError("unsupported_metadata") from error
+
+
 def read_source(repo: Repository | RecipeRepository, app_id: str) -> MetadataSource:
     if repo.archived or repo.private:
         raise MetadataError("unsupported_repository")
@@ -692,6 +709,11 @@ def read_source(repo: Repository | RecipeRepository, app_id: str) -> MetadataSou
     entries = repo.get_contents("", ref=revision)
     if not isinstance(entries, list):
         raise MetadataError("unsupported_metadata")
+    settings = next((entry for entry in entries if entry.name == "flathub.json"), None)
+    if settings is not None:
+        options = _read_manifest(repo, revision, settings)
+        if options.get("app-translations") is False:
+            raise TranslationsDisabled()
     candidates = [
         entry
         for entry in entries
@@ -724,16 +746,9 @@ def read_source(repo: Repository | RecipeRepository, app_id: str) -> MetadataSou
             f"{target.repository}.yaml",
         }
     ]
-    if len(manifests) != 1 or manifests[0].size > MAX_XML_BYTES:
+    if len(manifests) != 1:
         raise MetadataError("unsupported_metadata")
-    manifest = repo.get_contents(manifests[0].path, ref=revision)
-    if isinstance(manifest, list) or manifest.type != "file":
-        raise MetadataError("unsupported_metadata")
-    try:
-        text = manifest.decoded_content.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise MetadataError("unsupported_metadata") from error
-    parsed = _load_manifest(text, manifests[0].path)
+    parsed = _read_manifest(repo, revision, manifests[0])
     if (
         target.branch == "master"
         and target.flatpak_branch != "stable"
@@ -1174,8 +1189,19 @@ def submit_translation(
         pull = repo.create_pull(
             title="Update AppStream translations",
             body=(
-                "Translators edited this app listing on Flathub. "
-                "Merge to include their changes in the next build."
+                "People translated your app listing through "
+                "[App translations on Flathub](https://flathub.org/app-translations).\n\n"
+                "These changes update the listing on Flathub and in software centers "
+                "that use AppStream metadata. They don't change the text in your app.\n\n"
+                "Flathub may add more translations while this pull request is open.\n\n"
+                "- **Merge** to include the translations in your next build.\n"
+                "- **Close** to decline this submission. Flathub won't resubmit it "
+                "automatically. Flathub may open a new pull request for later contributions.\n\n"
+                "To disable app translations for this recipe and its bundled extensions, "
+                'set `"app-translations": false` in '
+                "[`flathub.json`](https://docs.flathub.org/docs/for-app-authors/maintenance#flathubjson). "
+                "Remove the setting to accept translations again.\n\n"
+                f"[Translate this app on Flathub](https://flathub.org/apps/{app_id}/translate)"
             ),
             head=branch,
             base=source.base_branch,

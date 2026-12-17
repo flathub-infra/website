@@ -919,18 +919,11 @@ def test_closed_pull_request_does_not_restart_or_lose_pending_edits(
         batches.publish_translation_batches()
     if unrelated_commit:
         repo.get_branch.return_value.commit.sha = "b" * 40
-    source, _, state, error, url, _ = batches.read_saved_translation(
+    source, listing, state, error, url, history = batches.read_saved_translation(
         repo, read_source(repo, APP_ID), APP_ID, "de"
     )
     assert url == pull.html_url
-    assert (state, error) == (
-        ("failed", "pull_request_closed") if queued_edit else ("closed", None)
-    )
-    if queued_edit:
-        with pytest.raises(MetadataError, match="pull_request_closed"):
-            batches.queue_translation(
-                repo, APP_ID, "de", source.revision, {name.id: "Another save"}, 42
-            )
+    assert (state, error) == ("closed", None)
     batches.publish_translation_batches()
     assert pull.state == "closed"
     repo.create_pull.assert_called_once()
@@ -939,6 +932,33 @@ def test_closed_pull_request_does_not_restart_or_lose_pending_edits(
             {name.id: "Queued name"} if queued_edit else {}
         )
     assert unit(document(saved.decoded_content), "summary").translation == "Published"
+    if queued_edit:
+        pending = next(item for item in history if item["translation"] == "Queued name")
+        assert not pending.get("reviewed")
+        if unrelated_commit:
+            reviewed = batches.mark_translation_reviewed(APP_ID, "de", pending)
+            pending = {**pending, "reviewed": True}
+            assert pending in reviewed
+        assert unit(listing, "name").translation == name.translation
+        batches.queue_translation(
+            repo,
+            APP_ID,
+            "de",
+            source.revision,
+            {summary.id: "New wording"},
+            42,
+            versions={summary.id: unit(listing, "summary").version},
+        )
+        batches.publish_translation_batches()
+        assert pull.state == "closed"
+        fresh = document(repo.branches[repo.pulls[2].head.ref].decoded_content)
+        assert unit(fresh, "summary").translation == "New wording"
+        assert unit(fresh, "name").translation == name.translation
+        with batch_db() as db:
+            assert (
+                pending
+                in db.query(MetadataTranslationBatch).one().previous_translations
+            )
 
 
 @pytest.mark.parametrize("changed_source", [False, True])
@@ -2668,6 +2688,74 @@ def fake_repo():
     return repo
 
 
+def set_translation_setting(repo, enabled):
+    original_get_contents = repo.get_contents.side_effect
+    settings = SimpleNamespace(
+        name="flathub.json",
+        path="flathub.json",
+        type="file",
+        size=32,
+        decoded_content=json.dumps({"app-translations": enabled}).encode(),
+    )
+
+    def contents(path, ref):
+        if path == "flathub.json":
+            assert ref == repo.get_branch.return_value.commit.sha
+            return settings
+        if not path:
+            return [*original_get_contents(path, ref), settings]
+        return original_get_contents(path, ref)
+
+    repo.get_contents.side_effect = contents
+    return original_get_contents
+
+
+def test_translation_pull_explains_review_and_links_to_editor():
+    repo, _ = saving_repo()
+    set_translation_setting(repo, True)
+    submit_translation(
+        repo, APP_ID, "de", "a" * 40, {unit(document(), "summary").id: "Hallo"}
+    )
+    body = repo.create_pull.call_args.kwargs["body"]
+    assert "https://flathub.org/app-translations" in body
+    assert f"https://flathub.org/apps/{APP_ID}/translate" in body
+    assert "**Merge**" in body and "**Close**" in body
+    assert "maintenance#flathubjson" in body
+    assert '`"app-translations": false`' in body
+
+
+@pytest.mark.parametrize("open_pull", [False, True])
+def test_opt_out_retains_edits_without_publishing_on_reenable(
+    batch_db, publishing_repo, open_pull
+):
+    repo, _ = publishing_repo
+    if open_pull:
+        batches.queue_translation(
+            repo, APP_ID, "de", "a" * 40, {unit(document(), "name").id: "Name DE"}, 42
+        )
+        batches.publish_translation_batches()
+    changes = {unit(document(), "summary").id: "Hallo"}
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, changes, 42)
+    original = set_translation_setting(repo, False)
+    with pytest.raises(MetadataError, match="translations_disabled"):
+        batches.queue_translation(repo, APP_ID, "de", "a" * 40, changes, 42)
+    batches.publish_translation_batches()
+    repo.get_contents.side_effect = original
+    batches.publish_translation_batches()
+    assert repo.create_pull.call_count == int(open_pull)
+    assert repo.update_file.call_count == int(open_pull)
+    if open_pull:
+        assert repo.pulls[1].state == "open"
+    _, loaded, _, _, _, previous = batches.read_saved_translation(
+        repo, read_source(repo, APP_ID), APP_ID, "de"
+    )
+    assert [item["translation"] for item in previous] == ["Hallo"]
+    assert unit(loaded, "summary").translation != "Hallo"
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, changes, 42)
+    batches.publish_translation_batches()
+    assert repo.update_file.call_count == int(open_pull) + 1
+
+
 def test_discovery_pins_reads_and_requires_direct_install():
     repo = fake_repo()
     source = read_source(repo, APP_ID)
@@ -3494,6 +3582,9 @@ def test_bundled_addon_publication_uses_saved_parent(batch_db, monkeypatch):
     assert repo.create_pull.call_args.kwargs["base"] == "master"
     assert repo.update_file.call_args.args[0] == xml.path
     assert published.call_args.kwargs == {"kind": "runtime", "branch": "stable"}
+    set_translation_setting(repo, False)
+    with pytest.raises(MetadataError, match="translations_disabled"):
+        read_source(target.open(github), APP_ID)
 
 
 def test_publication_skips_existing_runtime_addon_draft(batch_db, monkeypatch):

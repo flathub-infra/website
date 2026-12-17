@@ -113,6 +113,31 @@ async function mounted(
 }
 
 describe("listing translation access", () => {
+  it("offers another app in the selected language when the recipe opts out", () => {
+    searchParams.set("language", "de")
+    try {
+      query.mockReturnValueOnce({
+        error: {
+          isAxiosError: true,
+          response: { data: { detail: "translations_disabled" } },
+        },
+      })
+      const html = render(
+        <MetadataTranslationEditor appId="org.example.Reader" />,
+      )
+      const page = new DOMParser().parseFromString(html, "text/html")
+      expect(page.querySelector("select, button")).toBeNull()
+      expect(
+        page.querySelector('a[href="/apps/org.example.Reader"]'),
+      ).toBeTruthy()
+      expect(
+        page.querySelector('a[href="/app-translations/de"]')?.textContent,
+      ).toContain("Translate another app")
+    } finally {
+      searchParams.delete("language")
+    }
+  })
+
   it("opens translation workspace and editor links to external sites in a new tab", () => {
     const repository = "https://github.com/flathub/org.example.Reader"
     const sourceUrl = `${repository}/blob/master/reader.xml`

@@ -15,7 +15,7 @@ from sqlalchemy.dialects.postgresql import JSONB, JSONPATH, insert
 from . import config
 from .database import get_db
 from .metadata_translation_artifacts import PublishedListingUnavailable
-from .metadata_translation_github import read_source
+from .metadata_translation_github import TranslationsDisabled, read_source
 from .metadata_translation_target import (
     APPLICATION_TYPES,
     RecipeTarget,
@@ -70,7 +70,11 @@ class _ListingIndex:
 
 
 CheckOutcome = Literal[
-    "indexed", "no_editable_metadata", "verification_failed", "github_error"
+    "indexed",
+    "no_editable_metadata",
+    "translations_disabled",
+    "verification_failed",
+    "github_error",
 ]
 
 
@@ -109,7 +113,14 @@ def _write_listing(
     outcome: CheckOutcome | None = None,
     http_status: int | None = None,
 ):
-    values = {"checked_at": checked_at, "index_write_id": uuid4().hex}
+    values: dict[str, object] = {
+        "checked_at": checked_at,
+        "index_write_id": uuid4().hex,
+    }
+    if outcome == "translations_disabled" or (
+        index is not None and index.sha is not None
+    ):
+        values["disabled"] = outcome == "translations_disabled"
     if index is not None:
         values = {
             **values,
@@ -202,8 +213,12 @@ def refresh_index():
                 with get_db("writer") as db:
                     _record_check(db, app_id, batch_started_at, "github_error")
                 raise
-            except MetadataError:
-                outcome = "no_editable_metadata"
+            except MetadataError as error:
+                outcome = (
+                    "translations_disabled"
+                    if isinstance(error, TranslationsDisabled)
+                    else "no_editable_metadata"
+                )
                 counts = _MissingCounts(all_fields={}, core_fields={})
             except GithubException as error:
                 http_status = error.status
@@ -420,6 +435,7 @@ def _language_queue(db, locale, lookup_id=None):
             TranslationListing.checked_at.is_(None).label("unchecked"),
         )
         .outerjoin(TranslationListing, TranslationListing.app_id == App.app_id)
+        .filter(TranslationListing.disabled.is_not(True))
         .order_by(App.last_updated_at.desc().nullslast(), App.app_id)
     )
     for row in rows:
@@ -431,16 +447,12 @@ def _language_queue(db, locale, lookup_id=None):
             queue.first_checks_pending = True
         if row.needs_core_index:
             queue.indexing = True
-        if batch and (
-            batch.error == "source_changed"
-            or (batch.pending and batch.error == "pull_request_closed")
-            or batch.error
-            in (
-                "unsupported_metadata",
-                "unsupported_repository",
-                "missing_license",
-                "metadata_not_found",
-            )
+        if batch and batch.error in (
+            "source_changed",
+            "unsupported_metadata",
+            "unsupported_repository",
+            "missing_license",
+            "metadata_not_found",
         ):
             continue
         if batch and batch.recovered:
@@ -450,19 +462,11 @@ def _language_queue(db, locale, lookup_id=None):
                 )
             )
             continue
-        if (
-            batch
-            and batch.pending
-            and row.has_count_map
-            and batch.source_sha != row.sha
-        ):
-            continue
-        if (
-            batch
-            and batch.error != "pull_request_closed"
-            and (batch.source_sha == row.sha or not row.has_count_map)
-        ):
-            if batch.missing_listing_texts is not None:
+        if batch and batch.error != "pull_request_closed":
+            if row.has_count_map and batch.source_sha != row.sha:
+                if batch.pending:
+                    continue
+            elif batch.missing_listing_texts is not None:
                 missing_count = batch.missing_listing_texts
             elif batch.missing_texts is not None:
                 if row.needs_core_index:
