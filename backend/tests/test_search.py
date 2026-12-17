@@ -236,22 +236,25 @@ def test_hybrid_candidate_and_app_id_detection(search_module):
 
 
 @pytest.mark.parametrize(
-    ("enabled", "query", "filters", "expected_index"),
+    ("enabled", "query", "filters", "page", "expected_index"),
     [
-        (False, "record my screen", None, "apps"),
-        (True, "", None, "apps"),
-        (True, "org.gimp.GIMP", None, "apps"),
-        (True, "runtime", "runtime", "apps"),
+        (False, "record my screen", None, 1, "apps"),
+        (True, "", None, 1, "apps"),
+        (True, "org.gimp.GIMP", None, 1, "apps"),
+        (True, "runtime", "runtime", 1, "apps"),
+        (True, "record my screen", None, 2, "apps"),
     ],
 )
 def test_non_hybrid_searches_use_lexical_index(
-    search_module, enabled, query, filters, expected_index
+    search_module, enabled, query, filters, page, expected_index
 ):
     search, client = search_module
     search.config.settings.search_hybrid_enabled = enabled
     if filters == "runtime":
         filters = [search.Filter(filterType="type", value="runtime")]
-    search.search_apps_post(search.SearchQuery(query=query, filters=filters), "en")
+    search.search_apps_post(
+        search.SearchQuery(query=query, filters=filters, page=page), "en"
+    )
 
     assert client.indices[expected_index].search_calls
     assert not client.indices[search.HYBRID_APPS_INDEX].search_calls

@@ -856,7 +856,11 @@ def _is_app_id_query(query: str) -> bool:
 
 
 def _is_hybrid_candidate(searchquery: SearchQuery) -> bool:
-    if not searchquery.query.strip() or _is_app_id_query(searchquery.query):
+    if (
+        not searchquery.query.strip()
+        or _is_app_id_query(searchquery.query)
+        or searchquery.page > 1
+    ):
         return False
 
     type_values = [

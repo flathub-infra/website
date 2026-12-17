@@ -99,7 +99,10 @@ const SearchClient = (): JSX.Element => {
               return
             }
             const { hits, ...metadata } = res.data
-            setAllHits((prev) => [...prev, ...hits])
+            setAllHits((prev) => {
+              const seen = new Set(prev.map((hit) => hit.app_id))
+              return [...prev, ...hits.filter((hit) => !seen.has(hit.app_id))]
+            })
             setSearchMetadata(metadata)
             setSearchMetadataKey(searchKey)
             setCurrentPage(nextPage)
