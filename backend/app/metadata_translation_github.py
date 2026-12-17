@@ -712,7 +712,7 @@ def read_source(repo: Repository | RecipeRepository, app_id: str) -> MetadataSou
     settings = next((entry for entry in entries if entry.name == "flathub.json"), None)
     if settings is not None:
         options = _read_manifest(repo, revision, settings)
-        if options.get("app-translations") is False:
+        if options.get("metainfo-translations") is False:
             raise TranslationsDisabled()
     candidates = [
         entry
@@ -1198,7 +1198,7 @@ def submit_translation(
                 "- **Close** to decline this submission. Flathub won't resubmit it "
                 "automatically. Flathub may open a new pull request for later contributions.\n\n"
                 "To disable app translations for this recipe and its bundled extensions, "
-                'set `"app-translations": false` in '
+                'set `"metainfo-translations": false` in '
                 "[`flathub.json`](https://docs.flathub.org/docs/for-app-authors/maintenance#flathubjson). "
                 "Remove the setting to accept translations again.\n\n"
                 f"[Translate this app on Flathub](https://flathub.org/apps/{app_id}/translate)"

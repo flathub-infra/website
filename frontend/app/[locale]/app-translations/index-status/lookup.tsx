@@ -78,7 +78,9 @@ function LookupResult({
           <p className="mb-3">The maintainers disabled listing translations.</p>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg bg-muted px-3 py-2 text-sm dark:bg-card">
             <span className="font-medium">flathub.json</span>
-            <code className="wrap-anywhere">{'"app-translations": false'}</code>
+            <code className="wrap-anywhere">
+              {'"metainfo-translations": false'}
+            </code>
           </div>
         </>
       ) : data.queue_state === "attention" ? (
