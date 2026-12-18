@@ -711,8 +711,8 @@
     "per-capita-description": "Negara tanpa data populasi dikecualikan.",
     "award-guide": "Cara kami memilih pemenang",
     "more-downloads": "{count, number} unduhan lagi",
-    "arrivals": "{count, number} aplikasi bergabung ke Flathub pada tahun {year}.",
-    "meet-arrivals": "Di antaranya:",
+    "arrivals": "{count, number} aplikasi bergabung dengan Flathub pada {year}",
+    "meet-arrivals": "Di antaranya",
     "outside-previous-top-ten": "Di luar 10 besar tahun lalu",
     "previous-rank": "Peringkat #{rank, number} pada tahun {year}",
     "category-gain": "Peningkatan terbesar: <link>{app}</link> (+{count, number} unduhan)",
@@ -1051,7 +1051,6 @@
   "email-login-retry-sign-in": "Coba masuk lagi",
   "email-login-logout-error": "Tidak dapat keluar. Coba lagi.",
   "email-login-logging-out": "Sedang keluar…",
-  "app-translations": "Terjemahan Aplikasi",
   "translation-workspace": {
     "needs-attention": "Perlu perhatian",
     "review": "Tinjau",
@@ -1068,7 +1067,6 @@
     "publishing": "Flathub memeriksa perubahan yang tersimpan setiap tiga jam.",
     "unavailable": "Anda tidak dapat menyunting listing ini saat ini. Anda masih dapat menyalin terjemahan yang tersimpan.",
     "reload-source": "Listing telah berubah. Salin teks Anda yang belum tersimpan sebelum memuat ulang.",
-    "title": "Terjemahan aplikasi",
     "intro": "Terjemahkan nama, ringkasan, dan deskripsi aplikasi untuk Flathub.",
     "choose-app": "Pilih aplikasi",
     "search": "Cari aplikasi berdasarkan nama atau ID",
@@ -1077,6 +1075,10 @@
     "change-language": "Ganti bahasa",
     "save-shortcut": "Ctrl + Enter",
     "preview-title": "Pratinjau listing dalam {language}",
-    "preview-help": "Pratinjau ini mencakup suntingan Anda yang belum disimpan. Kolom yang kosong menggunakan teks asli."
-  }
+    "preview-help": "Pratinjau ini mencakup suntingan Anda yang belum disimpan. Kolom yang kosong menggunakan teks asli.",
+    "disabled-title": "Terjemahan dinonaktifkan",
+    "translations-disabled": "Pengelola tidak menerima terjemahan untuk listing ini melalui Flathub.",
+    "translate-another": "Terjemahkan aplikasi lain"
+  },
+  "metainfo-translations": "Terjemahan metainfo"
 }

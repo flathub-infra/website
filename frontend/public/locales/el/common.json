@@ -37,7 +37,7 @@
   "user-wallet": "Πορτοφόλι χρήστη",
   "count-downloads": "Συνολικές λήψεις",
   "since": "Από",
-  "downloads-per-country": "Λήψεις ανά Χώρα",
+  "downloads-per-country": "Λήψεις ανά χώρα",
   "downloads-over-time": "Λήψεις με την πάροδο του χρόνου",
   "home": "Αρχική",
   "search-apps": "Αναζήτηση εφαρμογών",
@@ -60,7 +60,7 @@
   "server-error": "Σφάλμα Διακομιστή",
   "an-error-occurred-server": "{errorCode} - Προέκυψε σφάλμα στον διακομιστή.",
   "login": "Σύνδεση",
-  "retry-or-go-home": "Ίσως θέλετε να ξαναπροσπαθήσετε ή να πάτε πίσω <link>home</link>.",
+  "retry-or-go-home": "Ίσως θέλετε να ξαναπροσπαθήσετε ή να πάτε πίσω στην <link>αρχική</link>.",
   "acknowledgements": "Ευχαριστίες",
   "setup": "Ρύθμιση",
   "carousel": "Καρουζέλ",
@@ -80,7 +80,7 @@
   "categories": "Κατηγορίες",
   "popular-apps": "Δημοφιλείς εφαρμογές",
   "refresh": "Ανανέωση",
-  "moderation-build-id": "Αναγνωριστικό κατασκευής",
+  "moderation-build-id": "Αναγνωριστικό δομής",
   "news": "Νέα",
   "updated-description": "Εφαρμογές που ενημερώθηκαν στο Flathub τις τελευταίες ημέρες.",
   "also-available-as-svg": "Διατίθεται επίσης σε μορφή <svglink>SVG</svglink>",
@@ -130,13 +130,13 @@
   "link-more-accounts": "Σύνδεση περισσότερων λογαριασμών",
   "games": "Παιχνίδια",
   "manual-install-instructions": "Βεβαιωθείτε ότι ακολουθήσατε τον <distroguide>οδηγό εγκατάστασης για τη διανομή Linux σας</distroguide> πριν την εγκατάσταση",
-  "app-install-error-try-again": "Δεν μπόρεσε να εγκαταστήσει την εφαρμογή. Προσπαθήστε να επιστρέψετε στο κατάστημα εφαρμογών και να εγκαταστήσετε ξανά.",
+  "app-install-error-try-again": "Δεν ήταν δυνατή η εγκατάσταση της εφαρμογής. Προσπαθήστε να επιστρέψετε στο κατάστημα εφαρμογών και να εγκαταστήσετε ξανά.",
   "confirm-selection": "Επιβεβαίωση επιλογής",
   "donate-to": "Δωρίστε στο {project}",
   "manifest": "Μανιφέστο",
   "other-apps-by-developer": "Άλλες εφαρμογές από {developer}",
   "get-apps": "Αποκτήστε εφαρμογές",
-  "transparent-safety": "<bold>Διαφανής ασφάλεια</bold> - Δείτε ξεκάθαρα πότε μια εφαρμογή είναι <verifiedlink>επιβεβαιωμένη</verifiedlink> ως προερχόμενη από τον προγραμματιστή της, ποιες άδειες απαιτεί και αν είναι ανοιχτού κώδικα και ελέγξιμη ή όχι",
+  "transparent-safety": "<bold>Διαφάνεια για την ασφάλεια</bold> - Δείτε ξεκάθαρα πότε μια εφαρμογή είναι <verifiedlink>επιβεβαιωμένη</verifiedlink> ως προερχόμενη από τον προγραμματιστή της, ποιες άδειες απαιτεί, αν είναι ανοιχτού κώδικα και αν έχει ελεχθεί ή όχι",
   "apps-for-you-where-you-are": "<bold>Εφαρμογές για εσάς όπου κι αν βρίσκεστε</bold> - Είτε βρίσκεστε σε ένα Steam Deck, είτε σε έναν ισχυρό σταθμό εργασίας Linux, είτε σε ένα Raspberry Pi, είτε σε ένα σπάνιο τηλέφωνο Linux, το Flathub έχει εφαρμογές για εσάς",
   "millions-users": "<bold>Προσέγγιση εκατομμυρίων χρηστών</bold> - Το Flathub έρχεται από το κουτί σε πολλές διανομές Linux, είναι <installlink>εύκολα εγκαταστάσιμο</installlink> στις υπόλοιπες και έχει πάνω από ένα εκατομμύριο ενεργούς χρήστες",
   "by": "από {developer}",
@@ -203,7 +203,7 @@
   "terms-and-conditions-description": "Χρησιμοποιώντας αυτόν τον ιστότοπο, συμφωνείτε με τους Όρους και Προϋποθέσεις.",
   "stripe-error-payment_intent_authentication_failure": "Απέτυχε η πιστοποίηση της μεθόδου πληρωμής σας. Παρακαλούμε επιλέξτε μια διαφορετική μέθοδο πληρωμής και προσπαθήστε ξανά.",
   "stripe-error-expired_card": "Η κάρτα έχει λήξει. Ελέγξτε την ημερομηνία λήξης ή χρησιμοποιήστε άλλη κάρτα.",
-  "stripe-receipt": "Απόδειξη παραλαβής λωρίδας",
+  "stripe-receipt": "Απόδειξη Stripe",
   "stripe-declined-insufficient_funds": "Η κάρτα δεν έχει επαρκή κεφάλαια.",
   "transaction-summary": "Περίληψη συναλλαγής",
   "use-new-card": "Χρήση νέας κάρτας",
@@ -274,7 +274,7 @@
   "country-installs": {
     "title": "Εγκαταστάσεις ανά χώρα",
     "total-installs": "Σύνολο εγκαταστάσεων",
-    "description": "Οι τιμές μετράνε τις εγκαταστάσεις, όχι τους χρήστες.",
+    "description": "Τα ποσοστά μετράνε τις εγκαταστάσεις, όχι τους χρήστες.",
     "per-capita-map-label": "Εγκαταστάσεις ανά 100.000 άτομα σε κάθε χώρα",
     "x-per-100000": "{x} εγκαταστάσεις ανά 100.000 άτομα"
   },
@@ -283,7 +283,130 @@
     "runtime": "Δημοσιευμένο περιβάλλον εκτέλεσης",
     "loading-runtime": "Φόρτωση πληροφοριών περιβάλλοντος εκτέλεσης",
     "runtime-unavailable": "Οι πληροφορίες περιβάλλοντος εκτέλεσης δεν είναι διαθέσιμες.",
-    "runtime-eol": "Αυτός το περιβάλλον εκτέλεσης είναι ξεπερασμένο"
+    "runtime-eol": "Αυτός το περιβάλλον εκτέλεσης είναι ξεπερασμένο",
+    "runtime-eol-description": "Μετάβαση σε ένα υποστηριζόμενο περιβάλλον εκτέλεσης και δημοσιεύστε μια νέα δομή.",
+    "builds": "Δομές",
+    "view-builds": "Δείτε τα αποτελέσματα της δομής",
+    "update-checker": "Ελεγκτής ενημερώσεων",
+    "view-manifest": "Δείτε το μανιφέστο της συσκευασίας",
+    "view-repository": "Αποθετήριο συσκευασίας"
   },
-  "updated": "Ενημερώθηκαν"
+  "updated": "Ενημερώθηκαν",
+  "app-management": {
+    "switch-upload-method": "Αλλαγή μεθόδου μεταφόρτωσης",
+    "reviews": "Κριτικές",
+    "review-history": "Συμπερίληψη παλιών κριτικών",
+    "manage-app": "Διαχείριση εφαρμογής",
+    "no-pending-reviews": "Καμία αλλαγή δεν αναμένει αξιολόγηση"
+  },
+  "see-all-results": "Δείτε όλα τα αποτελέσματα",
+  "manage": "Διαχείριση",
+  "read-more": "Διαβάστε περισσότερα",
+  "category": "Κατηγορία",
+  "translation-workspace": {
+    "needs-attention": "Χρειάζεται προσοχή",
+    "review": "Κριτική",
+    "review-app": "Αξιολογήστε {app}",
+    "reviewed": "Ιστορικό μετάφρασης",
+    "mark-reviewed": "Σημείωση ως αξιολογημένη",
+    "choose-app": "Επιλέξτε μια εφαρμογή",
+    "search": "Βρείτε μια εφαρμογή με όνομα ή ID",
+    "show-more": "Εμφάνιση περισσότερων εφαρμογών",
+    "no-matches": "Καμία εφαρμογή δεν ταιριάζει.",
+    "change-language": "Αλλαγή γλώσσας",
+    "save-shortcut": "Ctrl + Enter",
+    "review-saved": "Αξιολόγηση αποθηκευμένων μεταφράσεων",
+    "disabled-title": "Μεταφράσεις απενεργοποιημένες",
+    "translations-disabled": "Οι συντηρητές δεν δέχονται μεταφράσεις για αυτή την καταχώρηση μέσω Flathub.",
+    "translate-another": "Μεταφράστε άλλη εφαρμογή",
+    "retry": "Το Flathub θα ελέγξει ξανά την καταχώρηση. Οι μεταφράσεις σας αποθηκεύονται.",
+    "publishing": "Το Flathub ελέγχει για αποθηκευμένες αλλαγές κάθε τρεις ώρες.",
+    "preview-title": "Προεπισκόπηση καταχώρησεις στα {language}"
+  },
+  "app-information": "Πληροφορίες εφαρμογής",
+  "sub-header": {
+    "download": "Λήψη",
+    "downloads-per-month": "Λήψεις/Μήνα",
+    "amount-to-download": "Ποσό προς λήψη από το διαδίκτυο",
+    "size-on-disk": "Μέγεθος στον δίσκο",
+    "installed-runtime-size": "Μέγεθος εγκατεστημένου περιβ. εκτέλεσης",
+    "total-installs": "{count} συνολικές εγκαταστάσεις",
+    "age-rating": "Ηλικιακή βαθμολογία",
+    "free": "Ανοιχτό"
+  },
+  "platform-support": {
+    "adaptive": "Προσαρμοστικό",
+    "appname-works-on-most-devices": "{appName} λειτουργεί στις περισσότερες συσκευές",
+    "support-unknown": "Άγνωστη υποστήριξη",
+    "appname-works-best-on-specific-hardware": "{appName} λειτουργεί καλύτερα σε συγκεκριμένο υλικό",
+    "appname-hardware-support": "Πληροφορίες υποστήριξης υλικού για {appName}",
+    "mobile-support": "Υποστήριξη για κινητά",
+    "desktop-support": "Υποστήριξη για υπολογιστές",
+    "mobile-support-unknown": "Άγνωστη υποστήριξη για κινητά",
+    "desktop-support-unknown": "Άγνωστη υποστήριξη για υπολογιστές",
+    "mobile-only": "Μόνο για κινητά",
+    "desktop-only": "Μόνο για υπολογιστές",
+    "works-well-on-large-screens": "Λειτουργεί καλά σε μεγάλες οθόνες",
+    "works-well-on-mobile": "Λειτουργεί καλά σε κινητές συσκευές",
+    "may-not-work-well-on-mobile": "Μπορεί να μην λειτουργεί καλά σε κινητές συσκευές",
+    "may-not-work-well-on-large-screens": "Μπορεί να μην λειτουργεί καλά σε μεγάλες οθόνες",
+    "mobile-display-support-unknown": "Δεν υπάρχουν αρκετές πληροφορίες για να ξέρουμε αν υποστηρίζονται οι μικρές οθόνες",
+    "keyboard-support": "Υποστήριξη πληκτρολογίου",
+    "keyboards": "πληκτρολόγια",
+    "mouse-support": "Υποστήριξη ποντικιού",
+    "pointing-devices": "ποντίκια ή συσκευές κατάδειξης",
+    "touchscreen-support": "Υποστήριξη οθόνης αφής",
+    "touchscreens": "οθόνη αφής",
+    "gamepad-support": "Υποστήριξη χειριστηρίου",
+    "gamepads": "χειριστήρια",
+    "control-required": "Απαιτεί {device}",
+    "control-recommended": "Συνιστά {device}",
+    "control-supported": "Υποστηρίζει {device}",
+    "control-unknown": "Άγνωστη υποστήριξη για {device}",
+    "desktop-display-support-unknown": "Χωρίς αρκετές πληροφορίες για να ξέρουμε αν υποστηρίζονται μεγάλες οθόνες"
+  },
+  "contribute-flathub": "Συνεισφέρετε στο Flathub",
+  "copy-success": "Αντιγράφηκε στο πρόχειρο",
+  "count": "Πλήθος",
+  "country-statistics": "Στατιστικά χώρας",
+  "build-duration-over-time": "Διάρκεια δομής με την πάροδο του χρόνου",
+  "metainfo-translations": "Μεταφράσεις μεταπληροφοριών",
+  "login-failed": "Αποτυχία σύνδεσης",
+  "open-login-provider": "Άνοιγμα {provider}",
+  "back-to-login": "Πίσω στη σύνδεση",
+  "authored-apps": "Εξουσιοδοτημένες εφαρμογές",
+  "view-builds": "Προβολή δομών",
+  "since-x": "Από {date}",
+  "curated-app-selection-themes": {
+    "new-year-new-workflows": {
+      "header": "Νέο έτος, νέες ροές εργασίας",
+      "description": "Εφαρμογές για ένα νέο ξεκίνημα, όπως και αν εργάζεστε"
+    },
+    "free-software-favorites": {
+      "header": "Επιλογές Προσωπικού",
+      "description": "Εφαρμογές που αγαπάμε αυτή τη στιγμή"
+    },
+    "spring-creativity": {
+      "header": "Γίνετε δημιουργικοί"
+    },
+    "staying-connected": {
+      "header": "Κρατήστε επαφή"
+    },
+    "summer-travel": {
+      "header": "Ετοιμαστείτε για διακοπές"
+    },
+    "back-to-learning": {
+      "header": "Εξυπνότερο κάθε μέρα"
+    },
+    "winter-comforts": {
+      "header": "Βολευτείτε"
+    },
+    "take-better-notes": {
+      "header": "Πάρτε καλύτερες σημειώσεις"
+    },
+    "get-focused": {
+      "header": "Εστιάστε"
+    }
+  },
+  "trending-apps-description": "Οι εφαρμογές Linux που κερδίζουν τις περισσότερες εγκαταστάσεις στο Flathub τις τελευταίες δύο εβδομάδες."
 }

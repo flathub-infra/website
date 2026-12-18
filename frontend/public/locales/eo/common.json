@@ -1051,7 +1051,6 @@
   "saved-cards-load-error": "Ne eblis ŝargi konservitajn kartojn.",
   "transaction-history-load-error": "Ne eblis ŝargi la historion de transakcioj.",
   "donation-development": "Donacoj subtenas laboradon pri Flatpak kaj pri labortablaj portaloj. Portalo ebligas apon peti por atingi dosierojn kaj aliajn sistemajn servojn.",
-  "app-translations": "Apaj tradukoj",
   "translation-workspace": {
     "needs-attention": "Bezonas atenton",
     "review": "Revizii",
@@ -1060,7 +1059,6 @@
     "reviewed": "Historio de tradukoj",
     "mark-reviewed": "Marki kiel reviziitan",
     "change-language": "Ŝanĝi lingvon",
-    "title": "Apaj tradukoj",
     "show-more": "Montri pliajn apojn",
     "no-matches": "Neniu kongrua apo.",
     "choose-app": "Elektu apon",

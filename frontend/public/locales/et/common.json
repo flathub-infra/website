@@ -1051,7 +1051,6 @@
   "email-login-logging-out": "Login välja…",
   "donation-hosting": "Sinu toetus aitab katta rakendusi ja nende uuendusi jagavate serverite kulusid. Samuti aitab see meil hallata Flathubi ja rakenduste avaldamiseks kasutatavaid tööriistu.",
   "donation-development": "Annetused toetavad Flatpaki ja töölaua portaalide arendustööd. Portaalide kaudu saavad rakendused küsida juurdepääsu failidele ja muudele süsteemiteenustele.",
-  "app-translations": "Rakenduse tõlked",
   "translation-workspace": {
     "needs-attention": "Vajab tähelepanu",
     "reviewed": "Tõlgete ajalugu",
@@ -1061,13 +1060,25 @@
     "no-review": "Pole salvestatud tõlkeid, mida saaks üle vaadata.",
     "search": "Otsi rakendust nime või tunnuse alusel",
     "choose-app": "Vali rakendus",
-    "title": "Rakenduste tõlked",
     "intro": "Tõlgi Flathubi rakenduste nimesid kokkuvõtteid või kirjeldusi.",
     "show-more": "Näita veel rakendusi",
     "no-matches": "Otsingule vastavaid rakendusi pole.",
     "change-language": "Vaheta keelt",
     "preview-title": "Sisestuse eelvaade: {language}",
     "save-shortcut": "Ctrl + Enter",
-    "preview-help": "Selles eelvaates on ka sinu salvestamata muudatusi. Tühjade väljade puhul kuvatakse algne tekst."
-  }
+    "preview-help": "Selles eelvaates on ka sinu salvestamata muudatusi. Tühjade väljade puhul kuvatakse algne tekst.",
+    "review-app": "Vaata üle „{app}“",
+    "review-saved": "Vaata üle salvestatud tõlked",
+    "review-reason": "Mõned tõlked enam ei vasta avaldatud andmetele.",
+    "review-help": "Võrdle salvestatud sõnastust avaldatud andmetega. Kopeeri kogu tekst, mida soovid säilitada, enne kui märgid selle läbivaadatuks.",
+    "retry": "Flathub kontrollib avaldatud andmeid uuesti. Sinu tõlked on salvestatud.",
+    "publishing": "Flathub kontrollib salvestatud muudatusi iga kolme tunni järel.",
+    "unavailable": "Sa ei saa neid avaldatud andmeid hetkel muuta. Siiski võid kopeerida salvestatud tõlkeid.",
+    "reload-source": "Avaldatud andmed on muutunud. Kopeeri oma salvestamata tekst enne lehe uuesti laadimist.",
+    "review": "Vaata üle",
+    "disabled-title": "Tõlkimine pole kasutusel",
+    "translations-disabled": "Selle rakenduse haldajad ei võimalda kataloogiandmete tõlkimist Flathubis.",
+    "translate-another": "Tõlgi mõnda muud rakendust"
+  },
+  "metainfo-translations": "Metaandmete tõlked"
 }

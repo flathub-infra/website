@@ -1051,7 +1051,6 @@
   "email-login-retry-sign-in": "Mēģināt pieteikties vēlreiz",
   "email-login-logout-error": "Neizdevās izrakstīties. Mēģiniet vēlreiz.",
   "email-login-logging-out": "Notiek izrakstīšanās…",
-  "app-translations": "Lietotņu tulkojumi",
   "translation-workspace": {
     "needs-attention": "Jāpievērš uzmanība",
     "review": "Pārskatīt",
@@ -1068,7 +1067,6 @@
     "publishing": "Flathub saglabātās izmaiņas pārbauda ik pēc trim stundām.",
     "unavailable": "Šo lietotnes lapu pašlaik nevar rediģēt. Saglabātos tulkojumus joprojām varat nokopēt.",
     "reload-source": "Lietotnes lapa ir mainījusies. Pirms pārlādēšanas nokopējiet nesaglabāto tekstu.",
-    "title": "Lietotņu tulkojumi",
     "intro": "Tulkojiet lietotņu nosaukumus, kopsavilkumus un aprakstus Flathub vietnei.",
     "choose-app": "Izvēlieties lietotni",
     "search": "Meklēt lietotni pēc nosaukuma vai ID",

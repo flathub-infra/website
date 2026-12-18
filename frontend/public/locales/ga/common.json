@@ -1051,7 +1051,6 @@
   "email-login-retry-sign-in": "Déan iarracht eile sínigh isteach",
   "email-login-logout-error": "Níorbh fhéidir logáil amach. Bain triail as arís.",
   "email-login-logging-out": "Ag logáil amach…",
-  "app-translations": "Aistriúcháin Aipeanna",
   "translation-workspace": {
     "needs-attention": "Teastaíonn aird",
     "review": "Léirmheas",
@@ -1068,7 +1067,6 @@
     "publishing": "Seiceálann Flathub an bhfuil athruithe sábháilte ann gach trí huaire an chloig.",
     "unavailable": "Ní féidir leat an liostú seo a chur in eagar faoi láthair. Is féidir leat na haistriúcháin atá sábháilte a chóipeáil fós.",
     "reload-source": "Tá athrú tagtha ar an liostú. Cóipeáil do théacs nár sábháladh sula ndéanann tú athlódáil.",
-    "title": "Aistriúcháin aipeanna",
     "intro": "Aistrigh ainmneacha aipeanna, achomhairí, agus tuairiscí do Flathub.",
     "choose-app": "Roghnaigh aip",
     "search": "Aip a aimsiú de réir ainm nó aitheantais",

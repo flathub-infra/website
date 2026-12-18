@@ -1051,7 +1051,6 @@
   "email-login-retry-sign-in": "Spróbuj zalogować się ponownie",
   "email-login-logout-error": "Nie udało się wylogować. Spróbuj ponownie.",
   "email-login-logging-out": "Wylogowywanie…",
-  "app-translations": "Tłumaczenia aplikacji",
   "translation-workspace": {
     "needs-attention": "Wymaga uwagi",
     "review": "Do sprawdzenia",
@@ -1068,7 +1067,6 @@
     "publishing": "Flathub sprawdza zapisane zmiany co trzy godziny.",
     "unavailable": "Nie możesz teraz edytować tego listingu. Nadal możesz skopiować zapisane tłumaczenia.",
     "reload-source": "Listing się zmienił. Skopiuj niezapisany tekst przed odświeżeniem strony.",
-    "title": "Tłumaczenia aplikacji",
     "intro": "Tłumacz nazwy, podsumowania i opisy aplikacji na Flathub.",
     "choose-app": "Wybierz aplikację",
     "search": "Znajdź aplikację po nazwie lub identyfikatorze",
@@ -1077,6 +1075,10 @@
     "change-language": "Zmień język",
     "save-shortcut": "Ctrl + Enter",
     "preview-title": "Podgląd listingu ({language})",
-    "preview-help": "Podgląd uwzględnia niezapisane zmiany. W pustych polach używany jest oryginalny tekst."
-  }
+    "preview-help": "Podgląd uwzględnia niezapisane zmiany. W pustych polach używany jest oryginalny tekst.",
+    "disabled-title": "Tłumaczenia wyłączone",
+    "translate-another": "Przetłumacz inną aplikację",
+    "translations-disabled": "Opiekunowie nie przyjmują tłumaczeń tego listingu przez Flathub."
+  },
+  "metainfo-translations": "Tłumaczenia informacji meta"
 }
