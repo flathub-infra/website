@@ -712,7 +712,9 @@
     "outside-previous-top-ten": "Hors du top 10 de l'an dernier",
     "previous-rank": "N°{rank, number} en {year}",
     "category-gain": "La plus forte augmentation : <link>{app}</link> (+{count, number} téléchargements)",
-    "annual-growth": "Croissance annuelle"
+    "annual-growth": "Croissance annuelle",
+    "returning-champion": "Également classée première en {year}",
+    "data-through": "Données jusqu'au {date}"
   },
   "year-in-review-banner": {
     "title": "Récap' Flathub de l'année {year}",
@@ -1043,7 +1045,38 @@
     "reviewed": "Historique de traduction",
     "intro": "Traduire les noms d'applications, résumés et descriptions pour Flathub.",
     "choose-app": "Choisir une application",
-    "search": "Rechercher une application par nom ou ID"
+    "search": "Rechercher une application par nom ou ID",
+    "title": "Traductions des applications",
+    "show-more": "Afficher plus d'applications",
+    "no-matches": "Aucune application correspondante.",
+    "change-language": "Changer de langue",
+    "save-shortcut": "Ctrl + Entrée",
+    "preview-title": "Aperçu de la fiche en {language}",
+    "preview-help": "Cet aperçu inclut vos modifications non enregistrées. Les champs vides utilisent le texte d'origine.",
+    "needs-attention": "Nécessite votre attention",
+    "review": "Vérifier",
+    "review-app": "Vérifier {app}",
+    "review-saved": "Vérifier les traductions enregistrées",
+    "review-reason": "Certaines traductions enregistrées ne correspondent plus à la fiche.",
+    "review-help": "Comparez la formulation enregistrée avec la fiche actuelle. Copiez le texte que vous souhaitez conserver avant de la marquer comme vérifiée.",
+    "confirm-review": "Marquer cette traduction comme vérifiée pour tout le monde ? Vous pourrez toujours la retrouver dans l'historique des traductions.",
+    "no-review": "Aucune traduction enregistrée à vérifier.",
+    "paused": "Flathub ne peut pas encore publier ces modifications. Vous pouvez toujours copier les traductions enregistrées.",
+    "retry": "Flathub va vérifier à nouveau la fiche. Vos traductions sont enregistrées.",
+    "publishing": "Flathub vérifie les modifications enregistrées toutes les trois heures.",
+    "unavailable": "Vous ne pouvez pas modifier cette fiche pour le moment. Vous pouvez toujours copier les traductions enregistrées.",
+    "reload-source": "La fiche a changé. Copiez votre texte non enregistré avant de recharger."
   },
-  "app-translations": "Traductions de l'application"
+  "app-translations": "Traductions de l'application",
+  "bookmark-count": "{count, plural, one {# favori} other {# favoris}}",
+  "saved-cards-load-error": "Impossible de charger les cartes enregistrées.",
+  "transaction-history-load-error": "Impossible de charger l'historique des transactions.",
+  "donation-welcome": "Si vous utilisez Flathub et souhaitez le soutenir, vos dons sont les bienvenus.",
+  "donation-use-heading": "À quoi sert votre don",
+  "donation-hosting": "Votre don aide à payer les serveurs qui distribuent les applications et leurs mises à jour. Il nous aide aussi à maintenir Flathub et les outils que nous utilisons pour publier les applications.",
+  "donation-development": "Les dons soutiennent le travail sur Flatpak et sur les portails de bureau. Les portails permettent aux applications de demander l'accès aux fichiers et à d'autres services du système.",
+  "email-login-signing-in": "Connexion…",
+  "email-login-retry-sign-in": "Réessayer la connexion",
+  "email-login-logout-error": "Impossible de se déconnecter. Réessayez.",
+  "email-login-logging-out": "Déconnexion…"
 }

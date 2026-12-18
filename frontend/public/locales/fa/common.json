@@ -708,11 +708,11 @@
     "per-capita-description": "کشورهای بدون داده‌ّای جمعیتی کنار گذاشته شده‌اند.",
     "award-guide": "چگونگی گزینش برندگان",
     "more-downloads": "{count, number} بارگیری بیش‌تر",
-    "arrivals": "‫‏{count, number} کاره در {year} به فلت‌هاب پیوسته‌اند.",
+    "arrivals": "‫‏{count, number} کاره در {year} به فلت‌هاب پیوسته‌اند",
     "outside-previous-top-ten": "خارج از ۱۰ برتر پارسال",
     "previous-rank": "شمارهٔ {rank, number} در {year}",
     "category-gain": "بیش‌ترین افزایش: <link>{app}</link> (بیش از {count, number} بارگیری)",
-    "meet-arrivals": "در میانشان:",
+    "meet-arrivals": "در میانشان",
     "returning-champion": "همچنین رتبهٔ نخست در {year}",
     "data-through": "داده‌ها از {date}"
   },
