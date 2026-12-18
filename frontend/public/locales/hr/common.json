@@ -1050,9 +1050,7 @@
   "email-login-retry-sign-in": "Ponovo se pokušaj prijaviti",
   "email-login-logout-error": "Odjava nije uspjela. Pokušaj ponovo.",
   "email-login-logging-out": "Odjava …",
-  "app-translations": "Prijevodi aplikacije",
   "translation-workspace": {
-    "title": "Prijevodi aplikacije",
     "review": "Pregledaj",
     "review-app": "Pregledaj {app}",
     "review-saved": "Pregledaj spremljene prijevode",

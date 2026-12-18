@@ -708,8 +708,8 @@
     "annual-growth": "年增长率",
     "award-guide": "我们如何选择赢家",
     "more-downloads": "另 {count, number} 次下载",
-    "arrivals": "{year} 年 {count, number} 个应用加入了 Flathub。",
-    "meet-arrivals": "在它们中：",
+    "arrivals": "{year} 年 {count, number} 个应用加入了 Flathub",
+    "meet-arrivals": "在它们中",
     "previous-rank": "{year} 年第 {rank, number} 名",
     "category-gain": "增加最多： <link>{app}</link> （+{count, number} 次下载）",
     "outside-previous-top-ten": "不在去年的 top 10 当中",
@@ -1051,7 +1051,6 @@
   "email-login-retry-sign-in": "重试登录",
   "email-login-logout-error": "无法退出登录。请重试。",
   "email-login-logging-out": "正在退出登录…",
-  "app-translations": "应用程序翻译",
   "translation-workspace": {
     "needs-attention": "需要注意",
     "review": "审核",
@@ -1068,7 +1067,6 @@
     "publishing": "Flathub 每 3 小时检查已保存的更改。",
     "unavailable": "你当前无法编辑此项目。你仍能复制已保存的译文。",
     "reload-source": "项目已更改。重新加载前复制未保存的文本。",
-    "title": "应用程序翻译",
     "intro": "为 Flathub 翻译应用程序名称、概况和描述信息.",
     "choose-app": "选择一个程序",
     "search": "根据名称或 ID 寻找程序",
@@ -1077,6 +1075,10 @@
     "change-language": "更改语言",
     "save-shortcut": "Ctrl + Enter",
     "preview-title": "{language} 的项目预览",
-    "preview-help": "此预览包含未保存的编辑。空的字段使用原始文本。"
-  }
+    "preview-help": "此预览包含未保存的编辑。空的字段使用原始文本。",
+    "disabled-title": "翻译已禁用",
+    "translations-disabled": "维护者不接受通过 Flathub 对此列表的翻译。",
+    "translate-another": "翻译另一个应用"
+  },
+  "metainfo-translations": "元信息翻译"
 }

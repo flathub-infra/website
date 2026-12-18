@@ -1051,7 +1051,6 @@
   "email-login-retry-sign-in": "Reîncercați autentificarea",
   "email-login-logout-error": "Nu v-ați putut deconecta. Încercați din nou.",
   "email-login-logging-out": "Deconectare în curs…",
-  "app-translations": "Traduceri ale aplicației",
   "translation-workspace": {
     "needs-attention": "Necesită revizuire",
     "review": "Revizuire",
@@ -1068,7 +1067,6 @@
     "publishing": "Flathub verifică dacă există modificări salvate la fiecare trei ore.",
     "unavailable": "Nu poți edita această listare momentan. Poți copia în continuare traducerile salvate.",
     "reload-source": "Listarea s-a modificat. Copiază textul nesalvat înainte de reîncărcare.",
-    "title": "Traducerile aplicației",
     "intro": "Tradu numele aplicațiilor, rezumatele și descrierile pentru Flathub.",
     "choose-app": "Alege o aplicație",
     "search": "Găsește o aplicație după nume sau ID",
@@ -1077,6 +1075,10 @@
     "change-language": "Schimbă limba",
     "save-shortcut": "Ctrl + Enter",
     "preview-title": "Previzualizarea listării în {language}",
-    "preview-help": "Această previzualizare include modificările tale nesalvate. În câmpurile goale se folosește textul original."
-  }
+    "preview-help": "Această previzualizare include modificările tale nesalvate. În câmpurile goale se folosește textul original.",
+    "disabled-title": "Traducerile sunt dezactivate",
+    "translations-disabled": "Persoanele care întrețin proiectul nu acceptă traduceri pentru această pagină de prezentare prin Flathub.",
+    "translate-another": "Tradu o altă aplicație"
+  },
+  "metainfo-translations": "Traduceri ale metainformațiilor"
 }

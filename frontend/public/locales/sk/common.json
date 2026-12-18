@@ -632,9 +632,9 @@
     "annual-growth": "Ročný rast",
     "award-guide": "Ako vyberáme víťazov",
     "more-downloads": "o {count, number} viac stiahnutí",
-    "arrivals": "V roku {year} pribudlo na Flathub {count, number} aplikácií.",
+    "arrivals": "V roku {year} pribudlo na Flathub {count, number} aplikácií",
     "hidden-gems-description": "Niekoľko aplikácií, ktoré vám tento rok mohli uniknúť.",
-    "meet-arrivals": "Medzi nimi:",
+    "meet-arrivals": "Medzi nimi",
     "outside-previous-top-ten": "Mimo minuloročnej prvej desiatky",
     "previous-rank": "#{rank, number} v roku {year}",
     "category-gain": "Najväčší nárast: <link>{app}</link> (+{count, number} stiahnutí)",
@@ -1051,7 +1051,6 @@
   "email-login-session-conflict": "Ste prihlásení pod iným účtom. Ak chcete použiť tento odkaz na prihlásenie, odhláste sa.",
   "email-login-logout-error": "Nepodarilo sa odhlásiť. Skúste to znova.",
   "email-login-logging-out": "Odhlasovanie…",
-  "app-translations": "Preklady aplikácií",
   "translation-workspace": {
     "needs-attention": "Vyžaduje pozornosť",
     "review": "Skontrolovať",
@@ -1068,7 +1067,6 @@
     "publishing": "Flathub kontroluje uložené zmeny každé tri hodiny.",
     "unavailable": "Tento výpis momentálne nemôžete upravovať. Stále si však môžete skopírovať uložené preklady.",
     "reload-source": "Výpis sa zmenil. Pred opätovným načítaním si skopírujte neuložený text.",
-    "title": "Preklady aplikácií",
     "intro": "Prekladajte názvy, zhrnutia a popisy aplikácií pre Flathub.",
     "choose-app": "Vybrať aplikáciu",
     "search": "Nájsť aplikáciu podľa názvu alebo ID",
@@ -1077,6 +1075,10 @@
     "change-language": "Zmeniť jazyk",
     "save-shortcut": "Ctrl + Enter",
     "preview-title": "Náhľad výpisu v jazyku {language}",
-    "preview-help": "Tento náhľad zahŕňa vaše neuložené úpravy. Prázdne polia používajú pôvodný text."
-  }
+    "preview-help": "Tento náhľad zahŕňa vaše neuložené úpravy. Prázdne polia používajú pôvodný text.",
+    "disabled-title": "Preklady sú zakázané",
+    "translations-disabled": "Správcovia neprijímajú preklady pre tento výpis prostredníctvom Flathubu.",
+    "translate-another": "Preložiť ďalšiu aplikáciu"
+  },
+  "metainfo-translations": "Preklady metainformácií"
 }
