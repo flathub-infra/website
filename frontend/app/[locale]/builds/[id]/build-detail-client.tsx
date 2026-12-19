@@ -521,7 +521,6 @@ export default function BuildDetailClient({ pipelineId }: Props) {
                       href={`https://builds.flathub.org/diffoscope/${pipelineId}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="gap-2"
                     >
                       <ExternalLink className="h-4 w-4" />
                       Open Diffoscope
@@ -536,7 +535,6 @@ export default function BuildDetailClient({ pipelineId }: Props) {
                     href={reprocheckResult.result_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="gap-2"
                   >
                     <Download className="h-4 w-4" />
                     Download Result
@@ -668,7 +666,6 @@ export default function BuildDetailClient({ pipelineId }: Props) {
                             href={job.html_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="gap-2"
                           >
                             <ExternalLink className="h-4 w-4" />
                             Open Job
