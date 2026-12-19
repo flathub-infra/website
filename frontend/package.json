@@ -110,7 +110,7 @@
     "storybook-addon-mock-date": "^4.0.0",
     "storybook-next-intl": "^11.0.1",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
