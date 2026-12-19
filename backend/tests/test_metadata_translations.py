@@ -3877,6 +3877,13 @@ def saving_repo():
             state="open",
             merged=False,
             merge_commit_sha=None,
+            user=SimpleNamespace(login="flathubbot"),
+            changed_files=1,
+            get_files=lambda: [
+                SimpleNamespace(
+                    filename=branches[kwargs["head"]].path, status="modified"
+                )
+            ],
         )
         pulls[pull.number] = pull
         pull.edit = lambda *, state: setattr(pull, "state", state)
@@ -4029,6 +4036,45 @@ def test_languages_share_the_open_pr_across_publications(batch_db, publishing_re
     content = repo.branches[repo.pulls[2].head.ref].decoded_content
     assert unit(document(content, "de"), "summary").translation == "Zweite Fassung"
     assert unit(document(content, "it"), "summary").translation == "Seconda versione"
+
+
+@pytest.mark.parametrize(
+    ("field", "reuse"),
+    [("summary", True), ("release", False)],
+)
+def test_publish_after_metainfo_release_update(batch_db, publishing_repo, field, reuse):
+    repo, _ = publishing_repo
+    german = unit(document(), "summary").id
+    batches.queue_translation(repo, APP_ID, "de", "a" * 40, {german: "Neu"}, 42)
+    batches.publish_translation_batches()
+    branch = repo.pulls[1].head.ref
+
+    metadata = repo.get_contents("", ref="a" * 40)[0]
+    metadata.decoded_content = XML.replace(
+        b"<releases>",
+        b'<releases><release version="99" date="2026-12-17"><description>'
+        b"<p>New release notes.</p></description></release>",
+    )
+    assert metadata.decoded_content != XML
+    metadata.sha = "new-file-sha"
+    repo.get_branch.return_value.commit.sha = "b" * 40
+    french = unit(document(metadata.decoded_content, "fr"), field).id
+    batches.queue_translation(repo, APP_ID, "fr", "b" * 40, {french: "Nouveau"}, 42)
+    batches.publish_translation_batches()
+
+    content = repo.branches[branch].decoded_content
+    assert unit(document(content), "summary").translation == "Neu"
+    if reuse:
+        repo.create_pull.assert_called_once()
+        assert repo.update_file.call_args.kwargs["branch"] == branch
+        assert unit(document(content, "fr"), field).translation == "Nouveau"
+    else:
+        assert repo.create_pull.call_count == 2
+        assert not unit(document(content, "fr"), field).translation
+        latest = repo.branches[repo.pulls[2].head.ref].decoded_content
+        translated = unit(document(latest, "fr"), field)
+        assert translated.source == "New release notes."
+        assert translated.translation == "Nouveau"
 
 
 def test_new_language_joins_existing_per_language_branch():
