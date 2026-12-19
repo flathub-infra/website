@@ -50,6 +50,7 @@ export const distroMap = (locale: string) => {
     ["Slackware", <Slackware locale={locale} />],
     ["T2 SDE", <T2_SDE locale={locale} />],
     ["Nura", <Nura locale={locale} />],
+    ["Kan-Linux", <Kan_Linux locale={locale} />],
   ])
 }
 
@@ -3119,6 +3120,32 @@ const T2_SDE = ({ locale }: { locale: string }) => {
           header: (chunk) => <h2>{chunk}</h2>,
           link: (chunk) => <Link href="/">{chunk}</Link>,
           text: (chunk) => <p>{chunk}</p>,
+        })}
+      </ol>
+    </>
+  )
+}
+
+const Kan_Linux = ({ locale }: { locale: string }) => {
+  const t = useTranslations()
+  return (
+    <>
+      <div className="flex flex-col items-center">
+        <motion.picture layoutId="distro-logo-Kan-Linux">
+          <Image
+            width={128}
+            height={128}
+            src={`${ASSET_BASE_URL}/img/distro/kan-linux.svg`}
+            alt="Kan-Linux Logo"
+          />
+        </motion.picture>
+        <motion.h1 layoutId="distro-name-Kan-Linux">
+          {t("distros.kan-linux.distroName")}
+        </motion.h1>
+      </div>
+      <ol className="distrotut">
+        {t.rich("distros.kan-linux.introduction", {
+          text: (chunk) => <h2>{chunk}</h2>,
         })}
       </ol>
     </>

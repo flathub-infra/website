@@ -67,6 +67,7 @@ const distros: {
   { name: "Slackware", logo: "slackware.svg" },
   { name: "T2 SDE", logo: "t2sde.svg" },
   { name: "Nura", logo: "postmarketos.svg" },
+  { name: "Kan-Linux", logo: "kan-linux.svg" },
 ]
 
 export function getDistros(): DistroSetup[] {
