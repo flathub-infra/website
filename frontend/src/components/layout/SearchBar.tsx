@@ -268,7 +268,7 @@ const SearchBar = ({ className }: SearchBarProps) => {
               tabIndex={-1}
               onClick={onSubmit}
             >
-              <Search className="size-5 text-flathub-spanish-gray" />
+              <Search className="size-5 text-caption" />
             </button>
           </div>
           <form onSubmit={onSubmit} role="search">
@@ -289,12 +289,8 @@ const SearchBar = ({ className }: SearchBarProps) => {
                   : undefined
               }
               className={clsx(
-                "peer",
-                "block w-full rounded-full bg-flathub-gainsborow/50 py-2 ps-10 text-sm text-flathub-dark-gunmetal focus:border-flathub-dark-gunmetal dark:bg-flathub-granite-gray/70",
-                "placeholder-flathub-dark-gunmetal/50 focus:placeholder-flathub-dark-gunmetal/75 focus:outline-hidden dark:placeholder-flathub-sonic-silver dark:focus:placeholder-flathub-spanish-gray dark:focus:outline-hidden",
-                "focus:ring-1 focus:ring-flathub-dark-gunmetal dark:text-flathub-gainsborow dark:focus:border-flathub-gainsborow",
-                "dark:focus:text-white dark:focus:ring-flathub-gainsborow sm:text-sm",
-                "pe-2",
+                "peer block w-full rounded-full bg-secondary/50 py-2 ps-10 pe-2 text-sm text-foreground placeholder:text-caption",
+                "focus:outline-hidden focus:ring-2 focus:ring-ring",
                 className,
               )}
               placeholder={t("search-apps")}
