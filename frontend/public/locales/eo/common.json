@@ -471,7 +471,7 @@
   },
   "can-read-home-folder": "Povas legi ĉiajn datumojn en via hejma dosierujo",
   "can-read-write-all-data-on-file-system": "Povas legi kaj modifi ĉiajn datumojn sur la dosiersistemo",
-  "app-listing-quality": "Kvalito de apa registraĵo",
+  "app-listing-quality": "Kvalito de apa listero",
   "full-file-system-read-write-access": "Plena lega/modifa aliro al la dosiersistemo",
   "home-folder-read-access": "Lega aliro al hejma dosierujo",
   "moderation-build-id": "Versia identigilo",
@@ -675,12 +675,12 @@
   "or-enter-custom-amount": "Aŭ tajpu alian kvanton",
   "year-in-review": {
     "select-year": "Elekti jaron",
-    "most-popular": "Plej popularaj",
+    "most-popular": "Plej populara",
     "total-downloads": "Nombro de elŝutoj",
     "new-apps": "Novaj apoj",
     "app-updates": "Apo-ĝisdatigoj",
     "top-games": "Plej bonaj ludoj",
-    "biggest-growth": "Plej kreskintaj",
+    "biggest-growth": "Plej kreskinta",
     "title": "{year} retrospekte",
     "description": "Festante jaron da kresko kaj novigado ĉe Flathub",
     "category-highlights": "Elstaraĵoj en kategorio",
@@ -689,7 +689,7 @@
     "top-apps": "Plej bonaj apoj",
     "newcomer-of-year": "Novulo de la jaro",
     "newcomer-description": "La plej populara apo eldonita ĉi-jare",
-    "most-improved": "Plej plibonigitaj",
+    "most-improved": "Plej plibonigita",
     "geographic-insights": "Geografiaj detaloj",
     "countries-reached": "Landoj atingitaj",
     "fastest-growing-regions": "Regionoj, kie ĝi plej rapide populariĝas",
@@ -708,10 +708,10 @@
     "per-capita-description": "Ekskluzivas landoj sen datumoj pri populacio.",
     "award-guide": "Kiel ni elektas la gajnintojn",
     "more-downloads": "{count, number} pliaj elŝutoj",
-    "meet-arrivals": "Inter ili:",
+    "meet-arrivals": "Inter ili",
     "outside-previous-top-ten": "Ekster la supra deko de la lasta jaro",
     "previous-rank": "la {rank, number}a en {year}",
-    "arrivals": "{count, number} apoj aliĝis al Flathub en {year}.",
+    "arrivals": "{count, number} apoj aliĝis al Flathub en {year}",
     "category-gain": "Plej granda kresko: <link>{app}</link> ({count, number} pliaj elŝutoj)",
     "data-through": "Datumoj ĝis {date}",
     "returning-champion": "Ankaŭ ĉe unua rango en {year}"
@@ -982,7 +982,7 @@
     "switch-upload-method": "Ŝanĝi metodon de alŝuto",
     "no-active-tokens": "Neniu aktiva alŝuta ĵetono.",
     "no-pending-reviews": "Neniuj reviziendaj ŝanĝoj",
-    "view-listing": "Vidi apan registraĵon",
+    "view-listing": "Vidi apan listeron",
     "review-history": "Inkluzivi antaŭajn reviziojn",
     "archive-description": "Eksvaligidi ĉiujn alŝutajn ĵetonojn kaj marki la apon kiel ne plu uzinda. Vi povas provizi mesaĝon kaj anstataŭantan apon por ekzistantaj uzantoj.",
     "sections": "Sekcioj pri administrado de apo",
@@ -1075,6 +1075,10 @@
     "unavailable": "Vi ne rajtas modifi ĉi tiun listeron nun. Vi tamen povas kopii la konservitajn tradukojn.",
     "reload-source": "La listero ŝanĝiĝis. Kopiu viajn nekonservitajn tekstojn antaŭ reŝargo.",
     "preview-title": "Antaŭrigardo de listero en {language}",
-    "preview-help": "Jen antaŭrigardo kun viaj nekonservitaj ŝanĝoj. Malplenaj kampoj uzas la originalan tekston."
-  }
+    "preview-help": "Jen antaŭrigardo kun viaj nekonservitaj ŝanĝoj. Malplenaj kampoj uzas la originalan tekston.",
+    "disabled-title": "Tradukoj malebligitaj",
+    "translate-another": "Traduki alian apon",
+    "translations-disabled": "La prizorgantoj ne akceptas tradukojn pri ĉi tiu listero per Flathub."
+  },
+  "metainfo-translations": "Tradukoj de metainformoj"
 }
