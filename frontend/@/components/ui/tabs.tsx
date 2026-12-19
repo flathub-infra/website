@@ -5,6 +5,8 @@ import * as TabsPrimitive from "@ui-sdk/react/tabs"
 
 import { cn } from "@/lib/utils"
 
+type TabsVariant = "default" | "rail" | "underline"
+
 function Tabs<Value extends string>(
   props: React.ComponentProps<typeof TabsPrimitive.Tabs<Value>>,
 ) {
@@ -14,7 +16,7 @@ function Tabs<Value extends string>(
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.TabsList>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.TabsList> & {
-    variant?: "default" | "rail"
+    variant?: TabsVariant
   }
 >(({ className, variant = "default", ...props }, ref) => (
   <TabsPrimitive.TabsList
@@ -22,7 +24,9 @@ const TabsList = React.forwardRef<
     className={cn(
       variant === "rail"
         ? "flex h-auto flex-col items-stretch gap-1"
-        : "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+        : variant === "underline"
+          ? "flex flex-wrap gap-x-3 border-b px-3"
+          : "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
       className,
     )}
     {...props}
@@ -33,16 +37,18 @@ TabsList.displayName = "TabsList"
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.TabsTab>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.TabsTab> & {
-    variant?: "default" | "rail"
+    variant?: TabsVariant
   }
 >(({ className, variant = "default", ...props }, ref) => (
   <TabsPrimitive.TabsTab
     ref={ref}
     className={cn(
-      "inline-flex items-center text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      "inline-flex items-center text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
       variant === "rail"
         ? "justify-start gap-3 whitespace-normal border-s-2 border-transparent px-3 py-3 text-start text-muted-foreground hover:bg-muted hover:text-foreground data-[selected]:border-primary data-[selected]:bg-muted data-[selected]:text-foreground"
-        : "justify-center whitespace-nowrap rounded-md px-3 py-1 data-[selected]:bg-background data-[selected]:text-foreground data-[selected]:shadow",
+        : variant === "underline"
+          ? "relative min-h-11 px-2 py-3 text-caption hover:text-foreground data-[selected]:font-semibold data-[selected]:text-foreground"
+          : "justify-center whitespace-nowrap rounded-md px-3 py-1 data-[selected]:bg-background data-[selected]:text-foreground data-[selected]:shadow",
       className,
     )}
     {...props}
