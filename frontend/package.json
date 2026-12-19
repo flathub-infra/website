@@ -60,7 +60,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.92.0",
     "rtl-detect": "^1.1.2",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "spdx-license-list": "^6.12.0",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
