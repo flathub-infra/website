@@ -2,10 +2,9 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export const appCardBase =
-  "rounded-xl bg-flathub-white shadow-md dark:bg-flathub-arsenic"
+export const appCardBase = "rounded-xl bg-background shadow-sm"
 
-export const appCardSurface = `${appCardBase} hover:bg-flathub-lotion dark:hover:bg-flathub-arsenic/90`
+export const appCardSurface = `${appCardBase} hover:bg-accent`
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (

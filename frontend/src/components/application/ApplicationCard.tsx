@@ -15,7 +15,7 @@ import {
 } from "src/codegen"
 
 const cardVariants = cva(
-  "flex min-w-0 items-center gap-4 duration-500 hover:cursor-pointer hover:no-underline active:bg-flathub-gainsborow/40 dark:active:bg-flathub-arsenic h-full",
+  "flex min-w-0 items-center gap-4 transition-colors hover:cursor-pointer hover:no-underline active:bg-secondary/40 h-full",
   {
     variants: {
       variant: {
@@ -185,7 +185,7 @@ function ApplicationCardContent({
       </div>
       <div className="flex flex-1 min-w-0 flex-col justify-center overflow-hidden">
         <div className="flex gap-1">
-          <span className="truncate whitespace-nowrap text-base font-semibold text-flathub-dark-gunmetal dark:text-flathub-gainsborow">
+          <span className="truncate text-base font-semibold text-foreground">
             {application.name}
           </span>
           <VerificationIcon
@@ -199,7 +199,7 @@ function ApplicationCardContent({
             {application.id}
           </div>
         )}
-        <div className="mt-1 line-clamp-2 text-sm text-flathub-dark-gunmetal dark:text-flathub-gainsborow md:line-clamp-3">
+        <div className="mt-1 line-clamp-2 text-sm text-caption md:line-clamp-3">
           {application.summary}
         </div>
         {showRuntime && application.bundle?.runtime && (
@@ -211,7 +211,7 @@ function ApplicationCardContent({
         )}
       </div>
       {endAdornment && (
-        <div className="ml-auto shrink-0 self-start">{endAdornment}</div>
+        <div className="ms-auto shrink-0 self-start">{endAdornment}</div>
       )}
     </>
   )
