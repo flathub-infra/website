@@ -160,6 +160,22 @@
     "jsx-a11y/scope": "error",
     "jsx-a11y/tabindex-no-positive": "error",
     "shadcn/require-static-classes": "error",
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": ["*"],
+        "contracts": [
+          {
+            "pattern": "^Button$",
+            "deny": [
+              "gap-2",
+              "bg-flathub-celestial-blue-dark",
+              "bg-flathub-celestial-blue-dark/90"
+            ]
+          }
+        ]
+      }
+    ],
     "shadcn/no-unknown-classes": "error",
     "shadcn/no-arbitrary-values": [
       "error",

@@ -98,6 +98,7 @@ export default {
           DEFAULT: "oklch(var(--primary))",
           foreground: "oklch(var(--primary-foreground))",
         },
+        action: "oklch(var(--flathub-celestial-blue-dark))",
         secondary: {
           DEFAULT: "oklch(var(--secondary))",
           foreground: "oklch(var(--secondary-foreground))",

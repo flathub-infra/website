@@ -242,7 +242,7 @@ export default function PermissionStatsDashboard({
                             setGroup(key)
                             setSelected(null)
                           }}
-                          className="h-auto justify-between gap-2 px-3 py-2"
+                          className="h-auto justify-between px-3 py-2"
                         >
                           <span className="min-w-0 whitespace-normal text-start">
                             {item.label}

@@ -1,6 +1,6 @@
 import React from "react"
 import { Meta } from "@storybook/nextjs-vite"
-import { PlusIcon } from "@heroicons/react/20/solid"
+import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export default {
@@ -8,14 +8,17 @@ export default {
   component: Button,
 } as Meta<typeof Button>
 
-const ButtonRow = ({ variant = "default", size = "default" }) => {
+const ButtonRow = ({
+  variant = "default",
+  size = "default",
+}: Pick<React.ComponentProps<typeof Button>, "variant" | "size">) => {
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-wrap gap-3">
       <Button size={size} variant={variant}>
         Test
       </Button>
       <Button size={size} variant={variant}>
-        <PlusIcon className="size-5" />
+        <Plus className="size-5" aria-hidden />
         New app
       </Button>
       <Button size={size} disabled variant={variant}>
@@ -24,6 +27,27 @@ const ButtonRow = ({ variant = "default", size = "default" }) => {
     </div>
   )
 }
+
+export const Variants = () => (
+  <div className="flex flex-col gap-4">
+    {(
+      [
+        "default",
+        "secondary",
+        "outline",
+        "selected",
+        "ghost",
+        "link",
+        "destructive",
+      ] as const
+    ).map((variant) => (
+      <div key={variant} className="flex flex-wrap items-center gap-2">
+        <span className="w-24 text-sm font-semibold capitalize">{variant}</span>
+        <ButtonRow variant={variant} />
+      </div>
+    ))}
+  </div>
+)
 
 export const Primary = () => {
   return (
