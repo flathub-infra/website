@@ -200,6 +200,7 @@
 
   /* // shad/cn theme */
   --background: var(--flathub-white);
+  --caption: var(--flathub-granite-gray);
   --foreground: var(--flathub-dark-gunmetal);
 
   --card: var(--flathub-white);
@@ -248,6 +249,7 @@
 .dark {
   --error-text: var(--color-red-300);
   --background: var(--flathub-arsenic);
+  --caption: var(--flathub-gray-x11);
   --foreground: var(--flathub-gainsborow);
 
   --card: var(--flathub-dark-gunmetal);

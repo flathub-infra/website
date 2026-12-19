@@ -29,11 +29,13 @@ const PlatformSupportSummary = ({
     "inline-flex items-center justify-center rounded-full",
     isAdaptive
       ? "bg-flathub-status-green/25 text-flathub-status-green dark:bg-flathub-status-green-dark/25 dark:text-flathub-status-green-dark"
-      : "bg-flathub-gainsborow/40 text-flathub-sonic-silver dark:bg-flathub-dark-gunmetal dark:text-flathub-spanish-gray",
+      : isCompact
+        ? "bg-secondary/60 text-foreground"
+        : "bg-flathub-gainsborow/40 text-flathub-sonic-silver dark:bg-flathub-dark-gunmetal dark:text-flathub-spanish-gray",
     isCompact
       ? isAdaptive
         ? "h-8 gap-1 px-2.5"
-        : "h-8 w-8 p-1.5"
+        : "size-8 p-1.5"
       : isAdaptive
         ? "h-16 gap-1 px-5"
         : "h-16 w-16 p-3",
@@ -88,9 +90,7 @@ const PlatformSupportSummary = ({
       <span
         className={clsx(
           "text-center",
-          isCompact
-            ? "text-xs text-flathub-sonic-silver dark:text-flathub-lotion"
-            : "text-lg font-semibold",
+          isCompact ? "text-xs text-caption" : "text-lg font-semibold",
         )}
       >
         {label}
