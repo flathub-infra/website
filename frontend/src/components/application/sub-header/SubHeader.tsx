@@ -95,12 +95,10 @@ const SubHeader: FunctionComponent<SubHeaderProps> = ({
   if (summary) {
     items.push(
       <SubHeaderItem key="download" onClick={() => setDownloadSizeOpen(true)}>
-        <span className="inline-flex h-8 items-center rounded-full bg-flathub-gainsborow/60 px-3 text-base font-bold leading-none tabular-nums dark:bg-flathub-granite-gray/60">
+        <span className="inline-flex h-8 items-center rounded-full bg-secondary/60 px-3 text-base font-semibold leading-none tabular-nums">
           {calculateHumanReadableSize(summary.download_size, true)}
         </span>
-        <span className="text-xs text-flathub-sonic-silver dark:text-flathub-lotion">
-          {t("sub-header.download")}
-        </span>
+        <span className="text-xs text-caption">{t("sub-header.download")}</span>
       </SubHeaderItem>,
     )
   }
@@ -112,7 +110,7 @@ const SubHeader: FunctionComponent<SubHeaderProps> = ({
         className={clsx(
           "flex h-8 items-center gap-1 rounded-full px-2",
           licenseType === "floss"
-            ? "text-flathub-dark-gunmetal bg-flathub-gainsborow/60 dark:bg-flathub-granite-gray/60 dark:text-flathub-lotion"
+            ? "bg-secondary/60 text-foreground"
             : "text-flathub-status-yellow bg-flathub-status-yellow/20 dark:bg-flathub-status-yellow-dark/20 dark:text-flathub-status-yellow-dark",
         )}
       >
@@ -128,7 +126,7 @@ const SubHeader: FunctionComponent<SubHeaderProps> = ({
           </>
         )}
       </div>
-      <span className="text-xs text-flathub-sonic-silver dark:text-flathub-lotion">
+      <span className="text-xs text-caption">
         {licenseType === "floss"
           ? t("sub-header.free")
           : licenseType === "special"
@@ -169,7 +167,7 @@ const SubHeader: FunctionComponent<SubHeaderProps> = ({
                 ),
           )}
         </div>
-        <span className="text-xs text-flathub-sonic-silver dark:text-flathub-lotion">
+        <span className="text-xs text-caption">
           {t(safetyRatingToTranslationKey(highestSafetyRating))}
         </span>
       </SubHeaderItem>,
@@ -198,13 +196,13 @@ const SubHeader: FunctionComponent<SubHeaderProps> = ({
       >
         <span
           className={clsx(
-            "inline-flex h-8 items-center rounded-full px-3 text-base font-bold leading-none tabular-nums",
+            "inline-flex h-8 items-center rounded-full px-3 text-base font-semibold leading-none tabular-nums",
             ageToColor(contentRating.minimumAge),
           )}
         >
           {ageLabel}
         </span>
-        <span className="text-xs text-flathub-sonic-silver dark:text-flathub-lotion">
+        <span className="text-xs text-caption">
           {t("sub-header.age-rating")}
         </span>
       </SubHeaderItem>,
@@ -215,10 +213,10 @@ const SubHeader: FunctionComponent<SubHeaderProps> = ({
   const installsLastMonth = stats?.installs_last_month ?? 0
   items.push(
     <SubHeaderItem key="stats" onClick={() => setStatsOpen(true)}>
-      <span className="inline-flex h-8 items-center rounded-full bg-flathub-gainsborow/60 px-3 text-base font-bold leading-none tabular-nums dark:bg-flathub-granite-gray/60">
+      <span className="inline-flex h-8 items-center rounded-full bg-secondary/60 px-3 text-base font-semibold leading-none tabular-nums">
         {installsLastMonth.toLocaleString(getIntlLocale(locale))}
       </span>
-      <span className="text-xs text-flathub-sonic-silver dark:text-flathub-lotion">
+      <span className="text-xs text-caption">
         {t("sub-header.downloads-per-month")}
       </span>
     </SubHeaderItem>,
@@ -228,7 +226,7 @@ const SubHeader: FunctionComponent<SubHeaderProps> = ({
     <>
       <section
         aria-label={t("app-information")}
-        className="col-start-2 mb-6 grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]"
+        className="col-start-2 mb-4 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2 sm:mb-6 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]"
       >
         {items}
       </section>
