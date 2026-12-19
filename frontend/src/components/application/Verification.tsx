@@ -44,20 +44,21 @@ const Verification: FunctionComponent<Props> = ({
   }
 
   return verificationStatus?.verified == true ? (
-    <div className="min-w-0 text-center text-sm font-semibold text-flathub-celestial-blue-dark wrap-anywhere dark:text-flathub-celestial-blue-light sm:text-start">
-      {href ? (
-        <a
-          className="text-inherit no-underline hover:underline"
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {verificationText}
-        </a>
-      ) : (
-        verificationText
-      )}
-      {"\u00a0"}
+    <div className="flex min-w-0 items-center justify-center gap-1 text-center text-sm font-semibold text-flathub-celestial-blue-dark wrap-anywhere dark:text-flathub-celestial-blue-light sm:justify-start sm:text-start">
+      <span className="min-w-0">
+        {href ? (
+          <a
+            className="text-inherit no-underline hover:underline"
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {verificationText}
+          </a>
+        ) : (
+          verificationText
+        )}
+      </span>
       <VerificationIcon appId={appId} verificationStatus={verificationStatus} />
     </div>
   ) : (
