@@ -201,7 +201,6 @@ const EmailConfirmClient = (): JSX.Element => {
       {state !== "invalid" && state !== "conflict" && (
         <Button
           ref={actionRef}
-          className="bg-flathub-celestial-blue-dark text-flathub-lotion hover:bg-flathub-celestial-blue-dark/90"
           onClick={() => void confirm()}
           disabled={state === "busy" || state === "rate-limited"}
         >

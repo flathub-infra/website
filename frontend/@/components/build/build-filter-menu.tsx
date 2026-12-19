@@ -38,7 +38,7 @@ export function BuildFilterMenu<Value extends string>({
             variant="secondary"
             aria-label={`${label}: ${labels[value]}`}
             className={cn(
-              "gap-2 bg-current/15 px-3 shadow-none hover:bg-current/20",
+              "bg-current/15 px-3 shadow-none hover:bg-current/20",
               className,
             )}
           />

@@ -244,12 +244,7 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
             variant="ghost"
             size="sm"
             className="group hover:bg-primary/10"
-            render={
-              <Link
-                href={`/builds/${pipeline.id}`}
-                className="flex items-center gap-2"
-              />
-            }
+            render={<Link href={`/builds/${pipeline.id}`} />}
           >
             <span className="text-xs font-medium">Details</span>
             <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -360,12 +355,7 @@ function BuildRow({ pipeline }: { pipeline: PipelineSummary }) {
               variant="ghost"
               size="sm"
               className="w-full justify-start group hover:bg-primary/10 h-8"
-              render={
-                <Link
-                  href={`/builds/${pipeline.id}`}
-                  className="flex items-center gap-2"
-                />
-              }
+              render={<Link href={`/builds/${pipeline.id}`} />}
             >
               <span className="text-xs font-medium">Details</span>
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />

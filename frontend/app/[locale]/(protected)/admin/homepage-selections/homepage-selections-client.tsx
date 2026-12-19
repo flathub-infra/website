@@ -596,7 +596,6 @@ export default function HomepageSelectionsClient() {
               <Button
                 type="submit"
                 form="homepage-selection-editor"
-                className="bg-flathub-celestial-blue-dark text-white hover:bg-flathub-celestial-blue-dark/90"
                 disabled={saveSelection.isPending}
               >
                 {saveSelection.isPending
@@ -1347,7 +1346,7 @@ function AppPicker({
               size="lg"
               title="Add app"
               aria-label="Add app"
-              className="absolute end-4 top-4 h-11 gap-2 rounded-full bg-current/15 px-4 font-semibold hover:bg-current/15 hover:underline sm:end-6 sm:top-6 dark:hover:bg-current/15"
+              className="absolute end-4 top-4 h-11 rounded-full bg-current/15 px-4 font-semibold hover:bg-current/15 hover:underline sm:end-6 sm:top-6 dark:hover:bg-current/15"
             >
               <Plus aria-hidden className="size-6" />
               Add app

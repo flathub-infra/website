@@ -293,7 +293,7 @@ function Source({
                 )}
               <Button
                 variant="ghost"
-                className="min-h-11 gap-2 px-2 sm:ms-auto"
+                className="min-h-11 px-2 sm:ms-auto"
                 aria-expanded={rawExpanded}
                 aria-controls={rawId}
                 onClick={() => setRawExpanded((value) => !value)}

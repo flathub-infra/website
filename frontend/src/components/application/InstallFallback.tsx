@@ -50,7 +50,7 @@ export default function InstallFallback({
             </a>
           }
           size="xl"
-          className="h-auto min-h-12 w-full whitespace-normal bg-flathub-celestial-blue-dark text-center hover:bg-flathub-celestial-blue-dark/90 sm:w-fit"
+          className="h-auto min-h-12 w-full whitespace-normal text-center sm:w-fit"
         />
         <p className="m-0 text-sm leading-6">
           {t.rich("manual-install-instructions", {
