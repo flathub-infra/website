@@ -1046,5 +1046,26 @@
   "saved-cards-load-error": "Saqlangan kartalarni yuklab bölmadi.",
   "learn-more": "Batafsil",
   "developer-invite-code": "Dasturçining taklif kodi",
-  "developer-invite-code-help": "Dasturçidan <portal>Dasturçilar portali</portal>dagi kodini sörang."
+  "developer-invite-code-help": "Dasturçidan <portal>Dasturçilar portali</portal>dagi kodini sörang.",
+  "translation-workspace": {
+    "reviewed": "Tarjima tarixi",
+    "translate-another": "Boşqa ilovani tarjima qiliş",
+    "change-language": "Tilni özgartiriş",
+    "save-shortcut": "Ctrl + Enter",
+    "show-more": "Köproq ilovalarni körsatiş",
+    "no-matches": "Mos keladigan ilvoalar yöq.",
+    "search": "Ilovani nomi yoki IDʼsi böyiça qidiring",
+    "intro": "Flathub uçun ilova nomlari, qisqaça maʼlumotlar va tavsiflarni tarjima qiling.",
+    "needs-attention": "Eʼtibor talab qiladi",
+    "review": "Körib çiqiş",
+    "review-app": "{app} ilovasini körib çiqiş",
+    "review-saved": "Saqlangan tarjimalarni körib çiqiş",
+    "mark-reviewed": "Körib çiqilgan deb belgilaş",
+    "confirm-review": "Uşbu tarjimani hamma uçun körib çiqilgan deb belgilamoqçimisiz? Uni keyin ham tarjima tarixidan topişingiz mumkin.",
+    "no-review": "Körib çiqiş uçun saqlangan tarjimalar yöq.",
+    "disabled-title": "Tarjimalar öçirib qöyilgan",
+    "choose-app": "Ilovani tanlaş",
+    "preview-help": "Uşbu razm siz kiritgan, ammo saqlanmagan özgarişlarni öz içiga oladi. Böş qoldirilgan maydonlar uçun original matn qöllaniladi."
+  },
+  "metainfo-translations": "Metamaʼlumotlar tarjimalari"
 }
