@@ -18,7 +18,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="grid grid-cols-[1fr] max-w-4xl">
+      <div className="grid grid-cols-[0_minmax(0,1fr)] max-w-4xl">
         <Story />
       </div>
     ),
@@ -117,7 +117,12 @@ const unsafeSafetyRating = [
 
 export const SafeFLOSSApp: Story = {
   args: {
-    app: baseApp,
+    app: {
+      ...baseApp,
+      content_rating_details: {
+        en_US: { minimumAge: 3, categories: [] },
+      },
+    },
     summary: baseSummary,
     stats: baseStats,
     safetyRating: safeSafetyRating,
