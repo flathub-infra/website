@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Link } from "../../i18n/navigation"
-import { XMarkIcon, Bars3Icon } from "@heroicons/react/24/solid"
+import { Menu, X } from "lucide-react"
 import { OrganizationJsonLd } from "next-seo"
 import { useTranslations, useLocale } from "next-intl"
 import { IS_PRODUCTION } from "../../env"
@@ -51,9 +51,9 @@ const MobileMenuButton = ({ open, buttonRef }) => {
     >
       <span className="sr-only">{t("open-menu")}</span>
       {open ? (
-        <XMarkIcon className="block size-6" aria-hidden="true" />
+        <X className="block size-6" aria-hidden="true" />
       ) : (
-        <Bars3Icon className="block size-6" aria-hidden="true" />
+        <Menu className="block size-6" aria-hidden="true" />
       )}
     </CollapsibleTrigger>
   )
