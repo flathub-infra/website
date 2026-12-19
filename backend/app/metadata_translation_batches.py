@@ -172,10 +172,12 @@ def _recorded_pull(repo, url: str):
     return repo.get_pull(number) if number is not None else None
 
 
-def _batch_pull(repo, batch):
+def _recorded_or_snapshot_pull(repo, batch):
     if batch.url:
         return _recorded_pull(repo, batch.url)
-    return translation_pull_request(repo, _source(batch), batch.generation)
+    return translation_pull_request(
+        repo, _source(batch), batch.generation, allow_other_snapshot=False
+    )
 
 
 def _saved_edits(previous, content, published_ids, *, exclude=()):
@@ -370,7 +372,7 @@ def read_saved_translation(repo, source, app_id, locale):
     ):
         raise MetadataError("source_changed")
     pull = (
-        _batch_pull(repo, batch)
+        _recorded_or_snapshot_pull(repo, batch)
         if batch is not None and batch.url and batch.source_content is not None
         else None
     )
@@ -612,7 +614,7 @@ def queue_translation(
         batch.recipe_target = target_of(repo, app_id).storage(app_id)
         _drop_obsolete_release_edits(batch)
         pull = (
-            _batch_pull(repo, batch)
+            _recorded_or_snapshot_pull(repo, batch)
             if batch.url and batch.source_content is not None
             else None
         )
@@ -1177,7 +1179,7 @@ def publish_translation_batches():
                 target = RecipeTarget.saved(app_id, batch.recipe_target)
                 repo = target.open(github)
                 # GitHub may have opened and merged the PR before we recorded its URL.
-                recorded = _batch_pull(repo, batch)
+                recorded = _recorded_or_snapshot_pull(repo, batch)
                 if recorded is not None:
                     batch.url = recorded.html_url
                     if _closed_without_merge(recorded):
@@ -1222,7 +1224,10 @@ def publish_translation_batches():
                 if result.get("state") == "merged":
                     batch.url = result["url"]
                     _rebase_batch(
-                        repo, batch, read_source(repo, app_id), _batch_pull(repo, batch)
+                        repo,
+                        batch,
+                        read_source(repo, app_id),
+                        _recorded_or_snapshot_pull(repo, batch),
                     )
                     continue
             except ObsoleteReleaseBranch:

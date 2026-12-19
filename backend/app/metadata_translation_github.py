@@ -899,7 +899,12 @@ def _translation_branch(source: MetadataSource, generation: int = 0) -> str:
     return f"{branch}-{generation}" if generation else branch
 
 
-def translation_pull_request(repo, source, generation=0):
+_TRANSLATION_BRANCH_PATTERN = re.compile(
+    r"translations/(?:[a-z]{2,3}[\w@-]*/)?([0-9a-f]{20})(?:-(\d+))?"
+)
+
+
+def translation_pull_request(repo, source, generation=0, *, allow_other_snapshot=True):
     branch = _translation_branch(source, generation)
     pulls = list(repo.get_pulls(state="all", head=f"{repo.owner.login}:{branch}"))
     if pulls and pulls[0].state == "open":
@@ -907,14 +912,26 @@ def translation_pull_request(repo, source, generation=0):
     # Another language may already have restarted publication, or have an
     # open PR on one of the older per-language branches.
     digest = _translation_branch(source).removeprefix("translations/")
-    pattern = rf"translations/(?:[a-z]{{2,3}}[\w@-]*/)?{digest}(?:-(\d+))?"
+    other_snapshot_pulls = []
     for pull in repo.get_pulls(state="open", base=source.base_branch):
         if pull.head.label != f"{repo.owner.login}:{pull.head.ref}":
             continue
-        match = re.fullmatch(pattern, pull.head.ref)
-        if match and int(match[1] or 0) >= generation:
+        match = _TRANSLATION_BRANCH_PATTERN.fullmatch(pull.head.ref)
+        if not match or int(match[2] or 0) < generation:
+            continue
+        if match[1] == digest:
             return pull
-    return pulls[0] if pulls else None
+        if allow_other_snapshot and pull.user.login == "flathubbot":
+            other_snapshot_pulls.append(pull)
+    if pulls or not allow_other_snapshot:
+        return pulls[0] if pulls else None
+    for pull in other_snapshot_pulls:
+        if pull.changed_files == 1 and any(
+            file.filename == source.path and file.status == "modified"
+            for file in pull.get_files()
+        ):
+            return pull
+    return None
 
 
 def merged_translation_content(repo, pull, path: str) -> bytes | None:
@@ -974,7 +991,15 @@ def read_translation_document(
     if isinstance(current, list) or getattr(current, "encoding", "base64") != "base64":
         raise MetadataError("source_changed")
     if pull is not None:
-        projected, branch_ids = project_review(document, current.decoded_content)
+        try:
+            projected, branch_ids = project_review(document, current.decoded_content)
+        except MetadataError as error:
+            match = _TRANSLATION_BRANCH_PATTERN.fullmatch(branch)
+            if match and match[1] != _translation_branch(source).removeprefix(
+                "translations/"
+            ):
+                raise IncompatiblePullSource("source_changed") from error
+            raise
         if branch_ids is not None and set(required_fields) - branch_ids.keys():
             raise IncompatiblePullSource("source_changed")
         return projected
