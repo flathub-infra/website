@@ -175,7 +175,10 @@ def _recorded_pull(repo, url: str):
 def _batch_pull(repo, batch):
     if batch.url:
         return _recorded_pull(repo, batch.url)
-    return translation_pull_request(repo, _source(batch), batch.generation)
+    # Recover a publication for the saved snapshot before checking today's source.
+    return translation_pull_request(
+        repo, _source(batch), batch.generation, allow_older_source=False
+    )
 
 
 def _saved_edits(previous, content, published_ids, *, exclude=()):
