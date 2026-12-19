@@ -468,7 +468,8 @@
     "light": "Vaalea",
     "dark": "Tumma",
     "system-editor": "Järjestelmä",
-    "last-edited": "Muokannut {editor} · {time}"
+    "last-edited": "Muokannut {editor} · {time}",
+    "failing-x-checks": "Epäonnistuu {count, plural, one {# tarkistuksessa} other {# tarkistuksessa}}"
   },
   "app-listing-quality": "Sovelluslistauksen laatu",
   "moderation-build-id": "Koontitunniste",
@@ -683,7 +684,7 @@
     "most-improved": "Suurin parannus",
     "most-improved-description": "Sovellus, jolla on suurin kasvuporsentti edelliseen vuoteen verrattuna",
     "geographic-insights": "Maantieteelliset näkökulmat",
-    "countries-reached": "Tavoitetut maat",
+    "countries-reached": "tavoitettua maata",
     "fastest-growing-regions": "Suurimman kasvun alueet",
     "top-countries": "Aktiivisimmat maat",
     "trending-categories": "Nousussa olevat luokat",
@@ -702,7 +703,9 @@
     "meet-arrivals": "Mukana:",
     "outside-previous-top-ten": "Viime vuoden 10 kärjen ulkopuolella",
     "previous-rank": "#{rank, number} vuonna {year}",
-    "category-gain": "Suurin nousu: <link>{app}</link> (+{count, number} latausta)"
+    "category-gain": "Suurin nousu: <link>{app}</link> (+{count, number} latausta)",
+    "data-through": "Pohjautuu dataan {date} asti",
+    "returning-champion": "Sijoittui ensimmäiseksi myös vuonna {year}"
   },
   "app-information": "Sovelluksen tiedot",
   "sub-header": {
@@ -966,5 +969,26 @@
       "warning-title": "Tätä muutosta ei voi perua"
     }
   },
-  "resume-payment-authentication": "Jatka maksun todennusta"
+  "resume-payment-authentication": "Jatka maksun todennusta",
+  "translation-workspace": {
+    "choose-app": "Valitse sovellus",
+    "show-more": "Näytä lisää sovelluksia",
+    "change-language": "Vaihda kieli",
+    "save-shortcut": "Ctrl + Enter",
+    "intro": "Käännä sovellusten nimet, yhteenvedot ja kuvaukset Flathubia varten.",
+    "translate-another": "Käännä toinen sovellus"
+  },
+  "moderation-approved-on": "Hyväksytty {handledAt} ({handledAtRel})",
+  "moderation-rejected-on": "Hylätty {handledAt} ({handledAtRel})",
+  "donation-welcome": "Jos käytät Flathubia ja haluat tukea sitä, olemme kiitollisia lahjoituksestasi.",
+  "donation-use-heading": "Mihin lahjoituksesi käytetään",
+  "donation-hosting": "Lahjoituksesi auttaa maksamaan palvelimet, jotka jakavat sovelluksia ja päivityksiä. Se auttaa myös ylläpitämään Flathubia ja sovellusten julkaisuun tarkoitettuja työkaluja.",
+  "donation-development": "Lahjoitukset tukevat työtä Flatpakin ja työpöytäportaalien parissa. Portaalit mahdollistavat sovellusten pyytää pääsyä tiedostoihin ja muihin järjestelmäpalveluihin.",
+  "login-to-bookmark": "Kirjaudu sisään lisätäksesi sovelluksen kirjanmerkkeihin",
+  "bookmark-count": "{count, plural, one {# kirjanmerkki} other {# kirjanmerkkiä}}",
+  "email-login-signing-in": "Kirjaudutaan sisään…",
+  "email-login-retry-sign-in": "Yritä kirjautumista uudelleen",
+  "email-login-logout-error": "Uloskirjautuminen ei onnistunut. Yritä uudelleen.",
+  "email-login-logging-out": "Kirjaudutaan ulos…",
+  "metainfo-translations": "Metatiedon käännökset"
 }
