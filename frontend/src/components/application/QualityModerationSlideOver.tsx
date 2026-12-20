@@ -441,7 +441,7 @@ https://flathub.org/apps/details/${app.id}
 
         return (
           <div className="flex flex-col" key={category}>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between">
               <div className="pb-2 pt-4 first:pt-0">
                 <h3 className="font-semibold">
                   {t(`quality-guideline.${category}`)}
@@ -495,7 +495,6 @@ https://flathub.org/apps/details/${app.id}
                   mode={mode}
                   key={category}
                   appId={app.id}
-                  query={query}
                   is_fullscreen_app={query.data.data.is_fullscreen_app}
                 />
               )}
@@ -660,41 +659,36 @@ const ScreenShotTypeItem = ({
   mode,
   appId,
   is_fullscreen_app,
-  query,
 }: {
   mode: QualityPanelMode
   appId: string
   is_fullscreen_app: boolean
-  query: UseQueryResult<
-    AxiosResponse<
-      QualityModerationResponse | QualityModerationModeratorResponse,
-      any
-    >,
-    unknown
-  >
 }) => {
-  const t = useTranslations()
-  const [toggle, setToggle] = useState<boolean>(is_fullscreen_app)
-
-  useEffect(() => {
-    setToggle(is_fullscreen_app)
-  }, [is_fullscreen_app])
-
   const queryClient = useQueryClient()
-
+  const mutationKey = ["screenshotType", appId]
+  const saving = useIsMutating({ mutationKey }) > 0
   const mutation = useMutation({
-    mutationFn: ({ is_fullscreen_app }: { is_fullscreen_app: boolean }) =>
+    mutationKey,
+    mutationFn: (fullscreen: boolean) =>
       setFullscreenAppQualityModerationAppIdFullscreenPost(
         appId,
-        { is_fullscreen_app: is_fullscreen_app },
-        {
-          withCredentials: true,
-        },
+        { is_fullscreen_app: fullscreen },
+        { withCredentials: true },
       ),
-
-    onSuccess: (data, variables) => {
-      setToggle(variables.is_fullscreen_app)
-      queryClient.setQueryData(["qualityModeration", { appId, mode }], data)
+    onSuccess: ({ data }) => {
+      queryClient.setQueryData<
+        AxiosResponse<QualityModerationModeratorResponse>
+      >(
+        ["qualityModeration", { appId, mode }],
+        (current) =>
+          current && {
+            ...current,
+            data: {
+              ...current.data,
+              is_fullscreen_app: data.is_fullscreen_app,
+            },
+          },
+      )
     },
   })
 
@@ -703,7 +697,7 @@ const ScreenShotTypeItem = ({
   }
 
   return (
-    <div className={clsx("flex items-center gap-1")}>
+    <>
       <div className="ms-auto">
         <MultiToggle
           size="sm"
@@ -711,32 +705,37 @@ const ScreenShotTypeItem = ({
           items={[
             {
               id: "default",
+              ariaLabel: "Windowed screenshots",
               content: (
                 <div className="size-6 flex items-center justify-center">
                   <WindowIcon className="size-5" />
                 </div>
               ),
-              onClick: () => {
-                mutation.mutateAsync({ is_fullscreen_app: false })
-              },
-              selected: toggle === false,
+              disabled: saving,
+              onClick: () => mutation.mutate(false),
+              selected: !is_fullscreen_app,
             },
             {
               id: "fullscreen",
+              ariaLabel: "Fullscreen screenshots",
               content: (
                 <div className="size-6 flex items-center justify-center">
                   <ArrowsPointingOutIcon className="size-5" />
                 </div>
               ),
-              onClick: () => {
-                mutation.mutateAsync({ is_fullscreen_app: true })
-              },
-              selected: toggle === true,
+              disabled: saving,
+              onClick: () => mutation.mutate(true),
+              selected: is_fullscreen_app,
             },
           ]}
         />
       </div>
-    </div>
+      {mutation.isError && (
+        <div role="alert" className="my-2 basis-full text-sm text-error-text">
+          Could not save screenshot type. Try again.
+        </div>
+      )}
+    </>
   )
 }
 
