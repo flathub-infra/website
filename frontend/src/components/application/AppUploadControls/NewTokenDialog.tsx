@@ -9,6 +9,7 @@ import { createUploadTokenUploadTokensAppIdPost } from "src/codegen"
 import { NewTokenResponse } from "src/codegen/model"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
 import { useReauth } from "src/hooks/useReauth"
 interface Props {
@@ -109,12 +110,9 @@ const NewTokenDialog: FunctionComponent<Props> = ({
                   disabled={scope === "build"}
                 />
                 <div className="grid gap-1.5 leading-none">
-                  <label
-                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                    htmlFor={`scope-${scope}`}
-                  >
+                  <Label htmlFor={`scope-${scope}`}>
                     {t(`scope-${scope}`)}
-                  </label>
+                  </Label>
                 </div>
               </div>
             ))}

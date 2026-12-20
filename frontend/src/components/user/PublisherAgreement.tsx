@@ -8,6 +8,7 @@ import { useMutation } from "@tanstack/react-query"
 import { doAgreeToPublisherAgreementAuthAcceptPublisherAgreementPost } from "src/codegen"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 
 interface Props {
   continueText?: string
@@ -161,14 +162,7 @@ const PublisherAgreement: FunctionComponent<Props> = ({
             setAccepted(Boolean(event))
           }}
         />
-        <div className="grid gap-1.5 leading-none">
-          <label
-            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-            htmlFor="agree"
-          >
-            {t("publisher-agreement-accept")}
-          </label>
-        </div>
+        <Label htmlFor="agree">{t("publisher-agreement-accept")}</Label>
       </div>
 
       <Button
