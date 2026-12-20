@@ -1,5 +1,408 @@
 {
   "ubuntu": {
-    "distroName": "Ubuntu"
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Flatpakʼni <strong>Ubuntu 18.10 (Cosmic Cuttlefish) yoki undan keyingi versiyalariga</strong> örnatiş uçun Terminal ilovasini oçing va quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxshi manbadir. Uni faollaştiriş uçun <filelink>Flathub repozitoriy faylini</filelink> yuklab olib örnating yoki quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Bazaarʼni örnating",
+      "text": "<text>Flathub yoqilgan bölsa, quyidagi buyruqni bajariş orqali Bazaar dasturini töğridan-töğri Flathub’dan örnating:</text> <code></code> <text>Söngra, Flatpak ilovalarini grafik interfeys orqali örnatiş uçun Bazaar dasturini iş stolingizdan işga tuşiring.</text>"
+    },
+    "step-4": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-2": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    },
+    "step-1": {
+      "name": "Ilovalar menejeri orqali Flatpakʼni yoqing"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Alt oilasiga mansub operatsion tizimlarda Flatpakʼni örnatiş uçun Terminal ilovasini oçing va quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "step-3": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Flatpakʼni örnatiş uçun terminalda quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-5": {
+      "name": "Qayta isga tuşiring"
+    },
+    "step-1": {
+      "name": "Linux qöllab-quvvatlaşini yoqing"
+    },
+    "step-2": {
+      "name": "Linux terminalini işga tuşiring"
+    }
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxshi manbadir. Uni faollaştiriş uçun <filelink>Flathub repozitoriy faylini</filelink> yuklab olib örnating yoki quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Arch tizimida Flatpakʼni örnatiş uçun Terminal ilovasini oçing va quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-3": {
+      "name": "Flathub repozitoriysini qöşing"
+    },
+    "install-bazaar": {
+      "name": "Bazaarʼni örnating",
+      "text": "<text>Flathub yoqilgan bölsa, quyidagi buyruqni bajariş orqali Bazaar dasturini töğridan-töğri Flathub’dan örnating:</text> <code></code> <text>Söngra, Flatpak ilovalarini grafik interfeys orqali örnatiş uçun Bazaar dasturini iş stolingizdan işga tuşiring.</text>"
+    },
+    "step-4": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS Stream"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Gentoo tizimida Flatpakʼni örnatiş uçun Terminal ilovasini oçing va quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "kubuntu": {
+    "distroName": "Kubuntu",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Kubuntu tizimida Flatpakʼni örnatiş uçun Terminal ilovasini oçing va quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Bazaarʼni örnating",
+      "text": "<text>Flathub yoqilgan bölsa, quyidagi buyruqni bajariş orqali Bazaar dasturini töğridan-töğri Flathub’dan örnating:</text> <code></code> <text>Söngra, Flatpak ilovalarini grafik interfeys orqali örnatiş uçun Bazaar dasturini iş stolingizdan işga tuşiring.</text>"
+    },
+    "step-4": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Solus tizimida Flatpakʼni örnatiş uçun Terminal ilovasini oçing va quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing"
+    },
+    "install-bazaar": {
+      "name": "Bazaarʼni örnating",
+      "text": "<text>Flathub yoqilgan bölsa, quyidagi buyruqni bajariş orqali Bazaar dasturini töğridan-töğri Flathub’dan örnating:</text> <code></code> <text>Söngra, Flatpak ilovalarini grafik interfeys orqali örnatiş uçun Bazaar dasturini iş stolingizdan işga tuşiring.</text>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "alpine": {
+    "distroName": "Alpine",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-3": {
+      "name": "Flathub repozitoriysini qöşing"
+    },
+    "install-bazaar": {
+      "name": "Bazaarʼni örnating",
+      "text": "<text>Flathub yoqilgan bölsa, quyidagi buyruqni bajariş orqali Bazaar dasturini töğridan-töğri Flathub’dan örnating:</text> <code></code> <text>Söngra, Flatpak ilovalarini grafik interfeys orqali örnatiş uçun Bazaar dasturini iş stolingizdan işga tuşiring.</text>"
+    },
+    "step-4": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "mageia": {
+    "distroName": "Mageia",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Ilovalarni örnating"
+    }
+  },
+  "raspberry_pi_os": {
+    "distroName": "Raspberry Pi OS",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "void_linux": {
+    "distroName": "Void Linux",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Void Linux tizimida Flatpakʼni örnatiş uçun terminalda quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "nixos": {
+    "distroName": "NixOS",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Flatpakʼni örnatiş uçun <strong>/etc/nixos/configuration.nix</strong> fayliga quyidagilarni qöşiş orqali NixOSʼdagi <strong>services.flatpak.enable</strong> parametrini <strong>true</strong> qiymatiga örnating:</text> <code></code> <text>Söngra, tizimni qayta tuzing (rebuild) va quyidagi buyruq yordamida yangi konfiguratsiyaga öting:</text> <codeRebuild></codeRebuild> <text>Batafsil ma’lumot oliş uçun <doclink>NixOS dokumentatsiyasiga</doclink> qarang.</text>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxshi manbadir. Uni faollaştiriş uçun <filelink>Flathub repozitoriy faylini</filelink> yuklab olib örnating yoki quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS"
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS"
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Deepin tizimida Flatpakʼni örnatiş uçun terminalda quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    },
+    "step-3": {
+      "name": "Deepin temalarini örnating",
+      "text": "<text>Yoruğ va qoronğu temalarni örnatiş uçun quyidagini bajaring:</text> <code></code>"
+    }
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-3": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxshi manbadir. Uni faollaştiriş uçun <filelink>Flathub repozitoriy faylini</filelink> yuklab olib örnating yoki quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Bazaarʼni örnating",
+      "text": "<text>Flathub yoqilgan bölsa, quyidagi buyruqni bajariş orqali Bazaar dasturini töğridan-töğri Flathub’dan örnating:</text> <code></code> <text>Söngra, Flatpak ilovalarini grafik interfeys orqali örnatiş uçun Bazaar dasturini iş stolingizdan işga tuşiring.</text>"
+    },
+    "step-4": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "mx_linux": {
+    "distroName": "MX Linux",
+    "step-2": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    },
+    "step-1": {
+      "name": "Ilovalar menejeri orqali Flatpakʼni yoqing"
+    }
+  },
+  "pisi_gnulinux": {
+    "distroName": "Pisi GNU/Linux",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "endeavouros": {
+    "distroName": "EndeavourOS",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>EndeavourOS tizimiga Flatpakʼni örnatişdan avval, tizimingiz yangilanganligiga işonç hosil qiling. Buning uçun terminalda quyidagi buyruqni bajaring:</text> <codeUpdate></codeUpdate> <text>Söngra Flatpakʼni örnating:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "kde_neon": {
+    "distroName": "KDE neon"
+  },
+  "gnu_guix": {
+    "distroName": "GNU Guix",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>GNU Guix tizimida Flatpakʼni örnatiş uçun terminalda quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "step-1": {
+      "name": "Flatpakʼni örnating",
+      "text": "<text>Crystal Linux tizimiga Flatpakʼni örnatişdan avval, tizimingiz yangilanganligiga işonç hosil qiling. Buning uçun terminalda quyidagi buyruqni bajaring:</text> <codeUpdate></codeUpdate> <text>Söngra Flatpakʼni örnating:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring",
+      "text": "<text>Örnatişni yakunlaş uçun tizimingizni qayta işga tuşiring. Endi sizga faqat <link>ilovalar örnatiş</link> qoldi, xolos!</text>"
+    }
+  },
+  "vanilla_os": {
+    "distroName": "Vanila OS"
+  },
+  "salix": {
+    "distroName": "Salix"
+  },
+  "slackware": {
+    "distroName": "Slackware",
+    "step-1": {
+      "name": "Flatpakʼni örnating"
+    },
+    "step-2": {
+      "name": "Flathub repozitoriysini qöşing",
+      "text": "<text>Flathub — Flatpak ilovalarini oliş uçun eng yaxşi manbadir. Uni faollaştiriş uçun quyidagi buyruqni bajaring:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Qayta isga tuşiring"
+    }
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE"
+  },
+  "nura": {
+    "distroName": "Nura"
   }
 }

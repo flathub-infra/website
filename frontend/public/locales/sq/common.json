@@ -88,7 +88,7 @@
   "requires-attention": "Lyp vëmendje",
   "cancel": "Anuloje",
   "delete": "Fshije",
-  "account-deletion-token-mismatch": "Kërkesa për fshirje të llogarisë s’arriti të bëjë mirëfilltësimin.",
+  "account-deletion-token-mismatch": "S’e verifikuam dot këtë kërkesë fshirjeje. Mbylleni këtë dialog dhe nisjani nga e para.",
   "privacy-policy": "Rregulla Privatësie",
   "consultants": "Këshilltarë",
   "consultants-description": "Shërbime këshillimore për parashtrim aplikacionesh në Flathub.",
@@ -240,7 +240,8 @@
     "failing-x-checks": "Të dështuar {count, plural, one {# kontroll} other {# kontrolle}}",
     "last-edited": "Përpunuar nga {editor} · {time}",
     "system-editor": "Sistem",
-    "stats-by-category": "Gjendje shqyrtimi udhëzimesh sipas kategorish"
+    "stats-by-category": "Gjendje shqyrtimi udhëzimesh sipas kategorish",
+    "request-review-error": "S’u kërkua dot shqyrtim. Riprovoni."
   },
   "developers": "Zhvillues",
   "publish-your-app": "Publikoni Aplikacionin Tuaj",
@@ -1070,5 +1071,6 @@
     "disabled-title": "Përkthimet janë çaktivizuar",
     "translations-disabled": "Mirëmbajtësit s’pranojnë përkthime për këtë zë përmes Flathub-it.",
     "translate-another": "Përktheni një aplikacion tjetër"
-  }
+  },
+  "deleting-account": "Po fshihet llogaria…"
 }
