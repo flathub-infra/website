@@ -3,10 +3,9 @@ import { useRouter } from "next/navigation"
 import { FunctionComponent, useState } from "react"
 import { toast } from "@/components/ui/toast"
 import { useUserDispatch } from "../../context/user-info"
-import ConfirmDialog from "../ConfirmDialog"
-import Spinner from "../Spinner"
+import Modal from "../Modal"
 import { useMutation } from "@tanstack/react-query"
-import { AxiosError } from "axios"
+import { AxiosError, isAxiosError } from "axios"
 import {
   doDeleteuserAuthDeleteuserDelete,
   getDeleteuserAuthDeleteuserGet,
@@ -45,6 +44,8 @@ const DeleteButton: FunctionComponent = () => {
 
   const deleteUserMutation = useMutation({
     mutationKey: ["delete", token],
+    // An offline deletion must not be queued for the next reconnect.
+    networkMode: "always",
     mutationFn: async () =>
       doDeleteuserAuthDeleteuserDelete(
         { token },
@@ -53,55 +54,64 @@ const DeleteButton: FunctionComponent = () => {
         },
       ),
     onSuccess: () => {
+      setToken(undefined)
+      setText("")
       dispatch({ type: "logout" })
       router.push("/")
     },
-    onError: (e: AxiosError<{ detail: string }>) => {
-      if (e.response.data?.detail === "token mismatch") {
-        toast.error(t("account-deletion-token-mismatch"))
-      } else {
-        toast.error(t("network-error-try-again"))
-      }
-    },
   })
 
-  if (deleteUserMutation.isPending) {
-    return <Spinner size="s" />
-  }
-
   const entry = t("delete-account-entry")
+  const instruction = t("entry-confirmation-prompt", { text: entry })
+  const { error, isPending } = deleteUserMutation
+  const tokenMismatch =
+    isAxiosError(error) && error.response?.data?.detail === "token mismatch"
+
+  const close = () => {
+    setToken(undefined)
+    setText("")
+  }
 
   return (
     <>
       <Button
         size="sm"
+        disabled={prepareDeleteUserMutation.isPending || isPending}
         onClick={() => prepareDeleteUserMutation.mutate()}
         variant="destructive"
       >
         {t("delete-account")}
       </Button>
 
-      <ConfirmDialog
-        isVisible={!!token}
-        prompt={t("delete-account-prompt")}
-        action={t("delete-account")}
-        onConfirmed={deleteUserMutation.mutate}
-        onCancelled={() => {
-          setToken("")
-          setText("")
+      <Modal
+        shown={!!token}
+        title={t("delete-account-prompt")}
+        description={instruction}
+        dismissible={!isPending}
+        onClose={close}
+        cancelButton={{ onClick: close }}
+        submitButton={{
+          label: isPending ? t("deleting-account") : t("delete-account"),
+          variant: "destructive",
+          disabled:
+            !token || isPending || tokenMismatch || !entry || text !== entry,
+          onClick: () => deleteUserMutation.mutate(),
         }}
-        description={t("entry-confirmation-prompt", {
-          text: entry,
-        })}
-        submitDisabled={entry && text !== entry}
       >
-        <div>
-          <Input
-            value={text}
-            onInput={(e) => setText((e.target as HTMLInputElement).value)}
-          />
-        </div>
-      </ConfirmDialog>
+        <Input
+          aria-label={instruction}
+          value={text}
+          disabled={isPending || tokenMismatch}
+          onChange={(event) => setText(event.target.value)}
+        />
+        {error && (
+          <p role="alert" className="mt-2 text-sm text-error-text">
+            {tokenMismatch
+              ? t("account-deletion-token-mismatch")
+              : t("network-error-try-again")}
+          </p>
+        )}
+      </Modal>
     </>
   )
 }

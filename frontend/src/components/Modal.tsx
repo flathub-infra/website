@@ -19,6 +19,7 @@ interface Props {
   centerTitle?: boolean
   description?: string
   onClose: () => void
+  dismissible?: boolean
   children?: React.ReactNode
   aboveTitle?: React.ReactNode
   cancelButton?: {
@@ -42,6 +43,7 @@ const Modal: FunctionComponent<Props> = ({
   centerTitle,
   description,
   onClose,
+  dismissible = true,
   children,
   aboveTitle,
   cancelButton,
@@ -62,7 +64,7 @@ const Modal: FunctionComponent<Props> = ({
     <Dialog
       open={shown}
       onOpenChange={(open) => {
-        if (!open) {
+        if (!open && dismissible) {
           onClose()
         }
       }}
@@ -80,6 +82,7 @@ const Modal: FunctionComponent<Props> = ({
             <div className="absolute end-0 top-0 pe-6 pt-6">
               <DialogClose
                 type="button"
+                disabled={!dismissible}
                 className={clsx(
                   "size-7 flex justify-center items-center",
                   "transition",
@@ -133,7 +136,7 @@ const Modal: FunctionComponent<Props> = ({
                     onClick={cancelButton.onClick}
                     variant="secondary"
                     aria-label={cancelButton.label ?? t("cancel")}
-                    disabled={cancelButton.disabled}
+                    disabled={!dismissible || cancelButton.disabled}
                   >
                     {cancelButton.label ?? t("cancel")}
                   </Button>
