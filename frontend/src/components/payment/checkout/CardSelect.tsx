@@ -12,6 +12,7 @@ import { TransactionCancelButtonPrep } from "./Checkout"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { formatCurrency } from "src/utils/localize"
 import { Skeleton } from "@/components/ui/skeleton"
+import { checkoutActions, checkoutPanel } from "../payment-styles"
 
 interface Props {
   transaction: Transaction
@@ -45,7 +46,7 @@ export default function CardSelect({
     onError,
   })
   return (
-    <section className="flex flex-col gap-5 rounded-xl bg-card p-5 sm:p-7">
+    <section className={checkoutPanel}>
       <h2 id="saved-cards-heading" className="text-xl font-semibold">
         {paymentFlowText("saved-cards")}
       </h2>
@@ -97,7 +98,7 @@ export default function CardSelect({
       >
         {t("use-new-card")}
       </Button>
-      <div className="flex flex-col-reverse gap-3 pt-5 sm:flex-row sm:justify-between">
+      <div className={checkoutActions}>
         <TransactionCancelButtonPrep
           transactionId={id}
           disabled={payment.isPending}

@@ -12,6 +12,8 @@ import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "src/i18n/navigation"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
+import { checkoutActions, checkoutPanel } from "../payment-styles"
 import { TransactionCancelButtonPrep } from "./Checkout"
 
 interface Props {
@@ -64,10 +66,7 @@ const PaymentForm: FunctionComponent<Props> = ({
   }
 
   return (
-    <form
-      className="flex flex-col gap-5 rounded-xl bg-card p-5 sm:p-7"
-      onSubmit={handleSubmit}
-    >
+    <form className={checkoutPanel} onSubmit={handleSubmit}>
       <h2 className="text-xl font-semibold">
         {paymentFlowText("payment-details")}
       </h2>
@@ -85,16 +84,11 @@ const PaymentForm: FunctionComponent<Props> = ({
                 setChecked(event === true)
               }}
             />
-            <div className="grid gap-1.5 leading-none">
-              <label
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                htmlFor="save-card"
-              >
-                {paymentFlowText("save-card-for-reuse")}
-              </label>
-            </div>
+            <Label htmlFor="save-card">
+              {paymentFlowText("save-card-for-reuse")}
+            </Label>
           </div>
-          <div className="flex flex-col-reverse flex-wrap gap-3 pt-5 sm:flex-row sm:justify-between">
+          <div className={`${checkoutActions} flex-wrap`}>
             <TransactionCancelButtonPrep transactionId={transactionId} />
             {canGoBack && (
               <Button
