@@ -24,11 +24,13 @@ import { useReauth } from "src/hooks/useReauth"
 import ConfirmDialog from "../ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { appCardBase } from "@/components/ui/card"
+import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 import type { JSX } from "react"
 
 const withCredentials = { withCredentials: true }
+type NameDraft = { name: string; invalid?: boolean }
 
 const Passkeys = (): JSX.Element => {
   const t = useTranslations()
@@ -53,16 +55,16 @@ const Passkeys = (): JSX.Element => {
     browserSupportsWebAuthn,
     () => null,
   )
-  const [name, setName] = useState("")
+  const [adding, setAdding] = useState<NameDraft>({ name: "" })
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
-  const [renaming, setRenaming] = useState<{ id: number; name: string } | null>(
+  const [renaming, setRenaming] = useState<(NameDraft & { id: number }) | null>(
     null,
   )
   const [removing, setRemoving] = useState<PasskeySummary | null>(null)
 
   const fail = useCallback(
-    async (error: unknown) => {
+    async (error: unknown, onInvalidName?: () => void) => {
       const detail = isAxiosError(error)
         ? (error.response?.data as { detail?: unknown } | undefined)?.detail
         : undefined
@@ -76,8 +78,8 @@ const Passkeys = (): JSX.Element => {
         detail === "passkey_already_registered"
       ) {
         setStatus(t("passkey-already-registered"))
-      } else if (detail === "invalid_passkey_name") {
-        setStatus(t("passkey-name-invalid"))
+      } else if (detail === "invalid_passkey_name" && onInvalidName) {
+        onInvalidName()
       } else if (responseStatus === 401) {
         await getUserData(dispatch)
         router.replace(`/login?returnTo=${encodeURIComponent("/settings")}`)
@@ -97,7 +99,7 @@ const Passkeys = (): JSX.Element => {
 
   const add = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const trimmed = name.trim()
+    const trimmed = adding.name.trim()
     if (busy || !trimmed) {
       return
     }
@@ -126,11 +128,17 @@ const Passkeys = (): JSX.Element => {
           },
           withCredentials,
         )
-        setName("")
+        setAdding({ name: "" })
         setStatus(t("passkey-added"))
         await passkeys.refetch()
       })
-      .catch(fail)
+      .catch((error) =>
+        fail(error, () =>
+          setAdding((current) =>
+            current === adding ? { ...current, invalid: true } : current,
+          ),
+        ),
+      )
       .finally(() => setBusy(false))
   }
 
@@ -151,7 +159,13 @@ const Passkeys = (): JSX.Element => {
         setStatus(t("passkey-renamed"))
         await passkeys.refetch()
       })
-      .catch(fail)
+      .catch((error) =>
+        fail(error, () =>
+          setRenaming((current) =>
+            current === renaming ? { ...current, invalid: true } : current,
+          ),
+        ),
+      )
       .finally(() => setBusy(false))
   }
 
@@ -201,7 +215,7 @@ const Passkeys = (): JSX.Element => {
         </p>
 
         {passkeys.isError && (
-          <p role="alert" className="text-sm text-flathub-red">
+          <p role="alert" className="text-sm text-error-text">
             {t("network-error-try-again")}
           </p>
         )}
@@ -236,6 +250,12 @@ const Passkeys = (): JSX.Element => {
                       className="max-w-xs"
                       maxLength={100}
                       value={renaming.name}
+                      aria-invalid={renaming.invalid}
+                      aria-describedby={
+                        renaming.invalid
+                          ? `passkey-name-error-${credential.id}`
+                          : undefined
+                      }
                       onChange={(event) =>
                         setRenaming({
                           id: credential.id,
@@ -243,6 +263,14 @@ const Passkeys = (): JSX.Element => {
                         })
                       }
                     />
+                    {renaming.invalid && (
+                      <FieldError
+                        id={`passkey-name-error-${credential.id}`}
+                        className="basis-full text-error-text sm:order-last"
+                      >
+                        {t("passkey-name-invalid")}
+                      </FieldError>
+                    )}
                     <Button
                       type="submit"
                       size="sm"
@@ -318,13 +346,28 @@ const Passkeys = (): JSX.Element => {
             id="new-passkey-name"
             controlSize="md"
             maxLength={100}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+            value={adding.name}
+            aria-invalid={adding.invalid}
+            aria-describedby={
+              adding.invalid ? "new-passkey-name-error" : undefined
+            }
+            onChange={(event) => setAdding({ name: event.target.value })}
             disabled={!supported}
           />
-          <Button type="submit" disabled={busy || !supported || !name.trim()}>
+          <Button
+            type="submit"
+            disabled={busy || !supported || !adding.name.trim()}
+          >
             {t("passkey-add")}
           </Button>
+          {adding.invalid && (
+            <FieldError
+              id="new-passkey-name-error"
+              className="col-span-2 text-error-text"
+            >
+              {t("passkey-name-invalid")}
+            </FieldError>
+          )}
         </form>
         {supported === false && (
           <p className="text-sm opacity-75">{t("passkey-unsupported")}</p>
