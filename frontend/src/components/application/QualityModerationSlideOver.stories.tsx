@@ -3,7 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { delay, http, HttpResponse } from "msw"
 import { useState, type ReactNode } from "react"
 import { ThemeProvider } from "next-themes"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, userEvent, waitFor, within } from "storybook/test"
+import { Permission } from "src/codegen"
+import { UserContext } from "src/context/user-info"
+import { QualityModeration } from "./QualityModeration"
 import { QualityModerationSlideOver } from "./QualityModerationSlideOver"
 import type {
   DesktopAppstream,
@@ -139,6 +142,79 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const ModeratorAttribution: Story = {}
+
+const requestedAt = hoursAgo(1)
+const dismissUrl = `*/quality-moderation/${appId}/request-review`
+
+export const RetryDismissal: Story = {
+  render: function ReviewSummary() {
+    const [open, setOpen] = useState(false)
+    return (
+      <UserContext
+        value={{
+          loading: false,
+          info: {
+            invite_code: "quality-demo",
+            default_account: { provider: "github", login: "moderator" },
+            permissions: [Permission["quality-moderation"]],
+            auths: {},
+            accepted_publisher_agreement_at: null,
+          },
+        }}
+      >
+        <QualityModeration
+          app={app}
+          isQualityModalOpen={open}
+          setIsQualityModalOpen={setOpen}
+        />
+      </UserContext>
+    )
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        ...mockResponse({ ...response, review_requested_at: requestedAt }).msw
+          .handlers,
+        http.get(`*/quality-moderation/${appId}/status`, () =>
+          HttpResponse.json({
+            passes: false,
+            not_passed: 0,
+            review_requested_at: requestedAt,
+          }),
+        ),
+        http.delete(
+          dismissUrl,
+          async () => {
+            await delay(500)
+            return new HttpResponse(null, { status: 503 })
+          },
+          { once: true },
+        ),
+        http.delete(dismissUrl, () => HttpResponse.json(response)),
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    const requested = await canvas.findByRole("button", {
+      name: "Review Requested",
+    })
+    await userEvent.click(canvas.getByRole("button", { name: "Moderate" }))
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    const dismiss = await dialog.findByRole("button", {
+      name: "Dismiss review request",
+    })
+    await userEvent.click(dismiss)
+    await expect(dismiss).toBeDisabled()
+    await expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "Could not dismiss request. Try again.",
+    )
+    await expect(requested).toBeInTheDocument()
+    await userEvent.click(dismiss)
+    await waitFor(() => expect(dismiss).not.toBeInTheDocument())
+    await expect(dialog.queryByRole("alert")).toBeNull()
+    await expect(requested).not.toBeInTheDocument()
+  },
+}
 
 export const ServerError: Story = {
   parameters: {
