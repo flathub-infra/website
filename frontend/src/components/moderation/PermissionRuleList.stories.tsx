@@ -228,6 +228,39 @@ export const InvalidExpression: Story = {
     await expect(
       await dialog.findByText("Assessment 123: expected a string, got 1"),
     ).toBeInTheDocument()
+    await expect(
+      dialog.getByLabelText("Expression"),
+    ).toHaveAccessibleDescription("Assessment 123: expected a string, got 1")
+  },
+}
+
+export const DuplicateRule: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        http.post("*/moderation/permission-rules", () =>
+          HttpResponse.json({ detail: "rule_exists" }, { status: 409 }),
+        ),
+        ...handlers(rules),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "New rule" }),
+    )
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    await typeExpression(dialog, rules[0].expression)
+    await userEvent.type(dialog.getByLabelText("Rationale"), "Fine.")
+    await userEvent.click(dialog.getByRole("button", { name: "Preview" }))
+    await userEvent.click(
+      await dialog.findByRole("button", { name: "Save despite conflicts" }),
+    )
+    await expect(await dialog.findByRole("alert")).toHaveTextContent(
+      /rule.*exists/i,
+    )
+    await expect(dialog.getByLabelText("Expression")).not.toBeInvalid()
   },
 }
 
