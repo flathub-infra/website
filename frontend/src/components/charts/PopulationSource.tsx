@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import type { ReactNode } from "react"
-import { ChevronDownIcon } from "@heroicons/react/20/solid"
+import { ChevronDownIcon } from "lucide-react"
 
 export default function PopulationSource({
   year,

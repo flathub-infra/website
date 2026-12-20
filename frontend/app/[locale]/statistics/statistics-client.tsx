@@ -1,12 +1,7 @@
 "use client"
 
-import { pageContent } from "src/components/page-styles"
-import {
-  CloudArrowDownIcon,
-  CalendarIcon,
-  ListBulletIcon,
-  CheckBadgeIcon,
-} from "@heroicons/react/24/solid"
+import { pageContent, pageTitle } from "src/components/page-styles"
+import { CloudDownload, CalendarIcon, ListIcon, BadgeCheck } from "lucide-react"
 import ListBox from "../../../src/components/application/ListBox"
 import { tryParseCategory } from "../../../src/types/Category"
 import { useUserContext } from "../../../src/context/user-info"
@@ -834,12 +829,12 @@ const StatisticsClient = ({
 
   return (
     <div className={`${pageContent} mt-12`}>
-      <h1 className="mb-8 text-4xl font-extrabold">{t("statistics")}</h1>
+      <h1 className={pageTitle}>{t("statistics")}</h1>
       <div className="flex flex-wrap gap-3 md:flex-nowrap">
         <ListBox
           items={[
             {
-              icon: <CloudArrowDownIcon className="size-6" />,
+              icon: <CloudDownload className="size-6" />,
               header: t("count-downloads"),
               content: {
                 type: "text",
@@ -851,7 +846,7 @@ const StatisticsClient = ({
         <ListBox
           items={[
             {
-              icon: <ListBulletIcon className="size-6" />,
+              icon: <ListIcon className="size-6" />,
               header: t("count-desktop-apps"),
               content: {
                 type: "text",
@@ -863,7 +858,7 @@ const StatisticsClient = ({
         <ListBox
           items={[
             {
-              icon: <CheckBadgeIcon className="size-6" />,
+              icon: <BadgeCheck className="size-6" />,
               header: t("count-verified-desktop-apps"),
               content: {
                 type: "text",

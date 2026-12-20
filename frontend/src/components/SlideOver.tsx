@@ -4,7 +4,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog"
-import { XMarkIcon } from "@heroicons/react/20/solid"
+import { X } from "lucide-react"
 import clsx from "clsx"
 import { useTranslations } from "next-intl"
 
@@ -40,7 +40,7 @@ export default function SlideOver({ shown, onClose, title, children }) {
                   )}
                 >
                   <span className="sr-only">{t("close")}</span>
-                  <XMarkIcon className="size-5" aria-hidden="true" />
+                  <X className="size-5" aria-hidden="true" />
                 </DialogClose>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { Popover, PopoverTrigger, PopoverContent } from "@ui-sdk/react/popover"
-import { ChevronDownIcon } from "@heroicons/react/20/solid"
+import { ChevronDownIcon } from "lucide-react"
 import { clsx } from "clsx"
 import { Link, useRouter } from "src/i18n/navigation"
 import { useMatomo } from "@mitresthen/matomo-tracker-react"

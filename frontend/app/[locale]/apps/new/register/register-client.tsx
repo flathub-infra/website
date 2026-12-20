@@ -1,6 +1,6 @@
 "use client"
 
-import { pageContent } from "src/components/page-styles"
+import { pageContent, pageTitle } from "src/components/page-styles"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -38,9 +38,7 @@ const RegisterClient = (): JSX.Element => {
   } else {
     content = (
       <div className="space-y-4">
-        <h1 className="mb-8 mt-8 text-4xl font-extrabold">
-          {t("new-direct-upload")}
-        </h1>
+        <h1 className={`${pageTitle} mt-8`}>{t("new-direct-upload")}</h1>
         <Alert>
           <AlertDescription>
             {t.rich("app-id-instructions", { i: (chunks) => <i>{chunks}</i> })}

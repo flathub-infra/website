@@ -64,7 +64,7 @@ const Verification: FunctionComponent<Props> = ({
   ) : (
     <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
       {developerName && (
-        <span className="min-w-0 text-center text-sm text-flathub-granite-gray wrap-anywhere dark:text-flathub-spanish-gray sm:text-start">
+        <span className="min-w-0 text-center text-sm text-caption wrap-anywhere sm:text-start">
           {t("developed-by", { developer: developerName })}
         </span>
       )}

@@ -51,7 +51,7 @@ const Header = ({
       <div>
         <h2 className="text-2xl font-bold">{title}</h2>
         {totalHits && (
-          <div className="leading-none text-sm dark:text-flathub-spanish-gray text-flathub-granite-gray">
+          <div className="leading-none text-sm text-caption">
             {t("number-of-results", {
               number: totalHits,
             })}

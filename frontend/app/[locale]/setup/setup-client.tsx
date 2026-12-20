@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import clsx from "clsx"
 import type { DistroSetup } from "../../../src/distro-setup"
 import { memo, useDeferredValue, useMemo, useState } from "react"
-import { MagnifyingGlassIcon } from "@heroicons/react/20/solid"
+import { Search } from "lucide-react"
 import { Input } from "../../../@/components/ui/input"
 import { appCardSurface } from "@/components/ui/card"
 import { Link } from "src/i18n/navigation"
@@ -75,10 +75,7 @@ export default function SetupClient({ instructions }: Props) {
             {t("find-your-distribution")}
           </label>
           <div className="absolute inset-y-0 inset-s-0 flex items-center ps-2">
-            <MagnifyingGlassIcon
-              aria-hidden="true"
-              className="size-5 text-flathub-spanish-gray"
-            />
+            <Search aria-hidden="true" className="size-5 text-caption" />
           </div>
           <Input
             id="distribution-search"
@@ -110,7 +107,7 @@ const DistroGrid = memo(function DistroGrid({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {instructions.length === 0 && (
         <div className="col-span-full text-center">
-          <p className="text-flathub-dark-gunmetal/50 dark:text-flathub-sonic-silver">
+          <p role="status" className="text-caption">
             {t("no-results-found")}
           </p>
         </div>

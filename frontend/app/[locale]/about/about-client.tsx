@@ -1,6 +1,6 @@
 "use client"
 
-import { proseContent } from "src/components/page-styles"
+import { pageTitle, proseContent } from "src/components/page-styles"
 import { Button } from "@/components/ui/button"
 import { Link } from "src/i18n/navigation"
 import type { JSX } from "react"
@@ -297,9 +297,7 @@ const AboutClient = (): JSX.Element => {
   return (
     <div className="flex max-w-full flex-col">
       <section className={proseContent}>
-        <h1 className="mt-8 mb-6 text-4xl font-extrabold">
-          {t("about-pagename")}
-        </h1>
+        <h1 className={`${pageTitle} mt-8`}>{t("about-pagename")}</h1>
         {t.rich("about-claim", {
           text: (chunk) => <h2 className="mb-6 text-xl">{chunk}</h2>,
           bold: (chunk) => <span className="font-bold">{chunk}</span>,

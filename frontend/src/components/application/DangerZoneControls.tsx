@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
+import { TriangleAlert } from "lucide-react"
 
 function DangerAcknowledgement({
   id,
@@ -38,7 +38,7 @@ function DangerAcknowledgement({
     <div className="space-y-4">
       <div className="rounded-xl border border-destructive/50 bg-destructive/5 p-4 dark:bg-destructive/10">
         <div className="flex items-start gap-3">
-          <ExclamationTriangleIcon
+          <TriangleAlert
             aria-hidden="true"
             className="mt-0.5 size-5 shrink-0 text-error-text"
           />
