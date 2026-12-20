@@ -240,6 +240,7 @@ def test_hybrid_candidate_and_app_id_detection(search_module):
     [
         (False, "record my screen", None, 1, "apps"),
         (True, "", None, 1, "apps"),
+        (True, "fi", None, 1, "apps"),
         (True, "org.gimp.GIMP", None, 1, "apps"),
         (True, "runtime", "runtime", 1, "apps"),
         (True, "record my screen", None, 2, "apps"),

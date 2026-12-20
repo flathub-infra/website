@@ -857,7 +857,7 @@ def _is_app_id_query(query: str) -> bool:
 
 def _is_hybrid_candidate(searchquery: SearchQuery) -> bool:
     if (
-        not searchquery.query.strip()
+        len(searchquery.query) < 3
         or _is_app_id_query(searchquery.query)
         or searchquery.page > 1
     ):
