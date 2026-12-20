@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query"
 import Spinner from "../Spinner"
 import clsx from "clsx"
-import { useEffect, useState } from "react"
+import { useId, useState } from "react"
 import { AxiosResponse } from "axios"
 import {
   CheckIcon,
@@ -58,6 +58,7 @@ type QualityPanelMode = "readOnly" | "qualityModerator"
 
 const ShowIconButton = ({ app }: { app: Pick<DesktopAppstream, "icon"> }) => {
   const t = useTranslations()
+  const previewId = useId()
   const [isExpanded, setIsExpanded] = useState(false)
 
   return (
@@ -66,6 +67,8 @@ const ShowIconButton = ({ app }: { app: Pick<DesktopAppstream, "icon"> }) => {
         size="lg"
         variant="secondary"
         className="flex items-center gap-1"
+        aria-expanded={isExpanded}
+        aria-controls={previewId}
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <span>
@@ -84,6 +87,8 @@ const ShowIconButton = ({ app }: { app: Pick<DesktopAppstream, "icon"> }) => {
         />
       </Button>
       <section
+        id={previewId}
+        aria-hidden={!isExpanded}
         className={clsx(
           "grid transition-all duration-300 ease-in-out",
           isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
@@ -194,6 +199,7 @@ const ShowBrandingButton = ({
   app: Pick<DesktopAppstream, "branding" | "icon" | "name" | "summary">
 }) => {
   const t = useTranslations()
+  const previewId = useId()
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!app.branding || app.branding?.length === 0) {
@@ -215,6 +221,8 @@ const ShowBrandingButton = ({
         size="lg"
         variant="secondary"
         className="flex items-center gap-1"
+        aria-expanded={isExpanded}
+        aria-controls={previewId}
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <span>
@@ -233,6 +241,8 @@ const ShowBrandingButton = ({
         />
       </Button>
       <section
+        id={previewId}
+        aria-hidden={!isExpanded}
         className={clsx(
           "grid transition-all duration-300 ease-in-out",
           isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
