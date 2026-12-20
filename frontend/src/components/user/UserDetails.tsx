@@ -15,6 +15,7 @@ import { isAxiosError } from "axios"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { FieldError } from "@/components/ui/field"
 import { Copy } from "lucide-react"
 
 interface Props {
@@ -71,10 +72,16 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
     displayNameLength <= 100 &&
     !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(trimmedDisplayName) &&
     /[^\p{Cf}\p{Zs}\p{Zl}\p{Zp}]/u.test(trimmedDisplayName)
-  const showDisplayNameError = displayNameDraft !== null && !displayNameValid
+  const displayNameRejected =
+    changeDisplayNameMutation.error?.response?.status === 422 &&
+    changeDisplayNameMutation.variables?.data.display_name ===
+      trimmedDisplayName
+  const showDisplayNameError =
+    displayNameDraft !== null && (!displayNameValid || displayNameRejected)
   const canSaveDisplayName =
     !changeDisplayNameMutation.isPending &&
     displayNameValid &&
+    !displayNameRejected &&
     trimmedDisplayName !== savedDisplayName
 
   const handleSaveDisplayName = async (event: React.FormEvent) => {
@@ -89,11 +96,9 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
       toast.success(t("display-name-updated"))
       window.location.reload()
     } catch (error) {
-      toast.error(
-        isAxiosError(error) && error.response?.status === 422
-          ? t("display-name-invalid")
-          : t("network-error-try-again"),
-      )
+      if (!isAxiosError(error) || error.response?.status !== 422) {
+        toast.error(t("network-error-try-again"))
+      }
     }
   }
 
@@ -258,9 +263,9 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
           </Button>
         </form>
         {showDisplayNameError && (
-          <p id="display-name-error" className="mt-2 text-sm text-destructive">
+          <FieldError id="display-name-error" className="mt-2 text-error-text">
             {t("display-name-invalid")}
-          </p>
+          </FieldError>
         )}
       </div>
       <Separator className="opacity-40" />

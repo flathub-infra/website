@@ -1,6 +1,8 @@
 import UserDetails from "./UserDetails"
 import { UserInfoProvider } from "../../context/user-info"
 import { faker } from "@faker-js/faker"
+import { http, HttpResponse } from "msw"
+import { expect } from "storybook/test"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import type { UserInfo, LoginMethod } from "../../codegen"
@@ -92,6 +94,31 @@ export const SingleAccount: Story = {
       </UserInfoProvider>
     ),
   ],
+}
+
+export const RejectedDisplayName: Story = {
+  ...SingleAccount,
+  parameters: {
+    msw: {
+      handlers: [
+        http.post("*/auth/display-name", () =>
+          HttpResponse.json({}, { status: 422 }),
+        ),
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: /display name/i })
+    await userEvent.clear(input)
+    await userEvent.type(input, "Alex")
+    await userEvent.click(canvas.getByRole("button", { name: /save/i }))
+    const error = await canvas.findByRole("alert")
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+    await expect(input).toHaveAccessibleDescription(error.textContent!)
+    await userEvent.type(input, " Smith")
+    await expect(canvas.queryByRole("alert")).toBeNull()
+    await expect(input).toHaveAttribute("aria-invalid", "false")
+  },
 }
 
 export const MultipleAccounts: Story = {
