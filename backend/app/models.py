@@ -4720,6 +4720,22 @@ class MaintenanceTriage(Base):
     )
 
 
+class UnattendedPullRequest(Base):
+    __tablename__ = "unattendedpullrequest"
+
+    repo = mapped_column(String, primary_key=True)
+    number = mapped_column(Integer, primary_key=True)
+    title = mapped_column(String, nullable=False)
+    author = mapped_column(String, nullable=False)
+    author_is_bot = mapped_column(Boolean, nullable=False)
+    head_sha = mapped_column(String, nullable=False)
+    ci_passed = mapped_column(Boolean, nullable=False, server_default=false())
+    opened_at = mapped_column(DateTime, nullable=False)
+    last_human_activity_at = mapped_column(DateTime, nullable=True)
+    ping_sent_at = mapped_column(DateTime, nullable=True)
+    closed_at = mapped_column(DateTime, nullable=True)
+
+
 class AppEolRebase(Base):
     """Maps app IDs to EOL rebased application IDs"""
 

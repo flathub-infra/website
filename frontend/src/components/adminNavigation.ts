@@ -36,6 +36,11 @@ export const navigationGroups = [
         permissions: [Permission.moderation],
       },
       {
+        name: "Unattended PRs",
+        href: "/admin/unattended-pull-requests",
+        permissions: [Permission.moderation],
+      },
+      {
         name: "Maintenance Radar",
         href: "/admin/maintenance",
         permissions: [Permission.moderation],

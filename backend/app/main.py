@@ -48,6 +48,7 @@ from .routes import (
     quality_moderation,
     runtimes,
     stats,
+    unattended_prs,
     upload_tokens,
     year_in_review,
 )
@@ -116,6 +117,7 @@ invites.register_to_app(router)
 
 app_picks.register_to_app(router)
 maintenance.register_to_app(router)
+unattended_prs.register_to_app(router)
 metadata_translations.register_to_app(router)
 checker_health.register_to_app(router)
 collection.register_to_app(router)

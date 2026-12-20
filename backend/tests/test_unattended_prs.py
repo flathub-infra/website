@@ -1,0 +1,267 @@
+import hashlib
+import hmac
+import importlib
+import json
+import os
+from contextlib import contextmanager
+from datetime import timedelta
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+from uuid import uuid4
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app import config, login_info, models, unattended_prs, utils
+from app.routes import github_webhook
+from app.routes import unattended_prs as unattended_routes
+
+ping_module = importlib.import_module("app.worker.ping_unattended_prs")
+check_module = importlib.import_module("app.worker.check_unattended_pr_response")
+
+SECRET = "hook-secret"
+REPO = "org.example.App"
+
+
+@pytest.fixture
+def db(monkeypatch):
+    url = os.getenv("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("TEST_DATABASE_URL is not configured")
+
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    from app.db_session import DBSession
+
+    schema = f"unattended_{uuid4().hex}"
+    admin = create_engine(url)
+    with admin.begin() as connection:
+        connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+    engine = create_engine(url, connect_args={"options": f"-c search_path={schema}"})
+    try:
+        models.Base.metadata.create_all(
+            engine, tables=[models.Base.metadata.tables["unattendedpullrequest"]]
+        )
+
+        @contextmanager
+        def writer(_db_type="writer"):
+            with Session(engine, expire_on_commit=False) as session:
+                yield DBSession(session)
+                session.commit()
+
+        for module in (github_webhook, ping_module, check_module, unattended_routes):
+            monkeypatch.setattr(module, "get_db", writer)
+        yield writer
+    finally:
+        engine.dispose()
+        with admin.begin() as connection:
+            connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+        admin.dispose()
+
+
+@pytest.fixture
+def client(monkeypatch, db):
+    monkeypatch.setattr(config.settings, "github_org_webhook_secret", SECRET)
+    app = FastAPI()
+    github_webhook.register_to_app(app)
+    with TestClient(app) as client_:
+        yield client_
+
+
+@pytest.fixture
+def github(monkeypatch):
+    monkeypatch.setattr(config.settings, "unattended_pr_ping_dry_run", False)
+    github = MagicMock()
+    repo = github.return_value.get_repo.return_value
+    repo.get_collaborator_permission.return_value = "read"
+    repo.get_collaborators.return_value = [
+        SimpleNamespace(login=login, type=kind, permissions=SimpleNamespace(push=push))
+        for login, kind, push in [
+            ("maintainer", "User", True),
+            ("flathubbot", "User", True),
+            ("reader", "User", False),
+        ]
+    ]
+    repo.get_commit.return_value.get_combined_status.return_value.state = "success"
+    team = github.return_value.get_organization.return_value.get_team_by_slug
+    team.return_value.get_members.return_value = [SimpleNamespace(login="reviewer")]
+    monkeypatch.setattr(ping_module, "Github", github)
+    monkeypatch.setattr(check_module, "Github", github)
+    actor = check_module.check_unattended_pr_response
+    monkeypatch.setattr(actor, "send", actor.fn)
+    return repo
+
+
+def _post(client, event, payload, secret=SECRET):
+    body = json.dumps(
+        {"organization": {"login": "flathub"}, "repository": {"name": REPO}, **payload}
+    ).encode()
+    digest = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    return client.post(
+        "/webhooks/github",
+        content=body,
+        headers={"X-GitHub-Event": event, "X-Hub-Signature-256": f"sha256={digest}"},
+    )
+
+
+def _user(login, kind="User"):
+    return {"login": login, "type": kind}
+
+
+def _open(client, age, number=1, author="alice", kind="User"):
+    opened = (utils.utcnow() - age).isoformat() + "Z"
+    response = _post(
+        client,
+        "pull_request",
+        {
+            "action": "opened",
+            "pull_request": {
+                "number": number,
+                "title": f"Fix {number}",
+                "user": _user(author, kind),
+                "author_association": "CONTRIBUTOR",
+                "head": {"sha": "abc"},
+                "created_at": opened,
+            },
+        },
+    )
+    assert response.status_code == 200
+
+
+def _comment(client, login, association, kind="User", number=1):
+    response = _post(
+        client,
+        "issue_comment",
+        {
+            "action": "created",
+            "issue": {"number": number, "pull_request": {}},
+            "comment": {"user": _user(login, kind), "author_association": association},
+        },
+    )
+    assert response.status_code == 200
+
+
+def _listed(db):
+    with db() as session:
+        return [
+            item.number
+            for item in unattended_prs.list_unattended(session, utils.utcnow())
+        ]
+
+
+def test_bad_signature_records_nothing(client, db):
+    response = _post(client, "pull_request", {"action": "opened"}, secret="wrong")
+
+    assert response.status_code == 401
+    assert _listed(db) == []
+
+
+@pytest.mark.parametrize(
+    ("login", "association", "listed"),
+    [
+        ("maintainer", "COLLABORATOR", []),
+        ("reviewer", "MEMBER", []),
+        ("reader", "COLLABORATOR", [1]),
+        ("org-member", "MEMBER", [1]),
+        ("passerby", "NONE", [1]),
+    ],
+)
+def test_only_writers_and_reviewers_answer_pr(
+    client, db, github, login, association, listed
+):
+    _open(client, timedelta(days=11))
+    ping_module.ping_unattended_prs.fn()
+
+    _comment(client, login, association)
+
+    assert _listed(db) == listed
+
+
+@pytest.mark.parametrize(
+    ("login", "kind"),
+    [("alice", "User"), ("flathubbot", "User"), ("github-actions[bot]", "Bot")],
+)
+def test_author_and_bot_comments_keep_pr_waiting(client, db, github, login, kind):
+    _open(client, timedelta(days=11))
+
+    _comment(client, login, "COLLABORATOR", kind)
+
+    assert _listed(db) == [1]
+
+
+@pytest.mark.parametrize(("state", "listed"), [("pending", []), ("success", [1])])
+def test_bot_pr_needs_green_ci(client, db, github, state, listed):
+    github.get_commit.return_value.get_combined_status.return_value.state = state
+    _open(client, timedelta(days=11), author="flathubbot")
+
+    ping_module.ping_unattended_prs.fn()
+
+    assert _listed(db) == listed
+    assert github.get_issue.return_value.create_comment.called == bool(listed)
+
+
+def test_ping_is_sent_once_to_direct_writers(client, db, github):
+    _open(client, timedelta(days=5))
+
+    ping_module.ping_unattended_prs.fn()
+    ping_module.ping_unattended_prs.fn()
+
+    comment = github.get_issue.return_value.create_comment
+    comment.assert_called_once()
+    assert comment.call_args.args[0].startswith("@maintainer this pull request")
+    github.get_collaborators.assert_called_once_with(affiliation="direct")
+
+
+def test_dry_run_records_ping_without_posting(client, db, github, monkeypatch):
+    monkeypatch.setattr(config.settings, "unattended_pr_ping_dry_run", True)
+    _open(client, timedelta(days=5))
+
+    ping_module.ping_unattended_prs.fn()
+    ping_module.ping_unattended_prs.fn()
+
+    github.get_issue.return_value.create_comment.assert_not_called()
+    with db() as session:
+        assert session.session.get(models.UnattendedPullRequest, (REPO, 1)).ping_sent_at
+
+
+def test_ping_waits_five_days(client, db, github):
+    _open(client, timedelta(days=5) - timedelta(minutes=1))
+
+    ping_module.ping_unattended_prs.fn()
+
+    github.get_issue.return_value.create_comment.assert_not_called()
+
+
+def test_dashboard_lists_from_ten_days_oldest_first(client, db):
+    _open(client, timedelta(days=10) - timedelta(minutes=1), number=1)
+    _open(client, timedelta(days=10), number=2)
+    _open(client, timedelta(days=30), number=3)
+
+    assert _listed(db) == [3, 2]
+
+
+@pytest.mark.parametrize(
+    ("permissions", "status"),
+    [
+        ({"moderation", "view-users", "modify-users"}, 200),
+        ({"moderation"}, 200),
+        ({"quality-moderation"}, 403),
+    ],
+)
+def test_dashboard_needs_moderation(db, monkeypatch, permissions, status):
+    user = SimpleNamespace(permissions=lambda: permissions)
+
+    @contextmanager
+    def replica(_db_type="replica"):
+        yield SimpleNamespace(session=SimpleNamespace(merge=lambda value: value))
+
+    monkeypatch.setattr(login_info, "get_db", replica)
+    app = FastAPI()
+    app.dependency_overrides[login_info.logged_in] = lambda: SimpleNamespace(user=user)
+    unattended_routes.register_to_app(app)
+    with TestClient(app) as client:
+        response = client.get("/admin/unattended-pull-requests")
+
+    assert response.status_code == status

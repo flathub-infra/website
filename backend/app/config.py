@@ -117,6 +117,7 @@ class Settings(BaseSettings):
     email_from_name: str | None = "Flathub"
     github_bot_token: str | None = None
     github_org_webhook_secret: str | None = None
+    unattended_pr_ping_dry_run: bool = True
 
     backend_node_url: str | None = None
 

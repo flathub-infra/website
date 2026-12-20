@@ -40,7 +40,11 @@ def _post(client, payload, event="membership", secret=SECRET, raw=None):
     ("event", "payload"),
     [
         ("membership", {"organization": {"login": "flathub"}}),
-        ("team", {"organization": {"login": "flathub"}}),
+        ("team", {"action": "deleted", "organization": {"login": "flathub"}}),
+        (
+            "team",
+            {"action": "edited", "changes": {}, "organization": {"login": "flathub"}},
+        ),
         (
             "organization",
             {"action": "member_removed", "organization": {"login": "flathub"}},
@@ -60,6 +64,18 @@ def test_team_events_enqueue_sync(client, event, payload):
     [
         ("membership", {"organization": {"login": "other"}}),
         ("ping", {"organization": {"login": "flathub"}}),
+        (
+            "team",
+            {"action": "added_to_repository", "organization": {"login": "flathub"}},
+        ),
+        (
+            "team",
+            {
+                "action": "edited",
+                "changes": {"name": {"from": "old"}},
+                "organization": {"login": "flathub"},
+            },
+        ),
         (
             "organization",
             {"action": "member_added", "organization": {"login": "flathub"}},

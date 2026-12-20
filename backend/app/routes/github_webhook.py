@@ -2,14 +2,24 @@ import hashlib
 import hmac
 import json
 import logging
+from typing import Any
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 
-from .. import config
+from .. import config, unattended_prs, utils
+from ..database import get_db
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/webhooks", tags=["github"])
+
+TEAM_REPOSITORY_ACTIONS = {"added_to_repository", "removed_from_repository"}
+TEAM_CHANGES_WITHOUT_MEMBERS = {
+    "description",
+    "name",
+    "notification_setting",
+    "repository",
+}
 
 
 def register_to_app(app: FastAPI) -> None:
@@ -42,8 +52,29 @@ async def github_webhook(request: Request) -> None:
         raise HTTPException(status_code=400, detail="invalid_json") from None
 
     event = request.headers.get("X-GitHub-Event")
-    if payload.get("organization", {}).get("login") != "flathub" or not (
-        event in {"membership", "team"}
+    if payload.get("organization", {}).get("login") != "flathub":
+        return
+
+    if event in unattended_prs.EVENTS:
+        with get_db("writer") as db:
+            response = unattended_prs.record_event(db, event, payload, utils.utcnow())
+        if response is None:
+            return
+
+        from ..worker.check_unattended_pr_response import (
+            check_unattended_pr_response,
+        )
+
+        try:
+            check_unattended_pr_response.send(*response)
+        except Exception as err:
+            logger.exception("Failed to enqueue unattended PR response check")
+            raise HTTPException(status_code=503, detail="enqueue_failed") from err
+        return
+
+    if not (
+        event == "membership"
+        or (event == "team" and _team_change_affects_members(payload))
         or (event == "organization" and payload.get("action") == "member_removed")
     ):
         return
@@ -55,3 +86,13 @@ async def github_webhook(request: Request) -> None:
     except Exception as err:
         logger.exception("Failed to enqueue moderator sync")
         raise HTTPException(status_code=503, detail="enqueue_failed") from err
+
+
+def _team_change_affects_members(payload: dict[str, Any]) -> bool:
+    action = payload.get("action")
+    changes = payload.get("changes") or {}
+    return action not in TEAM_REPOSITORY_ACTIONS and not (
+        action == "edited"
+        and changes
+        and changes.keys() <= TEAM_CHANGES_WITHOUT_MEMBERS
+    )
