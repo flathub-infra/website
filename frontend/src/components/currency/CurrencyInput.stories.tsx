@@ -14,6 +14,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   args: {
     setValue: () => {},
+    minimum: 0,
     maximum: 100,
     inputValue: {
       live: 0,
