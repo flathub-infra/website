@@ -231,6 +231,45 @@ export const MetadataOlderThanReview: Story = {
   },
 }
 
+export const ReadOnlyResults: Story = {
+  args: { mode: "readOnly" },
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`*/quality-moderation/${appId}`, () =>
+          HttpResponse.json({
+            ...response,
+            guidelines: [
+              response.guidelines[0],
+              { ...response.guidelines[1], passed: false },
+              {
+                ...response.guidelines[0],
+                guideline_id: "app-name-just-the-name",
+                guideline: {
+                  ...response.guidelines[0].guideline,
+                  id: "app-name-just-the-name",
+                  category: "app-name",
+                },
+                passed: null,
+              },
+            ],
+          }),
+        ),
+      ],
+    },
+  },
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    for (const name of [
+      "Passed: No trademark violations (name or icon)",
+      "Not passed: Runtime not end-of-life",
+      "Pending: Just the name",
+    ]) {
+      await expect(await dialog.findByRole("button", { name })).toBeVisible()
+    }
+  },
+}
+
 export const MissingMetadataTimestamp: Story = {
   play: async ({ canvasElement }) => {
     const dialog = within(canvasElement.ownerDocument.body)

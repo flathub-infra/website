@@ -597,7 +597,10 @@ const QualityItem = ({
         </a>
         <div className="ms-auto">
           {qualityGuideline.read_only || mode === "readOnly" ? (
-            <ReadOnlyItem toggle={toggle} />
+            <ReadOnlyItem
+              toggle={toggle}
+              name={t(`quality-guideline.${qualityGuideline.id}`)}
+            />
           ) : (
             <MultiToggle
               size="sm"
@@ -740,7 +743,13 @@ const ScreenShotTypeItem = ({
   )
 }
 
-const ReadOnlyItem = ({ toggle }: { toggle: boolean }) => {
+const ReadOnlyItem = ({
+  toggle,
+  name,
+}: {
+  toggle: boolean | null
+  name: string
+}) => {
   const t = useTranslations()
 
   const status =
@@ -755,12 +764,7 @@ const ReadOnlyItem = ({ toggle }: { toggle: boolean }) => {
     )
   }
 
-  let hoverText = "quality-guideline.pending"
-  if (status === "passed") {
-    hoverText = "quality-guideline.passed"
-  } else if (status === "not-passed") {
-    hoverText = "quality-guideline.not-passed"
-  }
+  const result = t(`quality-guideline.${status}`)
 
   return (
     <Tooltip>
@@ -768,15 +772,13 @@ const ReadOnlyItem = ({ toggle }: { toggle: boolean }) => {
         render={
           <button
             className="flex items-center justify-center"
-            aria-label="read-only"
+            aria-label={`${result}: ${name}`}
           />
         }
       >
         {content}
       </TooltipTrigger>
-      <TooltipContent className={clsx("max-w-xs")}>
-        {t(hoverText)}
-      </TooltipContent>
+      <TooltipContent className={clsx("max-w-xs")}>{result}</TooltipContent>
     </Tooltip>
   )
 }
