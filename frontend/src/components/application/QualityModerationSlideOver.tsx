@@ -810,8 +810,8 @@ export const QualityModerationSlideOver = ({
             <span>{t("quality-moderation-excluded")}</span>
           </div>
         ) : query.isError ? (
-          <div className="flex justify-center">
-            <span className="text-flathub-red">{t("server-error")}</span>
+          <div role="alert" className="flex justify-center text-error-text">
+            {t("server-error")}
           </div>
         ) : (
           <QualityCategories app={app} query={query} mode={mode} />
