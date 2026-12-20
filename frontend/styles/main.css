@@ -128,11 +128,7 @@
   }
 
   a {
-    @apply text-flathub-celestial-blue-dark;
-  }
-
-  .dark a {
-    @apply text-flathub-celestial-blue;
+    @apply text-link;
   }
 
   mark {
@@ -201,6 +197,7 @@
   /* // shad/cn theme */
   --background: var(--flathub-white);
   --caption: var(--flathub-granite-gray);
+  --link: var(--flathub-celestial-blue-dark);
   --foreground: var(--flathub-dark-gunmetal);
 
   --card: var(--flathub-white);
@@ -250,6 +247,7 @@
   --error-text: var(--color-red-300);
   --background: var(--flathub-arsenic);
   --caption: var(--flathub-gray-x11);
+  --link: var(--flathub-celestial-blue);
   --foreground: var(--flathub-gainsborow);
 
   --card: var(--flathub-dark-gunmetal);
