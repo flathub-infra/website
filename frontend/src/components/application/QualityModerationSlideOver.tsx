@@ -1,5 +1,6 @@
 import {
   UseQueryResult,
+  useIsMutating,
   useMutation,
   useQuery,
   useQueryClient,
@@ -33,10 +34,12 @@ import {
   QualityModerationResponse,
   QualityModerationModeratorResponse,
   QualityModerationModeratorType,
+  QualityModerationStatus,
   QualityModerationType,
 } from "src/codegen/model"
 import {
   deleteReviewRequestForAppQualityModerationAppIdRequestReviewDelete,
+  getGetQualityModerationStatusForAppQualityModerationAppIdStatusGetQueryKey,
   getQualityModerationForAppQualityModerationAppIdGet,
   getQualityModerationForAppAsModeratorQualityModerationAppIdModeratorGet,
   setFullscreenAppQualityModerationAppIdFullscreenPost,
@@ -298,7 +301,10 @@ const QualityCategories = ({
     },
   })
 
+  const dismissKey = ["dismissReview", app.id]
+  const isDismissing = useIsMutating({ mutationKey: dismissKey }) > 0
   const dismissReviewMutation = useMutation({
+    mutationKey: dismissKey,
     mutationFn: () =>
       deleteReviewRequestForAppQualityModerationAppIdRequestReviewDelete(
         app.id,
@@ -306,10 +312,26 @@ const QualityCategories = ({
           withCredentials: true,
         },
       ),
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        ["qualityModeration", { appId: app.id, mode }],
-        data,
+    onSuccess: (result) => {
+      queryClient.setQueryData<
+        AxiosResponse<QualityModerationModeratorResponse>
+      >(["qualityModeration", { appId: app.id, mode }], (current) =>
+        result.data
+          ? { ...result, data: result.data }
+          : current && {
+              ...current,
+              data: { ...current.data, review_requested_at: null },
+            },
+      )
+      queryClient.setQueryData<AxiosResponse<QualityModerationStatus>>(
+        getGetQualityModerationStatusForAppQualityModerationAppIdStatusGetQueryKey(
+          app.id,
+        ),
+        (status) =>
+          status && {
+            ...status,
+            data: { ...status.data, review_requested_at: null },
+          },
       )
     },
   })
@@ -337,20 +359,26 @@ https://flathub.org/apps/details/${app.id}
       {mode === "qualityModerator" && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">
           {query.data.data.review_requested_at && (
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={() => {
-                dismissReviewMutation.mutateAsync()
-              }}
-            >
-              Dismiss review request
-            </Button>
+            <div>
+              <Button
+                size="lg"
+                className="w-full"
+                disabled={isDismissing}
+                onClick={() => dismissReviewMutation.mutate()}
+              >
+                Dismiss review request
+              </Button>
+              {dismissReviewMutation.isError && (
+                <div role="alert" className="mt-2 text-sm text-error-text">
+                  Could not dismiss request. Try again.
+                </div>
+              )}
+            </div>
           )}
           <Button
             size="lg"
             variant="secondary"
-            className="w-full"
+            className="w-full self-start"
             onClick={() => {
               passAllMutation.mutateAsync()
             }}
