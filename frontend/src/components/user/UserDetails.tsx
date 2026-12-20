@@ -122,7 +122,7 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">{provider.name}</span>
               {isDefault && (
-                <span className="text-xs font-semibold text-muted-foreground">
+                <span className="text-xs font-semibold text-caption">
                   {t("default-account")}
                 </span>
               )}
@@ -176,7 +176,7 @@ const UserDetails: FunctionComponent<Props> = ({ logins }) => {
         <div className="flex items-center gap-2">
           <span className="font-semibold">{t("email-account")}</span>
           {isEmailDefault && (
-            <span className="text-xs font-semibold text-muted-foreground">
+            <span className="text-xs font-semibold text-caption">
               {t("default-account")}
             </span>
           )}

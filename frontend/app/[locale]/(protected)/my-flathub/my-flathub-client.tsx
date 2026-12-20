@@ -150,7 +150,7 @@ const FavoriteApps = ({ locale }: { locale: string }) => {
         <h3 className="mb-3 text-xl font-semibold">
           {t("install-all-favorites")}
         </h3>
-        <p className="mb-3 text-sm text-flathub-sonic-silver dark:text-flathub-spanish-gray">
+        <p className="mb-3 text-sm text-caption">
           {t("install-all-favorites-description")}
         </p>
         <CodeCopy text={installCommand} nested />

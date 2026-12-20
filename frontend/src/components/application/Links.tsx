@@ -190,7 +190,7 @@ const Links: FunctionComponent<Props> = ({ app }) => {
                     )}
                     <div className="min-w-0 flex-1 wrap-anywhere">
                       <span className="block font-semibold">{link.name}</span>
-                      <span className="block text-sm leading-5 text-flathub-granite-gray dark:text-flathub-spanish-gray">
+                      <span className="block text-sm leading-5 text-caption">
                         {link.content.text.replace(
                           /^(?:https?:\/\/|mailto:)/i,
                           "",
