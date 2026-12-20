@@ -11,13 +11,15 @@ import { useId, useState } from "react"
 import { AxiosResponse } from "axios"
 import {
   CheckIcon,
-  CheckCircleIcon,
+  CircleCheck,
   ChevronUpIcon,
-  ExclamationTriangleIcon,
-  QuestionMarkCircleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/solid"
-import { WindowIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid"
+  TriangleAlert,
+  CircleQuestionMark,
+  X,
+  AppWindow,
+  Maximize2,
+  ExternalLinkIcon,
+} from "lucide-react"
 import newGithubIssueUrl from "new-github-issue-url"
 import MultiToggle from "../MultiToggle"
 import SlideOver from "../SlideOver"
@@ -52,7 +54,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Link } from "src/i18n/navigation"
-import { ExternalLinkIcon } from "lucide-react"
 
 type QualityPanelMode = "readOnly" | "qualityModerator"
 
@@ -502,10 +503,7 @@ https://flathub.org/apps/details/${app.id}
                     )}
                   >
                     {metadataIsNewer && (
-                      <ExclamationTriangleIcon
-                        className="size-4"
-                        aria-hidden="true"
-                      />
+                      <TriangleAlert className="size-4" aria-hidden="true" />
                     )}
                     <span
                       title={parsedMetadataChangedAt.toLocaleString()}
@@ -669,7 +667,7 @@ const QualityItem = ({
                 {
                   id: "not-set",
                   ariaLabel: `${t("quality-guideline.pending")}: ${name}`,
-                  content: <QuestionMarkCircleIcon className="size-6" />,
+                  content: <CircleQuestionMark className="size-6" />,
                   selected: toggle == null,
                   onClick: () => {},
                   disabled: true,
@@ -678,7 +676,7 @@ const QualityItem = ({
                 {
                   id: "not_passed",
                   ariaLabel: `${t("quality-guideline.not-passed")}: ${name}`,
-                  content: <XMarkIcon className="size-6" />,
+                  content: <X className="size-6" />,
                   disabled: saving,
                   onClick: () => mutation.mutate({ passed: false }),
                   selected: toggle === false,
@@ -778,7 +776,7 @@ const ScreenShotTypeItem = ({
               ariaLabel: "Windowed screenshots",
               content: (
                 <div className="size-6 flex items-center justify-center">
-                  <WindowIcon className="size-5" />
+                  <AppWindow className="size-5" />
                 </div>
               ),
               disabled: saving,
@@ -790,7 +788,7 @@ const ScreenShotTypeItem = ({
               ariaLabel: "Fullscreen screenshots",
               content: (
                 <div className="size-6 flex items-center justify-center">
-                  <ArrowsPointingOutIcon className="size-5" />
+                  <Maximize2 className="size-5" />
                 </div>
               ),
               disabled: saving,
@@ -821,13 +819,11 @@ const ReadOnlyItem = ({
   const status =
     toggle === null ? "pending" : toggle === true ? "passed" : "not-passed"
 
-  let content = <QuestionMarkCircleIcon className="size-6" />
+  let content = <CircleQuestionMark className="size-6" />
   if (status === "passed") {
-    content = <CheckCircleIcon className="size-6 text-flathub-celestial-blue" />
+    content = <CircleCheck className="size-6 text-flathub-celestial-blue" />
   } else if (status === "not-passed") {
-    content = (
-      <ExclamationTriangleIcon className="size-6 text-flathub-electric-red" />
-    )
+    content = <TriangleAlert className="size-6 text-flathub-electric-red" />
   }
 
   const result = t(`quality-guideline.${status}`)

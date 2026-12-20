@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@date-fns/utc": "^2.1.1",
-    "@heroicons/react": "^2.2.0",
     "@imgproxy/imgproxy-node": "^1.1.0",
     "@meilisearch/instant-meilisearch": "^0.31.6",
     "@mitresthen/matomo-tracker-react": "^0.1.1",

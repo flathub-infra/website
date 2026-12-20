@@ -1,11 +1,7 @@
 import { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { useState } from "react"
 import MultiToggle from "./MultiToggle"
-import {
-  CheckIcon,
-  QuestionMarkCircleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/solid"
+import { CheckIcon, CircleQuestionMark, X } from "lucide-react"
 
 const meta: Meta<typeof MultiToggle> = {
   title: "Components/MultiToggle",
@@ -32,7 +28,7 @@ export const SmallWithIcons: Story = {
           items={[
             {
               id: "not-set",
-              content: <QuestionMarkCircleIcon className="size-6" />,
+              content: <CircleQuestionMark className="size-6" />,
               selected: selectedToggle === undefined,
               onClick: () => setSelectedToggle(undefined),
               disabled: true,
@@ -40,7 +36,7 @@ export const SmallWithIcons: Story = {
             },
             {
               id: "not_passed",
-              content: <XMarkIcon className="size-6" />,
+              content: <X className="size-6" />,
               onClick: () => setSelectedToggle(false),
               selected: selectedToggle === false,
               color: "bg-flathub-electric-red dark:bg-flathub-electric-red",

@@ -1,10 +1,6 @@
 import type { GetUserinfoAuthUserinfoGet200 } from "src/codegen/model/getUserinfoAuthUserinfoGet200"
 import { Permission } from "src/codegen/model/permission"
-import {
-  ClipboardDocumentCheckIcon,
-  RectangleStackIcon,
-  KeyIcon,
-} from "@heroicons/react/24/outline"
+import { ClipboardCheck, Layers, KeyIcon } from "lucide-react"
 
 export function hasAnyPermission(
   user: GetUserinfoAuthUserinfoGet200 | undefined,
@@ -18,7 +14,7 @@ export function hasAnyPermission(
 export const navigationGroups = [
   {
     name: "Review",
-    icon: ClipboardDocumentCheckIcon,
+    icon: ClipboardCheck,
     items: [
       {
         name: "Moderation",
@@ -54,7 +50,7 @@ export const navigationGroups = [
   },
   {
     name: "Curation",
-    icon: RectangleStackIcon,
+    icon: Layers,
     items: [
       {
         name: "Quality moderation",

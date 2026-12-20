@@ -21,7 +21,7 @@ import {
 } from "src/codegen"
 import { AppOfTheDayChanger } from "src/components/app-picks/AppOfTheDayChanger"
 import clsx from "clsx"
-import { CheckIcon } from "@heroicons/react/20/solid"
+import { CheckIcon } from "lucide-react"
 import LogoImage from "src/components/LogoImage"
 import {
   GetUserinfoAuthUserinfoGet200,
