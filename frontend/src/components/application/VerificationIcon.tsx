@@ -1,7 +1,7 @@
 import { FunctionComponent } from "react"
 import React from "react"
 
-import { CheckBadgeIcon } from "@heroicons/react/20/solid"
+import { BadgeCheck } from "lucide-react"
 import { verificationProviderToHumanReadable } from "src/verificationProvider"
 import {
   Tooltip,
@@ -25,14 +25,15 @@ const VerificationIcon: FunctionComponent<Props> = ({
   const t = useTranslations()
 
   if (verificationStatus?.verified == true) {
+    const badge = (
+      <BadgeCheck
+        role={interactive ? undefined : "img"}
+        aria-label={interactive ? undefined : t("app-is-verified")}
+        className="size-5 shrink-0 fill-flathub-celestial-blue stroke-flathub-white dark:stroke-flathub-dark-gunmetal"
+      />
+    )
     if (!interactive) {
-      return (
-        <CheckBadgeIcon
-          role="img"
-          aria-label={t("app-is-verified")}
-          className="size-5 shrink-0 text-flathub-celestial-blue"
-        />
-      )
+      return badge
     }
 
     return (
@@ -46,10 +47,7 @@ const VerificationIcon: FunctionComponent<Props> = ({
             />
           }
         >
-          <CheckBadgeIcon
-            className="size-5 text-flathub-celestial-blue"
-            aria-label={t("app-is-verified")}
-          />
+          {badge}
         </TooltipTrigger>
 
         <TooltipContent side="bottom" className="max-w-xs">

@@ -16,7 +16,7 @@ import { format } from "date-fns"
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion"
 import React from "react"
 import { useEffect, useMemo, useState } from "react"
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid"
+import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import {
   FlathubUsersResult,
   Permission,

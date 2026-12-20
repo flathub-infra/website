@@ -14,10 +14,11 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion"
 import { useSearchParams } from "next/navigation"
 import { Fragment, useMemo, useState } from "react"
 import {
-  CheckCircleIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/solid"
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid"
+  CircleCheck,
+  TriangleAlert,
+  ChevronDownIcon,
+  ChevronUpIcon,
+} from "lucide-react"
 import LogoImage from "src/components/LogoImage"
 import MultiToggle from "src/components/MultiToggle"
 import Pagination from "src/components/Pagination"
@@ -219,13 +220,13 @@ const QualityModerationTable = ({
       accessorFn: (row) => row.quality_moderation_status.passes,
       cell: ({ row }) =>
         row.original.quality_moderation_status.passes ? (
-          <CheckCircleIcon
+          <CircleCheck
             aria-label="Passing"
             role="img"
             className="size-6 text-flathub-celestial-blue"
           />
         ) : (
-          <ExclamationTriangleIcon
+          <TriangleAlert
             aria-label="Not passing"
             role="img"
             className="size-6 text-flathub-electric-red"
