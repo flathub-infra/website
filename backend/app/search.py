@@ -902,6 +902,10 @@ def _log_search_timing(
 def search_apps_post(
     searchquery: SearchQuery, locale: str
 ) -> MeilisearchResponse[AppsIndex]:
+    query = searchquery.query
+    searchquery = searchquery.model_copy(
+        update={"query": " ".join(query.split()).lower()}
+    )
     options = _search_apps_options(searchquery)
     options["attributesToRetrieve"] = _localized_attributes(locale)
     hybrid_candidate = config.settings.search_hybrid_enabled and _is_hybrid_candidate(
@@ -967,6 +971,7 @@ def search_apps_post(
         locale,
         MeilisearchResponse[AppsIndex].model_validate(raw_response),
     )
+    response.query = query
     _log_search_timing(response, mode, started_at, fallback_error_code)
     return response
 

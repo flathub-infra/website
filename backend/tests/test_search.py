@@ -275,6 +275,19 @@ def test_hybrid_search_applies_configured_ranking_score_threshold(
     assert options["rankingScoreThreshold"] == 0.84
 
 
+def test_hybrid_query_is_normalized(search_module):
+    search, client = search_module
+    search.config.settings.search_hybrid_enabled = True
+
+    response = search.search_apps_post(
+        search.SearchQuery(query="  Record\tMy  SCREEN "), "en"
+    )
+
+    query, _ = client.indices[search.HYBRID_APPS_INDEX].search_calls[0]
+    assert query == "record my screen"
+    assert response.query == "  Record\tMy  SCREEN "
+
+
 def test_hybrid_error_retries_lexically_with_same_options(search_module):
     search, client = search_module
     search.config.settings.search_hybrid_enabled = True
