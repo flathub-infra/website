@@ -339,6 +339,75 @@ export const FirstEditDoesNotShiftChecklist: Story = {
   },
 }
 
+const screenshotResponse: QualityModerationModeratorResponse = {
+  ...response,
+  guidelines: [
+    {
+      ...response.guidelines[0],
+      guideline_id: "screenshots-just-the-app-window",
+      guideline: {
+        ...response.guidelines[0].guideline,
+        id: "screenshots-just-the-app-window",
+        category: "screenshots",
+      },
+    },
+  ],
+}
+
+export const RetryScreenshotType: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        ...mockResponse(screenshotResponse).msw.handlers,
+        http.post(
+          `*/quality-moderation/${appId}/fullscreen`,
+          async () => {
+            await delay(500)
+            return new HttpResponse(null, { status: 503 })
+          },
+          { once: true },
+        ),
+        http.post(`*/quality-moderation/${appId}/fullscreen`, ({ request }) =>
+          HttpResponse.json({
+            ...screenshotResponse,
+            is_fullscreen_app:
+              new URL(request.url).searchParams.get("is_fullscreen_app") ===
+              "true",
+          }),
+        ),
+      ],
+    },
+  },
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    const windowed = await dialog.findByRole("button", {
+      name: "Windowed screenshots",
+      pressed: true,
+    })
+    const fullscreen = dialog.getByRole("button", {
+      name: "Fullscreen screenshots",
+    })
+    await userEvent.click(fullscreen)
+    await expect(fullscreen).toBeDisabled()
+    await expect(windowed).toBeDisabled()
+    await expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "Could not save screenshot type. Try again.",
+    )
+    await expect(windowed).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(fullscreen)
+    await dialog.findByRole("button", {
+      name: "Fullscreen screenshots",
+      pressed: true,
+    })
+    await expect(dialog.queryByRole("alert")).toBeNull()
+    await userEvent.click(windowed)
+    await dialog.findByRole("button", {
+      name: "Windowed screenshots",
+      pressed: true,
+    })
+  },
+}
+
 export const MetadataNewerThanReview: Story = {
   parameters: mockResponse(metadataChangedResponse(hoursAgo(1))),
   play: async ({ canvasElement }) => {
