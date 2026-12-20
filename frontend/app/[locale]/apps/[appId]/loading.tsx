@@ -1,5 +1,8 @@
 import { Skeleton } from "@/components/ui/skeleton"
-import { ApplicationCardSkeleton } from "src/components/application/ApplicationCard"
+import {
+  ApplicationCardSkeletons,
+  ApplicationGrid,
+} from "src/components/application/ApplicationGrid"
 
 export default function AppDetailLoading() {
   return (
@@ -78,11 +81,9 @@ export default function AppDetailLoading() {
         {/* Developer apps */}
         <div className="space-y-3">
           <Skeleton className="h-5 w-56" />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <ApplicationCardSkeleton key={i} />
-            ))}
-          </div>
+          <ApplicationGrid>
+            <ApplicationCardSkeletons count={6} />
+          </ApplicationGrid>
         </div>
 
         {/* Tags & Architectures footer */}

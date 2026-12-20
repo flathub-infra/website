@@ -1,6 +1,6 @@
 import { Suspense, type ComponentProps } from "react"
 import ApplicationCollection from "./Collection"
-import { ApplicationCardSkeleton } from "./ApplicationCard"
+import { ApplicationCardSkeletons, ApplicationGrid } from "./ApplicationGrid"
 import { Skeleton } from "@/components/ui/skeleton"
 
 interface Props extends ComponentProps<typeof ApplicationCollection> {}
@@ -16,14 +16,9 @@ const ApplicationCollectionSkeleton = () => {
         </div>
       </div>
 
-      {/* Skeleton grid matching Collection component layout */}
-      <div className="grid grid-cols-1 justify-around gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-3">
-        {Array.from({ length: 21 }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-2">
-            <ApplicationCardSkeleton />
-          </div>
-        ))}
-      </div>
+      <ApplicationGrid className="auto-rows-fr">
+        <ApplicationCardSkeletons count={21} />
+      </ApplicationGrid>
     </section>
   )
 }

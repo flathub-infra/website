@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import type { HomepageCuratedAppSelection } from "src/types/CuratedAppSelection"
-import { ApplicationCard } from "./ApplicationCard"
+import { ApplicationCard, appCardIcon } from "./ApplicationCard"
 import { cn } from "@/lib/utils"
 import { Link } from "src/i18n/navigation"
 import { findBiggestScreenshotSize } from "src/types/Appstream"
@@ -157,7 +157,7 @@ export function ScheduledAppSelectionSection({ selection, editor }: Props) {
                     "md:@max-[24rem]:flex-col md:@max-[24rem]:items-start md:@max-[24rem]:gap-2",
                 )}
               >
-                <div className="relative flex size-16 shrink-0 flex-wrap items-center justify-center drop-shadow-md md:size-24">
+                <div className={appCardIcon}>
                   <LogoImage iconUrl={app.icon} appName={app.name} size={96} />
                 </div>
                 <div className="min-w-0">

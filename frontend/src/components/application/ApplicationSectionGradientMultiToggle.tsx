@@ -56,7 +56,6 @@ export const ApplicationSectionGradientMultiToggle = ({
         applications={selectedApps.apps.hits.map((app) =>
           mapAppsIndexToAppstreamListItem(app),
         )}
-        numberOfApps={12}
         customHeader={
           <div className="flex flex-col gap-10 justify-center items-center">
             <div className="flex flex-col gap-4 items-center justify-center">
