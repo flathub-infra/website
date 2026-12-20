@@ -1,7 +1,8 @@
 import { pageContent } from "src/components/page-styles"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ApplicationCardSkeleton } from "src/components/application/ApplicationCard"
-import { FunnelIcon } from "@heroicons/react/24/outline"
+import { Funnel } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 export default function SearchLoading() {
   return (
@@ -66,19 +67,19 @@ export default function SearchLoading() {
         </div>
 
         {/* Main content area */}
-        <div className="flex w-full flex-col gap-3">
+        <div className="flex min-w-0 w-full flex-col gap-3">
           {/* Header with title and results count */}
-          <span className="flex flex-col">
-            <Skeleton className="h-8 w-80 mb-2" />
-            <Skeleton className="h-4 w-40" />
-          </span>
+          <div className="flex flex-col">
+            <Skeleton className="h-8 w-full max-w-80" />
+            <Skeleton className="my-0.5 h-4 w-24" />
+          </div>
 
           {/* Mobile filters button */}
-          <div className="md:hidden">
-            <div className="w-full h-12 bg-secondary border border-input rounded-md flex items-center justify-center gap-3">
-              <FunnelIcon className="size-6" />
+          <div className="md:hidden" aria-hidden="true">
+            <Button disabled variant="secondary" size="lg" className="w-full">
+              <Funnel data-icon="inline-start" />
               <Skeleton className="h-4 w-12" />
-            </div>
+            </Button>
           </div>
 
           {/* Search results grid */}
