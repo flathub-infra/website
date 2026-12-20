@@ -43,9 +43,7 @@ export const TransactionHistoryTable = ({
   return (
     <div className="flex flex-col gap-3 w-full">
       {transactions.length === 0 && (
-        <p className="text-flathub-granite-gray dark:text-flathub-gray-x11">
-          {t("no-transactions")}
-        </p>
+        <p className="text-caption">{t("no-transactions")}</p>
       )}
 
       {transactions.length > 0 && (
@@ -80,10 +78,10 @@ export const TransactionHistoryTable = ({
                         entry.currency,
                       )}
                     </span>
-                    <span className="text-flathub-granite-gray dark:text-flathub-gray-x11">
+                    <span className="text-caption">
                       {format(new UTCDate(entry.created * 1000), "Pp")}
                     </span>
-                    <span className="flex items-center justify-end gap-1 text-end text-flathub-granite-gray dark:text-flathub-gray-x11">
+                    <span className="flex items-center justify-end gap-1 text-end text-caption">
                       {needsAttention && (
                         <ExclamationTriangleIcon
                           aria-hidden

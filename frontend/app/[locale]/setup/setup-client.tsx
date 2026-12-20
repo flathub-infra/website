@@ -66,7 +66,7 @@ export default function SetupClient({ instructions }: Props) {
           <h1 className="text-balance text-3xl font-bold text-flathub-dark-gunmetal dark:text-flathub-white">
             {t("setup-flathub")}
           </h1>
-          <p className="text-pretty text-flathub-dark-gunmetal/70 dark:text-flathub-gainsborow/70">
+          <p className="text-pretty text-foreground/70">
             {t("setup-flathub-description")}
           </p>
         </header>
@@ -137,7 +137,7 @@ const DistroGrid = memo(function DistroGrid({
               alt={t("app-logo", { app_name: instruction.translatedName })}
             />
             <motion.span
-              className="text-lg font-semibold text-flathub-dark-gunmetal dark:text-flathub-gainsborow"
+              className="text-lg font-semibold text-foreground"
               layoutId={`distro-name-${instruction.name.replaceAll("/", "").replaceAll(" ", "-")}`}
             >
               {instruction.translatedName}

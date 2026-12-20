@@ -6,7 +6,7 @@ const SizeBadge = ({ size }: { size: string }) => (
       "inline-flex items-center justify-center whitespace-nowrap",
       "min-w-16 rounded-full px-3 py-1 text-sm font-bold tabular-nums",
       "bg-flathub-celestial-blue/10 dark:bg-flathub-celestial-blue/15",
-      "text-flathub-dark-gunmetal dark:text-flathub-gainsborow",
+      "text-foreground",
     )}
   >
     {size}

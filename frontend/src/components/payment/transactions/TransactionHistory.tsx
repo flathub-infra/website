@@ -75,9 +75,7 @@ function TransactionPages() {
       <h3 className="mb-4 text-xl font-semibold">{t("transaction-history")}</h3>
       {failed ? (
         <>
-          <p className="text-flathub-granite-gray dark:text-flathub-gray-x11">
-            {t("transaction-history-load-error")}
-          </p>
+          <p className="text-caption">{t("transaction-history-load-error")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {page > 0 && (
               <Button
