@@ -96,9 +96,7 @@ const ModerationTabs: FunctionComponent = () => {
     return (
       <div className="space-y-8">
         <div className="flex flex-wrap items-center gap-6 border-b border-flathub-gainsborow pb-4 dark:border-flathub-dark-gunmetal">
-          <span className="text-sm font-medium text-flathub-sonic-silver dark:text-flathub-spanish-gray">
-            Filters:
-          </span>
+          <span className="text-sm font-medium text-caption">Filters:</span>
           <div className="flex items-center space-x-2">
             <Checkbox
               id="filter-new"
