@@ -1,8 +1,4 @@
-import {
-  ChevronRightIcon,
-  ChevronLeftIcon,
-  ArrowsPointingOutIcon,
-} from "@heroicons/react/24/solid"
+import { ChevronRight, ChevronLeft, Maximize2 } from "lucide-react"
 import { mapScreenshot } from "../../types/Appstream"
 
 import Lightbox from "yet-another-react-lightbox"
@@ -101,7 +97,7 @@ export const CarouselStrip = ({
               aria-label={t("lightbox.show-screenshot-fullscreen")}
               title={t("lightbox.show-screenshot-fullscreen")}
             >
-              <ArrowsPointingOutIcon />
+              <Maximize2 />
             </button>
           )}
           <div className="aspect-video max-h-125 w-full">
@@ -155,12 +151,12 @@ export const CarouselStrip = ({
                 render={{
                   iconPrev: () => (
                     <div className="text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
-                      <ChevronLeftIcon className="size-7.5" />
+                      <ChevronLeft className="size-7.5" />
                     </div>
                   ),
                   iconNext: () => (
                     <div className="text-3xl text-flathub-dark-gunmetal opacity-90 transition hover:opacity-50 dark:text-flathub-gainsborow">
-                      <ChevronRightIcon className="size-7.5" />
+                      <ChevronRight className="size-7.5" />
                     </div>
                   ),
                   buttonPrev:
@@ -184,19 +180,15 @@ export const CarouselStrip = ({
         )}
         {slides?.length > 1 && (
           <div>
-            <ul className="flex flex-wrap list-none justify-center gap-3 pb-8 px-16">
-              {slides?.map((screenshot, index) => (
-                <li key={index} value={index}>
+            <ul className="flex flex-wrap list-none justify-center pb-6 px-16">
+              {slides.map((slide, index) => (
+                <li key={index}>
                   <button
-                    className={clsx(
-                      "size-2.5 cursor-pointer rounded-full transition-all duration-200",
-                      index === currentIndex
-                        ? "bg-flathub-celestial-blue scale-110"
-                        : "bg-flathub-dark-gunmetal/30 dark:bg-flathub-gainsborow/40 hover:bg-flathub-dark-gunmetal/60 dark:hover:bg-flathub-gainsborow/70",
-                    )}
+                    type="button"
+                    className="group grid size-8 cursor-pointer place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-current={index === currentIndex ? "true" : undefined}
                     aria-label={
-                      screenshot.caption ??
-                      t("lightbox.screenshot") + " " + index
+                      slide.title || `${t("lightbox.screenshot")} ${index + 1}`
                     }
                     onClick={() => {
                       if (index > currentIndex) {
@@ -205,7 +197,16 @@ export const CarouselStrip = ({
                         ref.current?.prev({ count: currentIndex - index })
                       }
                     }}
-                  ></button>
+                  >
+                    <span
+                      className={clsx(
+                        "size-2.5 rounded-full transition-colors",
+                        index === currentIndex
+                          ? "bg-flathub-celestial-blue scale-110"
+                          : "bg-flathub-dark-gunmetal/30 dark:bg-flathub-gainsborow/40 group-hover:bg-flathub-dark-gunmetal/60 dark:group-hover:bg-flathub-gainsborow/70",
+                      )}
+                    />
+                  </button>
                 </li>
               ))}
             </ul>
