@@ -212,7 +212,7 @@ export const QualityModeration = ({
   const errorDetail = (query.error as any)?.response?.data?.detail
   const is404 = canViewQualityStatus && query.isError && errorStatus === 404
   const isExcluded = is404 && errorDetail === "App excluded from app picks"
-  const isGeneric404 = is404 && !isExcluded
+  const showStatusError = !isExcluded && (is404 || query.isLoadingError)
 
   const mode = isQualityModerator ? "qualityModerator" : "readOnly"
 
@@ -223,7 +223,7 @@ export const QualityModeration = ({
           "flex px-8 h-16 items-center",
           !canViewQualityStatus || isExcluded
             ? "bg-flathub-gainsborow/40"
-            : isGeneric404
+            : showStatusError
               ? "bg-flathub-electric-red/10 dark:bg-flathub-electric-red/40"
               : query.data?.data.passes
                 ? "bg-flathub-celestial-blue/40"
@@ -242,7 +242,7 @@ export const QualityModeration = ({
                   <CircleQuestionMarkIcon className="text-2xl size-6" />
                   <span>{t("quality-moderation-excluded")}</span>
                 </div>
-              ) : isGeneric404 ? (
+              ) : showStatusError ? (
                 <div role="alert" className="flex gap-1 text-error-text">
                   <TriangleAlertIcon className="text-2xl size-6" />
                   <span>{t("server-error")}</span>
@@ -283,7 +283,7 @@ export const QualityModeration = ({
               <div className="sr-only sm:not-sr-only">{t("manage")}</div>
             </Button>
           )}
-          {canViewQualityDetails && !(isExcluded || isGeneric404) && (
+          {canViewQualityDetails && !is404 && (
             <Button
               size="lg"
               onClick={() => {

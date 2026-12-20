@@ -35,15 +35,21 @@ vi.mock("src/codegen", () => ({
 }))
 
 it.each([
-  { detail: "Not Found", alert: true },
-  { detail: "App excluded from app picks", alert: false },
-])("distinguishes quality status 404s: $detail", ({ detail, alert }) => {
+  { status: 404, detail: "Not Found", alert: true },
+  { status: 404, detail: "App excluded from app picks", alert: false },
+  { status: 500, detail: "Internal Server Error", alert: true },
+  { status: 503, detail: "Service Unavailable", alert: true },
+  { status: undefined, detail: "Network Error", alert: true },
+])("handles quality status errors: $detail", ({ status, detail, alert }) => {
   mocks.info.permissions = ["quality-moderation"]
   mocks.info.dev_flatpaks = []
   mocks.status.mockImplementationOnce(() => ({
     data: undefined,
     isError: true,
-    error: { response: { status: 404, data: { detail } } },
+    isLoadingError: true,
+    error: status
+      ? { response: { status, data: { detail } } }
+      : new Error(detail),
   }))
   const html = renderToStaticMarkup(
     <QualityModeration
@@ -54,6 +60,7 @@ it.each([
   )
   expect(html).toContain(alert ? "server-error" : "quality-moderation-excluded")
   expect(html.includes('role="alert"')).toBe(alert)
+  expect(html.includes("Moderate")).toBe(status !== 404)
 })
 
 it.each([0, 1])(
