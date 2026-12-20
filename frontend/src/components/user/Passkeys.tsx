@@ -232,7 +232,8 @@ const Passkeys = (): JSX.Element => {
                     </label>
                     <Input
                       id={`passkey-name-${credential.id}`}
-                      className="h-8 max-w-xs rounded-lg"
+                      controlSize="sm"
+                      className="max-w-xs"
                       maxLength={100}
                       value={renaming.name}
                       onChange={(event) =>
@@ -315,7 +316,7 @@ const Passkeys = (): JSX.Element => {
           </label>
           <Input
             id="new-passkey-name"
-            className="h-9 w-full rounded-lg"
+            controlSize="md"
             maxLength={100}
             value={name}
             onChange={(event) => setName(event.target.value)}
