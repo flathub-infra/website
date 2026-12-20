@@ -72,7 +72,6 @@ def client(monkeypatch, db):
 
 @pytest.fixture
 def github(monkeypatch):
-    monkeypatch.setattr(config.settings, "unattended_pr_ping_dry_run", False)
     github = MagicMock()
     repo = github.return_value.get_repo.return_value
     repo.get_collaborator_permission.return_value = "read"
@@ -212,18 +211,6 @@ def test_ping_is_sent_once_to_direct_writers(client, db, github):
     comment.assert_called_once()
     assert comment.call_args.args[0].startswith("@maintainer this pull request")
     github.get_collaborators.assert_called_once_with(affiliation="direct")
-
-
-def test_dry_run_records_ping_without_posting(client, db, github, monkeypatch):
-    monkeypatch.setattr(config.settings, "unattended_pr_ping_dry_run", True)
-    _open(client, timedelta(days=5))
-
-    ping_module.ping_unattended_prs.fn()
-    ping_module.ping_unattended_prs.fn()
-
-    github.get_issue.return_value.create_comment.assert_not_called()
-    with db() as session:
-        assert session.session.get(models.UnattendedPullRequest, (REPO, 1)).ping_sent_at
 
 
 def test_ping_waits_five_days(client, db, github):

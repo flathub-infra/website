@@ -64,8 +64,5 @@ def _ping(db, github: Github, pr: models.UnattendedPullRequest, now) -> None:
         f"{' '.join(mentions)} this pull request has had no response for "
         f"{days} days. Please take a look."
     )
-    if config.settings.unattended_pr_ping_dry_run:
-        logger.info("Dry run, not pinging flathub/%s#%s: %s", pr.repo, pr.number, body)
-    else:
-        gh_repo.get_issue(pr.number).create_comment(body)
+    gh_repo.get_issue(pr.number).create_comment(body)
     pr.ping_sent_at = now
