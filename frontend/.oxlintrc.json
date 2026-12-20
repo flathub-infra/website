@@ -172,6 +172,14 @@
               "bg-flathub-celestial-blue-dark",
               "bg-flathub-celestial-blue-dark/90"
             ]
+          },
+          {
+            "pattern": "^SelectTrigger$",
+            "deny": [
+              "bg-flathub-gainsborow",
+              "dark:bg-flathub-arsenic",
+              "data-[size=default]:h-11"
+            ]
           }
         ]
       }
