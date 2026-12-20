@@ -94,6 +94,7 @@ export default {
         background: "oklch(var(--background))",
         foreground: "oklch(var(--foreground))",
         caption: "oklch(var(--caption))",
+        link: "oklch(var(--link))",
         primary: {
           DEFAULT: "oklch(var(--primary))",
           foreground: "oklch(var(--primary-foreground))",
