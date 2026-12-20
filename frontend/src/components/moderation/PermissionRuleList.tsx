@@ -19,6 +19,7 @@ import {
   usePreviewPermissionRulesModerationPermissionRulesPreviewPost,
   useUpdatePermissionRuleModerationPermissionRulesRuleIdPut,
 } from "src/codegen"
+import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { appCardBase } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
@@ -26,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
@@ -141,10 +143,37 @@ const RuleEditor = ({
     rule ? ruleInput(rule) : emptyRule,
   )
   const [preview, setPreview] = useState<{ key: string; data: Preview }>()
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<{
+    expression: string
+    message: string
+    field: boolean
+  }>()
+  const t = useTranslations()
   const options = {
     axios: { withCredentials: true },
-    mutation: { onError: (e: Error) => setError(errorText(e)) },
+    mutation: {
+      onError: (e: Error, { data }: { data?: RuleInput | null }) => {
+        const response = isAxiosError(e) ? e.response : undefined
+        const detail = response?.data?.detail
+        const location = Array.isArray(detail)
+          ? detail[0]?.loc?.at(-1)
+          : undefined
+        setError({
+          expression: data?.expression ?? "",
+          field:
+            response?.status === 422 &&
+            (typeof detail === "string" ||
+              location === "body" ||
+              location === "expression"),
+          message:
+            detail === "rule_exists"
+              ? "This rule already exists."
+              : isAxiosError(e) && !response
+                ? t("network-error-try-again")
+                : errorText(e),
+        })
+      },
+    },
   }
   const previewMutation =
     usePreviewPermissionRulesModerationPermissionRulesPreviewPost(options)
@@ -161,6 +190,8 @@ const RuleEditor = ({
   const complete = Boolean(trimmed.expression && trimmed.rationale)
   const key = JSON.stringify(trimmed)
   const current = preview?.key === key ? preview.data : undefined
+  const currentError =
+    error?.expression === trimmed.expression ? error : undefined
   const pending =
     previewMutation.isPending ||
     createMutation.isPending ||
@@ -251,10 +282,20 @@ const RuleEditor = ({
             value={draft.expression}
             placeholder={'filesystems.grant("xdg-run/pipewire-0:ro")'}
             spellCheck={false}
-            aria-invalid={error ? true : undefined}
+            aria-invalid={currentError?.field || undefined}
+            aria-describedby={
+              currentError?.field ? "rule-expression-error" : undefined
+            }
             onChange={(e) => set({ expression: e.target.value })}
           />
-          {error && <InlineError error={error} shown={true} />}
+          {currentError?.field && (
+            <FieldError
+              id="rule-expression-error"
+              className="text-error-text wrap-anywhere"
+            >
+              {currentError.message}
+            </FieldError>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="rule-rationale">Rationale</FieldLabel>
@@ -293,6 +334,11 @@ const RuleEditor = ({
             </Button>
           </div>
           {current && <PreviewResult preview={current} />}
+          {currentError && !currentError.field && (
+            <Alert variant="destructive" className="text-sm text-error-text">
+              {currentError.message}
+            </Alert>
+          )}
         </div>
       </FieldGroup>
     </Modal>
