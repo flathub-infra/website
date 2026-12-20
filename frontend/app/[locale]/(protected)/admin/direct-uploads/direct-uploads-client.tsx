@@ -201,7 +201,7 @@ function SwitchToDirectUploadForm({ onCreated }: { onCreated: () => void }) {
           </>
         )}
         {mutation.isError && (
-          <p className="text-flathub-electric-red text-sm">
+          <p role="alert" className="text-sm text-error-text">
             Failed to switch app to direct upload.
           </p>
         )}
@@ -297,7 +297,7 @@ function RuntimeScopeSection({
             idPrefix={`${app.app_id}-edit`}
           />
           {mutation.isError && (
-            <p className="text-flathub-electric-red text-sm">
+            <p role="alert" className="text-sm text-error-text">
               Failed to update scope.
             </p>
           )}
@@ -380,6 +380,11 @@ function MaintainersSection({
   const sorted = [...app.maintainers].sort((a, b) =>
     a.is_primary === b.is_primary ? 0 : a.is_primary ? -1 : 1,
   )
+  const maintainerError = (
+    <p role="alert" className="text-sm text-error-text">
+      Failed to update maintainers.
+    </p>
+  )
 
   return (
     <div className="border-t pt-3 flex flex-col gap-2">
@@ -413,12 +418,13 @@ function MaintainersSection({
                 <Button
                   size="sm"
                   variant="destructive"
-                  onClick={() =>
+                  onClick={() => {
+                    removeMutation.reset()
                     setConfirmRemove({
                       userId: m.id,
                       displayName: m.display_name ?? String(m.id),
                     })
-                  }
+                  }}
                   disabled={busy}
                 >
                   Remove
@@ -464,12 +470,9 @@ function MaintainersSection({
         </Button>
       </div>
       {(addMutation.isError ||
-        removeMutation.isError ||
-        setPrimaryMutation.isError) && (
-        <p className="text-flathub-electric-red text-sm">
-          Failed to update maintainers.
-        </p>
-      )}
+        setPrimaryMutation.isError ||
+        (removeMutation.isError && !confirmRemove)) &&
+        maintainerError}
       <ConfirmDialog
         isVisible={confirmRemove !== null}
         prompt="Remove maintainer"
@@ -491,7 +494,9 @@ function MaintainersSection({
           )
         }}
         onCancelled={() => setConfirmRemove(null)}
-      />
+      >
+        {removeMutation.isError && maintainerError}
+      </ConfirmDialog>
     </div>
   )
 }
