@@ -218,7 +218,7 @@
   "terms-and-conditions-description": "Seda veebisaiti kasutades nõustud kasutustingimustega.",
   "privacy-policy-description": "Seda veebisaiti kasutades nõustud andmekaitsepõhimõtetega.",
   "privacy-policy": "Andmekaitsepõhimõtted",
-  "account-deletion-token-mismatch": "Konto kustutamise päringu autentimine ei õnnestunud.",
+  "account-deletion-token-mismatch": "Selle kasutajakonto kustutamise päringu autentimine ei õnnestunud. Sulge antud vaade ja alusta uuesti.",
   "consultants-description": "Nõustamisteenused, mis aitavad rakendusi lisada Flathubi.",
   "accepting-payment": "Makse vastuvõtmine",
   "developer-settings": "Arendaja seadistused",
@@ -487,7 +487,8 @@
     "general-runtime-not-eol": "Käitusteegid pole aegunud",
     "stats-by-category": "Reeglite läbivaatamise seis kategooriate kaupa",
     "last-edited": "Viimane muutja: {editor} · {time}",
-    "system-editor": "Süsteem"
+    "system-editor": "Süsteem",
+    "request-review-error": "Ülevaatamipalve koostamine ei õnnestunud. Proovi uuesti."
   },
   "rebase-onto-other-app": "Sisesta rakenduse tunnus, mida nüüd soovid kasutama hakata",
   "unverified": "Verifitseerimata",
@@ -1080,5 +1081,6 @@
     "translations-disabled": "Selle rakenduse haldajad ei võimalda kataloogiandmete tõlkimist Flathubis.",
     "translate-another": "Tõlgi mõnda muud rakendust"
   },
-  "metainfo-translations": "Metaandmete tõlked"
+  "metainfo-translations": "Metaandmete tõlked",
+  "deleting-account": "Kustutan kasutajakontot…"
 }

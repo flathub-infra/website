@@ -143,7 +143,7 @@
   "view-wallet": "Преглед на портфейла",
   "accepting-payment": "Приемане на плащане",
   "vending-dashboard": "Към вашия профил в „Stripe Express“",
-  "account-deletion-token-mismatch": "Удостоверяването на заявката за изтриване на профила е неуспешно.",
+  "account-deletion-token-mismatch": "Потвърждаването на заявката за изтриване е неуспешно. Затворете този диалог и започнете отначало.",
   "badge-copyright": "<author>Jakub Steiner</author> се отказва от всичките авторски права, свързани със <badgeslink>значките на „Flathub“</badgeslink>. Публикувани от Чехия.",
   "purchase-apps-title": "Купуване на приложения",
   "thank-you-for-your-purchase": "Благодарим ви за покупката!",
@@ -471,7 +471,8 @@
     "general-runtime-not-eol": "Средата за изпълнение не е с изтекъл експлоатационен живот",
     "stats-by-category": "Състояние на рецензиите по категория",
     "last-edited": "Редактирано от {editor} на {time}",
-    "system-editor": "Система"
+    "system-editor": "Система",
+    "request-review-error": "Заявяването на рецензията е неуспешно. Опитайте отново."
   },
   "app-listing-quality": "Свойства на приложението",
   "moderation-build-id": "Идентификатор на компилацията",
@@ -1068,5 +1069,6 @@
     "translate-another": "Превеждане на друго приложение",
     "preview-title": "Предварителен преглед на {language}"
   },
-  "metainfo-translations": "Преводи на метаданните"
+  "metainfo-translations": "Преводи на метаданните",
+  "deleting-account": "Изтриване на профила…"
 }

@@ -92,7 +92,7 @@
   "less": "Mniej",
   "cancel": "Anuluj",
   "delete": "Usuń",
-  "account-deletion-token-mismatch": "Nie udało się uwierzytelnić zapytania o usunięcie konta.",
+  "account-deletion-token-mismatch": "Nie udało nam się zweryfikować tej prośby o usunięcie. Zamknij to okno dialogowe i spróbuj ponownie.",
   "privacy-policy": "Polityka prywatności",
   "continue": "Kontynuuj",
   "copy-text": "Skopiuj tekst",
@@ -471,7 +471,8 @@
     "general-runtime-not-eol": "Środowisko uruchomieniowe nie jest wycofane",
     "stats-by-category": "Stan weryfikacji wytycznych według kategorii",
     "system-editor": "System",
-    "last-edited": "Edytowane przez {editor} · {time}"
+    "last-edited": "Edytowane przez {editor} · {time}",
+    "request-review-error": "Nie udało się wysłać prośby o weryfikację. Spróbuj ponownie."
   },
   "app-listing-quality": "Jakość listingu aplikacji",
   "moderation-build-id": "ID kompilacji",
@@ -1080,5 +1081,6 @@
     "translate-another": "Przetłumacz inną aplikację",
     "translations-disabled": "Opiekunowie nie przyjmują tłumaczeń tego listingu przez Flathub."
   },
-  "metainfo-translations": "Tłumaczenia informacji meta"
+  "metainfo-translations": "Tłumaczenia informacji meta",
+  "deleting-account": "Usuwanie konta…"
 }
