@@ -34,6 +34,28 @@ vi.mock("src/codegen", () => ({
   useRequestReviewForAppQualityModerationAppIdRequestReviewPost: () => ({}),
 }))
 
+it.each([
+  { detail: "Not Found", alert: true },
+  { detail: "App excluded from app picks", alert: false },
+])("distinguishes quality status 404s: $detail", ({ detail, alert }) => {
+  mocks.info.permissions = ["quality-moderation"]
+  mocks.info.dev_flatpaks = []
+  mocks.status.mockImplementationOnce(() => ({
+    data: undefined,
+    isError: true,
+    error: { response: { status: 404, data: { detail } } },
+  }))
+  const html = renderToStaticMarkup(
+    <QualityModeration
+      app={{ id: "org.example.App" } as DesktopAppstream}
+      isQualityModalOpen={false}
+      setIsQualityModalOpen={() => {}}
+    />,
+  )
+  expect(html).toContain(alert ? "server-error" : "quality-moderation-excluded")
+  expect(html.includes('role="alert"')).toBe(alert)
+})
+
 it.each([0, 1])(
   "shows read-only quality details to moderators with %i pending requests",
   (count) => {

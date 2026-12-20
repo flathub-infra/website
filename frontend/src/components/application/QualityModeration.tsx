@@ -224,7 +224,7 @@ export const QualityModeration = ({
           !canViewQualityStatus || isExcluded
             ? "bg-flathub-gainsborow/40"
             : isGeneric404
-              ? "bg-flathub-electric-red/40"
+              ? "bg-flathub-electric-red/10 dark:bg-flathub-electric-red/40"
               : query.data?.data.passes
                 ? "bg-flathub-celestial-blue/40"
                 : query.data?.data["not_passed"] === 0
@@ -243,9 +243,9 @@ export const QualityModeration = ({
                   <span>{t("quality-moderation-excluded")}</span>
                 </div>
               ) : isGeneric404 ? (
-                <div className="flex gap-1">
+                <div role="alert" className="flex gap-1 text-error-text">
                   <TriangleAlertIcon className="text-2xl size-6" />
-                  <span className="text-flathub-red">{t("server-error")}</span>
+                  <span>{t("server-error")}</span>
                 </div>
               ) : (
                 <QualityModerationStatusComponent status={query?.data?.data} />

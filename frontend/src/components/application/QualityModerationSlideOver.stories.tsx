@@ -140,6 +140,24 @@ type Story = StoryObj<typeof meta>
 
 export const ModeratorAttribution: Story = {}
 
+export const ServerError: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`*/quality-moderation/${appId}/moderator`, () =>
+          HttpResponse.json({ detail: "Not Found" }, { status: 404 }),
+        ),
+      ],
+    },
+  },
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    await expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "Server Error",
+    )
+  },
+}
+
 export const FirstEditDoesNotShiftChecklist: Story = {
   parameters: {
     msw: {
