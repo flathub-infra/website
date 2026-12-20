@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { BreadcrumbJsonLd } from "next-seo"
 import { FunctionComponent } from "react"
-import { ChevronRightIcon, HomeIcon } from "@heroicons/react/20/solid"
+import { ChevronRightIcon, House } from "lucide-react"
 import { Link } from "src/i18n/navigation"
 
 interface Props {
@@ -34,7 +34,7 @@ const Breadcrumbs: FunctionComponent<Props> = ({ pages }) => {
                 href="/"
                 className="text-caption hover:text-flathub-arsenic dark:hover:text-flathub-gainsborow"
               >
-                <HomeIcon className="size-5 shrink-0" aria-hidden="true" />
+                <House className="size-5 shrink-0" aria-hidden="true" />
                 <span className="sr-only">{t("home")}</span>
               </Link>
             </div>

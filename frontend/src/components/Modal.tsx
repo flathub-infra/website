@@ -8,7 +8,7 @@ import {
 } from "@ui-sdk/react/dialog"
 import { FunctionComponent } from "react"
 import { useTranslations } from "next-intl"
-import { XMarkIcon } from "@heroicons/react/20/solid"
+import { X } from "lucide-react"
 import clsx from "clsx"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -93,7 +93,7 @@ const Modal: FunctionComponent<Props> = ({
                 )}
               >
                 <span className="sr-only">{t("close")}</span>
-                <XMarkIcon className="size-5" aria-hidden="true" />
+                <X className="size-5" aria-hidden="true" />
               </DialogClose>
             </div>
 

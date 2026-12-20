@@ -4,11 +4,7 @@ import { Link } from "src/i18n/navigation"
 import { GetAppstreamAppstreamAppIdGet200 } from "src/codegen"
 import CodeCopy from "./CodeCopy"
 import { Button } from "@/components/ui/button"
-import {
-  ArrowDownTrayIcon,
-  ChevronDownIcon,
-  CommandLineIcon,
-} from "@heroicons/react/24/outline"
+import { Download, ChevronDownIcon, Terminal } from "lucide-react"
 
 export default function InstallFallback({
   app,
@@ -71,7 +67,7 @@ export default function InstallFallback({
           className="flex min-h-11 w-fit items-center gap-3 rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue"
           href={`https://dl.flathub.org/repo/appstream/${app.id}.flatpakref`}
         >
-          <ArrowDownTrayIcon aria-hidden="true" className="size-5 shrink-0" />
+          <Download aria-hidden="true" className="size-5 shrink-0" />
           {t("download.download-file")}
         </a>
         <p className="m-0 text-sm leading-6">
@@ -82,7 +78,7 @@ export default function InstallFallback({
 
       <details className="group min-w-0 border-t">
         <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-lg py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flathub-celestial-blue [&::-webkit-details-marker]:hidden">
-          <CommandLineIcon aria-hidden="true" className="size-5 shrink-0" />
+          <Terminal aria-hidden="true" className="size-5 shrink-0" />
           <h2 className="flex-1 text-base font-semibold">
             {t("manual-install")}
           </h2>

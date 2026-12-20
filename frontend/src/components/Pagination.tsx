@@ -1,6 +1,6 @@
 import React, { FunctionComponent } from "react"
 import { clsx } from "clsx"
-import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid"
+import { Ellipsis } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Link, usePathname } from "src/i18n/navigation"
 import { useSearchParams } from "next/navigation"
@@ -54,7 +54,7 @@ const Pagination: FunctionComponent<Props> = ({
             <React.Fragment key={`pagination-${index}`}>
               {index > 0 && array[index - 1] + 1 !== curr && (
                 <span aria-hidden className="flex w-12 shrink-0 justify-center">
-                  <EllipsisHorizontalIcon className="size-5" />
+                  <Ellipsis className="size-5" />
                   <span className="sr-only">{t("more-pages")}</span>
                 </span>
               )}

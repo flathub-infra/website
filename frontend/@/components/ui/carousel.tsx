@@ -7,7 +7,7 @@ import useEmblaCarousel, {
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { getArrowKeyAction } from "./carousel-keys"
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/solid"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 type CarouselApi = UseEmblaCarouselType[1]

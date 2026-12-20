@@ -1,6 +1,6 @@
 "use client"
 
-import { pageContent } from "src/components/page-styles"
+import { pageContent, pageTitle } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import LoginGuard from "../../../../src/components/login/LoginGuard"
 import { Button } from "@/components/ui/button"
@@ -13,7 +13,7 @@ const NewAppClient = (): JSX.Element => {
   return (
     <div className={pageContent}>
       <LoginGuard>
-        <h1 className="mb-8 mt-8 text-4xl font-extrabold">{t("new-app")}</h1>
+        <h1 className={`${pageTitle} mt-8`}>{t("new-app")}</h1>
 
         <h2 className="mb-6 mt-12 text-2xl font-bold">
           {t("community-repository")}

@@ -195,7 +195,7 @@ function ApplicationCardContent({
           />
         </div>
         {showId && application.id !== application.name && (
-          <div className="text-sm dark:text-flathub-spanish-gray text-flathub-granite-gray truncate leading-tight">
+          <div className="text-sm text-caption truncate leading-tight">
             {application.id}
           </div>
         )}
@@ -203,7 +203,7 @@ function ApplicationCardContent({
           {application.summary}
         </div>
         {showRuntime && application.bundle?.runtime && (
-          <div className="mt-1 text-xs dark:text-flathub-spanish-gray text-flathub-granite-gray">
+          <div className="mt-1 text-xs text-caption">
             {t("developer-portal.runtime-version", {
               version: application.bundle.runtime,
             })}

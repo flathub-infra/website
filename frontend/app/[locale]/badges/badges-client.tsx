@@ -1,6 +1,6 @@
 "use client"
 
-import { proseContent } from "src/components/page-styles"
+import { pageTitle, proseContent } from "src/components/page-styles"
 import { useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
@@ -72,9 +72,7 @@ const BadgesClient = (): JSX.Element => {
   return (
     <div className="flex max-w-full flex-col">
       <section className={proseContent}>
-        <h1 className="mt-8 mb-4 text-4xl font-extrabold">
-          {t("official-badges")}
-        </h1>
+        <h1 className={`${pageTitle} mt-8`}>{t("official-badges")}</h1>
         <p>{t("badges-block")}</p>
 
         <div className="pt-8 flex flex-col w-full sm:flex-row sm:items-center gap-x-6 gap-y-4">

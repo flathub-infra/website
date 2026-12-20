@@ -1,11 +1,7 @@
 import { useTranslations } from "next-intl"
 import { FunctionComponent, useEffect, useState } from "react"
 import { CopyToClipboard } from "react-copy-to-clipboard-ts"
-import {
-  CheckIcon,
-  ExclamationCircleIcon,
-  Square2StackIcon,
-} from "@heroicons/react/24/solid"
+import { CheckIcon, CircleAlert, Copy } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -72,9 +68,7 @@ const CodeCopy: FunctionComponent<Props> = ({
           }
           aria-label={t("copy-text")}
         >
-          {status === "idle" && (
-            <Square2StackIcon aria-hidden="true" className="size-6" />
-          )}
+          {status === "idle" && <Copy aria-hidden="true" className="size-6" />}
           {status === "copied" && (
             <CheckIcon
               aria-hidden="true"
@@ -82,7 +76,7 @@ const CodeCopy: FunctionComponent<Props> = ({
             />
           )}
           {status === "failed" && (
-            <ExclamationCircleIcon
+            <CircleAlert
               aria-hidden="true"
               className="size-6 text-error-text"
             />

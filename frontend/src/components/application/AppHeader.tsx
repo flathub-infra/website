@@ -217,7 +217,7 @@ export function AppHeader({
           />
         ) : (
           developerName && (
-            <div className="text-center text-sm leading-relaxed text-flathub-granite-gray wrap-anywhere dark:text-flathub-spanish-gray sm:text-start">
+            <div className="text-center text-sm leading-relaxed text-caption wrap-anywhere sm:text-start">
               {t(verificationStatus.verified ? "by" : "developed-by", {
                 developer: developerName,
               })}

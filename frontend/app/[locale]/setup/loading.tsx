@@ -1,25 +1,19 @@
 import { pageContent } from "src/components/page-styles"
 import { Skeleton } from "@/components/ui/skeleton"
 import { appCardBase } from "@/components/ui/card"
-import { MagnifyingGlassIcon } from "@heroicons/react/20/solid"
+import { Search } from "lucide-react"
 
 export default function SetupLoading() {
   return (
     <div className={`${pageContent} mt-12 space-y-10`}>
+      <div className="mx-auto flex max-w-2xl flex-col items-center gap-3">
+        <Skeleton className="h-9 w-56 max-w-full" />
+        <Skeleton className="h-6 w-full" />
+      </div>
       {/* Search Input Skeleton */}
-      <div className="relative">
-        <div className="absolute inset-y-0 start-0 flex items-center ps-2">
-          <button
-            className="rounded-full p-1 opacity-50"
-            aria-hidden="true"
-            tabIndex={-1}
-          >
-            <MagnifyingGlassIcon className="size-5 text-flathub-spanish-gray" />
-          </button>
-        </div>
-        <div className="block w-full rounded-lg bg-flathub-gainsborow/50 py-4 ps-10 pe-2 text-sm dark:bg-flathub-granite-gray/70 h-12">
-          <div className="h-4 w-24 bg-flathub-dark-gunmetal/30 dark:bg-flathub-sonic-silver/50 rounded animate-pulse" />
-        </div>
+      <div className="relative mx-auto max-w-2xl" aria-hidden="true">
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Search className="absolute inset-s-2 top-3.5 size-5 text-caption" />
       </div>
 
       {/* Distribution Grid Skeleton */}
