@@ -57,16 +57,14 @@ export function ScheduledAppSelectionSection({ selection, editor }: Props) {
     >
       <h2
         id={headingId}
-        className="text-4xl leading-tight font-black text-flathub-dark-gunmetal md:text-5xl dark:text-flathub-gainsborow"
+        className="text-4xl leading-tight font-black text-foreground md:text-5xl"
       >
         {title}
       </h2>
       <p
         className={cn(
           "mt-3 text-base leading-relaxed md:text-lg",
-          featured
-            ? "text-inherit"
-            : "text-flathub-dark-gunmetal dark:text-flathub-gainsborow",
+          featured ? "text-inherit" : "text-foreground",
         )}
       >
         {description}
@@ -82,7 +80,7 @@ export function ScheduledAppSelectionSection({ selection, editor }: Props) {
       aria-labelledby={headingId}
       className={cn(
         featured
-          ? "overflow-hidden rounded-xl bg-linear-to-r p-6 text-flathub-dark-gunmetal shadow-md md:px-8 md:pt-8 md:pb-0 dark:text-flathub-gainsborow"
+          ? "overflow-hidden rounded-xl bg-linear-to-r p-6 text-foreground shadow-md md:px-8 md:pt-8 md:pb-0"
           : "rounded-xl bg-linear-to-r p-4 pb-6 pt-9 shadow-md md:p-12 md:pe-9",
         editor && "relative",
         gradientBySlot[selection.slot],
@@ -163,10 +161,10 @@ export function ScheduledAppSelectionSection({ selection, editor }: Props) {
                   <LogoImage iconUrl={app.icon} appName={app.name} size={96} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="line-clamp-2 text-sm font-bold text-flathub-dark-gunmetal group-hover:underline dark:text-flathub-gainsborow">
+                  <h3 className="line-clamp-2 text-sm font-bold text-foreground group-hover:underline">
                     {app.name}
                   </h3>
-                  <p className="line-clamp-2 text-sm text-flathub-dark-gunmetal dark:text-flathub-gainsborow">
+                  <p className="line-clamp-2 text-sm text-foreground">
                     {app.summary}
                   </p>
                 </div>

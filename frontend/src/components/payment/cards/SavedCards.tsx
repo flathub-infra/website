@@ -26,9 +26,7 @@ const SavedCards: FunctionComponent = () => {
   } else if (walletQuery.isError) {
     content = (
       <>
-        <p className="text-flathub-granite-gray dark:text-flathub-gray-x11">
-          {t("saved-cards-load-error")}
-        </p>
+        <p className="text-caption">{t("saved-cards-load-error")}</p>
         <Button
           type="button"
           variant="secondary"
@@ -43,9 +41,7 @@ const SavedCards: FunctionComponent = () => {
   } else if (walletQuery.isSuccess) {
     content =
       walletQuery.data.data.cards.length == 0 ? (
-        <p className="text-flathub-granite-gray dark:text-flathub-gray-x11">
-          {t("no-saved-payment-methods")}
-        </p>
+        <p className="text-caption">{t("no-saved-payment-methods")}</p>
       ) : (
         <div className="flex flex-col gap-5 md:flex-row md:flex-wrap">
           {walletQuery.data.data.cards.map((card) => (

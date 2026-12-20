@@ -32,7 +32,7 @@ const Breadcrumbs: FunctionComponent<Props> = ({ pages }) => {
             <div>
               <Link
                 href="/"
-                className="text-flathub-granite-gray hover:text-flathub-arsenic dark:text-flathub-gray-x11 dark:hover:text-flathub-gainsborow"
+                className="text-caption hover:text-flathub-arsenic dark:hover:text-flathub-gainsborow"
               >
                 <HomeIcon className="size-5 shrink-0" aria-hidden="true" />
                 <span className="sr-only">{t("home")}</span>
@@ -43,13 +43,13 @@ const Breadcrumbs: FunctionComponent<Props> = ({ pages }) => {
             <li key={page.name}>
               <div className="flex items-center">
                 <ChevronRightIcon
-                  className="size-5 shrink-0 text-flathub-granite-gray dark:text-flathub-gray-x11 rtl:rotate-180"
+                  className="size-5 shrink-0 text-caption rtl:rotate-180"
                   aria-hidden="true"
                 />
                 <Link
                   href={page.href}
                   passHref
-                  className="ms-4 text-sm font-medium text-flathub-granite-gray hover:text-flathub-arsenic dark:text-flathub-gray-x11 dark:hover:text-flathub-gainsborow"
+                  className="ms-4 text-sm font-medium text-caption hover:text-flathub-arsenic dark:hover:text-flathub-gainsborow"
                   aria-current={page.current ? "page" : undefined}
                 >
                   {page.name}

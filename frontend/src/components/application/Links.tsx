@@ -175,7 +175,7 @@ const Links: FunctionComponent<Props> = ({ app }) => {
                     onClick={linkClicked}
                     title={t("open-in-new-tab")}
                     className={clsx(
-                      "flex items-center gap-3 px-4 py-3 text-start text-flathub-dark-gunmetal dark:text-flathub-gainsborow",
+                      "flex items-center gap-3 px-4 py-3 text-start text-foreground",
                       "hover:bg-foreground/5 active:bg-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                     )}
                   >

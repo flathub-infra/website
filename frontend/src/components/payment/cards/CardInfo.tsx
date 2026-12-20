@@ -82,7 +82,7 @@ export const CardInfo: FunctionComponent<Props> = ({
       </span>
       <span className="col-span-3 row-start-3 flex items-end">
         <div className="flex flex-col">
-          <div className="text-xs uppercase tracking-wide text-flathub-granite-gray dark:text-flathub-gray-x11">
+          <div className="text-xs uppercase tracking-wide text-caption">
             {t("expiry")}
           </div>
           <div className="font-semibold text-flathub-dark-gunmetal dark:text-flathub-lotion">
