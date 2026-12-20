@@ -344,7 +344,8 @@ export default function ManageClient({ app }: Props) {
                 <Select value={activeSection} onValueChange={selectSection}>
                   <SelectTrigger
                     id="management-section"
-                    className="w-full data-[size=default]:h-11"
+                    size="lg"
+                    className="w-full"
                   >
                     <SelectValue />
                   </SelectTrigger>

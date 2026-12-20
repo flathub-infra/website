@@ -36,7 +36,7 @@ function SelectTrigger({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectTrigger> &
   SelectStyle & {
-    size?: "sm" | "default"
+    size?: "sm" | "default" | "lg"
   }) {
   return (
     <SelectPrimitive.SelectTrigger
@@ -48,6 +48,7 @@ function SelectTrigger({
           selectionField,
           "hover:bg-flathub-gainsborow data-open:bg-flathub-gainsborow dark:hover:bg-field-background-dark dark:data-open:bg-field-background-dark [&>svg]:text-flathub-granite-gray dark:[&>svg]:text-flathub-gainsborow [&>svg]:opacity-100",
         ],
+        size === "lg" && "h-11",
         className,
       )}
       {...props}
