@@ -1,5 +1,6 @@
 import {
   UseQueryResult,
+  useIsMutating,
   useMutation,
   useQuery,
   useQueryClient,
@@ -37,6 +38,7 @@ import {
 } from "src/codegen/model"
 import {
   deleteReviewRequestForAppQualityModerationAppIdRequestReviewDelete,
+  getGetQualityModerationStatusForAppQualityModerationAppIdStatusGetQueryKey,
   getQualityModerationForAppQualityModerationAppIdGet,
   getQualityModerationForAppAsModeratorQualityModerationAppIdModeratorGet,
   setFullscreenAppQualityModerationAppIdFullscreenPost,
@@ -271,32 +273,42 @@ const QualityCategories = ({
 
   const queryClient = useQueryClient()
 
+  const passAllKey = ["passAll", app.id]
+  const isPassingAll = useIsMutating({ mutationKey: passAllKey }) > 0
   const passAllMutation = useMutation({
-    mutationFn: () => {
-      return Promise.all(
-        query.data.data.guidelines
-          .filter((guideline) => !guideline.guideline.read_only)
-          .map((guideline) =>
-            setQualityModerationForAppQualityModerationAppIdPost(
-              app.id,
-              { guideline_id: guideline.guideline_id, passed: true },
-              {
-                withCredentials: true,
-              },
-            ),
-          ) ?? [],
+    mutationKey: passAllKey,
+    mutationFn: async (ids: string[]) => {
+      const results = await Promise.allSettled(
+        ids.map((id) =>
+          setQualityModerationForAppQualityModerationAppIdPost(
+            app.id,
+            { guideline_id: id, passed: true },
+            { withCredentials: true },
+          ),
+        ),
       )
+      return ids.filter((_, index) => results[index].status === "rejected")
     },
-
-    onSuccess: (data) => {
-      if (data.length > 0) {
-        queryClient.setQueryData(
-          ["qualityModeration", { appId: app.id, mode }],
-          data[data.length - 1],
-        )
-      }
+    onSettled: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["qualityModeration", { appId: app.id, mode }],
+        }),
+        queryClient.invalidateQueries({
+          queryKey:
+            getGetQualityModerationStatusForAppQualityModerationAppIdStatusGetQueryKey(
+              app.id,
+            ),
+        }),
+      ])
     },
   })
+  const editableIds = query.data.data.guidelines
+    .filter((item) => !item.guideline.read_only)
+    .map((item) => item.guideline_id)
+  const failedIds = editableIds.filter((id) =>
+    passAllMutation.data?.includes(id),
+  )
 
   const dismissReviewMutation = useMutation({
     mutationFn: () =>
@@ -349,14 +361,24 @@ https://flathub.org/apps/details/${app.id}
           )}
           <Button
             size="lg"
+            disabled={isPassingAll || editableIds.length === 0}
             variant="secondary"
             className="w-full"
             onClick={() => {
-              passAllMutation.mutateAsync()
+              passAllMutation.mutate(failedIds.length ? failedIds : editableIds)
             }}
           >
-            Pass all
+            {isPassingAll
+              ? "Updating checks…"
+              : failedIds.length
+                ? "Retry failed checks"
+                : "Pass all"}
           </Button>
+          {failedIds.length > 0 && (
+            <div role="alert" className="col-span-full text-sm text-error-text">
+              Some checks could not be updated.
+            </div>
+          )}
         </div>
       )}
 
