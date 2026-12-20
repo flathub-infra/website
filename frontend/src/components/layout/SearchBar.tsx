@@ -16,6 +16,9 @@ interface SearchBarProps {
   className?: string
 }
 
+const searchInput =
+  "block w-full rounded-full bg-secondary/50 py-2 ps-10 pe-2 text-sm text-foreground placeholder:text-caption focus:outline-hidden focus:ring-2 focus:ring-ring"
+
 const SearchBar = ({ className }: SearchBarProps) => {
   const t = useTranslations()
   const router = useRouter()
@@ -24,7 +27,8 @@ const SearchBar = ({ className }: SearchBarProps) => {
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AppsIndex[]>([])
   const [isOpen, setIsOpen] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle")
+  const isLoading = status === "loading"
   const [selectedIndex, setSelectedIndex] = useState(-1)
   const searchRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -128,7 +132,7 @@ const SearchBar = ({ className }: SearchBarProps) => {
 
   // Handle keyboard navigation in dropdown
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!isOpen || results.length === 0) {
+    if (!isOpen || isLoading || results.length === 0) {
       return
     }
 
@@ -168,12 +172,14 @@ const SearchBar = ({ className }: SearchBarProps) => {
   useEffect(() => {
     if (!searchClient || !query.trim()) {
       setResults([])
+      setStatus("idle")
       setIsOpen(false)
       return
     }
 
+    let active = true
+    setStatus("loading")
     const performSearch = async () => {
-      setIsLoading(true)
       await searchClient
         .search([
           {
@@ -187,6 +193,9 @@ const SearchBar = ({ className }: SearchBarProps) => {
           },
         ])
         .then((response) => {
+          if (!active) {
+            return
+          }
           const hits = (response.results[0]?.hits as AppsIndex[]) || []
 
           let translatedHits = hits
@@ -209,6 +218,7 @@ const SearchBar = ({ className }: SearchBarProps) => {
           }
 
           setResults(translatedHits || [])
+          setStatus("idle")
           setIsOpen(true)
 
           // Track instant search to Matomo
@@ -217,15 +227,21 @@ const SearchBar = ({ className }: SearchBarProps) => {
             count: hits?.length || 0,
           })
         })
-        .catch((error) => {
-          console.error("Search error:", error)
+        .catch(() => {
+          if (!active) {
+            return
+          }
           setResults([])
+          setStatus("error")
+          setIsOpen(true)
         })
-        .finally(() => setIsLoading(false))
     }
 
     const debounceTimer = setTimeout(performSearch, 300)
-    return () => clearTimeout(debounceTimer)
+    return () => {
+      active = false
+      clearTimeout(debounceTimer)
+    }
   }, [query, searchClient, locale, trackSiteSearch])
 
   const onSubmit = (e: React.FormEvent) => {
@@ -288,11 +304,7 @@ const SearchBar = ({ className }: SearchBarProps) => {
                   ? `search-result-${selectedIndex}`
                   : undefined
               }
-              className={clsx(
-                "peer block w-full rounded-full bg-secondary/50 py-2 ps-10 pe-2 text-sm text-foreground placeholder:text-caption",
-                "focus:outline-hidden focus:ring-2 focus:ring-ring",
-                className,
-              )}
+              className={clsx("peer", searchInput, className)}
               placeholder={t("search-apps")}
               type="search"
             />
@@ -325,7 +337,7 @@ const SearchBar = ({ className }: SearchBarProps) => {
               <div className="flex items-center gap-3">
                 <div className="relative flex-1">
                   <div className="absolute inset-y-0 start-0 flex items-center ps-2">
-                    <Search className="size-5 text-flathub-spanish-gray" />
+                    <Search className="size-5 text-caption" />
                   </div>
                   <input
                     type="search"
@@ -334,12 +346,8 @@ const SearchBar = ({ className }: SearchBarProps) => {
                     onKeyDown={handleKeyDown}
                     autoComplete="off"
                     ref={focusMobileSearch}
-                    className={clsx(
-                      "block w-full rounded-full bg-flathub-gainsborow/50 py-2 ps-10 pe-2 text-sm text-flathub-dark-gunmetal",
-                      "placeholder-flathub-dark-gunmetal/50 focus:placeholder-flathub-dark-gunmetal/75 focus:outline-hidden",
-                      "focus:ring-1 focus:ring-flathub-dark-gunmetal dark:bg-flathub-granite-gray/70 dark:text-flathub-gainsborow",
-                      "dark:placeholder-flathub-sonic-silver dark:focus:placeholder-flathub-spanish-gray dark:focus:border-flathub-gainsborow dark:focus:text-white dark:focus:ring-flathub-gainsborow",
-                    )}
+                    className={searchInput}
+                    aria-label={t("search-apps")}
                     placeholder={t("search-apps")}
                   />
                 </div>
@@ -348,7 +356,7 @@ const SearchBar = ({ className }: SearchBarProps) => {
                     setIsOpen(false)
                     setSelectedIndex(-1)
                   }}
-                  className="flex-shrink-0 rounded-lg p-2 text-flathub-sonic-silver hover:bg-flathub-gainsborow/50 dark:hover:bg-flathub-arsenic"
+                  className="flex-shrink-0 rounded-lg p-2 text-caption hover:bg-flathub-gainsborow/50 dark:hover:bg-flathub-arsenic"
                   aria-label={t("close")}
                 >
                   <XIcon className="size-6" />
@@ -357,13 +365,22 @@ const SearchBar = ({ className }: SearchBarProps) => {
             </div>
 
             {isLoading && (
-              <div className="px-4 py-8 text-center text-sm text-flathub-sonic-silver">
+              <div className="px-4 py-8 text-center text-sm text-caption">
                 {t("loading")}
               </div>
             )}
 
-            {!isLoading && results.length === 0 && query.trim() && (
-              <div className="px-4 py-8 text-center text-sm text-flathub-sonic-silver">
+            {status === "error" && (
+              <div
+                role="alert"
+                className="px-4 py-8 text-center text-sm text-error-text"
+              >
+                {t("network-error-try-again")}
+              </div>
+            )}
+
+            {status === "idle" && results.length === 0 && query.trim() && (
+              <div className="px-4 py-8 text-center text-sm text-caption">
                 {t("no-results-found")}
               </div>
             )}
@@ -408,14 +425,14 @@ const SearchBar = ({ className }: SearchBarProps) => {
                         <div className="text-sm font-medium text-flathub-dark-gunmetal dark:text-flathub-lotion truncate">
                           {app.name}
                         </div>
-                        <div className="text-xs text-flathub-sonic-silver dark:text-flathub-spanish-gray truncate">
+                        <div className="text-xs text-caption truncate">
                           {app.summary}
                         </div>
                       </div>
                       <div className="flex-shrink-0">
                         <ChevronRight
                           aria-hidden="true"
-                          className="size-6 text-flathub-sonic-silver rtl:rotate-180"
+                          className="size-6 text-caption rtl:rotate-180"
                         />
                       </div>
                     </Link>

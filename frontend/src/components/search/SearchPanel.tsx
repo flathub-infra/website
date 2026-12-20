@@ -3,8 +3,9 @@ import {
   CollapsibleTrigger,
   CollapsiblePanel,
 } from "@ui-sdk/react/collapsible"
-import { FunnelIcon } from "@heroicons/react/24/outline"
-import clsx from "clsx"
+import { Funnel } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import InlineError from "../InlineError"
 import { SearchFilters } from "src/components/search/SearchFilters"
 import { UseMutationResult } from "@tanstack/react-query"
 import { AxiosResponse } from "axios"
@@ -52,12 +53,14 @@ export const SearchPanel = ({
 }) => {
   const t = useTranslations()
 
+  const showInitialLoading = isInitialLoading && !searchResult.isError
   const isNoMatch =
     query.trim().length > 0 &&
     !isInitialLoading &&
     searchResult.isSuccess &&
     searchMetadata?.totalHits === 0
   const hasSelectedFilters = selectedFilters.length > 0
+  const totalHits = searchMetadata?.totalHits
 
   return (
     <>
@@ -68,35 +71,25 @@ export const SearchPanel = ({
           setSelectedFilters={setSelectedFilters}
         />
       </div>
-      <div className="flex w-full flex-col gap-3">
-        <span className="flex flex-col">
-          <h1 className="text-2xl font-bold">
+      <div className="flex min-w-0 w-full flex-col gap-3">
+        <header className="flex flex-col">
+          <h1 className="text-2xl font-bold wrap-anywhere">
             {t("search-for-query", { query })}
           </h1>
-          {
-            <span
-              className={clsx(
-                searchResult.isPending && "blur-xs",
-                "text-sm text-flathub-granite-gray dark:text-flathub-sonic-silver transition",
-              )}
-            >
-              {t("number-of-results", {
-                number:
-                  searchMetadata?.totalHits ??
-                  searchResult.data?.data?.totalHits ??
-                  "000",
-              })}
+          {showInitialLoading ? (
+            <Skeleton className="my-0.5 h-4 w-24" />
+          ) : totalHits != null ? (
+            <span className="text-sm text-caption">
+              {t("number-of-results", { number: totalHits })}
             </span>
-          }
-        </span>
+          ) : null}
+        </header>
         <Collapsible className="md:hidden" disabled={searchResult.isPending}>
           <CollapsibleTrigger
             render={<Button size="lg" variant="secondary" className="w-full" />}
           >
-            <div className="flex gap-3">
-              <FunnelIcon className={"size-6 transform duration-150"} />
-              {t("filters")}
-            </div>
+            <Funnel data-icon="inline-start" />
+            {t("filters")}
           </CollapsibleTrigger>
           <CollapsiblePanel className="px-4 motion-safe:transition motion-safe:duration-100 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-75">
             <SearchFilters
@@ -106,9 +99,9 @@ export const SearchPanel = ({
             />
           </CollapsiblePanel>
         </Collapsible>
-        {searchResult.isError && (
+        {searchResult.isError && !hasNextPage && (
           <div className="flex flex-col gap-3">
-            <p role="alert">{t("network-error-try-again")}</p>
+            <InlineError shown error={t("network-error-try-again")} />
             <Button
               onClick={retrySearch}
               variant="secondary"
@@ -121,7 +114,7 @@ export const SearchPanel = ({
         )}
         {isNoMatch && (
           <div className="flex flex-col gap-3">
-            <p role="status" aria-live="polite">
+            <p role="status" className="text-caption">
               {t(
                 hasSelectedFilters
                   ? "could-not-find-match-with-filters"
@@ -151,7 +144,7 @@ export const SearchPanel = ({
           allHits={allHits}
           hasNextPage={hasNextPage}
           isLoadingMore={isLoadingMore}
-          isInitialLoading={isInitialLoading}
+          isInitialLoading={showInitialLoading}
           fetchNextPage={fetchNextPage}
           recommendations={recommendations}
         />

@@ -8,6 +8,7 @@ import { mapAppsIndexToAppstreamListItem } from "src/meilisearch"
 import { UseMutationResult } from "@tanstack/react-query"
 import { MeilisearchResponseAppsIndex, AppsIndex } from "src/codegen"
 import { Button } from "@/components/ui/button"
+import InlineError from "../InlineError"
 import { useTranslations } from "next-intl"
 
 interface Props {
@@ -84,7 +85,11 @@ export const SearchResults: FunctionComponent<Props> = ({
 
       {/* Load More Button */}
       {hasNextPage && (
-        <div className="flex justify-center mt-8 mb-4">
+        <div className="mt-8 mb-4 flex flex-col items-center">
+          <InlineError
+            shown={results.isError}
+            error={t("network-error-try-again")}
+          />
           <Button
             onClick={fetchNextPage}
             disabled={isLoadingMore}
@@ -92,7 +97,11 @@ export const SearchResults: FunctionComponent<Props> = ({
             size="lg"
             className="min-w-32"
           >
-            {isLoadingMore ? t("loading") : t("show-more")}
+            {isLoadingMore
+              ? t("loading")
+              : results.isError
+                ? t("try-again")
+                : t("show-more")}
           </Button>
         </div>
       )}
