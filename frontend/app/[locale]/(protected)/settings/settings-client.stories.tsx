@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { http, HttpResponse } from "msw"
+import { expect, within } from "storybook/test"
 import type { LoginMethod, UserInfo } from "src/codegen"
 import { UserInfoProvider } from "src/context/user-info"
 import SettingsClient from "./settings-client"
@@ -81,5 +82,37 @@ export const WithPasskeys: Story = {
         ),
       ],
     },
+  },
+}
+
+export const InvalidPasskeyName: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        ...WithPasskeys.parameters.msw.handlers,
+        http.patch("*/auth/passkeys/:id", () =>
+          HttpResponse.json(
+            { detail: "invalid_passkey_name" },
+            { status: 422 },
+          ),
+        ),
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const row = within((await canvas.findByText("Security key")).closest("li")!)
+    await userEvent.click(row.getByRole("button", { name: "Rename" }))
+    const input = row.getByRole("textbox", { name: "Passkey name" })
+    await userEvent.type(input, " 2")
+    await userEvent.click(row.getByRole("button", { name: "Save" }))
+    const error = await row.findByRole("alert")
+    await expect(input).toHaveAccessibleDescription(error.textContent!)
+    await expect(input).toBeInvalid()
+    await expect(
+      canvas.getByLabelText("Passkey name", { selector: "#new-passkey-name" }),
+    ).not.toBeInvalid()
+    await userEvent.clear(input)
+    await expect(row.queryByRole("alert")).toBeNull()
+    await expect(input).not.toBeInvalid()
   },
 }
