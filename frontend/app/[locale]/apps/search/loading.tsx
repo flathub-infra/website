@@ -1,6 +1,9 @@
 import { pageContent } from "src/components/page-styles"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ApplicationCardSkeleton } from "src/components/application/ApplicationCard"
+import {
+  ApplicationCardSkeletons,
+  ApplicationGrid,
+} from "src/components/application/ApplicationGrid"
 import { Funnel } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -82,14 +85,9 @@ export default function SearchLoading() {
             </Button>
           </div>
 
-          {/* Search results grid */}
-          <div className="grid grid-cols-1 justify-around gap-4 md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
-            {[...Array(12)].map((_, i) => (
-              <div key={i} className="flex flex-col gap-2">
-                <ApplicationCardSkeleton />
-              </div>
-            ))}
-          </div>
+          <ApplicationGrid layout="search">
+            <ApplicationCardSkeletons count={12} />
+          </ApplicationGrid>
         </div>
       </div>
     </div>

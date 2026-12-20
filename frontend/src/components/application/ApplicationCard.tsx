@@ -14,6 +14,9 @@ import {
   LoginProvider,
 } from "src/codegen"
 
+export const appCardIcon =
+  "relative flex size-16 shrink-0 flex-wrap items-center justify-center drop-shadow-md md:size-24"
+
 const cardVariants = cva(
   "flex min-w-0 items-center gap-4 transition-colors hover:cursor-pointer hover:no-underline active:bg-secondary/40 h-full",
   {
@@ -51,7 +54,7 @@ export const ApplicationCardSkeleton = ({
 }: SkeletonProps) => {
   return (
     <div className={cn(cardVariants({ variant, size }), className)} {...props}>
-      <div className="relative flex size-16 shrink-0 flex-wrap items-center justify-center drop-shadow-md md:size-24">
+      <div className={appCardIcon}>
         <Skeleton className="h-full w-full rounded-lg" />
       </div>
       <div className="flex flex-col justify-center overflow-hidden flex-1">
@@ -174,7 +177,7 @@ function ApplicationCardContent({
 
   return (
     <>
-      <div className="relative flex size-16 shrink-0 flex-wrap items-center justify-center drop-shadow-md md:size-24">
+      <div className={appCardIcon}>
         <LogoImage
           iconUrl={application.icon}
           appName={application.name}

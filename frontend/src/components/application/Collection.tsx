@@ -5,6 +5,7 @@ import { AppstreamListItem } from "../../types/Appstream"
 import { useTranslations } from "next-intl"
 import Pagination from "../Pagination"
 import { ApplicationCard } from "./ApplicationCard"
+import { ApplicationGrid } from "./ApplicationGrid"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useSearchParams } from "next/navigation"
@@ -128,7 +129,7 @@ const ApplicationCollection: FunctionComponent<Props> = ({
         refresh={refresh}
         customButtons={customButtons}
       />
-      <div className="grid auto-rows-fr grid-cols-1 justify-around gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-3">
+      <ApplicationGrid className="auto-rows-fr">
         {applications.map((app, index) => {
           const itemAction = renderItemAction?.(app)
           const itemFooter = renderItemFooter?.(app)
@@ -184,7 +185,7 @@ const ApplicationCollection: FunctionComponent<Props> = ({
             </div>
           )
         })}
-      </div>
+      </ApplicationGrid>
 
       {totalPages && <Pagination pages={pages} currentPage={page ?? 1} />}
     </section>

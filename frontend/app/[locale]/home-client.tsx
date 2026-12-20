@@ -3,7 +3,7 @@
 import { pageContent } from "src/components/page-styles"
 import { useTranslations } from "next-intl"
 import { Fragment, ReactElement, useCallback, useMemo } from "react"
-import { APPS_IN_PREVIEW_COUNT, IS_PRODUCTION } from "../../src/env"
+import { IS_PRODUCTION } from "../../src/env"
 import { mapAppsIndexToAppstreamListItem } from "../../src/meilisearch"
 import { categoryToName } from "../../src/types/Category"
 import ApplicationSection from "../../src/components/application/ApplicationSection"
@@ -162,7 +162,6 @@ function CategorySection({
                 type="withCustomHeader"
                 href={`/apps/category/${encodeURIComponent(sectionData.category)}`}
                 applications={sectionData.applications}
-                numberOfApps={6}
                 customHeader={
                   <>
                     <header className="mb-3 flex max-w-full flex-row content-center justify-between">
@@ -279,7 +278,6 @@ function TopSection({
         key={`topSection${selectedApps.name}`}
         href={selectedApps.moreLink}
         applications={applications}
-        numberOfApps={APPS_IN_PREVIEW_COUNT}
         customHeader={
           <MultiToggle items={toggleItems} size={"lg"} variant="secondary" />
         }

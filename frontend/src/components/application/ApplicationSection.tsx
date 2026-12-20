@@ -2,8 +2,8 @@ import { FunctionComponent, ReactElement } from "react"
 
 import { AppstreamListItem } from "../../types/Appstream"
 
-import { ApplicationCard, ApplicationCardSkeleton } from "./ApplicationCard"
-import clsx from "clsx"
+import { ApplicationCard } from "./ApplicationCard"
+import { ApplicationGrid } from "./ApplicationGrid"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Link } from "src/i18n/navigation"
@@ -22,10 +22,40 @@ type MoreLink =
 type Props = SectionHeader &
   MoreLink & {
     applications: AppstreamListItem[]
-    numberOfApps?: number
   }
 
+export function ApplicationSectionLink({
+  href,
+  label,
+  transparent = false,
+  className,
+}: {
+  href: string
+  label: string
+  transparent?: boolean
+  className?: string
+}) {
+  return (
+    <Button
+      render={<Link href={href} />}
+      variant="secondary"
+      size="xl"
+      className={cn(
+        "w-fit rounded-full",
+        transparent &&
+          "bg-flathub-black/10 transition duration-300 hover:bg-flathub-black/20 dark:bg-flathub-white/15 dark:hover:bg-flathub-white/25",
+        className,
+      )}
+      aria-label={label}
+      title={label}
+    >
+      {label}
+    </Button>
+  )
+}
+
 const ApplicationSection: FunctionComponent<Props> = (prop) => {
+  const transparent = prop.type === "withCustomHeaderAndTransparent"
   return (
     <div className="w-full">
       {prop.type === "withTitle" && (
@@ -39,46 +69,22 @@ const ApplicationSection: FunctionComponent<Props> = (prop) => {
         <div className="mb-3">{prop.customHeader}</div>
       )}
 
-      <div className="grid grid-cols-1 justify-around gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-3">
-        {!prop.applications &&
-          prop.numberOfApps &&
-          [...new Array(prop.numberOfApps)].map((a, i) => (
-            <ApplicationCardSkeleton key={i} />
-          ))}
+      <ApplicationGrid>
         {prop.applications.map((app) => (
-          <div key={app.id}>
-            <ApplicationCard
-              application={app}
-              variant={
-                prop.type === "withCustomHeaderAndTransparent"
-                  ? "flat"
-                  : "default"
-              }
-            />
-          </div>
+          <ApplicationCard
+            key={app.id}
+            application={app}
+            variant={transparent ? "flat" : "default"}
+          />
         ))}
-      </div>
+      </ApplicationGrid>
       {prop.showMore && (
-        <div
-          key={prop.moreText}
-          className={clsx("flex flex-row justify-center", "mt-5")}
-        >
-          <Button
-            render={<Link href={prop.href} />}
-            variant="secondary"
-            size="xl"
-            className={cn(
-              prop.type === "withCustomHeaderAndTransparent" &&
-                "dark:bg-flathub-white/15 bg-flathub-black/10",
-              prop.type === "withCustomHeaderAndTransparent" &&
-                "transition duration-300 hover:bg-flathub-black/20 dark:hover:bg-flathub-white/25",
-              "rounded-full px-8 w-fit",
-            )}
-            aria-label={prop.moreText}
-            title={prop.moreText}
-          >
-            {prop.moreText}
-          </Button>
+        <div key={prop.moreText} className="mt-5 flex justify-center">
+          <ApplicationSectionLink
+            href={prop.href}
+            label={prop.moreText}
+            transparent={transparent}
+          />
         </div>
       )}
     </div>

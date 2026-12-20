@@ -1,11 +1,9 @@
 import clsx from "clsx"
 import { mapAppsIndexToAppstreamListItem } from "src/meilisearch"
-import { Button } from "@/components/ui/button"
+import { ApplicationSectionLink } from "./ApplicationSection"
 import { ApplicationCard } from "./ApplicationCard"
-import { cn } from "@/lib/utils"
 import { JSX } from "react"
 import { MeilisearchResponseAppsIndex } from "src/codegen"
-import { Link } from "src/i18n/navigation"
 
 export const ApplicationSectionGradient = ({
   mobile,
@@ -34,21 +32,12 @@ export const ApplicationSectionGradient = ({
         <div className="w-full max-w-64 md:max-w-80">{logo}</div>
         <h1 className="lg:pt-3 text-5xl md:text-6xl font-black">{title}</h1>
         {description && <div>{description}</div>}
-        <Button
-          render={<Link href={moreLink} />}
-          variant="secondary"
-          size="xl"
-          className={cn(
-            "dark:bg-flathub-white/15 bg-flathub-black/10",
-            "transition duration-300 hover:bg-flathub-black/20 dark:hover:bg-flathub-white/25",
-            "active:bg-flathub-black/40 dark:active:bg-flathub-white/50",
-            "rounded-full px-8 hidden lg:flex w-fit",
-          )}
-          aria-label={moreLinkLabel}
-          title={moreLinkLabel}
-        >
-          {moreLinkLabel}
-        </Button>
+        <ApplicationSectionLink
+          href={moreLink}
+          label={moreLinkLabel}
+          transparent
+          className="hidden lg:flex active:bg-flathub-black/40 dark:active:bg-flathub-white/50"
+        />
       </div>
       <div className="pt-5 lg:pt-0 grid grid-cols-1 md:grid-cols-2 gap-1.5 lg:w-2/3">
         {mobile.hits.map(mapAppsIndexToAppstreamListItem).map((app) => (
@@ -60,21 +49,12 @@ export const ApplicationSectionGradient = ({
           />
         ))}
       </div>
-      <div className="flex justify-center lg:hidden ">
-        <Button
-          render={<Link href={moreLink} />}
-          variant="secondary"
-          size="xl"
-          className={cn(
-            "dark:bg-flathub-white/15 bg-flathub-black/10",
-            "transition duration-300 hover:bg-flathub-black/20 dark:hover:bg-flathub-white/25",
-            "rounded-full px-8 w-fit",
-          )}
-          aria-label={moreLinkLabel}
-          title={moreLinkLabel}
-        >
-          {moreLinkLabel}
-        </Button>
+      <div className="flex justify-center lg:hidden">
+        <ApplicationSectionLink
+          href={moreLink}
+          label={moreLinkLabel}
+          transparent
+        />
       </div>
     </div>
   )
