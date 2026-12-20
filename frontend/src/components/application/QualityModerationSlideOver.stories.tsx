@@ -431,6 +431,55 @@ export const MetadataOlderThanReview: Story = {
   },
 }
 
+export const CollapsiblePreviews: Story = {
+  args: {
+    app: {
+      ...app,
+      branding: [{ type: "primary", value: "#2683c1" }],
+    },
+  },
+  parameters: mockResponse({
+    ...response,
+    guidelines: [
+      {
+        ...response.guidelines[0],
+        guideline_id: "app-icon-size",
+        guideline: {
+          ...response.guidelines[0].guideline,
+          id: "app-icon-size",
+          category: "app-icon",
+        },
+      },
+      {
+        ...response.guidelines[1],
+        guideline_id: "branding-has-primary-brand-colors",
+        guideline: {
+          ...response.guidelines[1].guideline,
+          id: "branding-has-primary-brand-colors",
+          category: "branding",
+        },
+      },
+    ],
+  }),
+  play: async ({ userEvent }) => {
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    for (const name of ["Show icon", "Show branding preview"]) {
+      const button = await dialog.findByRole("button", { name })
+      await expect(button).toHaveAttribute("aria-expanded", "false")
+      const preview = document.getElementById(
+        button.getAttribute("aria-controls")!,
+      )
+      await expect(preview).toHaveAttribute("aria-hidden", "true")
+      await userEvent.click(button)
+      await expect(button).toHaveAttribute("aria-expanded", "true")
+      await expect(preview).toHaveAttribute("aria-hidden", "false")
+      await userEvent.keyboard("{Enter}")
+      await expect(button).toHaveAttribute("aria-expanded", "false")
+      await expect(preview).toHaveAttribute("aria-hidden", "true")
+    }
+  },
+}
+
 export const ReadOnlyResults: Story = {
   args: { mode: "readOnly" },
   parameters: {
