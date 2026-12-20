@@ -32,6 +32,13 @@ interface Props {
   onCancelled: () => void
 }
 
+type ReauthStatus =
+  | "network-error-try-again"
+  | "passkey-login-canceled"
+  | "passkey-rate-limited"
+  | "passkey-unavailable"
+  | "passkey-login-failed"
+
 const credentials = { withCredentials: true }
 
 const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
@@ -52,7 +59,7 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
   } | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<ReauthStatus | null>(null)
   const [emailSent, setEmailSent] = useState(false)
   const generation = useRef(0)
 
@@ -74,7 +81,7 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
       })
       .catch(() => {
         if (generation.current === current) {
-          setStatus(t("network-error-try-again"))
+          setStatus("network-error-try-again")
         }
       })
       .finally(() => {
@@ -86,7 +93,7 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
     return () => {
       generation.current = current + 1
     }
-  }, [shown, t])
+  }, [shown])
 
   const cancel = () => {
     generation.current++
@@ -135,13 +142,13 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
           ? error.response?.status
           : undefined
         if (error instanceof Error && error.name === "NotAllowedError") {
-          setStatus(t("passkey-login-canceled"))
+          setStatus("passkey-login-canceled")
         } else if (responseStatus === 429) {
-          setStatus(t("passkey-rate-limited"))
+          setStatus("passkey-rate-limited")
         } else if (responseStatus === 503 || responseStatus === undefined) {
-          setStatus(t("passkey-unavailable"))
+          setStatus("passkey-unavailable")
         } else {
-          setStatus(t("passkey-login-failed"))
+          setStatus("passkey-login-failed")
         }
       })
       .finally(() => {
@@ -169,7 +176,7 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
       })
       .catch(() => {
         if (generation.current === current) {
-          setStatus(t("network-error-try-again"))
+          setStatus("network-error-try-again")
         }
       })
       .finally(() => {
@@ -200,7 +207,7 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
       })
       .catch(() => {
         if (generation.current === current) {
-          setStatus(t("network-error-try-again"))
+          setStatus("network-error-try-again")
         }
       })
       .finally(() => {
@@ -273,9 +280,13 @@ const ReauthDialog = ({ shown, onReauthenticated, onCancelled }: Props) => {
         <p
           role="status"
           aria-live="polite"
-          className="mt-3 text-sm text-flathub-red"
+          className={`mt-3 text-sm ${
+            status === "passkey-login-canceled"
+              ? "text-foreground"
+              : "text-error-text"
+          }`}
         >
-          {status}
+          {t(status)}
         </p>
       )}
     </Modal>
