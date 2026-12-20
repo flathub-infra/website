@@ -546,17 +546,15 @@ const QualityItem = ({
 }) => {
   const t = useTranslations()
   const locale = useLocale()
-  const [toggle, setToggle] = useState<boolean | null>(
-    qualityModeration?.passed,
-  )
-
-  useEffect(() => {
-    setToggle(qualityModeration?.passed)
-  }, [qualityModeration])
+  const toggle = qualityModeration?.passed
+  const name = t(`quality-guideline.${qualityGuideline.id}`)
+  const mutationKey = ["qualityCheck", appId, qualityGuideline.id]
+  const saving = useIsMutating({ mutationKey }) > 0
 
   const queryClient = useQueryClient()
 
   const mutation = useMutation({
+    mutationKey,
     mutationFn: ({ passed }: { passed: boolean }) =>
       setQualityModerationForAppQualityModerationAppIdPost(
         appId,
@@ -566,9 +564,31 @@ const QualityItem = ({
         },
       ),
 
-    onSuccess: (data, variables) => {
-      setToggle(variables.passed)
-      queryClient.setQueryData(["qualityModeration", { appId, mode }], data)
+    onSuccess: ({ data }) => {
+      const updated = data.guidelines.find(
+        (item) => item.guideline_id === qualityGuideline.id,
+      )
+      queryClient.setQueryData<
+        AxiosResponse<QualityModerationModeratorResponse>
+      >(["qualityModeration", { appId, mode }], (current) =>
+        current && updated
+          ? {
+              ...current,
+              data: {
+                ...current.data,
+                guidelines: current.data.guidelines.map((item) =>
+                  item.guideline_id === updated.guideline_id ? updated : item,
+                ),
+              },
+            }
+          : current,
+      )
+      return queryClient.invalidateQueries({
+        queryKey:
+          getGetQualityModerationStatusForAppQualityModerationAppIdStatusGetQueryKey(
+            appId,
+          ),
+      })
     },
   })
 
@@ -591,7 +611,7 @@ const QualityItem = ({
   return (
     <div className={clsx("flex flex-col")}>
       <div className={clsx("flex items-center gap-1")}>
-        <div>{t(`quality-guideline.${qualityGuideline.id}`)}</div>
+        <div>{name}</div>
         <a href={qualityGuideline.url} target="_blank" rel="noreferrer">
           <ExternalLinkIcon className="rtl:-rotate-90 h-5" />
         </a>
@@ -605,27 +625,28 @@ const QualityItem = ({
               items={[
                 {
                   id: "not-set",
+                  ariaLabel: `${t("quality-guideline.pending")}: ${name}`,
                   content: <QuestionMarkCircleIcon className="size-6" />,
-                  selected: toggle === undefined,
+                  selected: toggle == null,
                   onClick: () => {},
                   disabled: true,
                   color: "bg-flathub-gainsborow dark:bg-flathub-gainsborow",
                 },
                 {
                   id: "not_passed",
+                  ariaLabel: `${t("quality-guideline.not-passed")}: ${name}`,
                   content: <XMarkIcon className="size-6" />,
-                  onClick: () => {
-                    mutation.mutateAsync({ passed: false })
-                  },
+                  disabled: saving,
+                  onClick: () => mutation.mutate({ passed: false }),
                   selected: toggle === false,
                   color: "bg-flathub-electric-red dark:bg-flathub-electric-red",
                 },
                 {
                   id: "passed",
+                  ariaLabel: `${t("quality-guideline.passed")}: ${name}`,
                   content: <CheckIcon className="size-6" />,
-                  onClick: () => {
-                    mutation.mutateAsync({ passed: true })
-                  },
+                  disabled: saving,
+                  onClick: () => mutation.mutate({ passed: true }),
                   selected: toggle === true,
                 },
               ]}
@@ -633,6 +654,11 @@ const QualityItem = ({
           )}
         </div>
       </div>
+      {mutation.isError && (
+        <div role="alert" className="text-sm text-error-text">
+          Could not update this check. Try again.
+        </div>
+      )}
       {isFuture(qualityGuideline.needed_to_pass_since) && (
         <div className="text-xs">
           {t("quality-guideline.needed-to-pass-x", {

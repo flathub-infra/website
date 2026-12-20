@@ -41,6 +41,7 @@ const MultiToggleBig = ({
             <button
               type="button" // If this isn't set to button, the button will submit the form
               aria-pressed={item.selected}
+              aria-label={item.ariaLabel}
               onClick={item.onClick}
               disabled={item.disabled}
               className={clsx(
@@ -101,6 +102,7 @@ type Props = {
   items: {
     id: string
     content: ReactNode
+    ariaLabel?: string
     onClick: () => void
     selected: boolean
     disabled?: boolean
