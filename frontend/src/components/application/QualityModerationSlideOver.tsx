@@ -637,7 +637,12 @@ const QualityItem = ({
     <div className={clsx("flex flex-col")}>
       <div className={clsx("flex items-center gap-1")}>
         <div>{name}</div>
-        <a href={qualityGuideline.url} target="_blank" rel="noreferrer">
+        <a
+          href={qualityGuideline.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${t("documentation")}: ${name}`}
+        >
           <ExternalLinkIcon className="rtl:-rotate-90 h-5" />
         </a>
         <div className="ms-auto">

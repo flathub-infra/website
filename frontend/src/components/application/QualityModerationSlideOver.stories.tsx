@@ -35,7 +35,7 @@ const response: QualityModerationModeratorResponse = {
       app_id: appId,
       guideline: {
         id: "general-no-trademark-violations",
-        url: "https://example.org/guideline",
+        url: "https://example.org/guideline#trademarks",
         needed_to_pass_since: "2024-01-01",
         category: "general",
         read_only: false,
@@ -51,7 +51,7 @@ const response: QualityModerationModeratorResponse = {
       app_id: appId,
       guideline: {
         id: "general-runtime-not-eol",
-        url: "https://example.org/guideline",
+        url: "https://example.org/guideline#runtime",
         needed_to_pass_since: "2024-01-01",
         category: "general",
         read_only: false,
@@ -141,7 +141,25 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const ModeratorAttribution: Story = {}
+export const ModeratorAttribution: Story = {
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    const trademarks = await dialog.findByRole("link", {
+      name: "Documentation: No trademark violations (name or icon)",
+    })
+    const runtime = dialog.getByRole("link", {
+      name: "Documentation: Runtime not end-of-life",
+    })
+    await expect(trademarks).toHaveAttribute(
+      "href",
+      response.guidelines[0].guideline.url,
+    )
+    await expect(runtime).toHaveAttribute(
+      "href",
+      response.guidelines[1].guideline.url,
+    )
+  },
+}
 
 const requestedAt = hoursAgo(1)
 const dismissUrl = `*/quality-moderation/${appId}/request-review`
