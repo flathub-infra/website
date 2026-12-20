@@ -971,6 +971,7 @@
     "request-review": "Request Review",
     "request-a-review-question": "Do you want to request a review?",
     "request-review-description": "Our team will review your app for quality problems. Please check back in a few days.",
+    "request-review-error": "Could not request a review. Try again.",
     "review-requested": "Review Requested",
     "details": "Details",
     "high-quality-app-data": "High quality app data",
