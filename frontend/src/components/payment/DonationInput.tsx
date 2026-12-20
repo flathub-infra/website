@@ -144,10 +144,6 @@ const DonationInput: FunctionComponent<Props> = ({ org }) => {
           outlined
           inputValue={amount}
           setValue={setAmount}
-          maximum={STRIPE_MAX_PAYMENT}
-        />
-        <Currency.MinMaxError
-          value={amount}
           minimum={FLATHUB_MIN_PAYMENT}
           maximum={STRIPE_MAX_PAYMENT}
         />

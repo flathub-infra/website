@@ -244,10 +244,6 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
                   edit({ recommendedDonation })
                 }
                 disabled={!vendingEnabled}
-                maximum={STRIPE_MAX_PAYMENT}
-              />
-              <Currency.MinMaxError
-                value={recommendedDonation}
                 minimum={Math.max(
                   FLATHUB_MIN_PAYMENT,
                   requirePayment ? minPayment.live : 0,
@@ -268,10 +264,6 @@ const SetupControls: FunctionComponent<Props> = ({ app, vendingConfig }) => {
                   inputValue={minPayment}
                   setValue={(minPayment) => edit({ minPayment })}
                   disabled={!vendingEnabled || !requirePayment}
-                  maximum={STRIPE_MAX_PAYMENT}
-                />
-                <Currency.MinMaxError
-                  value={minPayment}
                   minimum={FLATHUB_MIN_PAYMENT}
                   maximum={STRIPE_MAX_PAYMENT}
                 />

@@ -116,10 +116,6 @@ const PurchaseControls: FunctionComponent<Props> = ({
           aria-invalid={!canSubmit}
           inputValue={amount}
           setValue={setAmount}
-          maximum={STRIPE_MAX_PAYMENT}
-        />
-        <Currency.MinMaxError
-          value={amount}
           minimum={Math.max(
             vendingSetup.minimum_payment / 100,
             FLATHUB_MIN_PAYMENT,
