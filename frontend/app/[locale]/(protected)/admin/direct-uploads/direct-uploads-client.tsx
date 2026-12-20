@@ -510,22 +510,29 @@ function ManagedAppCard({
   const [endoflife, setEndoflife] = useState("")
   const [endoflifeRebase, setEndoflifeRebase] = useState("")
 
-  const revokeMutation = useRevokeTokensDirectUploadAppsAppIdRevokeTokensPost({
+  const confirmationOptions = (setVisible: (visible: boolean) => void) => ({
     axios: { withCredentials: true },
-  })
-  const switchOffMutation = useSwitchOffDirectUploadDirectUploadAppsAppIdDelete(
-    {
-      axios: { withCredentials: true },
+    mutation: {
+      onSuccess: () => {
+        setVisible(false)
+        onChanged()
+      },
     },
+  })
+  const revokeMutation = useRevokeTokensDirectUploadAppsAppIdRevokeTokensPost(
+    confirmationOptions(setConfirmRevoke),
+  )
+  const switchOffMutation = useSwitchOffDirectUploadDirectUploadAppsAppIdDelete(
+    confirmationOptions(setConfirmSwitchOff),
   )
   const archiveMutation =
-    useArchiveDirectUploadAppDirectUploadAppsAppIdArchivePost({
-      axios: { withCredentials: true },
-    })
+    useArchiveDirectUploadAppDirectUploadAppsAppIdArchivePost(
+      confirmationOptions(setConfirmArchive),
+    )
   const unarchiveMutation =
-    useUnarchiveDirectUploadAppDirectUploadAppsAppIdUnarchivePost({
-      axios: { withCredentials: true },
-    })
+    useUnarchiveDirectUploadAppDirectUploadAppsAppIdUnarchivePost(
+      confirmationOptions(setConfirmUnarchive),
+    )
 
   return (
     <>
@@ -554,7 +561,10 @@ function ManagedAppCard({
             {app.archived ? (
               <Button
                 size="sm"
-                onClick={() => setConfirmUnarchive(true)}
+                onClick={() => {
+                  unarchiveMutation.reset()
+                  setConfirmUnarchive(true)
+                }}
                 disabled={unarchiveMutation.isPending}
               >
                 Unarchive
@@ -563,7 +573,10 @@ function ManagedAppCard({
               <Button
                 size="sm"
                 variant="destructive"
-                onClick={() => setConfirmArchive(true)}
+                onClick={() => {
+                  archiveMutation.reset()
+                  setConfirmArchive(true)
+                }}
                 disabled={archiveMutation.isPending}
               >
                 Archive
@@ -572,7 +585,10 @@ function ManagedAppCard({
             <Button
               size="sm"
               variant="destructive"
-              onClick={() => setConfirmRevoke(true)}
+              onClick={() => {
+                revokeMutation.reset()
+                setConfirmRevoke(true)
+              }}
               disabled={revokeMutation.isPending || app.archived}
             >
               Revoke all tokens
@@ -581,8 +597,15 @@ function ManagedAppCard({
               <Button
                 size="sm"
                 variant="destructive"
-                onClick={() => setConfirmSwitchOff(true)}
-                disabled={revokeMutation.isPending || app.archived}
+                onClick={() => {
+                  switchOffMutation.reset()
+                  setConfirmSwitchOff(true)
+                }}
+                disabled={
+                  switchOffMutation.isPending ||
+                  revokeMutation.isPending ||
+                  app.archived
+                }
               >
                 Switch off direct upload
               </Button>
@@ -597,12 +620,16 @@ function ManagedAppCard({
         description={`Revoke all upload tokens for ${app.app_id}? Maintainers can mint new tokens afterward.`}
         action="Revoke all tokens"
         actionVariant="destructive"
-        onConfirmed={() => {
-          setConfirmRevoke(false)
-          revokeMutation.mutate({ appId: app.app_id }, { onSuccess: onChanged })
-        }}
+        submitDisabled={revokeMutation.isPending}
+        onConfirmed={() => revokeMutation.mutate({ appId: app.app_id })}
         onCancelled={() => setConfirmRevoke(false)}
-      />
+      >
+        {revokeMutation.isError && (
+          <p role="alert" className="text-sm text-error-text">
+            Failed to revoke upload tokens.
+          </p>
+        )}
+      </ConfirmDialog>
 
       <ConfirmDialog
         isVisible={confirmArchive}
@@ -612,17 +639,13 @@ function ManagedAppCard({
         actionVariant="destructive"
         submitDisabled={!endoflife.trim() || archiveMutation.isPending}
         onConfirmed={() => {
-          setConfirmArchive(false)
-          archiveMutation.mutate(
-            {
-              appId: app.app_id,
-              data: {
-                endoflife: endoflife.trim(),
-                endoflife_rebase: endoflifeRebase.trim() || null,
-              },
+          archiveMutation.mutate({
+            appId: app.app_id,
+            data: {
+              endoflife: endoflife.trim(),
+              endoflife_rebase: endoflifeRebase.trim() || null,
             },
-            { onSuccess: onChanged },
-          )
+          })
         }}
         onCancelled={() => setConfirmArchive(false)}
       >
@@ -631,6 +654,7 @@ function ManagedAppCard({
             <Input
               id={`${app.app_id}-endoflife`}
               value={endoflife}
+              disabled={archiveMutation.isPending}
               onChange={(e) => setEndoflife(e.target.value)}
               placeholder="No longer maintained"
             />
@@ -642,10 +666,16 @@ function ManagedAppCard({
             <Input
               id={`${app.app_id}-endoflife-rebase`}
               value={endoflifeRebase}
+              disabled={archiveMutation.isPending}
               onChange={(e) => setEndoflifeRebase(e.target.value)}
               placeholder="org.example.NewApp"
             />
           </Field>
+          {archiveMutation.isError && (
+            <p role="alert" className="text-sm text-error-text">
+              Failed to archive app.
+            </p>
+          )}
         </div>
       </ConfirmDialog>
 
@@ -654,15 +684,16 @@ function ManagedAppCard({
         prompt="Unarchive app"
         description={`Unarchive ${app.app_id}? This clears the archived flag and republishes the app to lift end-of-life. Maintainers can mint new tokens afterward.`}
         action="Unarchive"
-        onConfirmed={() => {
-          setConfirmUnarchive(false)
-          unarchiveMutation.mutate(
-            { appId: app.app_id },
-            { onSuccess: onChanged },
-          )
-        }}
+        submitDisabled={unarchiveMutation.isPending}
+        onConfirmed={() => unarchiveMutation.mutate({ appId: app.app_id })}
         onCancelled={() => setConfirmUnarchive(false)}
-      />
+      >
+        {unarchiveMutation.isError && (
+          <p role="alert" className="text-sm text-error-text">
+            Failed to unarchive app.
+          </p>
+        )}
+      </ConfirmDialog>
 
       {!app.scope && (
         <ConfirmDialog
@@ -671,15 +702,16 @@ function ManagedAppCard({
           description={`Switch off direct upload for ${app.app_id}? This will hard-delete the DirectUploadApp record, all developers, pending invites, the runtime scope (if any), and revoke all upload tokens. The app will fall back to GitHub/verification ownership. This cannot be undone.`}
           action="Switch off direct upload"
           actionVariant="destructive"
-          onConfirmed={() => {
-            setConfirmSwitchOff(false)
-            switchOffMutation.mutate(
-              { appId: app.app_id },
-              { onSuccess: onChanged },
-            )
-          }}
+          submitDisabled={switchOffMutation.isPending}
+          onConfirmed={() => switchOffMutation.mutate({ appId: app.app_id })}
           onCancelled={() => setConfirmSwitchOff(false)}
-        />
+        >
+          {switchOffMutation.isError && (
+            <p role="alert" className="text-sm text-error-text">
+              Failed to switch off direct upload.
+            </p>
+          )}
+        </ConfirmDialog>
       )}
     </>
   )
