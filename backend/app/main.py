@@ -84,6 +84,7 @@ async def lifespan(app: FastAPI):
 router = FastAPI(
     title=config.settings.app_name,
     root_path="" if config.settings.env == "development" else "/api/v2",
+    openapi_url=None if config.settings.env == "production" else "/openapi.json",
     lifespan=lifespan,
 )
 
