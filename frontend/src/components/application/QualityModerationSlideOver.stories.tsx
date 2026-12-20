@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { http, HttpResponse } from "msw"
+import { delay, http, HttpResponse } from "msw"
 import { useState, type ReactNode } from "react"
 import { ThemeProvider } from "next-themes"
 import { expect, userEvent, within } from "storybook/test"
@@ -268,4 +268,77 @@ export const AutomatedCheckDoesNotClearStaleReview: Story = {
     metadata_changed_at: { "app-name": hoursAgo(72) },
   }),
   play: MetadataNewerThanReview.play,
+}
+
+const passAllPosts: string[] = []
+const passed = new Set<string>()
+const [first, second] = response.guidelines
+
+export const PartialPassAll: Story = {
+  beforeEach: () => {
+    passAllPosts.length = 0
+    passed.clear()
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`*/quality-moderation/${appId}/moderator`, () =>
+          HttpResponse.json({
+            ...response,
+            guidelines: [
+              ...response.guidelines.map((item) => ({
+                ...item,
+                passed: passed.has(item.guideline_id),
+                updated_by: passed.has(item.guideline_id) ? "Reviewer" : null,
+              })),
+              {
+                ...first,
+                guideline_id: "app-name-not-too-long",
+                guideline: {
+                  ...first.guideline,
+                  id: "app-name-not-too-long",
+                  category: "app-name",
+                  read_only: true,
+                },
+              },
+            ],
+          }),
+        ),
+        http.post(`*/quality-moderation/${appId}`, async ({ request }) => {
+          const { guideline_id } = (await request.json()) as {
+            guideline_id: string
+          }
+          const fail =
+            guideline_id === second.guideline_id &&
+            !passAllPosts.includes(guideline_id)
+          passAllPosts.push(guideline_id)
+          if (fail) {
+            return new HttpResponse(null, { status: 503 })
+          }
+          await delay(400)
+          passed.add(guideline_id)
+          return HttpResponse.json(response)
+        }),
+      ],
+    },
+  },
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    const passAll = await dialog.findByRole("button", { name: "Pass all" })
+    await userEvent.click(passAll)
+    await expect(passAll).toBeDisabled()
+    await expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "Some checks could not be updated.",
+    )
+    await expect(dialog.getByText(/Edited by Reviewer/)).toBeVisible()
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Retry failed checks" }),
+    )
+    await dialog.findByRole("button", { name: "Pass all" })
+    await expect(dialog.getAllByText(/Edited by Reviewer/)).toHaveLength(2)
+    await expect(dialog.queryByRole("alert")).toBeNull()
+    await expect([...passAllPosts].sort()).toEqual(
+      [first.guideline_id, second.guideline_id, second.guideline_id].sort(),
+    )
+  },
 }
