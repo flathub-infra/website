@@ -9,7 +9,10 @@ import { faker } from "@faker-js/faker"
 import { HttpResponse, http } from "msw"
 import type { HttpResponseResolver, RequestHandlerOptions } from "msw"
 
-import type { UnattendedPullRequestItem } from "../model"
+import type {
+  GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200,
+  UnattendedPullRequestItem,
+} from "../model"
 
 export const getGetUnattendedPullRequestsAdminUnattendedPullRequestsGetResponseMock =
   (
@@ -31,6 +34,11 @@ export const getGetUnattendedPullRequestsAdminUnattendedPullRequestsGetResponseM
         null,
       ]),
     }))
+
+export const getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetResponseMock =
+  (): GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200 => ({
+    [faker.string.alphanumeric(5)]: faker.number.int(),
+  })
 
 export const getGetUnattendedPullRequestsAdminUnattendedPullRequestsGetMockHandler =
   (
@@ -58,6 +66,34 @@ export const getGetUnattendedPullRequestsAdminUnattendedPullRequestsGetMockHandl
       options,
     )
   }
+
+export const getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetMockHandler =
+  (
+    overrideResponse?:
+      | GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200
+      | ((
+          info: Parameters<HttpResponseResolver>[0],
+        ) =>
+          | Promise<GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200>
+          | GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200),
+    options?: RequestHandlerOptions,
+  ) => {
+    return http.get(
+      "*/admin/unattended-pull-requests/inactive-issues",
+      async (info: Parameters<HttpResponseResolver>[0]) => {
+        return HttpResponse.json(
+          overrideResponse !== undefined
+            ? typeof overrideResponse === "function"
+              ? await overrideResponse(info)
+              : overrideResponse
+            : getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetResponseMock(),
+          { status: 200 },
+        )
+      },
+      options,
+    )
+  }
 export const getUnattendedPullRequestsMock = () => [
   getGetUnattendedPullRequestsAdminUnattendedPullRequestsGetMockHandler(),
+  getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetMockHandler(),
 ]

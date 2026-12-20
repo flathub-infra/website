@@ -22,7 +22,10 @@ import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios"
 
 import qs from "qs"
 
-import type { UnattendedPullRequestItem } from "../model"
+import type {
+  GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200,
+  UnattendedPullRequestItem,
+} from "../model"
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -319,6 +322,317 @@ export function useGetUnattendedPullRequestsAdminUnattendedPullRequestsGet<
       Awaited<
         ReturnType<
           typeof getUnattendedPullRequestsAdminUnattendedPullRequestsGet
+        >
+      >,
+      TError
+    >
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * @summary Get Inactive Repository Issues
+ */
+export const getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet =
+  (
+    options?: AxiosRequestConfig,
+  ): Promise<
+    AxiosResponse<GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200>
+  > => {
+    return axios.get(`/admin/unattended-pull-requests/inactive-issues`, options)
+  }
+
+export const getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetUrl =
+  () => {
+    return axios
+      .create({
+        baseURL: "",
+        params: null,
+      })
+      .getUri({
+        url: `/admin/unattended-pull-requests/inactive-issues`,
+        baseURL: "",
+
+        paramsSerializer: (params) =>
+          qs.stringify(params, { arrayFormat: "repeat" }),
+      })
+  }
+
+export const getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetQueryKey =
+  () => {
+    const queryKey = [
+      `/admin/unattended-pull-requests/inactive-issues`,
+    ] as const
+    return queryKey as DataTag<
+      typeof queryKey,
+      Awaited<
+        ReturnType<
+          typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+        >
+      >,
+      AxiosError<unknown>
+    >
+  }
+
+export const getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<
+        typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+      >
+    >,
+    TError = AxiosError<unknown>,
+  >(options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >
+    axios?: AxiosRequestConfig
+  }) => {
+    const { query: queryOptions, axios: axiosOptions } = options ?? {}
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetQueryKey()
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<
+          typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+        >
+      >
+    > = ({ signal }) =>
+      getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet({
+        signal,
+        ...axiosOptions,
+      })
+
+    return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+      Awaited<
+        ReturnType<
+          typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+        >
+      >,
+      TError,
+      TData
+    > & {
+      queryKey: DataTag<
+        QueryKey,
+        Awaited<
+          ReturnType<
+            typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+          >
+        >,
+        TError
+      >
+    }
+  }
+
+export type GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+      >
+    >
+  >
+export type GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetQueryError =
+  AxiosError<unknown>
+
+/** @summary Get Inactive Repository Issues */
+export function useGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+    >
+  >,
+  TError = AxiosError<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+            >
+          >
+        >,
+        "initialData"
+      >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+      >
+    >,
+    TError
+  >
+}
+/** @summary Get Inactive Repository Issues */
+export function useGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+    >
+  >,
+  TError = AxiosError<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+            >
+          >
+        >,
+        "initialData"
+      >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+      >
+    >,
+    TError
+  >
+}
+/** @summary Get Inactive Repository Issues */
+export function useGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+    >
+  >,
+  TError = AxiosError<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+      >
+    >,
+    TError
+  >
+}
+/** @summary Get Inactive Repository Issues */
+export function useGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+    >
+  >,
+  TError = AxiosError<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
+      >
+    >,
+    TError
+  >
+} {
+  const queryOptions =
+    getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetQueryOptions(
+      options,
+    )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<
+        ReturnType<
+          typeof getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet
         >
       >,
       TError

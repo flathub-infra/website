@@ -1,5 +1,6 @@
 "use client"
 
+import { ChevronDown } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -14,7 +15,11 @@ import {
 import AdminLayoutClient from "src/components/AdminLayoutClient"
 import Spinner from "src/components/Spinner"
 import { Permission } from "src/codegen"
-import { getUnattendedPullRequestsAdminUnattendedPullRequestsGet } from "src/codegen/unattended-pull-requests/unattended-pull-requests"
+import { inactiveRepositoriesApiInactiveReposTxtGet } from "src/codegen-pipeline"
+import {
+  getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet,
+  getUnattendedPullRequestsAdminUnattendedPullRequestsGet,
+} from "src/codegen/unattended-pull-requests/unattended-pull-requests"
 import type { UnattendedPullRequestItem } from "src/codegen/model"
 import { useUserContext } from "src/context/user-info"
 
@@ -115,6 +120,120 @@ function UnattendedPullRequestTable({
   )
 }
 
+function InactiveRepositories({ enabled }: { enabled: boolean }) {
+  const query = useQuery({
+    queryKey: ["inactive-repositories"],
+    queryFn: ({ signal }) =>
+      inactiveRepositoriesApiInactiveReposTxtGet({
+        responseType: "text",
+        signal,
+      }),
+    enabled,
+  })
+  const issues = useQuery({
+    queryKey: ["inactive-repository-issues"],
+    queryFn: ({ signal }) =>
+      getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet({
+        withCredentials: true,
+        signal,
+      }),
+    enabled,
+  })
+
+  const scannedAt = query.data?.headers[
+    "x-inactive-repos-snapshot-completed-at"
+  ] as string | undefined
+  const repos = query.data
+    ? (query.data.data as string).split("\n").filter(Boolean)
+    : []
+
+  return (
+    <details className="group/inactive border-t pt-5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <h2 className="text-xl font-semibold">Inactive repositories</h2>
+        <span className="flex items-center gap-2 text-sm tabular-nums text-muted-foreground">
+          {query.isSuccess ? repos.length : null}
+          <ChevronDown
+            className="size-4 transition-transform group-open/inactive:rotate-180 motion-reduce:transition-none"
+            aria-hidden
+          />
+        </span>
+      </summary>
+      <div className="mt-4 flex flex-col gap-3">
+        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+          Repositories with at least 5 open bot pull requests and no commit in
+          21 days. Automatic test builds are paused in these repositories.
+          {scannedAt ? (
+            <>
+              {" "}
+              Last scanned{" "}
+              <time dateTime={scannedAt}>
+                {new Date(scannedAt).toLocaleString()}
+              </time>
+              .
+            </>
+          ) : null}
+        </p>
+        {query.isPending ? (
+          <div className="flex justify-center py-12">
+            <Spinner size="m" />
+          </div>
+        ) : query.isError ? (
+          <Alert variant="destructive">
+            <AlertTitle>Could not load inactive repositories</AlertTitle>
+            <AlertDescription>Refresh the page to try again.</AlertDescription>
+          </Alert>
+        ) : repos.length === 0 ? (
+          <Alert>
+            <AlertTitle>No inactive repositories</AlertTitle>
+          </Alert>
+        ) : (
+          <Table aria-label="Inactive repositories" className="table-fixed">
+            <TableHeader className="bg-muted/40">
+              <TableRow>
+                <TableHead className="ps-4">Repository</TableHead>
+                <TableHead className="w-28 pe-4">Issue</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {repos.map((repo) => (
+                <TableRow key={repo}>
+                  <TableCell className="truncate ps-4 font-mono text-sm">
+                    <a
+                      className="hover:underline"
+                      href={`https://github.com/flathub/${repo}/pulls`}
+                      target="_blank"
+                      rel="noreferrer"
+                      dir="ltr"
+                      translate="no"
+                    >
+                      {repo}
+                    </a>
+                  </TableCell>
+                  <TableCell className="pe-4 tabular-nums">
+                    {issues.data?.data[repo] ? (
+                      <a
+                        className="hover:underline"
+                        href={`https://github.com/flathub/${repo}/issues/${issues.data.data[repo]}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        #{issues.data.data[repo]}
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+    </details>
+  )
+}
+
 export default function UnattendedPullRequestsClient() {
   const user = useUserContext()
   const allowed =
@@ -160,6 +279,7 @@ export default function UnattendedPullRequestsClient() {
             now={query.dataUpdatedAt}
           />
         )}
+        <InactiveRepositories enabled={allowed} />
       </div>
     </AdminLayoutClient>
   )
