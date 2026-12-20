@@ -105,18 +105,23 @@ const QualityReviewButton = ({
 
   if (!status?.review_requested_at) {
     return (
-      <Button
-        size="lg"
-        className="me-2"
-        variant="secondary"
-        onClick={() => {
-          setModalVisible(true)
-        }}
-      >
-        <MailOpenIcon className="size-5" />
-        <div className="sr-only sm:not-sr-only">
-          {t("quality-guideline.request-review")}
-        </div>
+      <>
+        <Button
+          size="lg"
+          className="me-2"
+          variant="secondary"
+          onClick={() => {
+            if (requestReviewMutation.isError) {
+              requestReviewMutation.reset()
+            }
+            setModalVisible(true)
+          }}
+        >
+          <MailOpenIcon className="size-5" />
+          <div className="sr-only sm:not-sr-only">
+            {t("quality-guideline.request-review")}
+          </div>
+        </Button>
 
         <Modal
           shown={modalVisible}
@@ -128,6 +133,7 @@ const QualityReviewButton = ({
             },
           }}
           submitButton={{
+            disabled: requestReviewMutation.isPending,
             onClick: () => {
               requestReviewMutation.mutate({
                 appId: app_id,
@@ -137,8 +143,13 @@ const QualityReviewButton = ({
           }}
         >
           <span>{t("quality-guideline.request-review-description")}</span>
+          {requestReviewMutation.isError && (
+            <p role="alert" className="mt-3 text-sm text-error-text">
+              {t("quality-guideline.request-review-error")}
+            </p>
+          )}
         </Modal>
-      </Button>
+      </>
     )
   }
 
