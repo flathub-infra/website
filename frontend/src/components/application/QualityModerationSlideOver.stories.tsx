@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { http, HttpResponse } from "msw"
+import { delay, http, HttpResponse } from "msw"
 import { useState, type ReactNode } from "react"
 import { ThemeProvider } from "next-themes"
 import { expect, userEvent, within } from "storybook/test"
@@ -155,6 +155,61 @@ export const ServerError: Story = {
     await expect(await dialog.findByRole("alert")).toHaveTextContent(
       "Server Error",
     )
+  },
+}
+
+export const RetryQualityCheck: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        ...mockResponse(response).msw.handlers,
+        http.post(
+          `*/quality-moderation/${appId}`,
+          async () => {
+            await delay(500)
+            return new HttpResponse(null, { status: 503 })
+          },
+          { once: true },
+        ),
+        http.post(`*/quality-moderation/${appId}`, async ({ request }) => {
+          const { guideline_id, passed } = (await request.json()) as {
+            guideline_id: string
+            passed: boolean
+          }
+          return HttpResponse.json({
+            ...response,
+            guidelines: response.guidelines.map((item) =>
+              item.guideline_id === guideline_id
+                ? { ...item, passed, updated_by: "Reviewer" }
+                : item,
+            ),
+          })
+        }),
+      ],
+    },
+  },
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole("dialog"))
+    const fail = await dialog.findByRole("button", {
+      name: "Not passed: Runtime not end-of-life",
+    })
+    const pass = dialog.getByRole("button", {
+      name: "Passed: Runtime not end-of-life",
+    })
+    await userEvent.click(fail)
+    await expect(fail).toBeDisabled()
+    await expect(pass).toBeDisabled()
+    await expect(
+      dialog.getByRole("button", { name: /Passed: No trademark/ }),
+    ).toBeEnabled()
+    await expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "Could not update this check. Try again.",
+    )
+    await expect(pass).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(fail)
+    await dialog.findByText(/Edited by Reviewer/)
+    await expect(fail).toHaveAttribute("aria-pressed", "true")
+    await expect(dialog.queryByRole("alert")).toBeNull()
   },
 }
 
