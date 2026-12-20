@@ -11,6 +11,8 @@ HYBRID_MUTATION_TASK_KEY = "search:apps-hybrid:last-lexical-task"
 HYBRID_MUTATION_LOCK_KEY = "search:apps-hybrid:mutation-lock"
 HYBRID_RECONCILIATION_SCHEDULED_KEY = "search:apps-hybrid:reconciliation-scheduled"
 HYBRID_RECONCILIATION_LOCK_KEY = "search:apps-hybrid:reconciliation-lock"
+HYBRID_IP_COOLDOWN_KEY_PREFIX = "search:apps-hybrid:ip-cooldown:"
+HYBRID_IP_COOLDOWN_MS = 2_000
 RECONCILIATION_STATE_TTL_SECONDS = 21_600
 
 redis_conn = redis.Redis(
@@ -84,6 +86,21 @@ def has_hybrid_task_failures() -> bool:
     except Exception:
         logger.exception("Unable to read hybrid index health state")
         return True
+
+
+def claim_hybrid_search(client_ip: str) -> bool:
+    try:
+        return bool(
+            redis_conn.set(
+                HYBRID_IP_COOLDOWN_KEY_PREFIX + client_ip,
+                "1",
+                nx=True,
+                px=HYBRID_IP_COOLDOWN_MS,
+            )
+        )
+    except Exception:
+        logger.exception("Unable to claim hybrid search cooldown")
+        return False
 
 
 def clear_hybrid_task_failures() -> bool:

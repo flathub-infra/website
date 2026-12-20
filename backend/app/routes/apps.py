@@ -1,4 +1,4 @@
-from fastapi import APIRouter, FastAPI, HTTPException, Path
+from fastapi import APIRouter, FastAPI, HTTPException, Path, Request
 
 from .. import api_models, apps, cache, database, models, search, utils
 from ..database import get_db
@@ -224,7 +224,7 @@ async def get_isFullscreenApp(
     },
 )
 def post_search(
-    query: search.SearchQuery, locale: str = "en"
+    query: search.SearchQuery, request: Request, locale: str = "en"
 ) -> search.MeilisearchResponse[search.AppsIndex]:
     """
     Search for applications using Meilisearch.
@@ -232,7 +232,8 @@ def post_search(
     Accepts a search query with filters and returns matching applications
     with facets and pagination information.
     """
-    return search.search_apps_post(query, locale)
+    client_ip = request.client.host if request.client else "unknown"
+    return search.search_apps_post(query, locale, client_ip)
 
 
 @router.get(

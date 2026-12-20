@@ -900,7 +900,7 @@ def _log_search_timing(
 
 
 def search_apps_post(
-    searchquery: SearchQuery, locale: str
+    searchquery: SearchQuery, locale: str, client_ip: str
 ) -> MeilisearchResponse[AppsIndex]:
     query = searchquery.query
     searchquery = searchquery.model_copy(
@@ -924,6 +924,11 @@ def search_apps_post(
         )
         mode = "hybrid_unhealthy_fallback"
         fallback_error_code = "index_unhealthy"
+    elif hybrid_candidate and not search_health.claim_hybrid_search(client_ip):
+        raw_response = client.index(LEXICAL_APPS_INDEX).search(
+            searchquery.query, options
+        )
+        mode = "hybrid_cooldown"
     elif hybrid_candidate:
         hybrid_options = {
             **options,

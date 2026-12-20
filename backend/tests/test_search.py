@@ -111,6 +111,7 @@ def search_module(monkeypatch):
     monitor = FakeMonitor()
     monkeypatch.setattr(module, "monitor_hybrid_index_task", monitor)
     monkeypatch.setattr(module.search_health, "has_hybrid_task_failures", lambda: False)
+    monkeypatch.setattr(module.search_health, "claim_hybrid_search", lambda _: True)
     monkeypatch.setattr(module.search_health, "mark_hybrid_task_failed", lambda _: None)
     monkeypatch.setattr(module.search_health, "hybrid_mutation_lock", nullcontext)
     monkeypatch.setattr(module.search_health, "record_lexical_mutation", lambda _: None)
@@ -211,8 +212,29 @@ def test_failed_hybrid_tasks_force_lexical_fallback(search_module, monkeypatch):
     search.config.settings.search_hybrid_enabled = True
     monkeypatch.setattr(search.search_health, "has_hybrid_task_failures", lambda: True)
 
-    search.search_apps_post(search.SearchQuery(query="record my screen"), "en")
+    search.search_apps_post(
+        search.SearchQuery(query="record my screen"), "en", "192.0.2.1"
+    )
 
+    assert client.indices[search.LEXICAL_APPS_INDEX].search_calls
+    assert not client.indices[search.HYBRID_APPS_INDEX].search_calls
+
+
+def test_hybrid_cooldown_uses_lexical_index(search_module, monkeypatch):
+    search, client = search_module
+    search.config.settings.search_hybrid_enabled = True
+    claims = []
+    monkeypatch.setattr(
+        search.search_health,
+        "claim_hybrid_search",
+        lambda client_ip: claims.append(client_ip) or False,
+    )
+
+    search.search_apps_post(
+        search.SearchQuery(query="record my screen"), "en", "192.0.2.1"
+    )
+
+    assert claims == ["192.0.2.1"]
     assert client.indices[search.LEXICAL_APPS_INDEX].search_calls
     assert not client.indices[search.HYBRID_APPS_INDEX].search_calls
 
@@ -254,7 +276,7 @@ def test_non_hybrid_searches_use_lexical_index(
     if filters == "runtime":
         filters = [search.Filter(filterType="type", value="runtime")]
     search.search_apps_post(
-        search.SearchQuery(query=query, filters=filters, page=page), "en"
+        search.SearchQuery(query=query, filters=filters, page=page), "en", "192.0.2.1"
     )
 
     assert client.indices[expected_index].search_calls
@@ -270,7 +292,9 @@ def test_hybrid_search_applies_configured_ranking_score_threshold(
         search.config.settings, "search_hybrid_ranking_score_threshold", 0.84
     )
 
-    search.search_apps_post(search.SearchQuery(query="record my screen"), "en")
+    search.search_apps_post(
+        search.SearchQuery(query="record my screen"), "en", "192.0.2.1"
+    )
 
     _, options = client.indices[search.HYBRID_APPS_INDEX].search_calls[0]
     assert options["rankingScoreThreshold"] == 0.84
@@ -281,7 +305,7 @@ def test_hybrid_query_is_normalized(search_module):
     search.config.settings.search_hybrid_enabled = True
 
     response = search.search_apps_post(
-        search.SearchQuery(query="  Record\tMy  SCREEN "), "en"
+        search.SearchQuery(query="  Record\tMy  SCREEN "), "en", "192.0.2.1"
     )
 
     query, _ = client.indices[search.HYBRID_APPS_INDEX].search_calls[0]
@@ -295,7 +319,7 @@ def test_hybrid_error_retries_lexically_with_same_options(search_module):
     hybrid = client.indices[search.HYBRID_APPS_INDEX]
     hybrid.search_error = meilisearch.errors.MeilisearchCommunicationError("down")
 
-    search.search_apps_post(search.SearchQuery(query="compress pdf"), "en")
+    search.search_apps_post(search.SearchQuery(query="compress pdf"), "en", "192.0.2.1")
 
     lexical = client.indices[search.LEXICAL_APPS_INDEX]
     assert len(lexical.search_calls) == 1
@@ -310,7 +334,9 @@ def test_hybrid_error_retries_lexically_with_same_options(search_module):
 
     lexical.search_error = meilisearch.errors.MeilisearchTimeoutError("down")
     with pytest.raises(meilisearch.errors.MeilisearchTimeoutError):
-        search.search_apps_post(search.SearchQuery(query="compress pdf"), "en")
+        search.search_apps_post(
+            search.SearchQuery(query="compress pdf"), "en", "192.0.2.1"
+        )
 
 
 @pytest.mark.parametrize(

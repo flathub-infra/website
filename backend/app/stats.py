@@ -196,7 +196,7 @@ def _import_source_dates() -> None:
 def get_category_totals():
     categories = []
     category_totals = search.search_apps_post(
-        search.SearchQuery(query="", filters=None), "en"
+        search.SearchQuery(query="", filters=None), "en", "internal"
     )
 
     if (
