@@ -62,7 +62,7 @@ const Nura = ({ locale }: { locale: string }) => {
           <Image
             width={128}
             height={128}
-            src={`${ASSET_BASE_URL}/img/distro/postmarketOS.svg`}
+            src={`${ASSET_BASE_URL}/img/distro/postmarketos.svg`}
             alt="Nura logo"
           />
         </motion.picture>
