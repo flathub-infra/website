@@ -17,6 +17,11 @@ export const navigationGroups = [
     icon: ClipboardCheck,
     items: [
       {
+        name: "Overview",
+        href: "/admin",
+        permissions: [Permission.moderation],
+      },
+      {
         name: "Moderation",
         href: "/admin/moderation",
         permissions: [Permission.moderation],

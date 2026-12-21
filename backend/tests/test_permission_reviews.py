@@ -30,6 +30,7 @@ from app.moderation import permission_publication as publication
 with patch("meilisearch.Client"):
     from app.moderation import permission_reviews as reviews
     from app.moderation import permission_rules_api as rules_api
+    from app.routes import admin_overview
 
 from app.moderation import review as moderation_review
 from app.moderation.permission_snapshot import (
@@ -50,6 +51,7 @@ TABLES = (
     models.PermissionAssessmentObservation,
     models.ModerationRequest,
     models.DirectUploadApp,
+    models.UnattendedPullRequest,
 )
 
 
@@ -94,7 +96,14 @@ def db(monkeypatch):
     for module in (reviews, rules_api):
         monkeypatch.setattr(module, "audit_log", MagicMock())
         monkeypatch.setattr(module, "worker", MagicMock())
-    for module in (assessment, publication, reviews, rules_api, moderation_review):
+    for module in (
+        assessment,
+        publication,
+        reviews,
+        rules_api,
+        moderation_review,
+        admin_overview,
+    ):
         monkeypatch.setattr(module, "get_db", real_db)
     with real_db() as session:
         session.add(models.FlathubUser(id=1, display_name="Moderator"))
@@ -456,6 +465,29 @@ def test_rules_decide_new_assessments_until_a_moderator_overrides(db):
     assert [(d.decision, d.reviewer_id, d.rules is None) for d in history] == [
         ("rejected", 1, True),
         ("approved", None, False),
+    ]
+
+
+def test_overview_lists_moderation_queue_and_oldest_reviews_first(db):
+    first = persist(1)
+    second = persist(2, pull_request_number=18)
+    with db() as session:
+        session.add(
+            models.ModerationRequest(
+                appid=APP,
+                build_id=9,
+                job_id=5,
+                request_type=ModerationRequestType.APPDATA,
+                request_data="{}",
+            )
+        )
+
+    overview = admin_overview.get_admin_overview(None)
+
+    assert [app.appid for app in overview.moderation.apps] == [APP]
+    assert [item.assessment_id for item in overview.pending_reviews.items] == [
+        first.assessment_id,
+        second.assessment_id,
     ]
 
 

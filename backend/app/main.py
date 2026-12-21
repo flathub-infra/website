@@ -31,6 +31,7 @@ from .moderation import (
 )
 from .moderation import review as moderation
 from .routes import (
+    admin_overview,
     app_picks,
     apps,
     checker_health,
@@ -118,6 +119,7 @@ invites.register_to_app(router)
 app_picks.register_to_app(router)
 maintenance.register_to_app(router)
 unattended_prs.register_to_app(router)
+admin_overview.register_to_app(router)
 metadata_translations.register_to_app(router)
 checker_health.register_to_app(router)
 collection.register_to_app(router)

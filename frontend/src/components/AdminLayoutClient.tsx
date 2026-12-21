@@ -43,7 +43,7 @@ export function AdminWorkspace({ children }: { children: ReactNode }) {
 
   const firstPage = adminNavigation[0]?.href
   useEffect(() => {
-    if (pathname === "/admin" && firstPage) {
+    if (pathname === "/admin" && firstPage && firstPage !== pathname) {
       router.replace(firstPage)
     }
   }, [firstPage, pathname, router])

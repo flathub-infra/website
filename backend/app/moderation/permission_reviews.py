@@ -174,6 +174,32 @@ def _detail(
     )
 
 
+def review_query(outcome: str, include_superseded: bool = False):
+    observation = models.PermissionAssessmentObservation
+    query = select(observation, current_outcome).where(
+        observation.candidate_kind.in_(assessment.PR_CANDIDATE_KINDS),
+        observation.acceptance_basis.is_distinct_from("baseline"),
+        observation.acceptance_basis.is_distinct_from("stable_baseline"),
+        observation.acceptance_basis.is_distinct_from("missing_baseline"),
+    )
+    if outcome != "all":
+        query = query.where(current_outcome == outcome)
+    if not include_superseded:
+        query = query.where(assessment.newest_in_pull_request(observation))
+    return query
+
+
+def review_page(session, query, order, limit: int, offset: int = 0) -> dict[str, Any]:
+    total = session.execute(
+        select(func.count()).select_from(query.subquery())
+    ).scalar_one()
+    rows = session.execute(query.order_by(order).limit(limit).offset(offset))
+    items = [
+        PermissionReviewSummary(**_fields(session, row, state)) for row, state in rows
+    ]
+    return {"items": items, "total": total}
+
+
 @router.get("")
 @cache.private
 def list_permission_reviews(
@@ -190,14 +216,7 @@ def list_permission_reviews(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict[str, Any]:
     observation = models.PermissionAssessmentObservation
-    query = select(observation, current_outcome).where(
-        observation.candidate_kind.in_(assessment.PR_CANDIDATE_KINDS),
-        observation.acceptance_basis.is_distinct_from("baseline"),
-        observation.acceptance_basis.is_distinct_from("stable_baseline"),
-        observation.acceptance_basis.is_distinct_from("missing_baseline"),
-    )
-    if outcome != "all":
-        query = query.where(current_outcome == outcome)
+    query = review_query(outcome, include_superseded)
     if automatic:
         query = query.where(
             exists().where(
@@ -205,20 +224,8 @@ def list_permission_reviews(
                 models.PermissionDecision.rules.isnot(None),
             )
         )
-    if not include_superseded:
-        query = query.where(assessment.newest_in_pull_request(observation))
     with get_db("replica") as db:
-        total = db.session.execute(
-            select(func.count()).select_from(query.subquery())
-        ).scalar_one()
-        rows = db.session.execute(
-            query.order_by(observation.id.desc()).limit(limit).offset(offset)
-        )
-        items = [
-            PermissionReviewSummary(**_fields(db.session, row, state))
-            for row, state in rows
-        ]
-    return {"items": items, "total": total}
+        return review_page(db.session, query, observation.id.desc(), limit, offset)
 
 
 @router.get("/{assessment_id}")
