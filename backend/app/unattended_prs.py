@@ -115,12 +115,19 @@ def record_event(
     return None if pending is None else (repo, number, login)
 
 
-def direct_writers(gh_repo) -> set[str]:
+def writers(gh_repo, reviewers: set[str]) -> set[str]:
     return {
         user.login
-        for user in gh_repo.get_collaborators(affiliation="direct")
-        if user.permissions.push and not is_bot(user.login, user.type)
+        for user in gh_repo.get_collaborators(affiliation="all")
+        if user.permissions.push
+        and not user.permissions.admin
+        and not is_bot(user.login, user.type)
+        and user.login not in reviewers
     }
+
+
+def has_write_access(gh_repo, login: str) -> bool:
+    return gh_repo.get_collaborator_permission(login) in {"admin", "write"}
 
 
 def waiting(older_than: datetime):

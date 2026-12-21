@@ -74,13 +74,26 @@ def client(monkeypatch, db):
 def github(monkeypatch):
     github = MagicMock()
     repo = github.return_value.get_repo.return_value
-    repo.get_collaborator_permission.return_value = "read"
+    repo.get_collaborator_permission.side_effect = lambda login: (
+        "write"
+        if login in {"maintainer", "team-writer"}
+        else "admin"
+        if login == "owner"
+        else "read"
+    )
     repo.get_collaborators.return_value = [
-        SimpleNamespace(login=login, type=kind, permissions=SimpleNamespace(push=push))
-        for login, kind, push in [
-            ("maintainer", "User", True),
-            ("flathubbot", "User", True),
-            ("reader", "User", False),
+        SimpleNamespace(
+            login=login,
+            type=kind,
+            permissions=SimpleNamespace(push=push, admin=admin),
+        )
+        for login, kind, push, admin in [
+            ("maintainer", "User", True, False),
+            ("team-writer", "User", True, False),
+            ("reviewer", "User", True, False),
+            ("admin", "User", True, True),
+            ("flathubbot", "User", True, False),
+            ("reader", "User", False, False),
         ]
     ]
     repo.get_commit.return_value.get_combined_status.return_value.state = "success"
@@ -165,6 +178,8 @@ def test_bad_signature_records_nothing(client, db):
     ("login", "association", "listed"),
     [
         ("maintainer", "COLLABORATOR", []),
+        ("team-writer", "MEMBER", []),
+        ("owner", "MEMBER", []),
         ("reviewer", "MEMBER", []),
         ("reader", "COLLABORATOR", [1]),
         ("org-member", "MEMBER", [1]),
@@ -213,7 +228,7 @@ def test_bot_pr_needs_green_ci(client, db, github, state, listed):
     assert github.get_issue.return_value.create_comment.called == bool(listed)
 
 
-def test_ping_is_sent_once_to_direct_writers(client, db, github):
+def test_ping_is_sent_once_to_team_writers(client, db, github):
     _open(client, timedelta(days=5))
 
     ping_module.ping_unattended_prs.fn()
@@ -221,8 +236,11 @@ def test_ping_is_sent_once_to_direct_writers(client, db, github):
 
     comment = github.get_issue.return_value.create_comment
     comment.assert_called_once()
-    assert comment.call_args.args[0].startswith("@maintainer this pull request")
-    github.get_collaborators.assert_called_once_with(affiliation="direct")
+    body = comment.call_args.args[0]
+    assert body.startswith("@maintainer @team-writer this pull request")
+    assert "@admin" not in body
+    assert "@reviewer" not in body
+    github.get_collaborators.assert_called_once_with(affiliation="all")
 
 
 def test_ping_waits_five_days(client, db, github):

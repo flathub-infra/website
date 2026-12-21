@@ -4,7 +4,7 @@ from sqlalchemy import update
 
 from .. import config, models, utils
 from ..database import get_db
-from ..unattended_prs import direct_writers
+from ..unattended_prs import has_write_access
 
 Model = models.UnattendedPullRequest
 
@@ -15,8 +15,8 @@ def check_unattended_pr_response(repo: str, number: int, login: str):
     reviewers = (
         github.get_organization("flathub").get_team_by_slug("reviewers").get_members()
     )
-    if not any(member.login == login for member in reviewers) and login not in (
-        direct_writers(github.get_repo(f"flathub/{repo}", lazy=True))
+    if not any(member.login == login for member in reviewers) and not has_write_access(
+        github.get_repo(f"flathub/{repo}", lazy=True), login
     ):
         return
 
