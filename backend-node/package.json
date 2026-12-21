@@ -22,11 +22,11 @@
     "nodemailer": "10.6.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-email": "6.11.20",
+    "react-email": "6.11.21",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@react-email/ui": "6.11.20",
+    "@react-email/ui": "6.11.21",
     "@types/html-to-text": "^9.0.4",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
