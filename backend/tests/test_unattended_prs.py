@@ -129,14 +129,18 @@ def _open(client, age, number=1, author="alice", kind="User"):
     assert response.status_code == 200
 
 
-def _comment(client, login, association, kind="User", number=1):
+def _comment(client, login, association, kind="User", number=1, body="Looks good"):
     response = _post(
         client,
         "issue_comment",
         {
             "action": "created",
             "issue": {"number": number, "pull_request": {}},
-            "comment": {"user": _user(login, kind), "author_association": association},
+            "comment": {
+                "user": _user(login, kind),
+                "author_association": association,
+                "body": body,
+            },
         },
     )
     assert response.status_code == 200
@@ -186,6 +190,14 @@ def test_author_and_bot_comments_keep_pr_waiting(client, db, github, login, kind
     _open(client, timedelta(days=11))
 
     _comment(client, login, "COLLABORATOR", kind)
+
+    assert _listed(db) == [1]
+
+
+def test_bot_command_keeps_pr_waiting(client, db, github):
+    _open(client, timedelta(days=11))
+
+    _comment(client, "maintainer", "COLLABORATOR", body="bot, build")
 
     assert _listed(db) == [1]
 

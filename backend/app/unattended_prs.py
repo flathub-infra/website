@@ -95,6 +95,10 @@ def record_event(
     else:
         number = payload["pull_request"]["number"]
     response = payload[key]
+    if event == "issue_comment" and response["body"].lstrip().lower().startswith(
+        "bot,"
+    ):
+        return None
     login = response["user"]["login"]
     if is_bot(login, response["user"]["type"]) or response[
         "author_association"
