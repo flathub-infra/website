@@ -55,6 +55,9 @@ def _ping(
     db, github: Github, pr: models.UnattendedPullRequest, now, reviewers: set[str]
 ) -> None:
     gh_repo = github.get_repo(f"flathub/{pr.repo}", lazy=True)
+    if gh_repo.get_pull(pr.number).draft:
+        pr.closed_at = now
+        return
     if pr.author_is_bot:
         if gh_repo.get_commit(pr.head_sha).get_combined_status().state != "success":
             return

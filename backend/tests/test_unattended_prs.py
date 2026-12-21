@@ -97,6 +97,7 @@ def github(monkeypatch):
         ]
     ]
     repo.get_commit.return_value.get_combined_status.return_value.state = "success"
+    repo.get_pull.return_value.draft = False
     team = github.return_value.get_organization.return_value.get_team_by_slug
     team.return_value.get_members.return_value = [SimpleNamespace(login="reviewer")]
     monkeypatch.setattr(ping_module, "Github", github)
@@ -122,19 +123,22 @@ def _user(login, kind="User"):
     return {"login": login, "type": kind}
 
 
-def _open(client, age, number=1, author="alice", kind="User"):
+def _open(
+    client, age, number=1, author="alice", kind="User", action="opened", draft=False
+):
     opened = (utils.utcnow() - age).isoformat() + "Z"
     response = _post(
         client,
         "pull_request",
         {
-            "action": "opened",
+            "action": action,
             "pull_request": {
                 "number": number,
                 "title": f"Fix {number}",
                 "user": _user(author, kind),
                 "author_association": "CONTRIBUTOR",
                 "head": {"sha": "abc"},
+                "draft": draft,
                 "created_at": opened,
             },
         },
@@ -257,6 +261,37 @@ def test_dashboard_lists_from_ten_days_oldest_first(client, db):
     _open(client, timedelta(days=30), number=3)
 
     assert _listed(db) == [3, 2]
+
+
+def test_draft_prs_are_not_tracked(client, db):
+    _open(client, timedelta(days=11), number=1, draft=True)
+    _open(client, timedelta(days=11), number=2)
+    _open(client, timedelta(days=11), number=2, action="converted_to_draft", draft=True)
+
+    assert _listed(db) == []
+
+
+def test_existing_draft_tracking_is_dropped(client, db, github):
+    _open(client, timedelta(days=11))
+    github.get_pull.return_value.draft = True
+
+    ping_module.ping_unattended_prs.fn()
+
+    assert _listed(db) == []
+    github.get_issue.return_value.create_comment.assert_not_called()
+
+
+def test_ready_for_review_starts_waiting(client, db, monkeypatch):
+    _open(client, timedelta(days=30), number=1, draft=True)
+    _open(client, timedelta(days=30), number=1, action="ready_for_review")
+    _open(client, timedelta(days=30), number=2)
+    _open(client, timedelta(days=30), number=2, action="converted_to_draft", draft=True)
+    _open(client, timedelta(days=30), number=2, action="ready_for_review")
+
+    assert _listed(db) == []
+    later = utils.utcnow() + timedelta(days=10)
+    monkeypatch.setattr(utils, "utcnow", lambda: later)
+    assert _listed(db) == [1, 2]
 
 
 @pytest.mark.parametrize(

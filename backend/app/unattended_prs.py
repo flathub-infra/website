@@ -53,32 +53,40 @@ def record_event(
     if event == "pull_request":
         pr = payload["pull_request"]
         number = pr["number"]
-        if action == "opened":
+        if action in {"opened", "ready_for_review"}:
+            if pr["draft"]:
+                return None
             author_is_bot = is_bot(pr["user"]["login"], pr["user"]["type"])
             if not author_is_bot and pr["author_association"] in {
                 "OWNER",
                 "COLLABORATOR",
             }:
                 return
-            db.session.execute(
-                insert(Model)
-                .values(
-                    repo=repo,
-                    number=number,
-                    title=pr["title"],
-                    author=pr["user"]["login"],
-                    author_is_bot=author_is_bot,
-                    head_sha=pr["head"]["sha"],
-                    opened_at=datetime.fromisoformat(pr["created_at"])
-                    .astimezone(UTC)
-                    .replace(tzinfo=None),
-                )
-                .on_conflict_do_nothing()
+            statement = insert(Model).values(
+                repo=repo,
+                number=number,
+                title=pr["title"],
+                author=pr["user"]["login"],
+                author_is_bot=author_is_bot,
+                head_sha=pr["head"]["sha"],
+                opened_at=now
+                if action == "ready_for_review"
+                else datetime.fromisoformat(pr["created_at"])
+                .astimezone(UTC)
+                .replace(tzinfo=None),
             )
-        elif action == "closed":
+            if action == "opened":
+                statement = statement.on_conflict_do_nothing()
+            else:
+                statement = statement.on_conflict_do_update(
+                    index_elements=[Model.repo, Model.number],
+                    set_={"closed_at": None, "opened_at": now},
+                )
+            db.session.execute(statement)
+        elif action in {"converted_to_draft", "closed"}:
             _update(db, repo, number, closed_at=now)
         elif action == "reopened":
-            _update(db, repo, number, closed_at=None)
+            _update(db, repo, number, closed_at=now if pr["draft"] else None)
         elif action == "synchronize":
             _update(db, repo, number, head_sha=pr["head"]["sha"], ci_passed=False)
         elif action == "edited":
