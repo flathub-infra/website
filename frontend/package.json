@@ -101,7 +101,7 @@
     "openapi3-ts": "^4.6.3",
     "orval": "8.53.0",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.98.0",
     "playwright": "^1.66.0",
     "postcss": "^8.5.34",
     "redis": "4.7.0",
