@@ -255,6 +255,16 @@ def test_ping_waits_five_days(client, db, github):
     github.get_issue.return_value.create_comment.assert_not_called()
 
 
+@pytest.mark.parametrize("author", ["team-writer", "reviewer"])
+def test_writer_and_reviewer_prs_are_dropped(client, db, github, author):
+    _open(client, timedelta(days=11), author=author)
+
+    ping_module.ping_unattended_prs.fn()
+
+    assert _listed(db) == []
+    github.get_issue.return_value.create_comment.assert_not_called()
+
+
 def test_dashboard_lists_from_ten_days_oldest_first(client, db):
     _open(client, timedelta(days=10) - timedelta(minutes=1), number=1)
     _open(client, timedelta(days=10), number=2)

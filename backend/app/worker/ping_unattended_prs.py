@@ -64,7 +64,7 @@ def _ping(
         pr.ci_passed = True
         if pr.ping_sent_at is not None:
             return
-    elif has_write_access(gh_repo, pr.author):
+    elif pr.author in reviewers or has_write_access(gh_repo, pr.author):
         db.session.delete(pr)
         return
 
