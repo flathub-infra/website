@@ -13,8 +13,8 @@ import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from github import Github, GithubException
-from pydantic import AfterValidator, BaseModel, model_validator
-from sqlalchemy import Table, func, not_, or_
+from pydantic import AfterValidator, BaseModel, StrictBool, model_validator
+from sqlalchemy import Table, func, not_, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
@@ -331,6 +331,10 @@ class ModerationApp(BaseModel):
     requests_count: int
 
 
+class AppPickExclusion(BaseModel):
+    excluded_from_app_picks: StrictBool
+
+
 def create_github_build_issue(
     request: models.ModerationRequest, comment: str, *, discussion: bool
 ):
@@ -639,6 +643,66 @@ def get_moderation_app(
         requests=results,
         requests_count=total,
     )
+
+
+ModerationAppId = Annotated[
+    str,
+    Path(
+        min_length=6,
+        max_length=255,
+        pattern=r"^[A-Za-z_][\w\-\.]+$",
+        examples=["org.gnome.Glade"],
+    ),
+]
+
+
+@router.get(
+    "/apps/{app_id}/app-pick-exclusion",
+    tags=["moderation"],
+    responses={
+        401: {"description": "Unauthorized"},
+        403: {"description": "Forbidden - moderator required"},
+        404: {"description": "App not found"},
+    },
+)
+@cache.no_store
+def get_app_pick_exclusion(
+    app_id: ModerationAppId, _moderator: ModeratorDep
+) -> AppPickExclusion:
+    with get_db("writer") as db:
+        excluded = db.session.scalar(
+            select(models.App.excluded_from_app_picks).where(
+                models.App.app_id == app_id
+            )
+        )
+        if excluded is None:
+            raise HTTPException(status_code=404, detail="App not found")
+        return AppPickExclusion(excluded_from_app_picks=excluded)
+
+
+@router.put(
+    "/apps/{app_id}/app-pick-exclusion",
+    tags=["moderation"],
+    responses={
+        401: {"description": "Unauthorized"},
+        403: {"description": "Forbidden - moderator required"},
+        404: {"description": "App not found"},
+    },
+)
+@cache.no_store
+def set_app_pick_exclusion(
+    app_id: ModerationAppId, body: AppPickExclusion, _moderator: ModeratorDep
+) -> AppPickExclusion:
+    with get_db("writer") as db:
+        excluded = db.session.scalar(
+            update(models.App)
+            .where(models.App.app_id == app_id)
+            .values({models.App.excluded_from_app_picks: body.excluded_from_app_picks})
+            .returning(models.App.excluded_from_app_picks)
+        )
+        if excluded is None:
+            raise HTTPException(status_code=404, detail="App not found")
+        return AppPickExclusion(excluded_from_app_picks=excluded)
 
 
 class ReviewItem(BaseModel):

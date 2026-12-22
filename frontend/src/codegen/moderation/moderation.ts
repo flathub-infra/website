@@ -26,6 +26,7 @@ import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios"
 import qs from "qs"
 
 import type {
+  AppPickExclusion,
   CandidateAssessmentRequest,
   CandidateAssessmentResponse,
   Discussion,
@@ -482,6 +483,461 @@ export function useGetModerationAppModerationAppsAppIdGet<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+/**
+ * @summary Get App Pick Exclusion
+ */
+export const getAppPickExclusionModerationAppsAppIdAppPickExclusionGet = (
+  appId: string,
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<AppPickExclusion>> => {
+  return axios.get(`/moderation/apps/${appId}/app-pick-exclusion`, options)
+}
+
+export const getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetUrl = (
+  appId: string,
+) => {
+  return axios
+    .create({
+      baseURL: "",
+      params: null,
+    })
+    .getUri({
+      url: `/moderation/apps/${appId}/app-pick-exclusion`,
+      baseURL: "",
+
+      paramsSerializer: (params) =>
+        qs.stringify(params, { arrayFormat: "repeat" }),
+    })
+}
+
+export const getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetQueryKey =
+  (appId: string) => {
+    const queryKey = [`/moderation/apps/${appId}/app-pick-exclusion`] as const
+    return queryKey as DataTag<
+      typeof queryKey,
+      Awaited<
+        ReturnType<
+          typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+        >
+      >,
+      AxiosError<void | HTTPValidationError>
+    >
+  }
+
+export const getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<
+        typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+      >
+    >,
+    TError = AxiosError<void | HTTPValidationError>,
+  >(
+    appId: string,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >
+      axios?: AxiosRequestConfig
+    },
+  ) => {
+    const { query: queryOptions, axios: axiosOptions } = options ?? {}
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetQueryKey(
+        appId,
+      )
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<
+          typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+        >
+      >
+    > = ({ signal }) =>
+      getAppPickExclusionModerationAppsAppIdAppPickExclusionGet(appId, {
+        signal,
+        ...axiosOptions,
+      })
+
+    return {
+      queryKey,
+      queryFn,
+      enabled: appId !== null && appId !== undefined,
+      ...queryOptions,
+    } as UseQueryOptions<
+      Awaited<
+        ReturnType<
+          typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+        >
+      >,
+      TError,
+      TData
+    > & {
+      queryKey: DataTag<
+        QueryKey,
+        Awaited<
+          ReturnType<
+            typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+          >
+        >,
+        TError
+      >
+    }
+  }
+
+export type GetAppPickExclusionModerationAppsAppIdAppPickExclusionGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+      >
+    >
+  >
+export type GetAppPickExclusionModerationAppsAppIdAppPickExclusionGetQueryError =
+  AxiosError<void | HTTPValidationError>
+
+/** @summary Get App Pick Exclusion */
+export function useGetAppPickExclusionModerationAppsAppIdAppPickExclusionGet<
+  TData = Awaited<
+    ReturnType<typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet>
+  >,
+  TError = AxiosError<void | HTTPValidationError>,
+>(
+  appId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+            >
+          >
+        >,
+        "initialData"
+      >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+      >
+    >,
+    TError
+  >
+}
+/** @summary Get App Pick Exclusion */
+export function useGetAppPickExclusionModerationAppsAppIdAppPickExclusionGet<
+  TData = Awaited<
+    ReturnType<typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet>
+  >,
+  TError = AxiosError<void | HTTPValidationError>,
+>(
+  appId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+            >
+          >
+        >,
+        "initialData"
+      >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+      >
+    >,
+    TError
+  >
+}
+/** @summary Get App Pick Exclusion */
+export function useGetAppPickExclusionModerationAppsAppIdAppPickExclusionGet<
+  TData = Awaited<
+    ReturnType<typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet>
+  >,
+  TError = AxiosError<void | HTTPValidationError>,
+>(
+  appId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+      >
+    >,
+    TError
+  >
+}
+/** @summary Get App Pick Exclusion */
+export function useGetAppPickExclusionModerationAppsAppIdAppPickExclusionGet<
+  TData = Awaited<
+    ReturnType<typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet>
+  >,
+  TError = AxiosError<void | HTTPValidationError>,
+>(
+  appId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<
+      ReturnType<
+        typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+      >
+    >,
+    TError
+  >
+} {
+  const queryOptions =
+    getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetQueryOptions(
+      appId,
+      options,
+    )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<
+        ReturnType<
+          typeof getAppPickExclusionModerationAppsAppIdAppPickExclusionGet
+        >
+      >,
+      TError
+    >
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * @summary Set App Pick Exclusion
+ */
+export const setAppPickExclusionModerationAppsAppIdAppPickExclusionPut = (
+  appId: string,
+  appPickExclusion: AppPickExclusion,
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<AppPickExclusion>> => {
+  return axios.put(
+    `/moderation/apps/${appId}/app-pick-exclusion`,
+    appPickExclusion,
+    options,
+  )
+}
+
+export const getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutUrl = (
+  appId: string,
+) => {
+  return axios
+    .create({
+      baseURL: "",
+      params: null,
+    })
+    .getUri({
+      url: `/moderation/apps/${appId}/app-pick-exclusion`,
+      baseURL: "",
+
+      paramsSerializer: (params) =>
+        qs.stringify(params, { arrayFormat: "repeat" }),
+    })
+}
+
+export const getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationKey =
+  () => ["setAppPickExclusionModerationAppsAppIdAppPickExclusionPut"] as const
+
+export const getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationOptions =
+  <
+    TError = AxiosError<void | HTTPValidationError>,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof setAppPickExclusionModerationAppsAppIdAppPickExclusionPut
+        >
+      >,
+      TError,
+      SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationVariables,
+      TContext
+    >
+    axios?: AxiosRequestConfig
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof setAppPickExclusionModerationAppsAppIdAppPickExclusionPut
+      >
+    >,
+    TError,
+    SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationVariables,
+    TContext
+  > => {
+    const mutationKey =
+      getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationKey()
+    const { mutation: mutationOptions, axios: axiosOptions } = options
+      ? options.mutation &&
+        "mutationKey" in options.mutation &&
+        options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, axios: undefined }
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof setAppPickExclusionModerationAppsAppIdAppPickExclusionPut
+        >
+      >,
+      SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationVariables
+    > = (props) => {
+      const { appId, data } = props ?? {}
+
+      return setAppPickExclusionModerationAppsAppIdAppPickExclusionPut(
+        appId,
+        data,
+        axiosOptions,
+      )
+    }
+
+    return { mutationFn, ...mutationOptions }
+  }
+
+export type SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof setAppPickExclusionModerationAppsAppIdAppPickExclusionPut
+      >
+    >
+  >
+export type SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationBody =
+  AppPickExclusion
+export type SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationError =
+  AxiosError<void | HTTPValidationError>
+export type SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationVariables =
+  { appId: string; data: AppPickExclusion }
+
+/** @summary Set App Pick Exclusion */
+export const useSetAppPickExclusionModerationAppsAppIdAppPickExclusionPut = <
+  TError = AxiosError<void | HTTPValidationError>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof setAppPickExclusionModerationAppsAppIdAppPickExclusionPut
+        >
+      >,
+      TError,
+      SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationVariables,
+      TContext
+    >
+    axios?: AxiosRequestConfig
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<
+    ReturnType<typeof setAppPickExclusionModerationAppsAppIdAppPickExclusionPut>
+  >,
+  TError,
+  SetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMutationOptions(
+      options,
+    ),
+    queryClient,
+  )
+}
 /**
  * @summary Submit Review Request
  */

@@ -24,6 +24,7 @@ import newGithubIssueUrl from "new-github-issue-url"
 import MultiToggle from "../MultiToggle"
 import SlideOver from "../SlideOver"
 import ThemeToggle from "./ThemeToggle"
+import AppPickExclusion from "./AppPickExclusion"
 import LogoImage from "../LogoImage"
 import { IconGridOverlay } from "./IconGridOverlay"
 import { useLocale, useTranslations } from "next-intl"
@@ -847,11 +848,13 @@ const ReadOnlyItem = ({
 
 export const QualityModerationSlideOver = ({
   mode,
+  canManageAppPicks = false,
   app,
   isQualityModalOpen,
   setIsQualityModalOpen,
 }: {
   mode: QualityPanelMode
+  canManageAppPicks?: boolean
   app: DesktopAppstream
   isQualityModalOpen: boolean
   setIsQualityModalOpen: (value: boolean) => void
@@ -901,6 +904,9 @@ export const QualityModerationSlideOver = ({
           </div>
         ) : (
           <QualityCategories app={app} query={query} mode={mode} />
+        )}
+        {canManageAppPicks && isQualityModalOpen && (
+          <AppPickExclusion key={app.id} appId={app.id} />
         )}
       </div>
     </SlideOver>
