@@ -143,7 +143,9 @@ export const QueueSaveAndNext: Story = {
     await userEvent.paste("Dateien umbenennen\nSerie")
     await userEvent.keyboard("n")
     await userEvent.keyboard("{Control>}{Enter}{/Control}")
-    await expect(await canvas.findByText("Text 6 of 6")).toBeVisible()
+    await expect(
+      await canvas.findByRole("heading", { name: /\(5\.3\.0\)$/ }),
+    ).toBeVisible()
     await userEvent.click(canvas.getByRole("button", { name: "Previous text" }))
     await expect(
       canvas.getByRole("textbox", { name: "Keyword 1 in German" }),

@@ -252,6 +252,7 @@ export const EndOfLifeRuntime: Story = {
   parameters: {
     msw: {
       handlers: [
+        http.get("*/apps/:appId/checker-health", () => HttpResponse.json({})),
         http.get("*/summary/:appId", () =>
           HttpResponse.json({
             metadata: {
@@ -268,17 +269,29 @@ export const EndOfLifeRuntime: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "This runtime is end of life",
-    )
-    await userEvent.click(canvas.getByRole("tab", { name: "Maintenance" }))
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "This runtime is end of life",
-    )
-    await userEvent.click(canvas.getByRole("tab", { name: "Reviews" }))
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "This runtime is end of life",
-    )
+    const screen = within(canvasElement.ownerDocument.body)
+    const warning = "This runtime is end of life"
+    await expect(
+      await canvas.findByRole("heading", { name: warning }),
+    ).toBeVisible()
+    for (const section of ["Maintenance", "Reviews"]) {
+      const tab = canvas.queryByRole("tab", { name: section })
+      if (tab) {
+        await userEvent.click(tab)
+      } else {
+        await userEvent.click(
+          canvas.getByRole("combobox", { name: "Manage app" }),
+        )
+        await userEvent.click(
+          await screen.findByRole("option", { name: section }),
+        )
+      }
+      const panel = await canvas.findByRole("tabpanel", { name: section })
+      await expect(panel).toBeVisible()
+      await expect(
+        await canvas.findByRole("heading", { name: warning }),
+      ).toBeVisible()
+    }
   },
 }
 
