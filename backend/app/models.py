@@ -4535,6 +4535,7 @@ class UserFavoriteApp(Base):
                    a.appstream ->> 'icon' AS icon, a.appstream -> 'metadata' AS metadata
             FROM ranked JOIN apps a ON a.app_id = ranked.app_id
             WHERE NOT a.is_eol AND a.type IN ('desktop-application', 'console-application')
+              AND NOT a.excluded_from_app_picks
               AND nullif(a.appstream ->> 'icon', '') IS NOT NULL
               AND a.appstream ->> 'name' IS NOT NULL AND a.appstream ->> 'summary' IS NOT NULL
             ORDER BY ranked.score DESC, ranked.overlap DESC, a.app_id

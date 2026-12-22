@@ -10,8 +10,6 @@ import Releases from "./Releases"
 
 import ApplicationSection from "./ApplicationSection"
 import FavoriteRecommendations from "./FavoriteRecommendations"
-import { useUserContext } from "src/context/user-info"
-import { Permission } from "src/codegen/model"
 
 import { mapAppsIndexToAppstreamListItem } from "src/meilisearch"
 import Tags from "./Tags"
@@ -54,7 +52,6 @@ const Details: FunctionComponent<Props> = ({
   keywords,
 }) => {
   const t = useTranslations()
-  const user = useUserContext()
 
   const { data: storefront } = useGetStorefrontInfoPurchasesStorefrontInfoGet(
     { app_id: app.id },
@@ -137,9 +134,7 @@ const Details: FunctionComponent<Props> = ({
             />
           )}
 
-          {user.info?.permissions.includes(Permission["modify-users"]) && (
-            <FavoriteRecommendations appId={app.id} />
-          )}
+          <FavoriteRecommendations appId={app.id} />
 
           {/* Tags & Architectures */}
           {(summary?.arches?.length > 0 || keywords?.length > 0) && (
