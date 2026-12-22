@@ -150,6 +150,9 @@ export const ModeratorAttribution: Story = {
     const runtime = dialog.getByRole("link", {
       name: "Documentation: Runtime not end-of-life",
     })
+    await expect(
+      dialog.queryByRole("checkbox", { name: "Exclude from App Picks" }),
+    ).toBeNull()
     await expect(trademarks).toHaveAttribute(
       "href",
       response.guidelines[0].guideline.url,
@@ -164,30 +167,104 @@ export const ModeratorAttribution: Story = {
 const requestedAt = hoursAgo(1)
 const dismissUrl = `*/quality-moderation/${appId}/request-review`
 
-export const RetryDismissal: Story = {
-  render: function ReviewSummary() {
-    const [open, setOpen] = useState(false)
-    return (
-      <UserContext
-        value={{
-          loading: false,
-          info: {
-            invite_code: "quality-demo",
-            default_account: { provider: "github", login: "moderator" },
-            permissions: [Permission["quality-moderation"]],
-            auths: {},
-            accepted_publisher_agreement_at: null,
-          },
-        }}
-      >
-        <QualityModeration
-          app={app}
-          isQualityModalOpen={open}
-          setIsQualityModalOpen={setOpen}
-        />
-      </UserContext>
-    )
+function ReviewSummary({ permissions }: { permissions: Permission[] }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <UserContext
+      value={{
+        loading: false,
+        info: {
+          invite_code: "quality-demo",
+          default_account: { provider: "github", login: "moderator" },
+          permissions,
+          auths: {},
+          accepted_publisher_agreement_at: null,
+        },
+      }}
+    >
+      <QualityModeration
+        app={app}
+        isQualityModalOpen={open}
+        setIsQualityModalOpen={setOpen}
+      />
+    </UserContext>
+  )
+}
+
+const exclusionPath = `*/moderation/apps/${appId}/app-pick-exclusion`
+let excluded = false
+const excludedResponse = () =>
+  HttpResponse.json({ detail: "App excluded from app picks" }, { status: 404 })
+
+export const EditAppPickExclusion: Story = {
+  beforeEach: () => {
+    excluded = false
   },
+  render: () => (
+    <ReviewSummary
+      permissions={[Permission.moderation, Permission["quality-moderation"]]}
+    />
+  ),
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`*/moderation/apps/${appId}`, () =>
+          HttpResponse.json({ requests: [], requests_count: 0 }),
+        ),
+        http.get(`*/quality-moderation/${appId}/status`, () =>
+          excluded ? excludedResponse() : HttpResponse.json({ passes: true }),
+        ),
+        http.get(`*/quality-moderation/${appId}/moderator`, () =>
+          excluded ? excludedResponse() : HttpResponse.json(response),
+        ),
+        http.get(exclusionPath, () =>
+          HttpResponse.json({ excluded_from_app_picks: excluded }),
+        ),
+        http.put(exclusionPath, async ({ request }) => {
+          const body = (await request.json()) as {
+            excluded_from_app_picks: boolean
+          }
+          excluded = body.excluded_from_app_picks
+          return HttpResponse.json(body)
+        }),
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    const body = within(document.body)
+    const open = async () => {
+      await userEvent.click(
+        await canvas.findByRole("button", { name: "Moderate" }),
+      )
+      return within(await body.findByRole("dialog"))
+    }
+    const name = "Exclude from App Picks"
+    const message = "This app is excluded from quality checks"
+    const panel = await open()
+    const checkbox = await panel.findByRole("checkbox", { name })
+    await expect(checkbox).not.toBeChecked()
+    await userEvent.click(checkbox)
+    await panel.findByText(message)
+    await expect(checkbox).toBeChecked()
+    await userEvent.click(panel.getByRole("button", { name: "Close" }))
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull())
+    await canvas.findByText(message)
+    const reopened = await open()
+    const checked = await reopened.findByRole("checkbox", {
+      name,
+      checked: true,
+    })
+    await userEvent.click(checked)
+    await reopened.findByRole("button", { name: "Pass all" })
+    await expect(checked).not.toBeChecked()
+    await expect(reopened.queryByText(message)).toBeNull()
+  },
+}
+
+export const RetryDismissal: Story = {
+  render: () => (
+    <ReviewSummary permissions={[Permission["quality-moderation"]]} />
+  ),
   parameters: {
     msw: {
       handlers: [

@@ -17,8 +17,16 @@ vi.mock("src/context/user-info", () => ({
 }))
 vi.mock("src/i18n/navigation", () => ({ Link: "a" }))
 vi.mock("./QualityModerationSlideOver", () => ({
-  QualityModerationSlideOver: ({ mode }: { mode: string }) => (
-    <aside data-mode={mode}>quality panel</aside>
+  QualityModerationSlideOver: ({
+    mode,
+    canManageAppPicks,
+  }: {
+    mode: string
+    canManageAppPicks: boolean
+  }) => (
+    <aside data-mode={mode} data-picks={canManageAppPicks}>
+      quality panel
+    </aside>
   ),
 }))
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({}) }))
@@ -63,6 +71,36 @@ it.each([
   expect(html.includes("Moderate")).toBe(status !== 404)
 })
 
+it.each([
+  { permissions: ["moderation", "quality-moderation"], canEdit: true },
+  { permissions: ["quality-moderation"], canEdit: false },
+])(
+  "opens excluded apps only for moderators: $permissions",
+  ({ permissions, canEdit }) => {
+    mocks.info.permissions = permissions
+    mocks.info.dev_flatpaks = []
+    mocks.status.mockImplementationOnce(() => ({
+      data: undefined,
+      isError: true,
+      error: {
+        response: {
+          status: 404,
+          data: { detail: "App excluded from app picks" },
+        },
+      },
+    }))
+    const html = renderToStaticMarkup(
+      <QualityModeration
+        app={{ id: "org.example.App" } as DesktopAppstream}
+        isQualityModalOpen={false}
+        setIsQualityModalOpen={() => {}}
+      />,
+    )
+    expect(html).toContain("quality-moderation-excluded")
+    expect(html.includes("Moderate")).toBe(canEdit)
+  },
+)
+
 it.each([0, 1])(
   "shows read-only quality details to moderators with %i pending requests",
   (count) => {
@@ -88,6 +126,7 @@ it.each([0, 1])(
     )
     expect(html).toContain("quality-guideline.details")
     expect(html).toContain('data-mode="readOnly"')
+    expect(html).toContain('data-picks="true"')
     expect(html).not.toContain("quality-guideline.request-review")
     expect(html.includes(`/admin/moderation/${id}`)).toBe(count > 0)
     expect(mocks.status).toHaveBeenLastCalledWith(
@@ -128,6 +167,7 @@ it.each([
       }),
     )
     expect(html.includes("quality panel")).toBe(quality)
+    expect(html).not.toContain('data-picks="true"')
     expect(html.includes(`/apps/manage/${id}`)).toBe(manage)
     expect(html.includes("quality-guideline.request-review")).toBe(assigned)
   },

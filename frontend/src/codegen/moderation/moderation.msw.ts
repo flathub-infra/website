@@ -15,6 +15,7 @@ import type {
 
 import { ModerationRequestType } from "../model"
 import type {
+  AppPickExclusion,
   CandidateAssessmentRequest,
   CandidateAssessmentResponse,
   Discussion,
@@ -204,6 +205,22 @@ export const getGetModerationAppModerationAppsAppIdGetResponseMock = (
   requests_count: faker.number.int(),
   ...overrideResponse,
 })
+
+export const getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetResponseMock =
+  (
+    overrideResponse: Partial<Extract<AppPickExclusion, object>> = {},
+  ): AppPickExclusion => ({
+    excluded_from_app_picks: faker.datatype.boolean(),
+    ...overrideResponse,
+  })
+
+export const getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutResponseMock =
+  (
+    overrideResponse: Partial<Extract<AppPickExclusion, object>> = {},
+  ): AppPickExclusion => ({
+    excluded_from_app_picks: faker.datatype.boolean(),
+    ...overrideResponse,
+  })
 
 export const getSubmitReviewRequestModerationSubmitReviewRequestPostResponseMock =
   (
@@ -859,6 +876,62 @@ export const getGetModerationAppModerationAppsAppIdGetMockHandler = (
   )
 }
 
+export const getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetMockHandler =
+  (
+    overrideResponse?:
+      | AppPickExclusion
+      | ((
+          info: Parameters<HttpResponseResolver<{ appId: string }>>[0],
+        ) => Promise<AppPickExclusion> | AppPickExclusion),
+    options?: RequestHandlerOptions,
+  ) => {
+    return http.get<{ appId: string }>(
+      "*/moderation/apps/:appId/app-pick-exclusion",
+      async (info: Parameters<HttpResponseResolver<{ appId: string }>>[0]) => {
+        return HttpResponse.json(
+          overrideResponse !== undefined
+            ? typeof overrideResponse === "function"
+              ? await overrideResponse(info)
+              : overrideResponse
+            : getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetResponseMock(),
+          { status: 200 },
+        )
+      },
+      options,
+    )
+  }
+
+export const getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMockHandler =
+  (
+    overrideResponse?:
+      | AppPickExclusion
+      | ((
+          info: Parameters<
+            HttpResponseResolver<{ appId: string }, AppPickExclusion>
+          >[0],
+        ) => Promise<AppPickExclusion> | AppPickExclusion),
+    options?: RequestHandlerOptions,
+  ) => {
+    return http.put<{ appId: string }, AppPickExclusion>(
+      "*/moderation/apps/:appId/app-pick-exclusion",
+      async (
+        info: Parameters<
+          HttpResponseResolver<{ appId: string }, AppPickExclusion>
+        >[0],
+      ) => {
+        return HttpResponse.json(
+          overrideResponse !== undefined
+            ? typeof overrideResponse === "function"
+              ? await overrideResponse(info)
+              : overrideResponse
+            : getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutResponseMock(),
+          { status: 200 },
+        )
+      },
+      options,
+    )
+  }
+
 export const getSubmitReviewRequestModerationSubmitReviewRequestPostMockHandler =
   (
     overrideResponse?:
@@ -1241,6 +1314,8 @@ export const getApplyPermissionRulesModerationPermissionRulesApplyPostMockHandle
 export const getModerationMock = () => [
   getGetModerationAppsModerationAppsGetMockHandler(),
   getGetModerationAppModerationAppsAppIdGetMockHandler(),
+  getGetAppPickExclusionModerationAppsAppIdAppPickExclusionGetMockHandler(),
+  getSetAppPickExclusionModerationAppsAppIdAppPickExclusionPutMockHandler(),
   getSubmitReviewRequestModerationSubmitReviewRequestPostMockHandler(),
   getSubmitReviewModerationRequestsIdReviewPostMockHandler(),
   getSubmitDiscussionModerationRequestsIdDiscussionPostMockHandler(),

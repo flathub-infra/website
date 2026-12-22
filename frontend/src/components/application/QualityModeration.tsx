@@ -294,7 +294,7 @@ export const QualityModeration = ({
               <div className="sr-only sm:not-sr-only">{t("manage")}</div>
             </Button>
           )}
-          {canViewQualityDetails && !is404 && (
+          {canViewQualityDetails && (!is404 || (isExcluded && isModerator)) && (
             <Button
               size="lg"
               onClick={() => {
@@ -323,6 +323,7 @@ export const QualityModeration = ({
       {canViewQualityDetails && (
         <QualityModerationSlideOver
           mode={mode}
+          canManageAppPicks={isModerator}
           app={app}
           isQualityModalOpen={isQualityModalOpen}
           setIsQualityModalOpen={setIsQualityModalOpen}
