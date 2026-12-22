@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { http, HttpResponse } from "msw"
-import { expect, within } from "storybook/test"
+import { expect, waitFor, within } from "storybook/test"
 import { Permission } from "src/codegen"
 import { UserContext } from "src/context/user-info"
 import withMockAppRouter from "../../../../../.storybook/withMockAppRouter"
@@ -87,7 +87,7 @@ function failedConfirmation(action: string): StoryObj<typeof meta> {
         )
       }
       await userEvent.click(submit)
-      await expect(await dialog.findByRole("alert")).toBeVisible()
+      await waitFor(() => expect(dialog.getByRole("alert")).toBeVisible())
       await expect(submit).toBeEnabled()
       if (action === "Archive") {
         await expect(dialog.getByLabelText("End-of-life message")).toHaveValue(
