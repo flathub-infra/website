@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl"
 import { FunctionComponent } from "react"
 import Image from "next/image"
 
-import logoMini from "public/img/logo/flathub-logo-mini.svg"
 import { Imgproxy } from "./ImgproxyImage"
 
 interface Props {
@@ -40,7 +39,7 @@ const LogoImage: FunctionComponent<Props> = ({
       ) : (
         <div className="dark:invert p-1">
           <Image
-            src={logoMini}
+            src="/img/app-icon-placeholder.svg"
             alt={t("app-logo", { app_name: appName })}
             width={size}
             height={size}
