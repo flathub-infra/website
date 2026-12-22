@@ -1,23 +1,39 @@
-import { Meta } from "@storybook/nextjs-vite"
+import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import Details from "./Details"
 import { faker } from "@faker-js/faker"
 import { GetAppstreamAppstreamAppIdGet200, StatsResultApp } from "../../codegen"
 import { Summary } from "../../types/Summary"
 import { publicBookmarkCount, withSignedOutUser } from "./bookmark-story"
+import { getGetFavoriteRecommendationsFavoritesAppIdRecommendationsGetMockHandler } from "src/codegen/favorite-recommendations/favorite-recommendations.msw"
+import { expect } from "storybook/test"
+
+const recommendedApp = {
+  id: "org.inkscape.Inkscape",
+  name: "Inkscape",
+  summary: "Create vector graphics",
+  icon: "",
+}
 
 export default {
   title: "Components/Application/Details",
   component: Details,
   decorators: [withSignedOutUser],
   parameters: {
-    msw: { handlers: [publicBookmarkCount] },
+    msw: {
+      handlers: [
+        publicBookmarkCount,
+        getGetFavoriteRecommendationsFavoritesAppIdRecommendationsGetMockHandler(
+          [recommendedApp],
+        ),
+      ],
+    },
     nextjs: {
       appDirectory: true,
     },
   },
 } as Meta<typeof Details>
 
-export const Generated = () => {
+function renderDetails() {
   const developerApps = [...Array(faker.number.int({ min: 1, max: 12 }))].map(
     (item, index) => ({
       id: index,
@@ -74,4 +90,15 @@ export const Generated = () => {
       keywords={["linux", "flatpak"]}
     />
   )
+}
+
+export const Generated: StoryObj = {
+  render: renderDetails,
+  play: async ({ canvas }) => {
+    const app = await canvas.findByRole("link", { name: recommendedApp.name })
+    await expect(app).toHaveAttribute(
+      "href",
+      expect.stringContaining(`/apps/${recommendedApp.id}`),
+    )
+  },
 }

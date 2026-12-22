@@ -5,10 +5,11 @@ import { afterEach, expect, it, vi } from "vitest"
 import { getGetFavoriteRecommendationsFavoritesAppIdRecommendationsGetQueryKey } from "src/codegen/favorite-recommendations/favorite-recommendations"
 import ApplicationSection from "./ApplicationSection"
 import FavoriteRecommendations from "./FavoriteRecommendations"
+import messages from "../../../public/locales/en/common.json"
 
 vi.mock("next-intl", () => ({
   useLocale: () => "en",
-  useTranslations: () => () => "Try Again",
+  useTranslations: () => (key: keyof typeof messages) => messages[key],
 }))
 vi.mock("src/i18n/navigation", () => ({ Link: "a" }))
 vi.mock("./ApplicationCard", () => ({
@@ -42,7 +43,7 @@ it("uses the same titled app grid as other apps by the developer", () => {
   const apps = [
     { id: "org.example.Other", name: "Other", summary: "", icon: "" },
   ]
-  const title = "People who favorited this app also like"
+  const title = "You might also like"
   expect(setup(apps).render()).toBe(
     renderToStaticMarkup(
       <ApplicationSection type="withTitle" title={title} applications={apps} />,
@@ -50,15 +51,11 @@ it("uses the same titled app grid as other apps by the developer", () => {
   )
 })
 
-it("offers a retry after a failed request but hides a successful empty result", async () => {
-  const { render, refetch } = setup([])
-  expect(render()).toBe("")
-  vi.spyOn(axios, "get").mockRejectedValue({ response: { status: 500 } })
-  await refetch()
-  expect(render()).toContain("Try Again")
+it("hides the section for a successful empty result", () => {
+  expect(setup([]).render()).toBe("")
 })
 
-it.each([401, 403])(
+it.each([401, 403, 500])(
   "hides cached recommendations on the first %i response",
   async (status) => {
     const { render, refetch } = setup([{ id: "org.example.Other" }])

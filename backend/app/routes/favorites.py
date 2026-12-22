@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from .. import api_models, cache, models
 from ..database import get_db
-from ..login_info import LoggedInDep, ModifyUsersDep
+from ..login_info import LoggedInDep
 
 logger = logging.getLogger(__name__)
 
@@ -91,10 +91,10 @@ class RecommendedApp(BaseModel):
 
 
 @router.get("/favorites/{app_id}/recommendations", tags=["favorite-recommendations"])
-@cache.private
 def get_favorite_recommendations(
-    app_id: str, login: ModifyUsersDep, locale: str = "en"
+    app_id: str, response: Response, locale: str = "en"
 ) -> list[RecommendedApp]:
+    response.headers["Cache-Control"] = "public, max-age=0, s-maxage=60"
     with get_db("replica") as db:
         return [
             RecommendedApp.model_validate(row)

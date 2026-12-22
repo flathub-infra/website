@@ -2,7 +2,6 @@ import json
 import os
 import sys
 from contextlib import contextmanager, nullcontext
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -14,7 +13,7 @@ from sqlalchemy.orm import Session
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIR)
 
-from app import cache, login_info
+from app import cache
 from app.db_session import DBSession
 from app.login_info import LoginInformation, LoginState, logged_in
 from app.routes import favorites
@@ -33,6 +32,15 @@ def client():
 
     with TestClient(app) as client_:
         yield client_
+
+
+@pytest.fixture
+def signed_out_client(client):
+    def reject_login():
+        raise HTTPException(status_code=401, detail="not_logged_in")
+
+    client.app.dependency_overrides[logged_in] = reject_login
+    return client
 
 
 @pytest.mark.parametrize("path", ["/favorites", "/favorites/org.example.App"])
@@ -55,23 +63,20 @@ def test_authenticated_favorites_routes_are_private(client, path):
     ("path", "policy"),
     [
         ("/favorites", "private"),
-        ("/favorites/org.example.App/recommendations", "private"),
         ("/favorites/org.example.App/count/current", "private, no-store"),
     ],
 )
-def test_unauthenticated_favorites_route_is_private(client, path, policy):
-    def reject_login():
-        raise HTTPException(status_code=401, detail="not_logged_in")
-
-    client.app.dependency_overrides[logged_in] = reject_login
-    response = client.get(path)
+def test_unauthenticated_favorites_route_is_private(signed_out_client, path, policy):
+    response = signed_out_client.get(path)
 
     assert response.status_code == 401
     assert response.json() == {"detail": "not_logged_in"}
     assert response.headers["Cache-Control"] == policy
 
 
-def test_recommendations_rank_eligible_apps_and_localize_cards(monkeypatch):
+def test_recommendations_rank_eligible_apps_and_localize_cards(
+    signed_out_client, monkeypatch
+):
     url = os.getenv("TEST_DATABASE_URL")
     if not url:
         pytest.skip("TEST_DATABASE_URL is not configured")
@@ -85,7 +90,7 @@ def test_recommendations_rank_eligible_apps_and_localize_cards(monkeypatch):
         )
         session.execute(
             text(
-                "CREATE TEMP TABLE apps (app_id text PRIMARY KEY, type text, is_eol boolean, appstream jsonb, localization jsonb)"
+                "CREATE TEMP TABLE apps (app_id text PRIMARY KEY, type text, is_eol boolean, excluded_from_app_picks boolean NOT NULL, appstream jsonb, localization jsonb)"
             )
         )
         for app_id, accounts in {
@@ -95,6 +100,7 @@ def test_recommendations_rank_eligible_apps_and_localize_cards(monkeypatch):
             "too-few": range(2),
             "unrelated": range(5, 10),
             "eol": range(5),
+            "excluded": range(5),
             "addon": range(5),
             "no-icon": range(5),
             **{f"other{i}": range(3) for i in range(6)},
@@ -105,7 +111,7 @@ def test_recommendations_rank_eligible_apps_and_localize_cards(monkeypatch):
             )
             session.execute(
                 text(
-                    "INSERT INTO apps VALUES (:id, :type, :eol, CAST(:appstream AS jsonb), CAST(:localization AS jsonb))"
+                    "INSERT INTO apps VALUES (:id, :type, :eol, :excluded, CAST(:appstream AS jsonb), CAST(:localization AS jsonb))"
                 ),
                 {
                     "id": app_id,
@@ -115,6 +121,7 @@ def test_recommendations_rank_eligible_apps_and_localize_cards(monkeypatch):
                     if app_id == "close"
                     else "desktop-application",
                     "eol": app_id == "eol",
+                    "excluded": app_id == "excluded",
                     "appstream": json.dumps(
                         {
                             "name": app_id,
@@ -132,13 +139,11 @@ def test_recommendations_rank_eligible_apps_and_localize_cards(monkeypatch):
                 },
             )
         monkeypatch.setattr(favorites, "get_db", lambda _: nullcontext(db))
-        login = LoginInformation(
-            state=LoginState.LOGGED_IN,
-            user=favorites.models.FlathubUser(id=1),
-            method=None,
-        )
-        cards = favorites.get_favorite_recommendations("source", login, "de-AT")
-        assert [card.id for card in cards] == [
+        path = "/favorites/source/recommendations"
+        response = signed_out_client.get(f"{path}?locale=de-AT")
+        assert response.status_code == 200
+        cards = response.json()
+        assert [card["id"] for card in cards] == [
             "close",
             "other0",
             "other1",
@@ -146,28 +151,38 @@ def test_recommendations_rank_eligible_apps_and_localize_cards(monkeypatch):
             "other3",
             "other4",
         ]
-        assert cards[0].name == "Name AT"
-        assert cards[0].summary == "Beschreibung"
-        assert cards[0].metadata and cards[0].metadata.flathub_verification_verified
-        assert favorites.get_favorite_recommendations("too-few", login) == []
-        assert (
-            favorites.get_favorite_recommendations("source", login)[0].name == "close"
+        assert cards[0]["name"] == "Name AT"
+        assert cards[0]["summary"] == "Beschreibung"
+        assert cards[0]["metadata"]["flathub::verification::verified"]
+        assert signed_out_client.get("/favorites/too-few/recommendations").json() == []
+        assert signed_out_client.get(path).json()[0]["name"] == "close"
+        session.execute(
+            text(
+                "UPDATE apps SET excluded_from_app_picks = true WHERE app_id = 'close'"
+            )
         )
+        cards = signed_out_client.get(path).json()
+        assert "close" not in [card["id"] for card in cards]
+        assert len(cards) == 6
     engine.dispose()
 
 
-@pytest.mark.parametrize("admin, status", [(False, 403), (True, 200)])
-def test_recommendations_require_admin(client, monkeypatch, admin, status):
-    user = SimpleNamespace(permissions=lambda: ["modify-users"] if admin else [])
-    db = SimpleNamespace(session=SimpleNamespace(merge=lambda _: user))
-    monkeypatch.setattr(login_info, "get_db", lambda _: nullcontext(db))
-    with patch.object(
-        favorites.models.UserFavoriteApp, "recommended_apps", return_value=[]
-    ) as query:
-        response = client.get("/favorites/org.example.App/recommendations")
-    assert response.status_code == status
-    assert response.headers["Cache-Control"] == "private"
-    assert query.call_count == int(admin)
+def test_recommendations_are_public_and_cacheable(signed_out_client):
+    db = object()
+    with (
+        patch.object(favorites, "get_db", return_value=nullcontext(db)) as get_db,
+        patch.object(
+            favorites.models.UserFavoriteApp, "recommended_apps", return_value=[]
+        ) as query,
+    ):
+        response = signed_out_client.get(
+            "/favorites/org.example.App/recommendations?locale=de"
+        )
+    assert response.status_code == 200
+    assert response.json() == []
+    assert response.headers["Cache-Control"] == "public, max-age=0, s-maxage=60"
+    get_db.assert_called_once_with("replica")
+    query.assert_called_once_with(db, "org.example.App", "de")
 
 
 def test_count_after_bookmark_changes(client, monkeypatch, tmp_path):
