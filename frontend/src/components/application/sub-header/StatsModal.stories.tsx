@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import StatsModal from "./StatsModal"
 
 const meta = {
@@ -41,9 +41,8 @@ export const PerCapita: Story = {
       "Germany",
     )
     await userEvent.click(canvas.getByText("2026 population data"))
-    await expect(
-      canvas.getByText("Rates count installs, not users."),
-    ).toBeVisible()
+    const explanation = canvas.getByText("Rates count installs, not users.")
+    await waitFor(() => expect(explanation).toBeVisible())
     await expect(
       canvas.getByText("UN World Population Prospects 2024 (revision 1)"),
     ).toBeVisible()
