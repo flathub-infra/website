@@ -536,9 +536,9 @@ export const RuntimeFilter: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: /org.example.Platform\/x86_64\/old/ }),
     )
-    await waitFor(() =>
-      expect(canvas.getByLabelText("Queue")).toHaveValue("runtime"),
-    )
+    await expect(
+      canvas.getByRole("combobox", { name: "Queue" }),
+    ).toHaveTextContent("EOL runtime")
     await canvas.findByRole("button", { name: "Clear" })
     await expect(
       canvas.queryByRole("button", { name: "Pocket Clock" }),

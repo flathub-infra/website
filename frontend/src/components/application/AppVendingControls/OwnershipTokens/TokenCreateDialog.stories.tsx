@@ -31,12 +31,12 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
 
-    const button = canvas.getByRole("button")
-
-    await userEvent.click(button)
-
-    await waitFor(() => {
-      expect(canvas.getByText("Create tokens")).toBeInTheDocument()
-    })
+    await userEvent.click(canvas.getByRole("button", { name: "Create tokens" }))
+    const screen = within(canvasElement.ownerDocument.body)
+    await waitFor(() =>
+      expect(
+        screen.getByRole("dialog", { name: "Create tokens" }),
+      ).toBeVisible(),
+    )
   },
 }

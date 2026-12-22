@@ -146,14 +146,14 @@ export const WithVendingOwnedApp: Story = {
   ),
   play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement)
-    const count = await canvas.findByText(
+    const bookmark = await canvas.findByRole("button", {
+      name: "Bookmark",
+      pressed: true,
+    })
+    const count = await within(bookmark).findByText(
       new Intl.NumberFormat(globals.locale).format(675),
     )
     await expect(count).toBeVisible()
-    await expect(count.closest("button")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    )
     const links = canvas
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"))

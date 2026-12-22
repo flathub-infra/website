@@ -192,11 +192,16 @@ export const Dark: Story = { globals: { theme: "dark" } }
 export const RuleHistory: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(
-      await canvas.findByRole("link", {
-        name: "org.freedesktop.Notifications=talk, filesystems: xdg-config/kdeglobals → xdg-config/kdeglobals:ro, org.example.Removed: talk → Absent, devices: remove [] → add [all, if:all:!has-input-device, input] (atomic group)",
-      }),
-    ).toBeInTheDocument()
+    const rules = await canvas.findByRole("link", {
+      name: /session\.grant\("org\.freedesktop\.Notifications", "talk"\)/,
+    })
+    await expect(rules).toHaveAttribute(
+      "href",
+      expect.stringContaining("/admin/moderation/permission-rules"),
+    )
+    await expect(rules).toHaveTextContent(
+      'devices.group([], ["all", "if:all:!has-input-device", "input"], [])',
+    )
   },
 }
 export const Ignored: Story = {
