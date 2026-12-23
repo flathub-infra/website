@@ -163,8 +163,8 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0
       yet-another-react-lightbox:
-        specifier: ^3.33.1
-        version: 3.33.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.33.2
+        version: 3.33.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@babel/core':
         specifier: ^8.1.7
@@ -5756,8 +5756,8 @@ packages:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}
     engines: {node: '>=20'}
 
-  webpack-sources@3.8.0:
-    resolution: {integrity: sha512-b4GEBcvmxmkU8v5be9hcdtEKgV7TvtToOhCR/RZN2yqA5M02lAH00v1f7JzUhhmgcsrXFQXOYIeyHzdhHzItvQ==}
+  webpack-sources@3.8.1:
+    resolution: {integrity: sha512-OjcooOB+EABwfODAWGMN+SU8RLET9q1maeasrRq1gHprkMwRV0N6xwEOrZsHyZPuNFBaY6StBn9TZUIOgXPHig==}
     engines: {node: '>=10.13.0'}
 
   webpack-virtual-modules@0.6.2:
@@ -5845,8 +5845,8 @@ packages:
     resolution: {integrity: sha512-0jkW1G4tKoGBS83KX29iv8yjnnfWi2mpl/llURSvX+ldzzowcb7yfhGNWtoInymcYjRSqh1n/ZfcuJZoc/fZfQ==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
-  yet-another-react-lightbox@3.33.1:
-    resolution: {integrity: sha512-VmdrpshUTUNkgkdckiKFiUP+A3ov2R1xNT/suPchZOowGC7fYEV52DdrxCsG8ccq/unJsnTo08YpGT0kqxl4BA==}
+  yet-another-react-lightbox@3.33.2:
+    resolution: {integrity: sha512-cbNhjcWfadaQXfrJh5iP9YMJFGC03Q7YIhG9OTH2hm0ZPW02fhroc5H4yHwA1Dm/pnhx7zgx+ra6dpwdRiPQYA==}
     engines: {node: '>=14'}
     peerDependencies:
       '@types/react': 19.3.4
@@ -10750,7 +10750,7 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webpack-sources@3.8.0:
+  webpack-sources@3.8.1:
     optional: true
 
   webpack-virtual-modules@0.6.2: {}
@@ -10781,7 +10781,7 @@ snapshots:
       tapable: 2.3.6
       terser-webpack-plugin: 5.6.1(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.104.1(lightningcss@1.33.0)(postcss@8.5.34))
       watchpack: 2.8.1
-      webpack-sources: 3.8.0
+      webpack-sources: 3.8.1
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@swc/core'
@@ -10850,7 +10850,7 @@ snapshots:
       y18n: 5.0.8
       yargs-parser: 22.0.0
 
-  yet-another-react-lightbox@3.33.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  yet-another-react-lightbox@3.33.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

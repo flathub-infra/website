@@ -65,7 +65,7 @@
     "tailwindcss-animate": "^1.0.7",
     "takumi-js": "^2.23.2",
     "topojson-client": "^3.1.0",
-    "yet-another-react-lightbox": "^3.33.1"
+    "yet-another-react-lightbox": "^3.33.2"
   },
   "devDependencies": {
     "@babel/core": "^8.1.7",
