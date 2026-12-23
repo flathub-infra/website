@@ -96,7 +96,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "chromatic": "^19.0.3",
-    "msw": "^3.0.11",
+    "msw": "^3.0.12",
     "msw-storybook-addon": "^3.0.3",
     "openapi3-ts": "^4.6.3",
     "orval": "8.53.0",
