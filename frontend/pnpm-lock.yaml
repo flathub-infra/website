@@ -240,7 +240,7 @@ importers:
         version: 1.0.5
       '@vitest/browser':
         specifier: ^5.1.2
-        version: 5.1.2(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.1.2(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -251,17 +251,17 @@ importers:
         specifier: ^19.0.3
         version: 19.0.3
       msw:
-        specifier: ^3.0.11
-        version: 3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+        specifier: ^3.0.13
+        version: 3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       msw-storybook-addon:
         specifier: ^3.0.3
-        version: 3.0.3(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))
+        version: 3.0.3(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))
       openapi3-ts:
         specifier: ^4.6.3
         version: 4.6.3
       orval:
         specifier: 8.53.0
-        version: 8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7)
+        version: 8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7)
       oxfmt:
         specifier: ^0.83.0
         version: 0.83.0
@@ -297,7 +297,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
 
 packages:
 
@@ -1168,8 +1168,8 @@ packages:
   '@msw/url@0.1.3':
     resolution: {integrity: sha512-IvN0kCVRFtr12gBS3Nk8PRqjWjE/80ydze2DNQ0Z74ZjnMDWibVoaYFqGv9vR2LoiUfcVgEVaBWLFyp15M5YJg==}
 
-  '@mswjs/interceptors@0.45.15':
-    resolution: {integrity: sha512-/coXOxUYnMMs9qo89dvi7wi+H8KZScaCxM5I7M66Sy6ftIYrHsoO5XbHr3Y598ybwHhKgZhy5NjHg7lPvPRv3A==}
+  '@mswjs/interceptors@0.45.16':
+    resolution: {integrity: sha512-OHIAaRTqvQcYe1NUvVS18qJh77oDeuXxylu+2ND65KinKxn4sPdYkKKjs/6XCj3Y03/mVnCzMJLQ2koQw0M3mQ==}
     engines: {node: '>=22'}
 
   '@napi-rs/wasm-runtime@1.3.0':
@@ -3764,6 +3764,11 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
+  baseline-browser-mapping@2.11.46:
+    resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
+    engines: {node: '>=6.0.0'}
+    hasBin: true
+
   bcp-47-match@3.0.0:
     resolution: {integrity: sha512-uwPxc1+D4ARZZXFRL5PDUv4QwUXVTXM58FarV9lL0I1iOmSBqWEaRyjxYHtDAb5ine+cOmX2WxqJAz1JRQ8yyQ==}
 
@@ -3792,6 +3797,11 @@ packages:
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
 
+  browserslist@4.30.0:
+    resolution: {integrity: sha512-t4ozzUM4hG9tl8A7aKwCVFmXBSbKDkYeduivsnuYQ50ZremInN4uYkxAq4AnwqLxOp03cC4cMf3Dl2VkCxOUEQ==}
+    engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
+    hasBin: true
+
   buffer-from@1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
 
@@ -3812,6 +3822,9 @@ packages:
 
   caniuse-lite@1.0.30001833:
     resolution: {integrity: sha512-XJcnnYFV24XmwtjzSWuL0kXxIzVT7o7V3FQevoF/jfMn4AYLhr3FGXAzUwyS82mXyVW6X9i9rb4SgB/jUPPYFA==}
+
+  caniuse-lite@1.0.30001835:
+    resolution: {integrity: sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==}
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -4124,6 +4137,9 @@ packages:
 
   electron-to-chromium@1.5.506:
     resolution: {integrity: sha512-JhFskueBono6E/zOUXtRaCigBZ/jMcHXk5xhm3yIoQxTTSjmtff89uj8JbI7xUxRYuTJ5FhArUlfqF1MkD+wjw==}
+
+  electron-to-chromium@1.5.513:
+    resolution: {integrity: sha512-JVZ/CPo464h3W7kSoNzxEa4ddkBcHN+7g7Fb0TggXL/pWBDrAVqs01AH3eYrvUIsRxARl05Y2C42QYVVqFgYvA==}
 
   embla-carousel-autoplay@8.6.0:
     resolution: {integrity: sha512-OBu5G3nwaSXkZCo1A6LTaFMZ8EpkYbwIaH+bPqdBnDGQ2fh4+NbzjXjs2SktoPNKCtflfVMc75njaDHOYXcrsA==}
@@ -4731,8 +4747,8 @@ packages:
     resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
-  lru-cache@11.6.3:
-    resolution: {integrity: sha512-bRx0MIfLd1NVOLmgnbTRw81pAj6UkXquFg2M3n6e2f8Bsw2C3Woh0gNMIgYdeZ8pbiPCEGAMBC1iy1FOjVLosg==}
+  lru-cache@11.6.4:
+    resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
     engines: {node: 20 || >=22}
 
   lru-cache@5.1.1:
@@ -4793,8 +4809,8 @@ packages:
     resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
     engines: {node: 20 || >=22}
 
-  minimatch@11.0.19:
-    resolution: {integrity: sha512-k74Kq8GIMPEh/ygepGxIYNv/AMT1lf98ckFRB9HnSAkGdEjyXih2Y+kb/jGLU8myZtadZa2ldDunKROH4rEn6Q==}
+  minimatch@11.0.20:
+    resolution: {integrity: sha512-X7fy4MvfXcAfczUoo+PJm3HGgJQW6AeDXTjrfTSj3CQe7kWrSP34FataWix0jI5+nyhWFoLtnP9nuyKWjpOqhw==}
     engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
@@ -4827,8 +4843,8 @@ packages:
       msw: '>=2'
       storybook: ^9.0.0 || ^10.0.0 || ^11.0.0-0
 
-  msw@3.0.11:
-    resolution: {integrity: sha512-+GcjqNEEo8Z1v6xtGI1+4b8zMmqBjb8najJKKfqXSRHn08uuwVrSdls3R/K9at0JGASzkahJ08n6b3irThS+BA==}
+  msw@3.0.13:
+    resolution: {integrity: sha512-rMARzZsQELLtLgNggSVNUsxDoqnjtyU+1pLqPUwSEIzbFhOsNYexXggQIAaT1Syro9RkBW3he9XJSooQAMC3zA==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -4924,6 +4940,10 @@ packages:
 
   node-releases@2.0.69:
     resolution: {integrity: sha512-d5F42lBs2joQkGNrIMVwWvM9wfSqvU/a3Lg+1GJMbNhflgOE6riYjwjkfCyNzNpvblWPeLIUn5Z78Rx6mAGXBg==}
+    engines: {node: '>=18'}
+
+  node-releases@2.0.70:
+    resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
     engines: {node: '>=18'}
 
   npm-run-path@6.0.0:
@@ -5519,11 +5539,11 @@ packages:
     resolution: {integrity: sha512-LgO3D9yZJjApUiuUfl9iFAwrtaX4+lok3wJIqttGoKCHlWUqHqbQpnxCf82L8FjgKsh4iGo78hqJwgL8F6To2A==}
     engines: {node: '>=14.0.0'}
 
-  tldts-core@7.6.8:
-    resolution: {integrity: sha512-CChhaCa8RBvOIB7nSEntIWHyh9OBUr0ZrrBEDRhBf8BqCeXqzZcDQMEArtwdMRPrgWNXNMburI7RbkPnrcaKQg==}
+  tldts-core@7.6.10:
+    resolution: {integrity: sha512-vzgx1/xfJPXPeq9CsQn1iWvAAlwRiMuy62EXUNo8Sxgb5T2BHKhSt0uFLmx0OCTIECZS5qwaRz1IdolM4UneRA==}
 
-  tldts@7.6.8:
-    resolution: {integrity: sha512-ThrKz/7EJkhuYCHG89H9uWdrC22NGdmCVe741AiKpOTqVak56tpcx5U6GZGVS91tpOeuyNkrmlbuV5PumPgNdg==}
+  tldts@7.6.10:
+    resolution: {integrity: sha512-wtF8fVtodOhD/V/JmDIE9HrE1y6tTaLWlCQXHiJ3C7dMEMQqd6QPVMnY4zHlYaLwHZ27vrNSMkb2HAGgPobH7Q==}
     hasBin: true
 
   toggle-selection@1.0.6:
@@ -5837,8 +5857,8 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
-  yargs-parser@22.0.0:
-    resolution: {integrity: sha512-rwu/ClNdSMpkSrUb+d6BRsSkLUq1fmfsY6TOpYzTwvwkg1/NRG85KBy3kq++A8LKQwX6lsu+aWad+2khvuXrqw==}
+  yargs-parser@22.0.1:
+    resolution: {integrity: sha512-gkUDz4TQOR0uDZku22nSnyeaCEpfoKlTKLGH1T5dpNU25rDX185GjC0y2xupfLAX0V+cxwjAoqREmh9XWqv5vQ==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
   yargs@18.2.1:
@@ -5954,7 +5974,7 @@ snapshots:
     dependencies:
       '@babel/compat-data': 7.29.17
       '@babel/helper-validator-option': 7.29.17
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       lru-cache: 5.1.1
       semver: 6.3.2
     optional: true
@@ -6626,7 +6646,7 @@ snapshots:
 
   '@msw/url@0.1.3': {}
 
-  '@mswjs/interceptors@0.45.15':
+  '@mswjs/interceptors@0.45.16':
     dependencies:
       '@open-draft/until': 3.0.1
       '@types/debug': 4.1.13
@@ -6786,12 +6806,12 @@ snapshots:
       - '@faker-js/faker'
       - zod
 
-  '@orval/mock@8.53.0(@faker-js/faker@10.6.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))':
+  '@orval/mock@8.53.0(@faker-js/faker@10.6.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))':
     dependencies:
       '@orval/core': 8.53.0(@faker-js/faker@10.6.0)
     optionalDependencies:
       '@faker-js/faker': 10.6.0
-      msw: 3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      msw: 3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@modelcontextprotocol/server'
 
@@ -7801,8 +7821,8 @@ snapshots:
       '@storybook/icons': 2.2.0(react@19.3.1)
       storybook: 11.0.7(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)
     optionalDependencies:
-      '@vitest/browser': 5.1.2(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      '@vitest/browser': 5.1.2(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
     transitivePeerDependencies:
       - react
 
@@ -8327,7 +8347,7 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/visitor-keys': 8.74.0
       debug: 4.4.3
-      minimatch: 11.0.19
+      minimatch: 11.0.20
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@5.9.3)
@@ -8352,17 +8372,17 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@vitest/browser@5.1.2(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser@5.1.2(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.4.5
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -8380,9 +8400,9 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
     optionalDependencies:
-      '@vitest/browser': 5.1.2(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
 
   '@vitest/istanbul-lib-coverage@2.1.1': {}
 
@@ -8390,14 +8410,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
 
-  '@vitest/mocker@5.1.2(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      msw: 3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       vite: 7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)
 
   '@vitest/pretty-format@5.1.2':
@@ -8414,7 +8434,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -8611,6 +8631,9 @@ snapshots:
 
   baseline-browser-mapping@2.11.44: {}
 
+  baseline-browser-mapping@2.11.46:
+    optional: true
+
   bcp-47-match@3.0.0: {}
 
   bcp-47@3.0.1:
@@ -8647,6 +8670,15 @@ snapshots:
       node-releases: 2.0.69
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
+  browserslist@4.30.0:
+    dependencies:
+      baseline-browser-mapping: 2.11.46
+      caniuse-lite: 1.0.30001835
+      electron-to-chromium: 1.5.513
+      node-releases: 2.0.70
+      update-browserslist-db: 1.4.0(browserslist@4.30.0)
+    optional: true
+
   buffer-from@1.1.2:
     optional: true
 
@@ -8666,6 +8698,9 @@ snapshots:
   caniuse-lite@1.0.30001829: {}
 
   caniuse-lite@1.0.30001833: {}
+
+  caniuse-lite@1.0.30001835:
+    optional: true
 
   chai@6.3.0: {}
 
@@ -8932,6 +8967,9 @@ snapshots:
       gopd: 1.2.0
 
   electron-to-chromium@1.5.506: {}
+
+  electron-to-chromium@1.5.513:
+    optional: true
 
   embla-carousel-autoplay@8.6.0(embla-carousel@8.6.0):
     dependencies:
@@ -9582,7 +9620,7 @@ snapshots:
 
   lru-cache@11.6.0: {}
 
-  lru-cache@11.6.3:
+  lru-cache@11.6.4:
     optional: true
 
   lru-cache@5.1.1:
@@ -9649,7 +9687,7 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.4
 
-  minimatch@11.0.19:
+  minimatch@11.0.20:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.6
@@ -9674,16 +9712,16 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msw-storybook-addon@3.0.3(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)):
+  msw-storybook-addon@3.0.3(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)):
     dependencies:
-      msw: 3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      msw: 3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       storybook: 11.0.7(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)
 
-  msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)):
+  msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)):
     dependencies:
       '@inquirer/confirm': 6.4.2(@types/node@26.6.6)
       '@msw/url': 0.1.3
-      '@mswjs/interceptors': 0.45.15
+      '@mswjs/interceptors': 0.45.16
       cookie: 2.0.2
       headers-polyfill: 5.0.1
       is-node-process: 1.2.0
@@ -9792,6 +9830,9 @@ snapshots:
 
   node-releases@2.0.69: {}
 
+  node-releases@2.0.70:
+    optional: true
+
   npm-run-path@6.0.0:
     dependencies:
       path-key: 4.0.0
@@ -9824,7 +9865,7 @@ snapshots:
       word-wrap: 1.2.5
     optional: true
 
-  orval@8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7):
+  orval@8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@5.9.3)))(typedoc@0.28.20(typescript@5.9.3))(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.53.0(@faker-js/faker@10.6.0)
@@ -9834,7 +9875,7 @@ snapshots:
       '@orval/fetch': 8.53.0(@faker-js/faker@10.6.0)
       '@orval/hono': 8.53.0(@faker-js/faker@10.6.0)(zod@4.6.7)
       '@orval/mcp': 8.53.0(@faker-js/faker@10.6.0)(zod@4.6.7)
-      '@orval/mock': 8.53.0(@faker-js/faker@10.6.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))
+      '@orval/mock': 8.53.0(@faker-js/faker@10.6.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))
       '@orval/pinia-colada': 8.53.0(@faker-js/faker@10.6.0)
       '@orval/query': 8.53.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))
       '@orval/solid-start': 8.53.0(@faker-js/faker@10.6.0)
@@ -10076,7 +10117,7 @@ snapshots:
 
   path-scurry@2.0.2:
     dependencies:
-      lru-cache: 11.6.3
+      lru-cache: 11.6.4
       minipass: 7.1.3
     optional: true
 
@@ -10560,11 +10601,11 @@ snapshots:
 
   tinyrainbow@3.2.0: {}
 
-  tldts-core@7.6.8: {}
+  tldts-core@7.6.10: {}
 
-  tldts@7.6.8:
+  tldts@7.6.10:
     dependencies:
-      tldts-core: 7.6.8
+      tldts-core: 7.6.10
 
   toggle-selection@1.0.6: {}
 
@@ -10576,7 +10617,7 @@ snapshots:
 
   tough-cookie@6.1.1:
     dependencies:
-      tldts: 7.6.8
+      tldts: 7.6.10
 
   tr46@7.0.0:
     dependencies:
@@ -10653,6 +10694,13 @@ snapshots:
       escalade: 3.2.0
       picocolors: 1.1.1
 
+  update-browserslist-db@1.4.0(browserslist@4.30.0):
+    dependencies:
+      browserslist: 4.30.0
+      escalade: 3.2.0
+      picocolors: 1.1.1
+    optional: true
+
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
@@ -10712,10 +10760,10 @@ snapshots:
       tsx: 4.23.16
       yaml: 2.9.1
 
-  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)):
+  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@3.0.11(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(msw@3.0.13(@types/node@26.6.6)(graphql@16.14.2)(typescript@5.9.3)(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(vite@7.3.1(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10765,7 +10813,7 @@ snapshots:
       '@webassemblyjs/wasm-parser': 1.14.1
       acorn: 8.19.2
       acorn-import-phases: 1.0.4(acorn@8.19.2)
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       chrome-trace-event: 1.0.4
       enhanced-resolve: 5.27.3
       es-module-lexer: 2.3.2
@@ -10839,7 +10887,7 @@ snapshots:
 
   yaml@2.9.1: {}
 
-  yargs-parser@22.0.0: {}
+  yargs-parser@22.0.1: {}
 
   yargs@18.2.1:
     dependencies:
@@ -10848,7 +10896,7 @@ snapshots:
       get-caller-file: 2.0.5
       string-width: 8.3.0
       y18n: 5.0.8
-      yargs-parser: 22.0.0
+      yargs-parser: 22.0.1
 
   yet-another-react-lightbox@3.33.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
