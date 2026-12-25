@@ -36,7 +36,7 @@
     "eslint": "^10.17.0",
     "prettier": "3.10.3",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "packageManager": "pnpm@10.28.2"
 }
