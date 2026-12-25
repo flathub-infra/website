@@ -1,9 +1,11 @@
 "use client"
 
 import { ChevronDown } from "lucide-react"
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { appCardBase } from "@/components/ui/card"
 import {
   Table,
   TableBody,
@@ -12,11 +14,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { toast } from "@/components/ui/toast"
 import AdminLayoutClient from "src/components/AdminLayoutClient"
 import Spinner from "src/components/Spinner"
 import { Permission } from "src/codegen"
 import { inactiveRepositoriesApiInactiveReposTxtGet } from "src/codegen-pipeline"
 import {
+  dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost,
   getInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet,
   getUnattendedPullRequestsAdminUnattendedPullRequestsGet,
 } from "src/codegen/unattended-pull-requests/unattended-pull-requests"
@@ -35,6 +39,45 @@ function daysSince(date: Date, now: number) {
   return Math.floor((now - date.valueOf()) / DAY)
 }
 
+function DismissButton({ item }: { item: UnattendedPullRequestItem }) {
+  const queryClient = useQueryClient()
+  const dismiss = useMutation({
+    mutationFn: () =>
+      dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost(
+        item.repo,
+        item.number,
+        { withCredentials: true },
+      ),
+    onSuccess: () => {
+      queryClient.setQueryData<
+        Awaited<
+          ReturnType<
+            typeof getUnattendedPullRequestsAdminUnattendedPullRequestsGet
+          >
+        >
+      >(["unattended-pull-requests"], (list) => ({
+        ...list,
+        data: list.data.filter(
+          (other) => other.repo !== item.repo || other.number !== item.number,
+        ),
+      }))
+    },
+    onError: () => toast.error("Could not dismiss the pull request."),
+  })
+
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      disabled={dismiss.isPending}
+      onClick={() => dismiss.mutate()}
+      aria-label={`Dismiss ${item.repo}#${item.number}`}
+    >
+      Dismiss
+    </Button>
+  )
+}
+
 function UnattendedPullRequestTable({
   items,
   now,
@@ -47,76 +90,83 @@ function UnattendedPullRequestTable({
       <Alert>
         <AlertTitle>No unattended pull requests</AlertTitle>
         <AlertDescription>
-          Every tracked pull request has a response or is younger than 10 days.
+          Every tracked pull request has a response, was dismissed, or is
+          younger than 10 days.
         </AlertDescription>
       </Alert>
     )
   }
 
   return (
-    <Table aria-label="Unattended PRs" className="table-fixed">
-      <TableHeader className="bg-muted/40">
-        <TableRow>
-          <TableHead className="w-[55%] ps-4">Pull request</TableHead>
-          <TableHead className="hidden sm:table-cell">Author</TableHead>
-          <TableHead className="w-28">Waiting</TableHead>
-          <TableHead className="hidden w-32 pe-4 md:table-cell">
-            Pinged
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.map((item) => {
-          const opened = utc(item.opened_at)
-          return (
-            <TableRow key={`${item.repo}#${item.number}`}>
-              <TableCell className="whitespace-normal py-4 ps-4 align-top">
-                <a
-                  className="break-words font-semibold hover:underline"
-                  href={`https://github.com/flathub/${item.repo}/pull/${item.number}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {item.title}
-                </a>
-                <span
-                  className="block truncate font-mono text-[11px] text-muted-foreground"
-                  dir="ltr"
-                  translate="no"
-                >
-                  {item.repo}#{item.number}
-                </span>
-              </TableCell>
-              <TableCell className="hidden whitespace-normal py-4 align-top sm:table-cell">
-                <span className="break-all">{item.author}</span>
-                {item.author_is_bot ? (
-                  <Badge variant="outline" className="ms-2">
-                    Bot
-                  </Badge>
-                ) : null}
-              </TableCell>
-              <TableCell className="py-4 align-top tabular-nums">
-                <span title={opened.toLocaleString()}>
-                  {daysSince(opened, now)} days
-                </span>
-              </TableCell>
-              <TableCell className="hidden py-4 pe-4 align-top tabular-nums md:table-cell">
-                {item.ping_sent_at ? (
-                  <span title={utc(item.ping_sent_at).toLocaleString()}>
-                    {relative.format(
-                      -daysSince(utc(item.ping_sent_at), now),
-                      "day",
-                    )}
+    <section className={`${appCardBase} overflow-hidden`}>
+      <Table aria-label="Unattended PRs" className="table-fixed">
+        <TableHeader className="bg-muted/40">
+          <TableRow>
+            <TableHead className="w-1/2 ps-5">Pull request</TableHead>
+            <TableHead className="hidden sm:table-cell">Author</TableHead>
+            <TableHead className="w-28">Waiting</TableHead>
+            <TableHead className="hidden w-32 md:table-cell">Pinged</TableHead>
+            <TableHead className="w-28 pe-5">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((item) => {
+            const opened = utc(item.opened_at)
+            return (
+              <TableRow key={`${item.repo}#${item.number}`}>
+                <TableCell className="whitespace-normal py-4 ps-5 align-top">
+                  <a
+                    className="break-words font-semibold hover:underline"
+                    href={`https://github.com/flathub/${item.repo}/pull/${item.number}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {item.title}
+                  </a>
+                  <span
+                    className="block truncate font-mono text-[11px] text-muted-foreground"
+                    dir="ltr"
+                    translate="no"
+                  >
+                    {item.repo}#{item.number}
                   </span>
-                ) : (
-                  "Not pinged"
-                )}
-              </TableCell>
-            </TableRow>
-          )
-        })}
-      </TableBody>
-    </Table>
+                </TableCell>
+                <TableCell className="hidden whitespace-normal py-4 align-top sm:table-cell">
+                  <span className="break-all">{item.author}</span>
+                  {item.author_is_bot ? (
+                    <Badge variant="outline" className="ms-2">
+                      Bot
+                    </Badge>
+                  ) : null}
+                </TableCell>
+                <TableCell className="py-4 align-top tabular-nums">
+                  <span title={opened.toLocaleString()}>
+                    {daysSince(opened, now)} days
+                  </span>
+                </TableCell>
+                <TableCell className="hidden py-4 align-top tabular-nums md:table-cell">
+                  {item.ping_sent_at ? (
+                    <span title={utc(item.ping_sent_at).toLocaleString()}>
+                      {relative.format(
+                        -daysSince(utc(item.ping_sent_at), now),
+                        "day",
+                      )}
+                    </span>
+                  ) : (
+                    "Not pinged"
+                  )}
+                </TableCell>
+                <TableCell className="py-4 pe-5 text-end align-top">
+                  <DismissButton item={item} />
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </section>
   )
 }
 

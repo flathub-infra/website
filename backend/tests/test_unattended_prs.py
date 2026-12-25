@@ -273,6 +273,16 @@ def test_dashboard_lists_from_ten_days_oldest_first(client, db):
     assert _listed(db) == [3, 2]
 
 
+def test_dismissed_pr_is_neither_listed_nor_pinged(client, db, github):
+    _open(client, timedelta(days=11))
+
+    unattended_routes.dismiss_unattended_pull_request(REPO, 1, moderator=None)
+    ping_module.ping_unattended_prs.fn()
+
+    assert _listed(db) == []
+    github.get_issue.return_value.create_comment.assert_not_called()
+
+
 def test_draft_prs_are_not_tracked(client, db):
     _open(client, timedelta(days=11), number=1, draft=True)
     _open(client, timedelta(days=11), number=2)
@@ -326,4 +336,7 @@ def test_dashboard_needs_moderation(db, monkeypatch, permissions, status):
     with TestClient(app) as client:
         response = client.get("/admin/unattended-pull-requests")
 
+        dismiss = client.post(f"/admin/unattended-pull-requests/{REPO}/1/dismiss")
+
     assert response.status_code == status
+    assert dismiss.status_code == (403 if status == 403 else 404)

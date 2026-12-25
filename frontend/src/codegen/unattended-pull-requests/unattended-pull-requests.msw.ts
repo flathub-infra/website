@@ -67,6 +67,34 @@ export const getGetUnattendedPullRequestsAdminUnattendedPullRequestsGetMockHandl
     )
   }
 
+export const getDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMockHandler =
+  (
+    overrideResponse?:
+      | void
+      | ((
+          info: Parameters<
+            HttpResponseResolver<{ repo: string; number: string }>
+          >[0],
+        ) => Promise<void> | void),
+    options?: RequestHandlerOptions,
+  ) => {
+    return http.post<{ repo: string; number: string }>(
+      "*/admin/unattended-pull-requests/:repo/:number/dismiss",
+      async (
+        info: Parameters<
+          HttpResponseResolver<{ repo: string; number: string }>
+        >[0],
+      ) => {
+        if (typeof overrideResponse === "function") {
+          await overrideResponse(info)
+        }
+
+        return new HttpResponse(null, { status: 204 })
+      },
+      options,
+    )
+  }
+
 export const getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetMockHandler =
   (
     overrideResponse?:
@@ -95,5 +123,6 @@ export const getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIs
   }
 export const getUnattendedPullRequestsMock = () => [
   getGetUnattendedPullRequestsAdminUnattendedPullRequestsGetMockHandler(),
+  getDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMockHandler(),
   getGetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGetMockHandler(),
 ]

@@ -4,15 +4,18 @@
  * Flathub API
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query"
@@ -24,6 +27,7 @@ import qs from "qs"
 
 import type {
   GetInactiveRepositoryIssuesAdminUnattendedPullRequestsInactiveIssuesGet200,
+  HTTPValidationError,
   UnattendedPullRequestItem,
 } from "../model"
 
@@ -331,6 +335,145 @@ export function useGetUnattendedPullRequestsAdminUnattendedPullRequestsGet<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+/**
+ * @summary Dismiss Unattended Pull Request
+ */
+export const dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost =
+  (
+    repo: string,
+    number: number,
+    options?: AxiosRequestConfig,
+  ): Promise<AxiosResponse<void>> => {
+    return axios.post(
+      `/admin/unattended-pull-requests/${repo}/${number}/dismiss`,
+      undefined,
+      options,
+    )
+  }
+
+export const getDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostUrl =
+  (repo: string, number: number) => {
+    return axios
+      .create({
+        baseURL: "",
+        params: null,
+      })
+      .getUri({
+        url: `/admin/unattended-pull-requests/${repo}/${number}/dismiss`,
+        baseURL: "",
+
+        paramsSerializer: (params) =>
+          qs.stringify(params, { arrayFormat: "repeat" }),
+      })
+  }
+
+export const getDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationKey =
+  () =>
+    [
+      "dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost",
+    ] as const
+
+export const getDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationOptions =
+  <TError = AxiosError<HTTPValidationError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost
+        >
+      >,
+      TError,
+      DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationVariables,
+      TContext
+    >
+    axios?: AxiosRequestConfig
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost
+      >
+    >,
+    TError,
+    DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationVariables,
+    TContext
+  > => {
+    const mutationKey =
+      getDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationKey()
+    const { mutation: mutationOptions, axios: axiosOptions } = options
+      ? options.mutation &&
+        "mutationKey" in options.mutation &&
+        options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, axios: undefined }
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost
+        >
+      >,
+      DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationVariables
+    > = (props) => {
+      const { repo, number } = props ?? {}
+
+      return dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost(
+        repo,
+        number,
+        axiosOptions,
+      )
+    }
+
+    return { mutationFn, ...mutationOptions }
+  }
+
+export type DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost
+      >
+    >
+  >
+
+export type DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationError =
+  AxiosError<HTTPValidationError>
+export type DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationVariables =
+  { repo: string; number: number }
+
+/** @summary Dismiss Unattended Pull Request */
+export const useDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost =
+  <TError = AxiosError<HTTPValidationError>, TContext = unknown>(
+    options?: {
+      mutation?: UseMutationOptions<
+        Awaited<
+          ReturnType<
+            typeof dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost
+          >
+        >,
+        TError,
+        DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationVariables,
+        TContext
+      >
+      axios?: AxiosRequestConfig
+    },
+    queryClient?: QueryClient,
+  ): UseMutationResult<
+    Awaited<
+      ReturnType<
+        typeof dismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPost
+      >
+    >,
+    TError,
+    DismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationVariables,
+    TContext
+  > => {
+    return useMutation(
+      getDismissUnattendedPullRequestAdminUnattendedPullRequestsRepoNumberDismissPostMutationOptions(
+        options,
+      ),
+      queryClient,
+    )
+  }
 /**
  * @summary Get Inactive Repository Issues
  */
