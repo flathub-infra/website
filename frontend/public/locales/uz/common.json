@@ -79,7 +79,7 @@
   "log-out": "Çiqiş",
   "open-login-provider": "{provider}ʼni oçiş",
   "user-wallet": "Foydalanuvçi hamyoni",
-  "count-downloads": "Yuklab olişlarning umumiy soni",
+  "count-downloads": "Yuklab olişlar soni",
   "home": "Boş sahifa",
   "page-not-found": "{errorCode} - Sahifa topilmadi",
   "server-error": "Server xatoligi",
@@ -243,8 +243,8 @@
     "category-highlights": "Kategoriyalar böyiça asosiy körsatkiçlar",
     "most-popular": "Eng ommabop",
     "most-popular-description": "Bu yil eng köp yuklab olingan ilova",
-    "total-downloads": "Yuklab olişlarning umumiy soni",
-    "total-apps": "Ilovalarning umumiy soni",
+    "total-downloads": "Yuklab olişlar soni",
+    "total-apps": "Ilovalar soni",
     "app-updates": "Ilova yangilanişlari",
     "top-apps": "Eng ommabop ilovalar",
     "top-games": "Eng ommabop öyinlar",
@@ -334,7 +334,8 @@
     "app-data-review-pending": "Ilova ma’lumotlarini tekşiriş kutilmoqda",
     "failing-x-checks": "Muvaffaqiyatsiz tekşiruvlar: {count, plural, one {# ta} other {# ta}}",
     "hide-branding-preview": "Brend körişini yaşiring",
-    "show-branding-preview": "Brend körinişini körsatiş"
+    "show-branding-preview": "Brend körinişini körsatiş",
+    "request-review-error": "Körib çiqiş sörovini yuborib bölmadi. Qayta urinib köring."
   },
   "lightbox": {
     "close": "Yopiş",
@@ -426,7 +427,7 @@
     "size-on-disk": "Diskdagi hajmi",
     "installed-runtime-size": "Örnatilgan bajariş muhitining hajmi",
     "total-installs": "Jami {count} marta örnatilgan",
-    "age-rating": "Yosh reytingi"
+    "age-rating": "Yoş reytingi"
   },
   "platform-support": {
     "adaptive": "Moslaşuvçan",
@@ -484,7 +485,7 @@
   "view-builds": "Yiğilmalarni köriş",
   "app-logo": "{app_name} logotipi",
   "flathub-statistics-description": "Platformada mavjud ilovalardan foydalanish va ularning tarqalishi haqida umumiy ma’lumot.",
-  "count-desktop-apps": "Ilovalarning umumiy soni",
+  "count-desktop-apps": "Ilovalar soni",
   "count-verified-desktop-apps": "Tasdiqlangan ilovalar soni",
   "since": "Qaçondan beri",
   "since-x": "{date} dan beri",
@@ -1066,7 +1067,7 @@
     "no-review": "Körib çiqiş uçun saqlangan tarjimalar yöq.",
     "disabled-title": "Tarjimalar öçirib qöyilgan",
     "choose-app": "Ilovani tanlaş",
-    "preview-help": "Uşbu razm siz kiritgan, ammo saqlanmagan özgarişlarni öz içiga oladi. Böş qoldirilgan maydonlar uçun original matn qöllaniladi.",
+    "preview-help": "Siz kiritgan, ammo saqlanmagan özgarişlarga razm solmoqdasiz. Böş qoldirilgan maydonlar uçun original matn qöllaniladi.",
     "review-reason": "Saqlangan baʼzi tarjimalar endi ilova sahifasiga mos kelmaydi.",
     "review-help": "Saqlangan matnni hozirgi ilova sahifasidagi ma’lumotlar bilan soliştiring. Uni körib çiqilgan deb belgilaşdan oldin, saqlab qolmoqçi bölgan matningizni nusxalab oling.",
     "translations-disabled": "Ta’minlovçilar uşbu ilova sahifasi uçun tarjimalarni Flathub orqali qabul qilmaydi.",
@@ -1080,5 +1081,7 @@
   "metainfo-translations": "Metamaʼlumotlar tarjimalari",
   "moderation-dev-description": "Flathub ilovangiz sahifasiga kiritilgan ayrim özgarişlarni, jumladan, uning nomi yoki tavsifidagi özgarişlarni körib çiqadi.",
   "donation-hosting": "Sizning donatingiz ilovalar va yangilanişlarni yetkazib beradigan serverlar xarajatlarini qoplaşga yordam beradi. Şuningdek, u bizga Flathub platformasini hamda ilovalarni naşr qiliş uçun foydalanadigan vositalarimizni qöllab-quvvatlab turiş imkonini beradi.",
-  "donation-development": "Donatlar Flatpak va iş stoli portallari ustidagi işlarni qöllab-quvvatlaydi. Portallar ilovalarga fayllar hamda boşqa tizim servislaridan foydalanişga ruxsat söraş imkonini beradi."
+  "donation-development": "Donatlar Flatpak va iş stoli portallari ustidagi işlarni qöllab-quvvatlaydi. Portallar ilovalarga fayllar hamda boşqa tizim servislaridan foydalanişga ruxsat söraş imkonini beradi.",
+  "app-recommendations-title": "Sizga yana bular ham yoqişi mumkin",
+  "deleting-account": "Akkaunt öçirib taşlanmoqda…"
 }

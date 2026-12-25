@@ -253,7 +253,7 @@
   "requires-attention": "Vyžaduje pozornosť",
   "cancel": "Zrušiť",
   "delete": "Odstrániť",
-  "account-deletion-token-mismatch": "Požiadavka na odstránenie účtu sa nepodarila overiť.",
+  "account-deletion-token-mismatch": "Túto požiadavku na odstránenie sa nepodarilo overiť. Zavrite toto dialógové okno a začnite znova.",
   "privacy-policy": "Ochrana súkromia",
   "privacy-policy-description": "Používaním tejto web stránky súhlasíte so Zásadami ochrany osobných údajov.",
   "terms-and-conditions": "Podmienky používania",
@@ -711,7 +711,8 @@
     "dark": "Tmavé",
     "stats-by-category": "Stav kontroly usmernení podľa kategórií",
     "last-edited": "Upravil {editor} · {time}",
-    "system-editor": "Systém"
+    "system-editor": "Systém",
+    "request-review-error": "Nepodarilo sa požiadať o recenziu. Skúste to znova."
   },
   "lightbox": {
     "close": "Zavrieť",
@@ -1080,5 +1081,7 @@
     "translations-disabled": "Správcovia neprijímajú preklady pre tento výpis prostredníctvom Flathubu.",
     "translate-another": "Preložiť ďalšiu aplikáciu"
   },
-  "metainfo-translations": "Preklady metainformácií"
+  "metainfo-translations": "Preklady metainformácií",
+  "app-recommendations-title": "Mohlo by sa vám páčiť",
+  "deleting-account": "Odstraňovanie účtu…"
 }

@@ -178,7 +178,7 @@
   "token-redeem-placeholder": "请输入所有权令牌",
   "terms-and-conditions-description": "使用本网站即表示您同意条款和条件。",
   "privacy-policy-description": "使用本网站即表示您同意隐私政策。",
-  "account-deletion-token-mismatch": "账号删除请求无法通过身份验证。",
+  "account-deletion-token-mismatch": "无法验证此删除请求。关闭该对话框并重新开始。",
   "permission-denied": "您没有权限执行此操作。",
   "vending-onboard": "创建一个Stripe Express账户",
   "token-cancelled": "令牌已成功取消",
@@ -418,7 +418,8 @@
     "general-runtime-not-eol": "运行时未终止支持",
     "stats-by-category": "按类别划分的指南审核状态",
     "last-edited": "由 {editor} 编辑 · {time}",
-    "system-editor": "系统"
+    "system-editor": "系统",
+    "request-review-error": "无法请求审核。请重试。"
   },
   "user-data-subfolder-x": "用户数据子文件夹 {folder}",
   "desktop-folder": "桌面文件夹",
@@ -1080,5 +1081,7 @@
     "translations-disabled": "维护者不接受通过 Flathub 对此列表的翻译。",
     "translate-another": "翻译另一个应用"
   },
-  "metainfo-translations": "元信息翻译"
+  "metainfo-translations": "元信息翻译",
+  "deleting-account": "正删除账户…",
+  "app-recommendations-title": "您可能还喜欢"
 }

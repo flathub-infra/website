@@ -154,7 +154,7 @@
   "no-more-transactions": "Plus aucune transaction à afficher.",
   "previous-page": "Page précédente",
   "next-page": "Page suivante",
-  "account-deletion-token-mismatch": "La demande de suppression de compte n'a pas pu être authentifiée.",
+  "account-deletion-token-mismatch": "Nous n’avons pas pu vérifier cette demande de suppression. Fermez cette boîte de dialogue et recommencez.",
   "privacy-policy-description": "En utilisant ce site Web, vous acceptez la politique de confidentialité.",
   "less": "Moins",
   "privacy-policy": "Politique de confidentialité",
@@ -244,7 +244,7 @@
   "audio-video-editing": "Montage audio et vidéo",
   "player": "Lecteur",
   "moderation-value": "Valeur",
-  "moderation-dev-description": "Certaines modifications des métadonnées d'une application, comme son nom ou sa description, doivent être examinées par l'équipe de Flathub. Vous pouvez consulter le statut des demandes de révision actuelles et passées ici.",
+  "moderation-dev-description": "Flathub examine certaines modifications apportées au listing de votre app, y compris les changements apportés à son nom ou à sa description.",
   "moderation-outdated": "Obsolètes",
   "moderation-rejected-by": "Rejeté par {handledBy} le {handledAt} ({handledAtRel})",
   "login-provider-verification-user-does-not-exist": "Le compte <requiredname></requiredname> n'existe pas sur <loginprovider></loginprovider>. Vous devez revendiquer ce nom de compte et l'utiliser pour valider votre application, ou idéalement, choisir un identifiant d'application sur lequel vous avez le contrôle. Voir <doclink>la documentation Flatpak</doclink> pour des informations sur les bons identifiants d'application.",
@@ -471,7 +471,8 @@
     "general-runtime-not-eol": "Environnement d'exécution sous prise en charge",
     "stats-by-category": "Statut d'examen de directives par catégorie",
     "last-edited": "Modifiée par {editor} · {time}",
-    "system-editor": "Système"
+    "system-editor": "Système",
+    "request-review-error": "Échec de demande de révision. Réessayez."
   },
   "app-listing-quality": "Qualité de référencement de l'application",
   "issued-to": "Délivré à",
@@ -707,8 +708,8 @@
     "per-capita-description": "Les pays sans données de population sont exclus.",
     "award-guide": "Comment les gagnants sont choisis",
     "more-downloads": "{count, number} téléchargements en plus",
-    "arrivals": "{count, number} apps ont rejoint Flathub en {year}.",
-    "meet-arrivals": "Parmi elles :",
+    "arrivals": "{count, number} apps ont rejoint Flathub en {year}",
+    "meet-arrivals": "Parmi elles",
     "outside-previous-top-ten": "Hors du top 10 de l'an dernier",
     "previous-rank": "N°{rank, number} en {year}",
     "category-gain": "La plus forte augmentation : <link>{app}</link> (+{count, number} téléchargements)",
@@ -900,10 +901,10 @@
   "email-login-resend-in": "Ré-envoi disponible dans {seconds}s",
   "email-login-check-your-inbox": "Si l’adresse est valide, un lien de connexion est en route. Il expire dans 15 minutes. Si vous avez créé votre compte avec GitHub, GitLab, GNOME ou KDE, connectez-vous plutôt avec ce fournisseur.",
   "email-login-sign-in": "Se connecter",
-  "email-login-invalid-or-expired": "Ce lien de connexion est invalide ou a expiré. Demandez-en un nouveau pour continuer.",
-  "email-login-request-new-link": "Retournez à la page de connexion pour demander un nouveau lien.",
+  "email-login-invalid-or-expired": "Ce lien de connexion est invalide ou a expiré.",
+  "email-login-request-new-link": "Demander un nouveau lien de connexion",
   "email-login-rate-limited": "Trop de tentatives. Veuillez attendre une minute puis réessayer.",
-  "email-login-session-conflict": "Vous êtes déjà connecté(e) en tant qu’utilisateur différent dans ce navigateur. Déconnectez-vous d’abord si vous souhaitez utiliser ce lien.",
+  "email-login-session-conflict": "Vous êtes connecté avec un autre compte. Déconnectez-vous pour utiliser ce lien de connexion.",
   "email-login-oauth-upgrade-required": "Cette action nécessite un compte fournisseur. Lier GitHub, GitLab, GNOME ou KDE dans les paramètres pour continuer.",
   "verified-email": "E-mail vérifié",
   "email-login-replaced": "La connexion par e-mail a été définitivement remplacée par la connexion par fournisseur pour ce compte.",
@@ -1064,7 +1065,9 @@
     "retry": "Flathub va vérifier à nouveau la fiche. Vos traductions sont enregistrées.",
     "publishing": "Flathub vérifie les modifications enregistrées toutes les trois heures.",
     "unavailable": "Vous ne pouvez pas modifier cette fiche pour le moment. Vous pouvez toujours copier les traductions enregistrées.",
-    "reload-source": "La fiche a changé. Copiez votre texte non enregistré avant de recharger."
+    "reload-source": "La fiche a changé. Copiez votre texte non enregistré avant de recharger.",
+    "disabled-title": "Traductions désactivées",
+    "translate-another": "Traduire une autre app"
   },
   "bookmark-count": "{count, plural, one {# favori} other {# favoris}}",
   "saved-cards-load-error": "Impossible de charger les cartes enregistrées.",
@@ -1076,5 +1079,8 @@
   "email-login-signing-in": "Connexion…",
   "email-login-retry-sign-in": "Réessayer la connexion",
   "email-login-logout-error": "Impossible de se déconnecter. Réessayez.",
-  "email-login-logging-out": "Déconnexion…"
+  "email-login-logging-out": "Déconnexion…",
+  "metainfo-translations": "Traductions de métainfo",
+  "app-recommendations-title": "Vous pourriez aussi aimer",
+  "deleting-account": "Suppression du compte …"
 }

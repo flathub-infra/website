@@ -152,7 +152,7 @@
   "vending-onboard": "Criar uma conta Stripe Express",
   "requires-attention": "Requer atenção",
   "cancel": "Cancelar",
-  "account-deletion-token-mismatch": "A solicitação de exclusão da conta falhou ao autenticar.",
+  "account-deletion-token-mismatch": "Nós não pudemos verificar esta solicitação para deletar. Feche este diálogo e comece novamente.",
   "use-saved-card": "Usar um cartão salvo",
   "vcs_browser": "Navegar pelo código-fonte",
   "contribute": "Contribuir para o aplicativo",
@@ -409,7 +409,8 @@
     "failing-x-checks": "Falhando em {count, plural, one {# verificação} other {# verificações}}",
     "stats-by-category": "Status de revisão de diretrizes por categoria",
     "last-edited": "Editado por {editor} · {time}",
-    "system-editor": "Sistema"
+    "system-editor": "Sistema",
+    "request-review-error": "Não foi possível solicitar uma revisão. Tente novamente."
   },
   "user-data-subfolder-x": "Subpasta de dados do usuário {folder}",
   "new-community-repository": "Novo aplicativo de repositório comunitário",
@@ -1032,7 +1033,10 @@
     "retry": "O Flathub verificará a listagem novamente. Suas traduções foram salvas.",
     "publishing": "O Flathub verifica se há alterações salvas a cada três horas.",
     "unavailable": "Você não pode editar esta listagem no momento. Você ainda pode copiar as traduções salvas.",
-    "reload-source": "A listagem foi alterada. Copie seu texto não salvo antes de recarregar."
+    "reload-source": "A listagem foi alterada. Copie seu texto não salvo antes de recarregar.",
+    "disabled-title": "Traduções desativadas",
+    "translations-disabled": "Os mantenedores não aceitam traduções para esta listagem por meio do Flathub.",
+    "translate-another": "Traduzir outro aplicativo"
   },
   "read-more": "Leia mais",
   "app-management": {
@@ -1076,5 +1080,8 @@
   "developer-invite-code": "Código de convite do desenvolvedor",
   "developer-invite-code-help": "Solicite o código ao desenvolvedor no <portal>Portal do Desenvolvedor</portal>.",
   "view-all-add-ons": "Ver todos os complementos",
-  "no-network-access-description": "Este aplicativo não tem acesso à rede."
+  "no-network-access-description": "Este aplicativo não tem acesso à rede.",
+  "metainfo-translations": "Traduções de metainformações",
+  "deleting-account": "Deletando conta…",
+  "app-recommendations-title": "Você também pode gostar"
 }
