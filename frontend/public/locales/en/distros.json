@@ -452,5 +452,9 @@
   "nura": {
     "distroName": "Nura",
     "introduction": "<header>Flatpak is installed by default on Nura!</header> <text>All you have to do is <link>install apps</link>!</text>"
+  },
+  "kan-linux": {
+    "distroName": "Kan-Linux",
+    "introduction": "<text>Flatpak support is built into Kan-Linux since v0.3.4—no setup required!</text>"
   }
 }
