@@ -369,7 +369,7 @@
   "requires-attention": "Necesită atenție",
   "cancel": "Anulează",
   "delete": "Șterge",
-  "account-deletion-token-mismatch": "Autentificarea cererii de ștergere a contului a eșuat.",
+  "account-deletion-token-mismatch": "Nu am putut verifica această solicitare de ștergere. Închide această casetă de dialog și începe din nou.",
   "privacy-policy": "Politica de confidențialitate",
   "privacy-policy-description": "Prin utilizarea acestui site web, sunteți de acord cu Politica de confidențialitate.",
   "terms-and-conditions": "Termeni și condiții",
@@ -664,7 +664,8 @@
     "general-runtime-not-eol": "Runtime-ul nu este ajuns la sfârșitul vieții",
     "stats-by-category": "Starea revizuirii ghidului pe categorii",
     "last-edited": "Modificat de {editor} · {time}",
-    "system-editor": "Sistem"
+    "system-editor": "Sistem",
+    "request-review-error": "Nu s-a putut solicita o revizuire. Încearcă din nou."
   },
   "full-file-system-read-write-access": "Acces complet la citirea/scrierea sistemului de fișiere",
   "can-read-write-all-data-on-file-system": "Poate citi și scrie toate datele de pe sistemul de fișiere",
@@ -1080,5 +1081,7 @@
     "translations-disabled": "Persoanele care întrețin proiectul nu acceptă traduceri pentru această pagină de prezentare prin Flathub.",
     "translate-another": "Tradu o altă aplicație"
   },
-  "metainfo-translations": "Traduceri ale metainformațiilor"
+  "metainfo-translations": "Traduceri ale metainformațiilor",
+  "app-recommendations-title": "S-ar putea să-ți placă și",
+  "deleting-account": "Se șterge contul…"
 }

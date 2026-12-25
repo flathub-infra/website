@@ -321,7 +321,9 @@
     "new-apps": "Isnasen imaynuten",
     "top-countries": "Timura yufraren",
     "top-apps": "Isnasen yufraren",
-    "top-games": "Uraren yufraren"
+    "top-games": "Uraren yufraren",
+    "total-apps": "Aɣrud n yesnasen",
+    "previous-rank": "#{rank, number} deg {year}"
   },
   "content-rating": {
     "category-social": "Imetti"

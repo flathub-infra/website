@@ -319,5 +319,9 @@
     "intro": "Treiñ anv an arloadoù, diverradennoù ha deskrivadurioù evit Flathub.",
     "choose-app": "Dibab un arload",
     "search": "Klask un arload dre anv pe ID"
-  }
+  },
+  "contribute-flathub": "Kemer perzh e Flathub",
+  "contribute-languages": "Gant ar gumuniezh e vez graet an holl droidigezhioù. M'hoc'h eus c'hoant da sikour da dreiñ Flathub, <link>deuit e-barzh skipailh troidigezh Flathub</link>.",
+  "deleting-account": "O tilemel ar gont…",
+  "contribute": "Kemer perzh en arload"
 }

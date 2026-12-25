@@ -1082,5 +1082,6 @@
     "translate-another": "Översätt en annan app"
   },
   "metainfo-translations": "Metainfoöversättningar",
-  "deleting-account": "Tar bort kontot…"
+  "deleting-account": "Tar bort kontot…",
+  "app-recommendations-title": "Du kanske också gillar"
 }
