@@ -124,7 +124,15 @@ def _user(login, kind="User"):
 
 
 def _open(
-    client, age, number=1, author="alice", kind="User", action="opened", draft=False
+    client,
+    age,
+    number=1,
+    author="alice",
+    kind="User",
+    action="opened",
+    draft=False,
+    base="master",
+    changes=None,
 ):
     opened = (utils.utcnow() - age).isoformat() + "Z"
     response = _post(
@@ -132,12 +140,14 @@ def _open(
         "pull_request",
         {
             "action": action,
+            "changes": changes or {},
             "pull_request": {
                 "number": number,
                 "title": f"Fix {number}",
                 "user": _user(author, kind),
                 "author_association": "CONTRIBUTOR",
                 "head": {"sha": "abc"},
+                "base": {"ref": base},
                 "draft": draft,
                 "created_at": opened,
             },
@@ -176,6 +186,39 @@ def test_bad_signature_records_nothing(client, db):
 
     assert response.status_code == 401
     assert _listed(db) == []
+
+
+def test_beta_prs_are_not_tracked(client, db):
+    _open(client, timedelta(days=11), base="beta")
+
+    assert _listed(db) == []
+
+
+def test_retargeting_follows_beta_exclusion(client, db):
+    _open(client, timedelta(days=11))
+    _open(client, timedelta(days=11), action="edited", base="beta")
+    assert _listed(db) == []
+
+    _open(
+        client,
+        timedelta(days=11),
+        action="edited",
+        changes={"base": {"ref": {"from": "beta"}}},
+    )
+    with db() as session:
+        row = session.scalars(unattended_prs.select(unattended_prs.Model)).one()
+        assert row.closed_at is None
+        assert utils.utcnow() - row.opened_at < timedelta(minutes=1)
+
+
+def test_tracked_beta_pr_is_dropped_before_ping(client, db, github):
+    _open(client, timedelta(days=11))
+    github.get_pull.return_value.base.ref = "beta"
+
+    ping_module.ping_unattended_prs.fn()
+
+    assert _listed(db) == []
+    github.get_issue.return_value.create_comment.assert_not_called()
 
 
 @pytest.mark.parametrize(

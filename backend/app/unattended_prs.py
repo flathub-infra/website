@@ -10,6 +10,7 @@ from . import models, utils
 PING_AFTER = timedelta(days=5)
 SURFACE_AFTER = timedelta(days=10)
 BOT_LOGINS = {"flathubbot"}
+IGNORED_BASE = "beta"
 ATTENTION_EVENTS = {
     "issue_comment": ("created", "comment"),
     "pull_request_review": ("submitted", "review"),
@@ -53,7 +54,15 @@ def record_event(
     if event == "pull_request":
         pr = payload["pull_request"]
         number = pr["number"]
-        if action in {"opened", "ready_for_review"}:
+        if pr["base"]["ref"] == IGNORED_BASE:
+            _update(db, repo, number, closed_at=now)
+            return None
+        retargeted = (
+            action == "edited"
+            and payload["changes"].get("base", {}).get("ref", {}).get("from")
+            == IGNORED_BASE
+        )
+        if action in {"opened", "ready_for_review"} or retargeted:
             if pr["draft"]:
                 return None
             author_is_bot = is_bot(pr["user"]["login"], pr["user"]["type"])
@@ -69,11 +78,11 @@ def record_event(
                 author=pr["user"]["login"],
                 author_is_bot=author_is_bot,
                 head_sha=pr["head"]["sha"],
-                opened_at=now
-                if action == "ready_for_review"
-                else datetime.fromisoformat(pr["created_at"])
+                opened_at=datetime.fromisoformat(pr["created_at"])
                 .astimezone(UTC)
-                .replace(tzinfo=None),
+                .replace(tzinfo=None)
+                if action == "opened"
+                else now,
             )
             if action == "opened":
                 statement = statement.on_conflict_do_nothing()
