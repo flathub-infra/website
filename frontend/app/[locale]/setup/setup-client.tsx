@@ -142,6 +142,13 @@ const DistroGrid = memo(function DistroGrid({
             >
               {instruction.translatedName}
             </motion.span>
+            <DistroValidity
+            layoutId={`verification-${instruction.name.replaceAll("/", "").replaceAll(" ", "-")}`}
+            //className="absolute inset-y-0 left-0 w-4"
+            className={clsx(
+                "absolute inset-y-0 left-0 w-4",
+                index % 3 === 0 ? "bg-white" : "",  //yooooo thats shhh neat afsf //wait maybe for the colour use background like flathub logo (bg-white for test)
+            )}
           </Link>
         </motion.div>
       ))}
