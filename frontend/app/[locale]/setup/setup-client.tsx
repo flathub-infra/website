@@ -122,7 +122,8 @@ const DistroGrid = memo(function DistroGrid({
             )}`}
             className={clsx(
               appCardSurface,
-              "flex min-w-0 items-center gap-4 px-8 py-6 no-underline duration-500 hover:cursor-pointer",
+                //"flex min-w-0 items-center gap-4 px-8 py-6 no-underline duration-500 hover:cursor-pointer", // changed
+                "relative flex min-w-0 items-center gap-4 overflow-hidden px-8 py-6 no-underline duration-500 hover:cursor-pointer",
               "active:bg-flathub-gainsborow/40 active:shadow-xs focus-visible:ring-2 focus-visible:ring-flathub-celestial-blue focus-visible:ring-offset-2 dark:active:bg-flathub-arsenic",
             )}
           >
