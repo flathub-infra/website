@@ -12,6 +12,8 @@ import { appCardSurface } from "@/components/ui/card"
 import { Link } from "src/i18n/navigation"
 import { motion, LayoutGroup, useReducedMotion } from "framer-motion"
 
+import DistroValidity from "src/components/setup/DistroValidity" //changed
+
 interface Props {
   instructions: DistroSetup[]
 }
