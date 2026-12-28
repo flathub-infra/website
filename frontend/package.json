@@ -26,7 +26,7 @@
     "@tanstack/charts": "^1.5.1",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-table": "^9.3.1",
-    "@ui-sdk/react": "0.1.0-beta.25",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "axios": "^1.22.0",
     "boring-avatars": "^2.0.1",
     "class-variance-authority": "^0.7.1",
