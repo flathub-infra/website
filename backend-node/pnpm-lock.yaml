@@ -15,8 +15,8 @@ importers:
         specifier: ^1.2.2
         version: 1.2.2(hono@5.0.3)
       '@hono/swagger-ui':
-        specifier: 0.6.3
-        version: 0.6.3(hono@5.0.3)
+        specifier: 0.6.5
+        version: 0.6.5(hono@5.0.3)
       '@hono/zod-openapi':
         specifier: ^1.7.0
         version: 1.7.0(hono@5.0.3)(zod@4.6.7)
@@ -340,8 +340,8 @@ packages:
     peerDependencies:
       hono: '>=3.*'
 
-  '@hono/swagger-ui@0.6.3':
-    resolution: {integrity: sha512-shRXUV9E71kIdjF8+1xK/ocPrHNngy+mLA7ZlKmZ0wJxPeA2Lv60z1iIlV8fjJgz4qVtZty/Dzh5DolhmG//JA==}
+  '@hono/swagger-ui@0.6.5':
+    resolution: {integrity: sha512-2zTQSYn68kMs4kHRe6JgjwOIQ5aw2LEp8ceomQIM20CMb9vcgqh3mbz2Y3B9bu7qRoYGXN3pJ0SZTJNaWfacbw==}
     peerDependencies:
       hono: '>=4.0.0'
 
@@ -1857,7 +1857,7 @@ snapshots:
       hono: 5.0.3
       toucan-js: 4.1.1
 
-  '@hono/swagger-ui@0.6.3(hono@5.0.3)':
+  '@hono/swagger-ui@0.6.5(hono@5.0.3)':
     dependencies:
       hono: 5.0.3
 
