@@ -1082,5 +1082,6 @@
     "translations-disabled": "Opiekunowie nie przyjmują tłumaczeń tego listingu przez Flathub."
   },
   "metainfo-translations": "Tłumaczenia informacji meta",
-  "deleting-account": "Usuwanie konta…"
+  "deleting-account": "Usuwanie konta…",
+  "app-recommendations-title": "Może Ci się również spodobać"
 }

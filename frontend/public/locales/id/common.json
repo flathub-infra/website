@@ -152,7 +152,7 @@
   "transaction-summary-type": "Tipe:",
   "expiry": "Kedaluwarsa",
   "delete": "Hapus",
-  "account-deletion-token-mismatch": "Permintaan penghapusan akun gagal diautentikasi.",
+  "account-deletion-token-mismatch": "Kami tidak dapat memverifikasi permintaan penghapusan ini. Tutup dialog ini dan mulai kembali.",
   "terms-and-conditions": "Syarat dan Ketentuan",
   "terms-and-conditions-description": "Dengan menggunakan situs web ini, Anda menyetujui Syarat dan Ketentuan.",
   "privacy-policy-description": "Dengan menggunakan situs web ini, Anda menyetujui Kebijakan Privasi.",
@@ -423,7 +423,8 @@
     "failing-x-checks": "Gagal {count, plural, one {# check} other {# checks}}",
     "stats-by-category": "Status peninjauan pedoman menurut kategori",
     "last-edited": "Diedit oleh {editor} · {time}",
-    "system-editor": "Sistem"
+    "system-editor": "Sistem",
+    "request-review-error": "Tidak dapat meminta peninjauan. Coba lagi."
   },
   "user-data-subfolder-x": "Subfolder data pengguna {folder}",
   "desktop-folder": "Folder desktop",
@@ -1080,5 +1081,7 @@
     "translations-disabled": "Pengelola tidak menerima terjemahan untuk listing ini melalui Flathub.",
     "translate-another": "Terjemahkan aplikasi lain"
   },
-  "metainfo-translations": "Terjemahan metainfo"
+  "metainfo-translations": "Terjemahan metainfo",
+  "deleting-account": "Menghapus akun…",
+  "app-recommendations-title": "Anda mungkin juga menyukai"
 }

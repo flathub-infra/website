@@ -693,7 +693,7 @@
     "year-over-year-growth": "Year-over-year growth",
     "downloads-vs-previous-year": "Downloads vs {year}",
     "hidden-gems": "Hidden Gems",
-    "hidden-gems-description": "Apps with growing traction",
+    "hidden-gems-description": "A few apps you might have missed this year.",
     "platform-downloads": "Platform downloads"
   },
   "app-information": "App information",
@@ -755,9 +755,25 @@
     }
   },
   "country-downloads": {
-    "description": "These totals count downloads, not individual users.",
+    "description": "Downloads, not users.",
     "country": "Country",
     "lower": "Fewer",
-    "higher": "More"
+    "higher": "More",
+    "summary": "Downloads, not users.",
+    "no-country-data": "No country data yet.",
+    "population-source": "{year} population data",
+    "methodology": "Rates count downloads, not users. No rate without population data.",
+    "total-downloads": "Total downloads",
+    "per-100000": "Per 100,000 people",
+    "per-capita-map-label": "Downloads per 100,000 people in each country",
+    "x-per-100000": "{x} downloads per 100,000 people",
+    "x-total": "{x} total",
+    "population-unavailable": "Population data unavailable",
+    "source": "{year} midyear projections from <source>UN World Population Prospects {revision}</source>, licensed under <license>CC BY 3.0 IGO</license>."
+  },
+  "country-installs": {
+    "title": "Installs by country",
+    "total-installs": "Total installs",
+    "description": "Rates count installs, not users."
   }
 }

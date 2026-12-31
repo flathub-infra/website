@@ -7,13 +7,13 @@
     },
     "step-3": {
       "name": "Reiniciar",
-      "text": "<text>Para concluir a configuração, reinicie seu sistema. Agora, tudo o que você precisa fazer é <link>instalar os aplicativos</link>!</text> <text>Nota: a instalação gráfica de aplicativos Flatpak é possível apenas por meio do GNOME Programas e/ou KDE Discover.</text>"
+      "text": "<text>Para concluir a configuração, reinicie seu sistema. Agora, tudo o que você precisa fazer é <link>instalar os aplicativos</link>!</text>"
     },
     "step-2": {
       "text": "<text>O Flathub é o melhor lugar para obter aplicativos Flatpak. Para habilitá-lo, baixe e instale o <filelink>arquivo de repositório do Flathub</filelink> ou execute o seguinte em um terminal:</text> <code></code>",
       "name": "Adicione o repositório Flathub"
     },
-    "introduction": "<text>O suporte do Flatpak é construído em Solus 4.7 e mais recente - nenhuma configuração necessária! Os aplicativos Flatpak podem ser instalados usando o GNOME Programas e/ou KDE Discover.</text> <text>Se Flatpak não está instalado, siga as instruções abaixo para começar.</text>",
+    "introduction": "<text>O suporte ao Flatpak é construído em Solus 4.7 e mais recente - nenhuma configuração necessária! Os aplicativos Flatpak podem ser instalados usando o Bazaar.</text> <text>Se Flatpak não está instalado, siga as instruções abaixo para começar.</text>",
     "install-bazaar": {
       "name": "Instalar o Bazaar",
       "text": "<text>Com o Flathub ativado, instale o Bazaar diretamente do Flathub executando o seguinte comando:</text> <code></code> <text>Em seguida, inicie-o a partir da sua área de trabalho para instalar aplicativos Flatpak de forma gráfica.</text>"
@@ -279,11 +279,11 @@
     "distroName": "Kubuntu",
     "step-1": {
       "name": "Instalar o Flatpak",
-      "text": "<text>Para instalar o Flatpak no Kubuntu, abra o Discover, vá para Configurações, instale o backend do Flatpak e reinicie o Discover.</text>"
+      "text": "<text>Para instalar o Flatpak no Kubuntu, abra o aplicativo de terminal e digite: </text><code></code>"
     },
     "step-3": {
       "name": "Adicione o repositório Flathub",
-      "text": "<text>O Flathub é o melhor lugar para obter aplicativos Flatpak. Para habilitá-lo, abra o Discover, vá para Configurações e adicione o repositório Flathub.</text>"
+      "text": "<text>O Flathub é o melhor lugar para obter aplicativos Flatpak. Para habilitá-lo, digite: :</text><code></code>"
     },
     "step-4": {
       "name": "Reiniciar",

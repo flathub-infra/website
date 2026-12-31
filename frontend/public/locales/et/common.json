@@ -1061,7 +1061,7 @@
     "no-review": "Pole salvestatud tõlkeid, mida saaks üle vaadata.",
     "search": "Otsi rakendust nime või tunnuse alusel",
     "choose-app": "Vali rakendus",
-    "intro": "Tõlgi Flathubi rakenduste nimesid kokkuvõtteid või kirjeldusi.",
+    "intro": "Tõlgi Flathubi rakenduste nimesid, kokkuvõtteid või kirjeldusi.",
     "show-more": "Näita veel rakendusi",
     "no-matches": "Otsingule vastavaid rakendusi pole.",
     "change-language": "Vaheta keelt",
@@ -1082,5 +1082,6 @@
     "translate-another": "Tõlgi mõnda muud rakendust"
   },
   "metainfo-translations": "Metaandmete tõlked",
-  "deleting-account": "Kustutan kasutajakontot…"
+  "deleting-account": "Kustutan kasutajakontot…",
+  "app-recommendations-title": "Sulle võib ka meeldida"
 }

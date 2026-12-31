@@ -139,7 +139,7 @@
   "contribute-languages": "Mindezen fordítások a közösség közreműködésével készültek. Ha segíteni szeretne a Flathub fordításában, <link>csatlakozzon a Flathub fordítócsapatához</link>.",
   "stripe-api-error": "Hiba történt a Stripe-alkalmazásprogramozási felülettel. Próbálja újra később.",
   "requires-attention": "Beavatkozást igényel",
-  "account-deletion-token-mismatch": "A fiók törlése iránti kérelem hitelesítés sikertelen volt.",
+  "account-deletion-token-mismatch": "Nem sikerült ellenőrizni a fióktörlési kérelmet. Zárja be ezt az ablakot, majd próbálja újra.",
   "continue": "Folytatás",
   "developer-settings": "Fejlesztői beállítások",
   "select-purchase-amount": "Adja meg a fizetni kívánt összeget",
@@ -236,7 +236,7 @@
   "login-provider-verification-user-does-not-exist": "A(z) <requiredname></requiredname> fiók nem létezik a(z) <loginprovider></loginprovider> webhelyen. Igényelnie kell ezt a fióknevet, és ezzel kell igazolnia az alkalmazást, vagy ideális esetben olyan alkalmazásazonosítót kell választania, amelyet Ön irányíthat. Tekintse meg a <doclink>Flatpak dokumentációját</doclink> a jó alkalmazásazonosítókról.",
   "settings": "Beállítások",
   "setup-flathub": "A Flathub beállítása",
-  "setup-flathub-description": "Flathub-beállítás az alkalmazások telepítéséhez és frissítéséhez a rendszeren.",
+  "setup-flathub-description": "Kövesse a Linux-disztribúciójához tartozó útmutatót a Flatpak telepítéséhez, a Flathub tároló hozzáadásához és az alkalmazások telepítésének megkezdéséhez.",
   "apps": "Alkalmazások",
   "count-desktop-apps": "Összes asztali alkalmazás",
   "rss-apps": "Szüksége van egy RSS-alkalmazásra? Keressen kiválóakat a <link>Flathubon</link>.",
@@ -280,7 +280,7 @@
   "moderation-outdated": "Elavult",
   "moderation-approved-by": "Jóváhagyta: {handledBy} ekkor: {handledAt} ({handledAtRel})",
   "moderation-rejected-by": "Elutasította: {handledBy} ekkor: {handledAt} ({handledAtRel})",
-  "moderation-dev-description": "Az alkalmazások metaadatainak bizonyos módosításait, például a nevét vagy leírását, a Flathub csapatának felül kell vizsgálnia. Itt tekintheti meg a jelenlegi és korábbi felülvizsgálati kérelmek állapotát.",
+  "moderation-dev-description": "A Flathub felülvizsgálja az alkalmazás adatlapjának egyes módosításait, például a nevét vagy leírását.",
   "filters": "Szűrők",
   "runtime-distribution": "Futtatókörnyezetek megoszlása",
   "flathub-index-description": "Szerezze be kedvenc alkalmazásai legújabb verzióit bármely Linux-disztribúcióhoz",
@@ -471,7 +471,8 @@
     "general-runtime-not-eol": "A futtatókörnyezet életciklusa nem járt le",
     "stats-by-category": "Minőségi irányelvek ellenőrzési állapota kategóriánként",
     "last-edited": "Szerkesztette: {editor} · {time}",
-    "system-editor": "Rendszer"
+    "system-editor": "Rendszer",
+    "request-review-error": "Nem sikerült ellenőrzést kérni. Próbálja újra."
   },
   "app-listing-quality": "Alkalmazás-adatlap minősége",
   "moderation-build-id": "Összeállítás-azonosító",
@@ -508,7 +509,7 @@
   "flathub-the-linux-app-store": "A Flathub a Linux alkalmazásáruháza",
   "archive-app": "Alkalmazás archiválása",
   "archive": "Archiválás",
-  "do-you-really-want-to-archive-app": "Biztos, hogy szeretné? Ez érvényteleníti a feltöltési tokeneket, és archiválja az alkalmazást.",
+  "do-you-really-want-to-archive-app": "Archiválás előtt tekintse át az alábbiakat.",
   "enter-end-of-life-message": "Életciklus végére utaló üzenet megadása",
   "rebase-onto-other-app": "Adja meg az alkalmazásazonosítót, amelyre az alkalmazás át lesz irányítva",
   "install-x": "{app_name} telepítése Linuxra",
@@ -643,7 +644,13 @@
   },
   "download": {
     "install-x": "A(z) „{x}” telepítése",
-    "fallback-instructions": "<opening>A(z) „{name}” megnyitása a szoftverkezelőben…</opening><support>Ha semmi sem történik, lehet, hogy a rendszere nem támogatja a <i>flatpak+https</i> URL-eket.</support><listPrefix>Ebben az esetben az alábbi lehetőségek állnak rendelkezésére:</listPrefix><ol><li>Töltse le a <link>.flatpakref fájlt</link></li><li>Majd futtassa azt a fájlkezelő segítségével</li></ol><setupLine><linkSetup>Útmutató a Flatpak telepítéséhez</linkSetup></setupLine>"
+    "fallback-instructions": "<opening>A(z) „{name}” megnyitása a szoftverkezelőben…</opening><support>Ha semmi sem történik, lehet, hogy a rendszere nem támogatja a <i>flatpak+https</i> URL-eket.</support><listPrefix>Ebben az esetben az alábbi lehetőségek állnak rendelkezésére:</listPrefix><ol><li>Töltse le a <link>.flatpakref fájlt</link></li><li>Majd futtassa azt a fájlkezelő segítségével</li></ol><setupLine><linkSetup>Útmutató a Flatpak telepítéséhez</linkSetup></setupLine>",
+    "open-instructions": "A szoftverkezelő a Linux alkalmazásboltja. Engedélyezze, hogy a böngésző megnyissa, majd válassza a Telepítés lehetőséget.",
+    "open-again": "Megnyitás a szoftverkezelőben",
+    "file-description": "Nyissa meg a Letöltések mappából a fájlt a szoftverkezelőben, majd válassza a Telepítés lehetőséget.",
+    "download-file": ".flatpakref letöltése",
+    "open-file": "A .flatpakref fájl az alkalmazásra mutat. A letöltése még nem telepíti az alkalmazást.",
+    "terminal-instructions": "A beállítás után illessze be ezt a parancsot a Linux rendszere termináljába, majd nyomja meg az Enter billentyűt."
   },
   "country-statistics": "Országonkénti statisztika",
   "since-x": "Ekkortól: {date}",
@@ -670,7 +677,7 @@
     "most-popular": "Legnépszerűbb",
     "title": "{year} éves áttekintés",
     "description": "Egy évnyi növekedés és innováció ünneplése a Flathubon",
-    "category-highlights": "Kategória-kiemelések",
+    "category-highlights": "Kategóriakiemelések",
     "most-popular-description": "Az alkalmazás, amelyet idén a legtöbben töltöttek le",
     "total-downloads": "Összes letöltés",
     "new-apps": "Új alkalmazás",
@@ -685,7 +692,7 @@
     "most-improved": "Legtöbbet fejlődött",
     "most-improved-description": "Az alkalmazás, amely az előző évhez képest a legnagyobb százalékos növekedést érte el",
     "geographic-insights": "Földrajzi áttekintés",
-    "countries-reached": "Elért országok",
+    "countries-reached": "Elért ország",
     "fastest-growing-regions": "Leggyorsabban növekvő régiók",
     "top-countries": "Vezető országok",
     "trending-categories": "Feltörekvő kategóriák",
@@ -693,8 +700,20 @@
     "year-over-year-growth": "Éves növekedés",
     "downloads-vs-previous-year": "Letöltések az előző évhez képest ({year})",
     "hidden-gems": "Rejtett gyöngyszemek",
-    "hidden-gems-description": "Egyre nagyobb népszerűségnek örvendő alkalmazások",
-    "platform-downloads": "Letöltések platform szerint"
+    "hidden-gems-description": "Néhány alkalmazás, amely talán elkerülte a figyelmét idén.",
+    "platform-downloads": "Letöltések platform szerint",
+    "per-capita-description": "A népességi adatokkal nem rendelkező országok nem szerepelnek az összesítésben.",
+    "award-guide": "Hogyan választjuk ki a nyerteseket",
+    "more-downloads": "{count, number} további letöltés",
+    "arrivals": "{count, number} alkalmazás került fel a Flathubra ebben az évben: {year}",
+    "meet-arrivals": "Többek között",
+    "outside-previous-top-ten": "Nem szerepelt a tavalyi legjobb 10 között",
+    "previous-rank": "{rank, number}. hely ({year})",
+    "returning-champion": "{year} évben is az első helyen végzett",
+    "category-gain": "Legnagyobb növekedés: <link>{app}</link> (+{count, number} letöltés)",
+    "data-through": "Adatok eddig: {date}",
+    "annual-growth": "Éves növekedés",
+    "x-growth-formatted": "{percentage} növekedés"
   },
   "or-enter-custom-amount": "Vagy adjon meg egy egyedi összeget",
   "special-code-description": "Ez az alkalmazás speciális licenc alatt készült. A forráskód nem feltétlenül nyilvános.",
@@ -757,7 +776,7 @@
   "curated-app-selection-themes": {
     "new-year-new-workflows": {
       "header": "Új év, új munkafolyamatok",
-      "description": "Alkalmazások jegyzeteléshez, feladatok nyomon követéséhez és tervezéshez"
+      "description": "Alkalmazások az újrakezdéshez, bármilyen munkamódszert is követ"
     },
     "free-software-favorites": {
       "header": "A csapat kedvencei",
@@ -765,7 +784,7 @@
     },
     "spring-creativity": {
       "header": "Engedje szabadjára a kreativitását",
-      "description": "Alapvető alkalmazások rajzoláshoz, fényképszerkesztéshez és digitális tervezéshez"
+      "description": "Dolgozzon képekkel, hanggal, videóval és még sok mással"
     },
     "fresh-desktop-releases": {
       "header": "Építsen natív alkalmazásokat",
@@ -773,19 +792,19 @@
     },
     "staying-connected": {
       "header": "Maradjon kapcsolatban",
-      "description": "Nélkülözhetetlen együttműködési és kommunikációs alkalmazások"
+      "description": "Alkalmazások megosztáshoz, beszélgetéshez és közös időtöltéshez"
     },
     "summer-travel": {
       "header": "Készen áll a nyaralásra?",
-      "description": "Térképes, közlekedési, időjárási és utazástervező alkalmazások"
+      "description": "Alkalmazások, bárhová is vezessen a következő utad"
     },
     "back-to-learning": {
       "header": "Mindennap okosabban",
-      "description": "Alkalmazások tanuláshoz, kutatáshoz és íráshoz"
+      "description": "Alkalmazások az ismeretek felfedezéséhez, elsajátításához és létrehozásához"
     },
     "winter-comforts": {
       "header": "Helyezze magát kényelembe",
-      "description": "Remek alkalmazások olvasáshoz, filmnézéshez és játékhoz"
+      "description": "Alkalmazások a kikapcsolódáshoz és a gondok elfeledéséhez"
     },
     "tools-for-developers": {
       "header": "Alapvető eszközök webfejlesztőknek",
@@ -793,19 +812,19 @@
     },
     "take-better-notes": {
       "header": "Jegyzeteljen hatékonyabban",
-      "description": "Találja meg az új kedvenc jegyzetelő alkalmazását"
+      "description": "Új eszközök a legjobb ötletei lejegyzéséhez"
     },
     "get-focused": {
       "header": "Összpontosítson",
-      "description": "Remek alkalmazások feladatkezeléshez"
+      "description": "Minden, amire szüksége van, hogy lendületben maradjon"
     },
     "make-some-noise": {
       "header": "Alkosson zenét",
-      "description": "Alkalmazások zeneszerzéshez és zenei produkciók készítéséhez"
+      "description": "Alkalmazások hangok létrehozásához, lejátszásához és felfedezéséhez"
     },
     "get-to-work": {
       "header": "Lásson munkához",
-      "description": "Nélkülözhetetlen irodai alkalmazások"
+      "description": "Alkalmazások, amelyek segítenek elvégezni a teendőit"
     }
   },
   "manage": "Kezelés",
@@ -915,10 +934,10 @@
   "email-login-resend-in": "Újraküldés {seconds} másodperc múlva",
   "email-login-check-your-inbox": "Ha a megadott cím érvényes, hamarosan megérkezik a bejelentkezési hivatkozás. A hivatkozás 15 percig érvényes. Ha GitHub-, GitLab-, GNOME- vagy KDE-fiókkal regisztrált, inkább az adott szolgáltatóval jelentkezzen be.",
   "email-login-sign-in": "Bejelentkezés",
-  "email-login-invalid-or-expired": "Ez a bejelentkezési hivatkozás érvénytelen vagy lejárt. A folytatáshoz kérjen újat.",
-  "email-login-request-new-link": "Új hivatkozás kéréséhez térjen vissza a bejelentkezési oldalra.",
+  "email-login-invalid-or-expired": "Ez a bejelentkezési hivatkozás érvénytelen vagy lejárt.",
+  "email-login-request-new-link": "Új bejelentkezési hivatkozás kérése",
   "email-login-rate-limited": "Túl sok próbálkozás. Várjon egy percet, majd próbálja újra.",
-  "email-login-session-conflict": "Ebben a böngészőben már egy másik felhasználóként van bejelentkezve. Ha ezt a hivatkozást szeretné használni, előbb jelentkezzen ki.",
+  "email-login-session-conflict": "Egy másik fiókkal van bejelentkezve. Jelentkezzen ki az új bejelentkezési hivatkozás használatához.",
   "email-login-oauth-upgrade-required": "Ehhez a művelethez egy külső szolgáltatónál létrehozott fiók szükséges. A folytatáshoz kapcsolja össze a GitHub-, GitLab-, GNOME- vagy KDE-fiókját a beállításokban.",
   "verified-email": "Ellenőrzött e-mail-cím",
   "email-login-replaced": "Ennél a fióknál az e-mailes bejelentkezést véglegesen felváltotta a külső szolgáltatóval történő bejelentkezés.",
@@ -989,5 +1008,80 @@
   "moderation-rejected": "Elutasítva",
   "moderation-approved-on": "Jóváhagyva: {handledAt} ({handledAtRel})",
   "moderation-rejected-on": "Elutasítva: {handledAt} ({handledAtRel})",
-  "moderation-discussion-opened-by": "A beszélgetést megnyitotta: {openedBy}"
+  "moderation-discussion-opened-by": "A beszélgetést megnyitotta: {openedBy}",
+  "country-downloads": {
+    "summary": "Letöltések, nem felhasználók.",
+    "no-country-data": "Még nincsenek országonkénti adatok.",
+    "population-source": "{year}. évi népességi adatok",
+    "methodology": "A mutatók a letöltések, nem a felhasználók számán alapulnak. Népességi adatok nélkül nem számítható arány.",
+    "description": "Letöltések, nem felhasználók.",
+    "country": "Ország",
+    "lower": "Kevesebb",
+    "higher": "Több",
+    "total-downloads": "Összes letöltés",
+    "per-100000": "100 000 lakosra vetítve",
+    "per-capita-map-label": "Letöltések száma 100 000 lakosra vetítve országonként",
+    "x-per-100000": "{x} letöltés 100 000 lakosra vetítve",
+    "x-total": "Összesen: {x}",
+    "population-unavailable": "Nem érhetők el népességi adatok",
+    "source": "A(z) {year} évközi előrejelzések a <source>UN World Population Prospects {revision}</source> adatbázisból származnak, amely a <license>CC BY 3.0 IGO</license> licenc alatt érhető el."
+  },
+  "country-installs": {
+    "title": "Telepítések országonként",
+    "total-installs": "Összes telepítés",
+    "description": "A mutatók a telepítések, nem a felhasználók számán alapulnak.",
+    "per-capita-map-label": "Telepítések száma 100 000 lakosra vetítve országonként",
+    "x-per-100000": "{x} telepítés 100 000 lakosra vetítve"
+  },
+  "read-more": "További információ",
+  "metainfo-translations": "Metaadatok fordításai",
+  "translation-workspace": {
+    "needs-attention": "Figyelmet igényel",
+    "review": "Ellenőrzés",
+    "review-app": "A(z) {app} ellenőrzése",
+    "review-saved": "Mentett fordítások ellenőrzése",
+    "review-reason": "Néhány mentett fordítás már nem egyezik az aktuális adatlap szövegével.",
+    "review-help": "Hasonlítsa össze a mentett szöveget az aktuális adatlappal. Az ellenőrzés megjelölése előtt másolja ki a megtartani kívánt szövegeket.",
+    "reviewed": "Fordítási előzmények",
+    "mark-reviewed": "Ellenőrzöttnek jelölés",
+    "confirm-review": "Mindenki számára ellenőrzöttnek jelöli ezt a fordítást? A fordítási előzmények között továbbra is megtalálja.",
+    "no-review": "Nincsenek ellenőrzésre váró mentett fordítások.",
+    "disabled-title": "A fordítás le van tiltva",
+    "translations-disabled": "A karbantartók nem fogadnak fordításokat ehhez az adatlaphoz a Flathubon keresztül.",
+    "translate-another": "Másik alkalmazás fordítása",
+    "paused": "A Flathub egyelőre nem tudja közzétenni ezeket a módosításokat. A mentett fordításokat továbbra is kimásolhatja.",
+    "retry": "A Flathub újra ellenőrzi az adatlapot. A fordításai mentve vannak.",
+    "publishing": "A Flathub háromóránként ellenőrzi a mentett módosításokat.",
+    "unavailable": "Jelenleg nem szerkesztheti ezt az adatlapot. A mentett fordításokat továbbra is kimásolhatja.",
+    "reload-source": "Az adatlap megváltozott. Újratöltés előtt másolja ki a nem mentett szöveget.",
+    "intro": "Alkalmazásnevek, összefoglalók és leírások fordítása a Flathubhoz.",
+    "choose-app": "Alkalmazás kiválasztása",
+    "search": "Alkalmazás keresése név vagy azonosító alapján",
+    "show-more": "További alkalmazások megjelenítése",
+    "no-matches": "Nincs találat.",
+    "change-language": "Nyelv módosítása",
+    "save-shortcut": "Ctrl + Enter",
+    "preview-title": "Az adatlap előnézete ({language})",
+    "preview-help": "Ez az előnézet a még nem mentett módosításokat is tartalmazza. Az üres mezőkben az eredeti szöveg jelenik meg."
+  },
+  "saved-cards-load-error": "A mentett kártyák betöltése nem sikerült.",
+  "transaction-history-load-error": "A tranzakciós előzmények betöltése nem sikerült.",
+  "moderation-permissions-changed-count": "{count, plural, one {# módosított jogosultság} other {# módosított jogosultság}}",
+  "deleting-account": "Fiók törlése…",
+  "donation-welcome": "Ha használja a Flathubot, és szeretné támogatni a működését, örömmel fogadjuk adományát.",
+  "donation-use-heading": "Mire fordítjuk az adományokat",
+  "donation-hosting": "Adományával hozzájárulhat az alkalmazásokat és frissítéseket kiszolgáló kiszolgálók fenntartásához. Emellett Ön segít a Flathub és az alkalmazások közzétételéhez használt eszközök karbantartásában is.",
+  "donation-development": "Az adományok a Flatpak és az asztali portálok fejlesztését is támogatják. A portálok lehetővé teszik, hogy az alkalmazások hozzáférést kérjenek a fájlokhoz és más rendszerszolgáltatásokhoz.",
+  "app-recommendations-title": "Ezek is tetszhetnek",
+  "resume-payment-authentication": "Fizetés hitelesítésének folytatása",
+  "login-to-bookmark": "Jelentkezzen be az alkalmazás könyvjelzőzéséhez",
+  "bookmark-count": "{count, plural, one {# könyvjelző} other {# könyvjelző}}",
+  "developer-invite-code": "Fejlesztői meghívókód",
+  "developer-invite-code-help": "Kérje el a fejlesztőtől a kódját a <portal>Developer Portal</portal> felületről.",
+  "view-all-add-ons": "Összes kiegészítő megtekintése",
+  "no-network-access-description": "Az alkalmazás nem fér hozzá a hálózathoz.",
+  "email-login-signing-in": "Bejelentkezés…",
+  "email-login-retry-sign-in": "Bejelentkezés újrapróbálása",
+  "email-login-logout-error": "Nem sikerült kijelentkezni. Próbálja újra.",
+  "email-login-logging-out": "Kijelentkezés…"
 }

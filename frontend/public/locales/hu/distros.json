@@ -6,7 +6,7 @@
   "chrome_os": {
     "step-5": {
       "name": "Újraindítás",
-      "text": "<text>A telepítés befejezéséhez indítsa újra a Linux operációs rendszert. Ezt megteheti, ha jobb gombbal a terminálra kattint, majd a „Linux leállítása” lehetőségre. Most már csak <link>alkalmazásokat kell telepítenie</link>!</text>"
+      "text": "<text>A telepítés befejezéséhez indítsa újra a Linux rendszert. Ezt megteheti, ha jobb gombbal a terminálra kattint, majd a „Linux leállítása” lehetőségre. Most már csak <link>alkalmazásokat kell telepítenie</link>!</text>"
     },
     "step-4": {
       "name": "A Flathub-tároló hozzáadása",
@@ -49,7 +49,7 @@
     },
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak Arch Linuxra való telepítéséhez nyissa meg a terminálalkalmazást, és futtassa:</text> <code></code>"
+      "text": "<text>A Flatpak Arch Linuxra való telepítéséhez nyissa meg a Terminál alkalmazást, és futtassa:</text> <code></code>"
     },
     "distroName": "Arch"
   },
@@ -66,7 +66,11 @@
       "name": "A Flathub-tároló hozzáadása",
       "text": "<text>A Flathub a legjobb hely a Flatpak alkalmazások beszerzésére. Az engedélyezéséhez töltse le és telepítse a <filelink>Flathub-tárolófájlt</filelink>, vagy futtassa a következőket egy terminálon:</text> <code></code>"
     },
-    "distroName": "Debian"
+    "distroName": "Debian",
+    "install-bazaar": {
+      "name": "A Bazár telepítése",
+      "text": "<text>Ha a Flathub már engedélyezve van, telepítse a Bazaar alkalmazást közvetlenül a Flathubról a következő parancs futtatásával:</text> <code></code> <text>Ezután indítsa el az asztali környezetből a Flatpak-alkalmazások grafikus telepítéséhez.</text>"
+    }
   },
   "rocky_linux": {
     "step-1": {
@@ -86,7 +90,7 @@
   "gentoo": {
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak Gentoo rendszerre történő telepítéséhez nyissa meg a terminálalkalmazást, és futtassa:</text> <code></code>"
+      "text": "<text>A Flatpak Gentoo rendszerre történő telepítéséhez nyissa meg a Terminál alkalmazást, és futtassa:</text> <code></code>"
     },
     "step-2": {
       "name": "A Flathub-tároló hozzáadása",
@@ -101,33 +105,41 @@
   "kubuntu": {
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak Kubuntu telepítéséhez nyissa meg a Discover alkalmazást, lépjen a Beállításokba, telepítse a Flatpak háttérprogramot, majd indítsa újra a Discover alkalmazást.</text>"
+      "text": "<text>A Flatpak telepítéséhez a Kubuntu rendszerre nyissa meg a Terminál alkalmazást, és futtassa a következő parancsot:</text> <code></code>"
     },
     "step-3": {
       "name": "A Flathub-tároló hozzáadása",
-      "text": "<text>A Flathub a legjobb hely a Flatpak alkalmazások beszerzésére. Az engedélyezéséhez nyissa meg a Discover-t, lépjen a Beállításokba, és adja hozzá a Flathub-tárolót.</text>"
+      "text": "<text>A Flathub a legjobb hely a Flatpak-alkalmazások beszerzéséhez. Az engedélyezéséhez futtassa a következő parancsot:</text> <code></code>"
     },
     "step-4": {
       "name": "Újraindítás",
       "text": "<text>A beállítás befejezéséhez indítsa újra a rendszert. Most már csak <link>alkalmazásokat kell telepítenie</link>!</text>"
     },
-    "distroName": "Kubuntu"
+    "distroName": "Kubuntu",
+    "install-bazaar": {
+      "name": "A Bazár telepítése",
+      "text": "<text>Ha a Flathub már engedélyezve van, telepítse a Bazaar alkalmazást közvetlenül a Flathubról a következő parancs futtatásával:</text> <code></code> <text>Ezután indítsa el az asztali környezetből a Flatpak-alkalmazások grafikus telepítéséhez.</text>"
+    }
   },
   "solus": {
     "step-3": {
       "name": "Újraindítás",
-      "text": "<text>A beállítás befejezéséhez indítsa újra a rendszert. Most már csak <link>alkalmazásokat kell telepítenie</link>!</text> <text>Megjegyzés: a Flatpak alkalmazások grafikus telepítése csak a GNOME Szoftveren és/vagy a KDE Discoveren keresztül érhető el.</text>"
+      "text": "<text>A beállítás befejezéséhez indítsa újra a rendszert. Ezután már csak <link>alkalmazásokat kell telepítenie</link>!</text>"
     },
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak Solusra való telepítéséhez nyissa meg a terminálalkalmazást, és futtassa:</text> <code></code>"
+      "text": "<text>A Flatpak Solusra való telepítéséhez nyissa meg a Terminál alkalmazást, és futtassa:</text> <code></code>"
     },
     "step-2": {
       "name": "A Flathub-tároló hozzáadása",
       "text": "<text>A Flathub a legjobb hely a Flatpak alkalmazások beszerzésére. Az engedélyezéséhez töltse le és telepítse a <filelink>Flathub-tárolófájlt</filelink>, vagy futtassa a következőket egy terminálon:</text> <code></code>"
     },
-    "introduction": "<text>A Flatpak támogatás be van építve a Solus 4.7-es és újabb verzióiba—nincs szükség beállításra! A Flatpak alkalmazások telepíthetők a GNOME Szoftver és/vagy a KDE Discover segítségével.</text> <text>Ha a Flatpak nincs telepítve, kövesse az alábbi utasításokat a kezdéshez.</text>",
-    "distroName": "Solus"
+    "introduction": "<text>A Flatpak-támogatás be van építve a Solus 4.7-es és újabb verzióiba, így nincs szükség külön beállításra! A Flatpak-alkalmazások a Bazár segítségével telepíthetők.</text> <text>Ha a Flatpak nincs telepítve, kövesse az alábbi útmutatót az első lépésekhez.</text>",
+    "distroName": "Solus",
+    "install-bazaar": {
+      "name": "A Bazár telepítése",
+      "text": "<text>Ha a Flathub már engedélyezve van, telepítse a Bazaar alkalmazást közvetlenül a Flathubról a következő parancs futtatásával:</text> <code></code> <text>Ezután indítsa el az asztali környezetből a Flatpak-alkalmazások grafikus telepítéséhez.</text>"
+    }
   },
   "alpine": {
     "step-1": {
@@ -142,7 +154,11 @@
       "name": "A Flathub-tároló hozzáadása",
       "text": "<text>A Flathub a legjobb hely a Flatpak alkalmazások beszerzésére. Az engedélyezéséhez töltse le és telepítse a <filelink>Flathub-tárolófájlt</filelink>, vagy futtassa a következőket egy terminálon:</text> <code></code>"
     },
-    "distroName": "Alpine"
+    "distroName": "Alpine",
+    "install-bazaar": {
+      "name": "A Bazár telepítése",
+      "text": "<text>Ha a Flathub már engedélyezve van, telepítse a Bazaar alkalmazást közvetlenül a Flathubról a következő parancs futtatásával:</text> <code></code> <text>Ezután indítsa el az asztali környezetből a Flatpak-alkalmazások grafikus telepítéséhez.</text>"
+    }
   },
   "mageia": {
     "step-1": {
@@ -200,7 +216,7 @@
     },
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak Deepin operációs rendszerre történő telepítéséhez futtassa a következőket egy terminálon:</text> <code></code>"
+      "text": "<text>A Flatpak Deepin rendszerre történő telepítéséhez futtassa a következőket egy terminálon:</text> <code></code>"
     },
     "step-3": {
       "name": "Deepin-témák telepítése",
@@ -221,7 +237,11 @@
       "name": "Újraindítás",
       "text": "<text>A beállítás befejezéséhez indítsa újra a rendszert. Most már csak <link>alkalmazásokat kell telepítenie</link>!</text>"
     },
-    "distroName": "Pardus"
+    "distroName": "Pardus",
+    "install-bazaar": {
+      "name": "A Bazár telepítése",
+      "text": "<text>Ha a Flathub már engedélyezve van, telepítse a Bazaar alkalmazást közvetlenül a Flathubról a következő parancs futtatásával:</text> <code></code> <text>Ezután indítsa el az asztali környezetből a Flatpak-alkalmazások grafikus telepítéséhez.</text>"
+    }
   },
   "pisi_gnulinux": {
     "step-3": {
@@ -241,7 +261,7 @@
   "gnu_guix": {
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak GNU Guix operációs rendszerre történő telepítéséhez futtassa a következőt egy terminálon:</text> <code></code>"
+      "text": "<text>A Flatpak GNU Guix rendszerre történő telepítéséhez futtassa a következőt egy terminálon:</text> <code></code>"
     },
     "step-3": {
       "text": "<text>A beállítás befejezéséhez indítsa újra a rendszert. Most már csak <link>alkalmazásokat kell telepítenie</link>!</text> <text>Megjegyzés: Előfordulhat, hogy a Flatpak alkalmazások grafikus telepítése nem lehetséges a GNU Guix rendszeren.</text>",
@@ -256,7 +276,7 @@
   "crystal_linux": {
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak Crystal Linux operációs rendszerbe történő telepítéséhez először meg kell győződnie arról, hogy a csomagok naprakészek. Futtassa a következőket egy terminálon:</text> <codeUpdate></codeUpdate> <text>Ezután telepítse a Flatpakot:</text> <code></code>"
+      "text": "<text>A Flatpak Crystal Linux rendszerbe történő telepítéséhez először meg kell győződnie arról, hogy a csomagok naprakészek. Futtassa a következőket egy terminálon:</text> <codeUpdate></codeUpdate> <text>Ezután telepítse a Flatpakot:</text> <code></code>"
     },
     "step-3": {
       "name": "Újraindítás",
@@ -291,11 +311,11 @@
     },
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak ALT Linux családba tartozó operációs rendszerekre való telepítéséhez nyissa meg a terminálalkalmazást, és futtassa:</text> <code></code>"
+      "text": "<text>A Flatpak ALT Linux családba tartozó rendszerekre való telepítéséhez nyissa meg a Terminál alkalmazást, és futtassa:</text> <code></code>"
     },
     "step-2": {
       "name": "A Flathub-tároló hozzáadása",
-      "text": "<text>A Flathub remek hely a Flatpak alkalmazások beszerzésére. Az Alt operációs rendszeren való engedélyezéséhez futtassa a következőt:</text> <code></code>"
+      "text": "<text>A Flathub remek hely a Flatpak alkalmazások beszerzésére. Az Alt rendszeren való engedélyezéséhez futtassa a következőt:</text> <code></code>"
     },
     "distroName": "ALT Linux"
   },
@@ -318,7 +338,7 @@
     },
     "step-2": {
       "name": "A Flathub-tároló hozzáadása",
-      "text": "<text>A Flathub a legjobb hely a Flatpak alkalmazások beszerzésére. Az engedélyezéséhez futtassa:</text> <code></code> <text><strong>Fontos megjegyzés:</strong> Javasoljuk, hogy Raspberry Pi OS 64 bites operációs rendszert használjon, mivel az újabb alkalmazások valószínűleg csak ezen a platformon lesznek elérhetők.</text>"
+      "text": "<text>A Flathub a legjobb hely a Flatpak alkalmazások beszerzésére. Az engedélyezéséhez futtassa:</text> <code></code> <text><strong>Fontos megjegyzés:</strong> Javasoljuk, hogy Raspberry Pi OS 64 bites rendszert használjon, mivel az újabb alkalmazások valószínűleg csak ezen a platformon lesznek elérhetők.</text>"
     },
     "step-3": {
       "name": "Újraindítás",
@@ -336,7 +356,7 @@
     },
     "step-1": {
       "name": "A Flatpak telepítése",
-      "text": "<text>A Flatpak EndeavourOS operációs rendszerre történő telepítéséhez először meg kell győződnie arról, hogy a telepítés naprakész, és futtassa a következőket egy terminálon:</text> <codeUpdate></codeUpdate> <text>Ezután telepítse a Flatpakot:</text> <code></code>"
+      "text": "<text>A Flatpak EndeavourOS rendszerre történő telepítéséhez először meg kell győződnie arról, hogy a telepítés naprakész, és futtassa a következőket egy terminálon:</text> <codeUpdate></codeUpdate> <text>Ezután telepítse a Flatpakot:</text> <code></code>"
     },
     "step-3": {
       "name": "Újraindítás",
@@ -365,6 +385,10 @@
     "step-3": {
       "name": "A Flathub-tároló hozzáadása",
       "text": "<text>A Flathub a legjobb hely a Flatpak alkalmazások beszerzésére. Az engedélyezéséhez töltse le és telepítse a <filelink>Flathub tárolófájlt</filelink>, vagy futtassa a következőt:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "A Bazár telepítése",
+      "text": "<text>Ha a Flathub már engedélyezve van, telepítse a Bazaar alkalmazást közvetlenül a Flathubról a következő parancs futtatásával:</text> <code></code> <text>Ezután indítsa el az asztali környezetből a Flatpak-alkalmazások grafikus telepítéséhez.</text>"
     }
   },
   "fedora": {
@@ -383,7 +407,7 @@
     "distroName": "elementary OS",
     "step-1": {
       "name": "Alkalmazások telepítése",
-      "text": "<text>Az elementary OS operációs rendszer 5.1-es és újabb verziói már készen állnak a Flatpak támogatással. A nem válogatott alkalmazások esetén lépjen a <link>Flathub</link> oldalra, és telepítse bármelyik alkalmazást a nagy \"Telepítés\" gombbal, és nyissa meg a letöltött `.flatpakref` fájlt a Sideload alkalmazással.</text> <text>Megjegyzés: Miután telepített egy alkalmazást egy tárolóról, például a Flathubról, a tárolóról származó összes többi alkalmazás is automatikusan megjelenik az Appközpontban.</text>"
+      "text": "<text>Az elementary OS 5.1-es és újabb verziói már készen állnak a Flatpak támogatással. A nem válogatott alkalmazások esetén lépjen a <link>Flathub</link> oldalra, és telepítse bármelyik alkalmazást a nagy \"Telepítés\" gombbal, és nyissa meg a letöltött `.flatpakref` fájlt a Sideload alkalmazással.</text> <text>Megjegyzés: Miután telepített egy alkalmazást egy tárolóról, például a Flathubról, a tárolóról származó összes többi alkalmazás is automatikusan megjelenik az Appközpontban.</text>"
     }
   },
   "zorin_os": {
@@ -409,16 +433,24 @@
   "slackware": {
     "distroName": "Slackware",
     "step-1": {
-      "name": "A Flatpak telepítése"
+      "name": "A Flatpak telepítése",
+      "text": "<text>A Flatpak csomag elérhető a SlackBuilds tárolóban. A telepítéséhez (feltételezve, hogy az Sbopkg/sqg eszközt használja) először hozza létre a várólistafájlt, majd futtassa a következő parancsot rootként:</text> <codeQueue></codeQueue> <text>Ezután fordítsa le a csomagot. Töltse be a várólistafájlt, nyomja meg a „Q” billentyűt, majd várja meg a folyamat végét:</text> <code></code>"
     },
     "step-3": {
-      "name": "Újraindítás"
+      "name": "Újraindítás",
+      "text": "<text>A beállítás befejezéséhez indítsa újra a rendszert. Ezután már csak <link>alkalmazásokat kell telepítenie</link>!</text> <text>Megjegyzés: Slackware alatt előfordulhat, hogy a Flatpak-alkalmazások grafikus telepítése nem lehetséges.</text>"
     },
     "step-2": {
-      "name": "Adja hozzá a Flathub-tárolót"
+      "name": "Adja hozzá a Flathub-tárolót",
+      "text": "<text>A Flathub a legjobb hely a Flatpak-alkalmazások beszerzéséhez. Az engedélyezéséhez futtassa a következő parancsot:</text> <code></code>"
     }
   },
   "t2_sde": {
-    "distroName": "T2 SDE"
+    "distroName": "T2 SDE",
+    "introduction": "<header>A Flatpak alapértelmezés szerint telepítve van a T2 SDE 26.6-os és újabb verzióiban, így nincs szükség külön beállításra!</header> <text>A Flatpak előre be van állítva a Flathub tárolóval, és tartalmazza az asztali környezetek integrációjához szükséges eszközöket is, így az alkalmazások egyetlen kattintással telepíthetők a Flathubról.</text> <text>Önnek már csak <link>alkalmazásokat kell telepítenie</link>!</text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>A Flatpak alapértelmezés szerint telepítve van a Nura rendszeren!</header> <text>Önnek már csak <link>alkalmazásokat kell telepítenie</link>!</text>"
   }
 }

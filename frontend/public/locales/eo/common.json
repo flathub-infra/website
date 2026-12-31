@@ -113,7 +113,7 @@
   "privacy-policy": "Reguloj pri privateco",
   "vending-onboard": "Krei konton ĉe Stripe Express",
   "requires-attention": "Postulas atenton",
-  "account-deletion-token-mismatch": "Ne eblis aŭtentikigi la peton por forviŝo de konto.",
+  "account-deletion-token-mismatch": "Ni ne povis konfirmi ĉi tiun peton por forviŝo. Fermu ĉi tiun dialogon, kaj rekomencu.",
   "terms-and-conditions": "Kondiĉoj pri uzado",
   "contribute-languages": "Ĉiujn ĉi tradukis la komunumo. Se vi volas helpi traduki Flathub, bonvolu <link>aliĝi al la tradukteamo de Flathub</link>.",
   "developer-settings": "Agordoj por programistoj",
@@ -467,7 +467,8 @@
     "general-runtime-not-eol": "Rultempa medio ne estas malaktuala",
     "stats-by-category": "Stato de reviziado pri normoj laŭ kategorio",
     "system-editor": "Sistemo",
-    "last-edited": "Modifita de {editor} · {time}"
+    "last-edited": "Modifita de {editor} · {time}",
+    "request-review-error": "Malsukcesis peti revizion. Reprovu."
   },
   "can-read-home-folder": "Povas legi ĉiajn datumojn en via hejma dosierujo",
   "can-read-write-all-data-on-file-system": "Povas legi kaj modifi ĉiajn datumojn sur la dosiersistemo",
@@ -1080,5 +1081,7 @@
     "translate-another": "Traduki alian apon",
     "translations-disabled": "La prizorgantoj ne akceptas tradukojn pri ĉi tiu listero per Flathub."
   },
-  "metainfo-translations": "Tradukoj de metainformoj"
+  "metainfo-translations": "Tradukoj de metainformoj",
+  "app-recommendations-title": "Eble ankaŭ plaĉos al vi",
+  "deleting-account": "Forviŝante konton…"
 }

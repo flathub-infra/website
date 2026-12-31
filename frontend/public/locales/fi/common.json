@@ -958,7 +958,8 @@
     "switch-upload-method": "Vaihda lähetysmenetelmää",
     "no-active-tokens": "Ei aktiivisia lähetyspoletteja.",
     "reviews": "Arviot",
-    "view-listing": "Näytä sovelluslistaus"
+    "view-listing": "Näytä sovelluslistaus",
+    "no-pending-reviews": "Ei katselmointia odottavia muutoksia"
   },
   "copy-success": "Kopioitu leikepöydälle",
   "copy-failed": "Ei voitu kopioida automaattisesti. Valitse teksti ja kopioi se manuaalisesti.",
@@ -1016,5 +1017,7 @@
   "read-more": "Lue lisää",
   "view-builds": "Näytä koonnit",
   "moderation-permissions-compared-with": "Vertailukohtana: {source}",
-  "developer-invite-code": "Kehittäjän kutsukoodi"
+  "developer-invite-code": "Kehittäjän kutsukoodi",
+  "app-recommendations-title": "Saatat pitää myös näistä",
+  "deleting-account": "Poistetaan tiliä…"
 }

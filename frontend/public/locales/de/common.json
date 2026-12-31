@@ -966,21 +966,37 @@
   },
   "country-installs": {
     "title": "Installationen nach Land",
-    "total-installs": "Gesamtzahl der Installationen"
+    "total-installs": "Gesamtzahl der Installationen",
+    "x-per-100000": "{x} Installationen pro 100.000 Einwohner",
+    "per-capita-map-label": "Installationen pro 100.000 Einwohner in jedem Land"
   },
   "app-maintenance": {
-    "title": "Wartung"
+    "title": "Wartung",
+    "runtime-unavailable": "Laufzeitinformationen sind nicht verfügbar.",
+    "loading-runtime": "Laufzeitinformationen werden geladen",
+    "update-checker": "Aktualisierungsprüfer"
   },
   "app-management": {
     "manage-app": "App verwalten",
     "uploads": "Hochladetokens",
     "switch-upload-method": "Hochlademethode wechseln",
-    "no-active-tokens": "Keine aktiven Hochladetokens."
+    "no-active-tokens": "Keine aktiven Hochladetokens.",
+    "reviews": "Rezensionen"
   },
   "translation-workspace": {
     "show-more": "Weitere Apps anzeigen",
     "no-matches": "Keine passenden Apps.",
     "change-language": "Sprache ändern",
-    "save-shortcut": "Strg + Eingabetaste"
-  }
+    "save-shortcut": "Strg + Eingabetaste",
+    "needs-attention": "Erfordert Aufmerksamkeit",
+    "review": "Rezension",
+    "reviewed": "Übersetzungsverlauf",
+    "disabled-title": "Übersetzungen deaktiviert",
+    "translate-another": "Eine andere App übersetzen"
+  },
+  "metainfo-translations": "Metainfo-Übersetzungen",
+  "copy-success": "In die Zwischenablage kopiert",
+  "moderation-approved": "Genehmigt",
+  "moderation-rejected": "Abgelehnt",
+  "deleting-account": "Konto wird gelöscht …"
 }

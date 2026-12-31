@@ -251,7 +251,7 @@
   "system-folder-x": "Akaram n unagraw {folder}",
   "setup-flathub": "Swel Flathub",
   "open-user-menu": "Ldi umuɣ n useqdac",
-  "find-your-distribution": "Af-d azuzer-ik·im",
+  "find-your-distribution": "Af-d azuzer-ik·im…",
   "manual-install-instructions": "Ur ttettu ara ad tḍefreḍ <distroguide>amnir n usebded i uzuzer-ik Linux</distroguide> send ma tesbeddeḍṭ",
   "could-not-find-match-for-search": "Ur nufi ara asnas i yemṣadan d unadi-inek·inem.",
   "we-love-games": "Nekkni n♥ Uraren",
@@ -321,7 +321,9 @@
     "new-apps": "Isnasen imaynuten",
     "top-countries": "Timura yufraren",
     "top-apps": "Isnasen yufraren",
-    "top-games": "Uraren yufraren"
+    "top-games": "Uraren yufraren",
+    "total-apps": "Aɣrud n yesnasen",
+    "previous-rank": "#{rank, number} deg {year}"
   },
   "content-rating": {
     "category-social": "Imetti"
