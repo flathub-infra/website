@@ -2,7 +2,455 @@
   "ubuntu": {
     "distroName": "Ubuntu",
     "step-1": {
-      "name": "Flatpak 설치"
+      "name": "Flatpak 설치",
+      "text": "<text><strong>Ubuntu 18.10 (Cosmic Cuttlefish) 이후 버전</strong>에 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 명령을 실행하세요:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Bazaar 설치",
+      "text": "<text>Flathub을 활성화했다면, 명령으로 Flathub에서 곧바로 Bazaar를 설치하세요:</text> <code></code> <text>이후 데스크톱에서 Bazaar를 실행하면 Flatpak 앱을 그래픽 환경에서 설치할 수 있습니다.</text>"
+    },
+    "step-4": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
     }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak은 Fedora Workstation, Fedora Silverblue, Fedora Kinoite에 기본으로 탑재되어 있습니다. 시작하려면, Flatpak 앱을 받기에 최적의 장소인 Flathub을 활성화하기만 하면 됩니다. Flathub은 <repolink>제3자 저장소</repolink>의 일부로 사전 구성되어 있습니다. 아니면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치할 수 있습니다.</text> <text>이제 원하는 <applink>앱을 설치</applink>하기만 하면 됩니다!</text> <text>위의 링크는 기본 GNOME 및 KDE Fedora 설치에서 정상 작동해야 하지만, 만약 모종의 이유로 실패한다면 명령으로 Flathub 원격 저장소를 수동 추가할 수 있습니다:</text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "소프트웨어 관리자에서 Flatpak 활성화",
+      "text": "<text>Manjaro 20 이후 버전에서는 Flatpak이 기본으로 탑재되어 있습니다.</text> <text>지원을 활성화하려면, <strong>소프트웨어 관리자</strong>(프로그램 추가/제거)로 이동하고</text> <text>우측의 세 줄 메뉴[혹은 데스크톱 환경에 따라 세 점]를 누른 뒤, 드롭다운 메뉴에서 \"설정\"을 선택합니다</text> <text>\"Flatpak\" 탭으로 이동하고 스위치를 켜 Flatpak 지원을 활성화합니다 (업데이트 확인도 켤 수 있으며, 켜는 것을 권장합니다).</text>"
+    },
+    "step-2": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    }
+  },
+  "endless_os": {
+    "introduction": "<text>Endless OS 3.0.0 이후부터는 Flatpak 지원이 기본으로 내장됩니다. 설정할 필요가 없습니다!</text>",
+    "distroName": "Endless OS"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Alt 계열 운영 체제에 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 좋은 곳입니다. Alt 시스템에서 활성화하려면, 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>Flatpak 설치를 완료하려면 기기를 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>할 수 있습니다!</text>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "introduction": "<text>Flatpak 애플리케이션은 Crostini Linux 호환 계층이 있는 ChromeOS에서 설치할 수 있습니다. 모든 Chrome OS 기기를 지원하지는 않으므로, 진행하기 전 기기가 호환되는지 확인해야 합니다. 호환되는 기기의 목록은 <link>여기서</link> 관리되고 있습니다.</text>",
+    "step-1": {
+      "name": "Linux 지원 활성화",
+      "text": "<text><settingslink>chrome://os-settings</settingslink>로 이동하고, <strong>개발자</strong> 쪽으로 스크롤을 내려서 <em>Linux 개발 환경</em>을 켜세요. ChromeOS에서 Linux를 다운로드하고 설치하는 데 시간이 조금 걸립니다.</text>"
+    },
+    "step-2": {
+      "name": "Linux 터미널 시작",
+      "text": "<text>검색/실행기 키를 누르고, \"터미널\"을 입력하여 터미널 앱을 엽니다.</text>"
+    },
+    "step-3": {
+      "name": "Flatpak 설치",
+      "text": "<text>Flatpak을 설치하려면, 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-5": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면 Linux를 다시 시작하세요. 터미널을 오른쪽 클릭한 뒤, \"Linux 종료\"를 눌러 진행할 수 있습니다. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    }
+  },
+  "red_hat_enterprise_linux": {
+    "introduction": "<text>Red Hat Enterprise Linux Workstation 9 이후 버전에서는 Flatpak이 기본으로 탑재되어 있습니다. 시작하려면, Flatpak 앱을 받기에 최적의 장소인 Flathub을 활성화하기만 하면 됩니다. <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하기만 하세요.</text> <text>Red Hat Enterprise Linux Workstation 8 이전 버전에 Flatpak을 설치하려면, 터미널에서 명령을 실행하세요:</text>  <code></code> <text>이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text> <text>위의 링크는 기본 Red Hat Enterprise Linux Workstation 9 설치에서 작동해야 하지만, 만약 모종의 이유로 실패한다면 명령으로 Flathub 원격 저장소를 수동 추가할 수 있습니다:</text> <codeAddRemote></codeAddRemote>",
+    "distroName": "Red Hat Enterprise Linux"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Linux Mint 18.3 이후부터는 Flatpak이 기본으로 지원됩니다. 설정할 필요가 없습니다!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Flatpak은 현재 지원 중인 openSUSE Leap, openSUSE Tumbleweed 모든 버전의 기본 저장소에서 이용할 수 있습니다.</text> <text>그래픽 설치를 선호하신다면, <link>software.opensuse.org</link>의 \"원클릭 설치\"를 통해 Flatpak을 설치할 수 있습니다. 사용 중인 배포판이 기본으로 표시되지 않는다면, 미지원 배포판 카테고리에서 <em>표시</em>를 누르고 목록에서 선택하세요.</text> <text>아니면, Zypper에서 명령줄로 Flatpak을 설치하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Arch에서 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Debian 10 (Buster) 이후 버전에서 Flatpak 패키지를 이용할 수 있습니다. 설치하려면, 루트 권한으로 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Bazaar 설치",
+      "text": "<text>Flathub을 활성화했다면, 명령으로 Flathub에서 곧바로 Bazaar를 설치하세요:</text> <code></code> <text>이후 데스크톱에서 Bazaar를 실행하면 Flatpak 앱을 그래픽 환경에서 설치할 수 있습니다.</text>"
+    },
+    "step-4": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Flatpak은 Rocky Linux 8 이후 버전에서, 소프트웨어에 GNOME(GUI 포함 서버, 워크스테이션)을 포함한 채로 설치했다면 기본으로 탑재되어 있습니다. 해당 시스템을 사용 중이라면 절차를 건너뛰셔도 됩니다. Rocky Linux에 Flatpak을 설치하려면, 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS Stream",
+    "introduction": "<text>Flatpak은 CentOS Stream 8 버전 이후에서, GNOME을 사용하는 경우 기본으로 탑재되어 있습니다. 시작하려면, Flatpak 앱을 받기에 최적의 장소인 Flathub를 활성화하기만 하면 됩니다. <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하기만 하세요.</text> <text>이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak은 AlmaLinux 8 버전 이후에서, GNOME을 사용하는 경우 기본으로 탑재되어 있습니다. 시작하려면, Flatpak 앱을 받기에 최적의 장소인 Flathub를 활성화하기만 하면 됩니다. <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하기만 하세요.</text> <text>이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Gentoo에서 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text> <text>참고: Gentoo에서는 Flatpak 앱을 그래픽 환경에서 설치하지 못할 수도 있습니다.</text>"
+    }
+  },
+  "kubuntu": {
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Kubuntu에서 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "install-bazaar": {
+      "text": "<text>Flathub을 활성화했다면, 명령으로 Flathub에서 곧바로 Bazaar를 설치하세요:</text> <code></code> <text>이후 데스크톱에서 Bazaar를 실행하면 Flatpak 앱을 그래픽 환경에서 설치할 수 있습니다.</text>",
+      "name": "Bazaar 설치"
+    },
+    "distroName": "Kubuntu"
+  },
+  "solus": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "install-bazaar": {
+      "text": "<text>Flathub을 활성화했다면, 명령으로 Flathub에서 곧바로 Bazaar를 설치하세요:</text> <code></code> <text>이후 데스크톱에서 Bazaar를 실행하면 Flatpak 앱을 그래픽 환경에서 설치할 수 있습니다.</text>",
+      "name": "Bazaar 설치"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Solus에서 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Solus",
+    "introduction": "<text>Solus 4.7 이후부터는 Flatpak이 기본으로 지원됩니다. 설정할 필요가 없습니다! Bazaar를 이용해 Flatpak 앱을 설치할 수 있습니다.</text><text>Flatpak이 설치되지 않았다면, 준비하기 위해 아래 지침을 따르세요.</text>"
+  },
+  "alpine": {
+    "step-4": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "install-bazaar": {
+      "text": "<text>Flathub을 활성화했다면, 명령으로 Flathub에서 곧바로 Bazaar를 설치하세요:</text> <code></code> <text>이후 데스크톱에서 Bazaar를 실행하면 Flatpak 앱을 그래픽 환경에서 설치할 수 있습니다.</text>",
+      "name": "Bazaar 설치"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>커뮤니티 저장소에서 Flatpak을 설치할 수 있습니다. 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Alpine"
+  },
+  "mageia": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text><text>참고: Mageia에서는 Flatpak 앱을 그래픽 환경에서 설치하지 못할 수 있습니다.</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Mageia 6 이후부터 Flatpak 패키지를 이용할 수 있습니다. DNF로 설치하려면, 루트 권한으로 명령을 실행하세요:</text> <code></code> <text>또는 <strong>urpmi</strong>로 설치하려면, 이 명령을 실행하세요:</text> <codeUrpmi></codeUrpmi>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 터미널에서 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Mageia"
+  },
+  "raspberry_pi_os": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text><text>참고: Raspberry Pi OS에서는 Flatpak 앱을 그래픽 환경에서 설치하지 못할 수 있습니다.</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Raspberry Pi OS(구 Raspbian) Stretch 이후부터 Flatpak 패키지를 이용할 수 있습니다. 설치하려면, 루트 권한으로 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code><text><strong>중요한 참고 사항:</strong> 최근 앱은 Raspberry Pi OS 64비트만 지원하므로 해당 플랫폼의 사용을 권장합니다.</text>"
+    },
+    "distroName": "Raspberry Pi OS"
+  },
+  "void_linux": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Void Linux에서 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Void Linux"
+  },
+  "nixos": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Flatpak을 설치하려면, <strong>/etc/nixos/configuration.nix</strong>에 줄을 추가해 NixOS의 <strong>services.flatpak.enable</strong> 옵션을 <strong>true</strong>로 설정하세요:</text> <code></code> <text>그 뒤, 명령으로 다시 빌드하고 새 구성으로 전환하세요:</text> <codeRebuild></codeRebuild> <text>자세한 정보는 <doclink>NixOS 문서</doclink>를 확인하세요.</text>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "NixOS"
+  },
+  "deepin": {
+    "step-4": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Deepin에서 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Deepin",
+    "step-3": {
+      "name": "Deepin 테마 설치",
+      "text": "<text>밝고 어두운 테마를 설치하려면, 명령을 실행하세요:</text> <code></code>"
+    }
+  },
+  "pardus": {
+    "step-4": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "install-bazaar": {
+      "text": "<text>Flathub을 활성화했다면, 명령으로 Flathub에서 곧바로 Bazaar를 설치하세요:</text> <code></code> <text>이후 데스크톱에서 Bazaar를 실행하면 Flatpak 앱을 그래픽 환경에서 설치할 수 있습니다.</text>",
+      "name": "Bazaar 설치"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Pardus 2019 이후부터 Flatpak 패키지를 이용할 수 있습니다. 설치하려면, 루트 권한으로 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하거나 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Pardus"
+  },
+  "mx_linux": {
+    "step-2": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "distroName": "MX Linux",
+    "step-1": {
+      "name": "소프트웨어 관리자에서 Flatpak 활성화",
+      "text": "<text>MX 18 이후부터 Flatpak 지원이 내장되어 있습니다. 다음 지침으로 Flathub 저장소를 활성화하기만 하면 됩니다:</text> <text><strong>MX 패키지 설치기</strong>(메뉴를 연 뒤 MX 도구 확인)를 열고, \"Flatpaks\" 탭을 고릅니다. 저장소를 활성화하려면 루트 비밀번호를 입력해야 합니다.</text>"
+    }
+  },
+  "pisi_gnulinux": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text><text>참고: Pisi GNU/Linux에서는 Flatpak 앱을 그래픽 환경에서 설치하지 못할 수 있습니다.</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Pisi 2.1 이후부터 Flatpak 패키지를 이용할 수 있습니다. 설치하려면, 루트 권한으로 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Pisi GNU/Linux"
+  },
+  "endeavouros": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text><text>참고: EndeavourOS에서는 Flatpak 앱을 그래픽 환경에서 설치하지 못할 수 있습니다.</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>EndeavorOS에 Flatpak을 설치하려면, 먼저 설치 환경을 최신 상태로 만들어야 합니다. 터미널에서 명령을 실행하세요:</text> <codeUpdate></codeUpdate> <text>그 뒤 Flatpak을 설치하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "EndeavourOS"
+  },
+  "gnu_guix": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text><text>참고: GNU Guix에서는 Flatpak 앱을 그래픽 환경에서 설치하지 못할 수 있습니다.</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>GNU Guix에서 Flatpak을 설치하려면, 터미널 앱을 열고 명령을 실행하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "GNU Guix"
+  },
+  "crystal_linux": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>Crystal Linux에 Flatpak을 설치하려면, 먼저 패키지가 최신 상태여야 합니다. 터미널에서 명령을 실행하세요:</text> <codeUpdate></codeUpdate> <text>그 뒤 Flatpak을 설치하세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Crystal Linux",
+    "introduction": "<header>Crystal Linux에는 Flatpak이 기본으로 설치되어 있습니다.</header> <text>설치 시 jade_gui를 사용하지 않았거나 설치하지 않도록 선택했다면, 다음 절차를 통해 Flatpak을 설정할 수 있습니다.</text>"
+  },
+  "slackware": {
+    "step-3": {
+      "name": "다시 시작",
+      "text": "<text>설정을 완료하려면, 시스템을 다시 시작하세요. 이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text><text>참고: Slackware에서는 Flatpak 앱을 그래픽 환경에서 설치하지 못할 수 있습니다.</text>"
+    },
+    "step-1": {
+      "name": "Flatpak 설치",
+      "text": "<text>SlackBuilds에서 Flatpak 패키지를 이용할 수 있습니다. (Sbopkg/sqg 사용을 가정하고) 설치하려면, 먼저 queuefile을 생성한 뒤 루트 권한으로 명령을 실행하세요:</text> <codeQueue></codeQueue> <text>그 뒤 컴파일 하세요. queuefile을 불러오고, 'Q' 키를 누르고, 기다리세요:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub 저장소 추가",
+      "text": "<text>Flathub은 Flatpak 앱을 받기에 최적인 곳입니다. 켜려면 명령을 실행하세요:</text> <code></code>"
+    },
+    "distroName": "Slackware"
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx",
+    "introduction": "<header>현재 지원 중인 모든 OpenMandriva 버전에 Flatpak 지원이 내장되어 있으며 'Rock 5.0' 고정/안정 릴리스부터, 'Cooker' 개발 릴리스를 거쳐, 롤링 릴리스인 'ROME'까지 모두 지원합니다.</header> <text>Flatpak에 사전에 구성된 Flathub 저장소도 포함되어 있습니다.</text>"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>Pop!_OS 20.04 이후부터는 Flatpak이 기본으로 지원됩니다. 설정할 필요가 없습니다!</text>"
+  },
+  "kde_neon": {
+    "introduction": "<text>KDE neon 19 이후부터는 Flatpak이 기본으로 지원됩니다. 설정할 필요가 없습니다!</text>",
+    "distroName": "KDE neon"
+  },
+  "salix": {
+    "introduction": "<header>Salix 15.0 버전 이후부터는 Flatpak이 기본으로 설치되어 있습니다. 설정할 필요가 없습니다!</header> <text>Flatpak에 Flathub 저장소가 사전 구성되어 있으며 데스크톱 연동 도구가 포함되어 있어 Flathub에서 원클릭으로 앱을 설치할 수 있습니다.</text> <text>원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>",
+    "distroName": "Salix"
+  },
+  "t2_sde": {
+    "introduction": "<header>T2 SDE 26.6 버전 이후부터는 Flatpak이 기본으로 설치되어 있습니다. 설정할 필요가 없습니다!</header> <text>Flatpak에 Flathub 저장소가 사전 구성되어 있으며 데스크톱 연동 도구가 포함되어 있어 Flathub에서 원클릭으로 앱을 설치할 수 있습니다.</text> <text>원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>",
+    "distroName": "T2 SDE"
+  },
+  "elementary_os": {
+    "step-1": {
+      "name": "앱 설치",
+      "text": "<text>elementary OS 5.1 이후부터는 Flatpak 지원이 내장되어 있습니다. 엄선하지 않은 앱을 설치하려면, <link>Flathub</link>에서 아무 앱이나 큰 \"설치\" 버튼을 눌러 설치하고, 다운로드된 `.flatpakref` 파일을 Sideload로 엽니다.</text> <text>참고: Flathub같은 원격 저장소에서 앱을 하나라도 설치한 뒤에는, 원격 저장소의 다른 앱들도 앱 센터에 자동으로 나타납니다.</text>"
+    },
+    "distroName": "elementary OS"
+  },
+  "pureos": {
+    "distroName": "PureOS",
+    "introduction": "<text>PureOS에는 Flatpak이 기본으로 설치되어 있습니다. 시작하려면, Flatpak 앱을 받기에 최적의 장소인 Flathub을 활성화하기만 하면 됩니다. <filelink>Flathub 저장소 파일</filelink>을 다운로드 및 설치하기만 하세요.</text> <text>이제 원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS",
+    "introduction": "<header>Zorin OS에서는 기본으로 Flatpak을 지원합니다</header> <text>소프트웨어 스토어에서 Flatpak 앱을 다운로드할 수 있습니다.</text>"
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS",
+    "introduction": "<header>Vanilla OS에는 Flatpak이 기본으로 설치되어 있습니다.</header> <text>소프트웨어 앱을 사용하거나 <link>Flathub</link>을 탐색하여 앱을 설치할 수 있습니다.</text> <text>모종의 이유로 Flathub을 이용할 수 없으면, 명령을 이용해 수동으로 구성할 수 있습니다:</text> <code></code>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>Nura에는 Flatpak이 기본으로 설치되어 있습니다!</header><text>원하는 <link>앱을 설치</link>하기만 하면 됩니다!</text>"
   }
 }

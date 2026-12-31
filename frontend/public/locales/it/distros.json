@@ -12,6 +12,10 @@
     "step-4": {
       "name": "Riavvia",
       "text": "<text>Per completare la configurazione, riavvia il sistema. Ora non ti resta che <link>installare le app</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Installa Bazaar",
+      "text": "<text>Con Flathub abilitato, installa Bazaar direttamente da Flathub eseguendo:</text> <code></code> <text>Dopodiché, avvialo dal tuo desktop per installare le applicazioni Flatpak tramite un'interfaccia grafica.</text>"
     }
   },
   "zorin_os": {
@@ -146,6 +150,10 @@
     "step-3": {
       "name": "Aggiungi il repository Flathub",
       "text": "<text>Flathub è il posto migliore per ottenere le app Flatpak. Per abilitarlo, scarica e installa il <filelink>file del repository Flathub</filelink> o esegui quanto segue in un terminale:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Installa Bazaar",
+      "text": "<text>Con Flathub abilitato, installa Bazaar direttamente da Flathub eseguendo:</text> <code></code> <text>Dopodiché, avvialo dal tuo desktop per installare le applicazioni Flatpak tramite un'interfaccia grafica.</text>"
     }
   },
   "rocky_linux": {
@@ -186,20 +194,24 @@
     "distroName": "Kubuntu",
     "step-1": {
       "name": "Installa Flatpak",
-      "text": "<text>Per installare Flatpak su Kubuntu, apri Discover, vai su Impostazioni, installa il backend Flatpak e riavvia Discover.</text>"
+      "text": "<text>Per installare Flatpak su Kubuntu, apri l'applicazione Terminale ed esegui:</text> <code></code>"
     },
     "step-3": {
       "name": "Aggiungi il repository Flathub",
-      "text": "<text>Flathub è il posto migliore per scaricare le app Flatpak. Per abilitarlo, apri Discover, vai su Impostazioni e aggiungi il repository Flathub.</text>"
+      "text": "<text>Flathub è il posto migliore da cui ottenere applicazioni Flatpak. Per abilitarlo, esegui:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Installa Bazaar",
+      "text": "<text>Con Flathub abilitato, installa Bazaar direttamente da Flathub eseguendo:</text> <code></code> <text>Dopodiché, avvialo dal tuo desktop per installare le applicazioni Flatpak tramite un'interfaccia grafica.</text>"
     }
   },
   "solus": {
     "step-3": {
       "name": "Riavvia",
-      "text": "<text>Per completare la configurazione, riavvia il sistema. Ora non ti resta che <link>installare le app</link>!</text> <text>Nota: l'installazione grafica delle app Flatpak è disponibile solo tramite GNOME Software e/o KDE Discover.</text>"
+      "text": "<text>Per completare la configurazione, riavvia il sistema. Ora non ti resta che <link>installare le app</link>!</text>"
     },
     "distroName": "Solus",
-    "introduction": "<text>Il supporto Flatpak è integrato in Solus 4.7 e versioni successive, senza bisogno di alcuna configurazione! Le app Flatpak possono essere installate utilizzando GNOME Software e/o KDE Discover.</text> <text>Se Flatpak non è installato, seguire le istruzioni riportate di seguito per iniziare.</text>",
+    "introduction": "<text>Il supporto a Flatpak è integrato in Solus 4.7 e versioni successive: non è richiesta alcuna configurazione! Le applicazioni Flatpak possono essere installate utilizzando Bazaar.</text> <text>Se Flatpak non è installato, segui le istruzioni riportate di seguito per iniziare.</text>",
     "step-1": {
       "name": "Installa Flatpak",
       "text": "<text>Per installare Flatpak su Solus, apri l'app Terminale ed esegui:</text> <code></code>"
@@ -207,6 +219,10 @@
     "step-2": {
       "name": "Aggiungi il repository Flathub",
       "text": "<text>Flathub è il posto migliore per ottenere le app Flatpak. Per abilitarlo, scarica e installa il <filelink>file del repository Flathub</filelink> o esegui quanto segue in un terminale:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Installa Bazaar",
+      "text": "<text>Con Flathub abilitato, installa Bazaar direttamente da Flathub eseguendo:</text> <code></code> <text>Dopodiché, avvialo dal tuo desktop per installare le applicazioni Flatpak tramite un'interfaccia grafica.</text>"
     }
   },
   "alpine": {
@@ -222,6 +238,10 @@
     "step-3": {
       "name": "Aggiungi il repository Flathub",
       "text": "<text>Flathub è il posto migliore per ottenere le app Flatpak. Per abilitarlo, scarica e installa il <filelink>file del repository Flathub</filelink> o esegui quanto segue in un terminale:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Installa Bazaar",
+      "text": "<text>Con Flathub abilitato, installa Bazaar direttamente da Flathub eseguendo:</text> <code></code> <text>Dopodiché, avvialo dal tuo desktop per installare le applicazioni Flatpak tramite un'interfaccia grafica.</text>"
     }
   },
   "mageia": {
@@ -301,7 +321,11 @@
       "name": "Aggiungi il repository Flathub",
       "text": "<text>Flathub è il posto migliore per ottenere le applicazioni Flatpak. Per abilitarlo, scarica e installa il <filelink>file del repository Flathub</filelink> oppure esegui:</text> <code></code>"
     },
-    "distroName": "Pardus"
+    "distroName": "Pardus",
+    "install-bazaar": {
+      "name": "Installa Bazaar",
+      "text": "<text>Con Flathub abilitato, installa Bazaar direttamente da Flathub eseguendo:</text> <code></code> <text>Dopodiché, avvialo dal tuo desktop per installare le applicazioni Flatpak tramite un'interfaccia grafica.</text>"
+    }
   },
   "mx_linux": {
     "step-2": {
@@ -424,5 +448,9 @@
   "t2_sde": {
     "distroName": "T2 SDE",
     "introduction": "<header>Flatpak è installato di default su T2 SDE a partire dalla versione 26.6: non è necessaria alcuna configurazione!</header> <text>Flatpak è preconfigurato con il repository Flathub e include strumenti di integrazione desktop che consentono di installare le applicazioni da Flathub con un solo clic.</text> <text>Non devi fare altro che <link>installare le applicazioni</link>!</text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>Flatpak è preinstallato su Nura!</header> <text>Non devi far altro che <link>installare le applicazioni</link>!</text>"
   }
 }
