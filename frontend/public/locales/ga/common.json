@@ -141,7 +141,8 @@
     "general-runtime-not-eol": "Ní deireadh saoil an t-am rithe",
     "stats-by-category": "Stádas athbhreithnithe treoirlínte de réir catagóire",
     "last-edited": "Curtha in eagar ag {editor} · {time}",
-    "system-editor": "Córas"
+    "system-editor": "Córas",
+    "request-review-error": "Níorbh fhéidir athbhreithniú a iarraidh. Bain triail as arís."
   },
   "special-license-explanation": "Forbraítear an aip seo faoin gceadúnas speisialta <bold>{ license }</bold>.",
   "more-pages": "Tuilleadh leathanaigh",
@@ -322,7 +323,7 @@
   "requires-attention": "Éilíonn aird",
   "cancel": "Cealaigh",
   "delete": "Scrios",
-  "account-deletion-token-mismatch": "Theip ar an iarratas ar scriosadh cuntas a fhíordheimhniú.",
+  "account-deletion-token-mismatch": "Níorbh fhéidir linn an iarraidh scriosta seo a fhíorú. Dún an bosca dialóige seo agus tosaigh arís.",
   "privacy-policy": "Polasaí Príobháide",
   "terms-and-conditions": "Téarmaí agus Coinníollacha",
   "terms-and-conditions-description": "Trí úsáid a bhaint as an suíomh gréasáin seo, aontaíonn tú leis na Téarmaí agus Coinníollacha.",
@@ -711,9 +712,9 @@
     "per-capita-description": "Eisítear tíortha nach bhfuil sonraí daonra ar fáil ina leith.",
     "award-guide": "An chaoi a roghnaímid na buaiteoirí",
     "more-downloads": "{count, number} íoslódáil eile",
-    "arrivals": "Tháinig {count, number} aip isteach i Flathub sa bhliain {year}.",
+    "arrivals": "Tháinig {count, number} aip isteach ar Flathub in {year}",
     "annual-growth": "Fás bliantúil",
-    "meet-arrivals": "Ina measc:",
+    "meet-arrivals": "Ina measc",
     "outside-previous-top-ten": "Lasmuigh de na 10 barr anuraidh",
     "previous-rank": "#{rank, number} i {year}",
     "category-gain": "An méadú is mó: <link>{app}</link> (+{count, number} íoslódáil)",
@@ -1075,6 +1076,12 @@
     "change-language": "Athraigh teanga",
     "save-shortcut": "Ctrl + Iontráil",
     "preview-title": "Réamhamharc ar an liostú i {language}",
-    "preview-help": "Áirítear do chuid eagruithe nár sábháladh sa réamhamharc seo. Úsáidtear an téacs bunaidh i réimsí atá folamh."
-  }
+    "preview-help": "Áirítear do chuid eagruithe nár sábháladh sa réamhamharc seo. Úsáidtear an téacs bunaidh i réimsí atá folamh.",
+    "disabled-title": "Aistriúcháin díchumasaithe",
+    "translations-disabled": "Ní ghlacann na cothaitheoirí le haistriúcháin don liostú seo trí Flathub.",
+    "translate-another": "Aip eile a aistriú"
+  },
+  "metainfo-translations": "Aistriúcháin ar mheitea-eolas",
+  "deleting-account": "Cuntas á scriosadh…",
+  "app-recommendations-title": "B’fhéidir go dtaitneodh sé seo leat freisin"
 }

@@ -707,7 +707,16 @@
     "hidden-gems": "Потаённые самоцветы",
     "hidden-gems-description": "Приложения, набирающие популярность",
     "platform-downloads": "Число загрузок по платформам",
-    "x-growth-formatted": "{percentage} роста"
+    "x-growth-formatted": "{percentage} роста",
+    "data-through": "Данные на {date}",
+    "arrivals": "{count, number} – столько приложений присоединилось к Flathub в {year} году",
+    "meet-arrivals": "Среди них",
+    "award-guide": "Как мы выбирали победителей",
+    "more-downloads": "На {count, number} больше загрузок",
+    "outside-previous-top-ten": "Не вошли в топ-10 в прошлом году",
+    "previous-rank": "#{rank, number} в {year}",
+    "category-gain": "Наибольший прирост: <link>{app}</link> (+{count, number} загрузок)",
+    "annual-growth": "Годовой рост"
   },
   "app-information": "Сведения о приложении",
   "sub-header": {
@@ -756,7 +765,7 @@
   "os-version-distribution": "Распределение версий ОС (последние 30 дней)",
   "flatpak-version-distribution": "Распределение версий Flatpak (последние 30 дней)",
   "os-flatpak-version-distribution": "Версии Flatpak по ОС (последние 30 дней)",
-  "share": "доля",
+  "share": "Поделиться",
   "founding-supporters": "Жертвователи-основатели",
   "contribute-flathub": "Внести вклад в Flathub",
   "user-id": "ID пользователя Flathub",
@@ -963,5 +972,32 @@
   "passkey-remove-prompt": "Удалить ключ доступа «{name}»?",
   "passkey-remove-description": "Вы больше не сможете входить с помощью этого ключа доступа. Сеансы, в которые вы вошли с его помощью, будут завершены.",
   "copy-success": "Скопировано",
-  "copy-failed": "Не удалось скопировать автоматически, выполните копирование вручную."
+  "copy-failed": "Не удалось скопировать автоматически, выполните копирование вручную.",
+  "country-downloads": {
+    "summary": "Загрузок, а не пользователей.",
+    "no-country-data": "Данные по стране пока отсутствуют.",
+    "population-source": "Данные о населении за {year} год",
+    "methodology": "Показатели учитывают количество загрузок, а не число пользователей. Без данных о численности населения рассчитать показатели невозможно.",
+    "description": "Загрузок, а не пользователей.",
+    "country": "Страна",
+    "lower": "Меньше",
+    "higher": "Больше",
+    "total-downloads": "Всего загрузок",
+    "per-100000": "На 100 тыс. человек",
+    "per-capita-map-label": "Количество загрузок на 100 000 человек в каждой стране",
+    "x-per-100000": "{x} загрузок на 100 000 человек",
+    "x-total": "{x} всего",
+    "population-unavailable": "Нет данных о численности населения",
+    "source": "Прогнозы на середину {year} года, взятые из <source>«Прогнозы ООН по мировому населению» {revision}</source>, лицензированы в соответствии с <license>CC BY 3.0 IGO</license>."
+  },
+  "country-installs": {
+    "title": "Установки по странам",
+    "total-installs": "Всего установок",
+    "description": "Показатели учитывают установки, а не пользователей.",
+    "per-capita-map-label": "Количество установок на 100 000 человек в каждой стране",
+    "x-per-100000": "{x} установок на 100 000 человек"
+  },
+  "app-maintenance": {
+    "title": "Обслуживание"
+  }
 }
