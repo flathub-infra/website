@@ -12,6 +12,10 @@
     "step-4": {
       "name": "Restartujte",
       "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Nainstalujte Bazaar",
+      "text": "<text>Se zapnutým Flathubem, nainstalujte Bazaar přímo z Flathubu pomocí:</text> <code></code> <text>Poté jej spustěte z vašeho počítače pro instalaci aplikací Flatpak graficky</text>"
     }
   },
   "fedora": {
@@ -119,6 +123,10 @@
     "step-4": {
       "name": "Restartujte",
       "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Nainstalujte Bazaar",
+      "text": "<text>Se zapnutým Flathubem, nainstalujte Bazaar přímo z Flathubu pomocí:</text> <code></code> <text>Poté jej spustěte z vašeho počítače pro instalaci aplikací Flatpak graficky</text>"
     }
   },
   "rocky_linux": {
@@ -184,17 +192,21 @@
   "kubuntu": {
     "step-1": {
       "name": "Nainstalujte Flatpak",
-      "text": "<text>Pro instalaci Flatpaku na Kubuntu, otevřete Discover, přejděte do nastavení, nainstalujte Flatpak backend a Discover restartujte.</text>"
+      "text": "<text>Pro instalaci Flatpaku na Kubuntu, otevřete aplikaci Terminál a spusťte:</text><code></code>"
     },
     "step-3": {
       "name": "Přidejte repozitář Flathub",
-      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení otevřete Discover, přejděte do nastavení a přidejte repozitář Flathub.</text>"
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho aktivaci, spusťte:</text><code></code>"
     },
     "step-4": {
       "name": "Restartujte",
       "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
     },
-    "distroName": "Kubuntu"
+    "distroName": "Kubuntu",
+    "install-bazaar": {
+      "name": "Nainstalujte Bazaar",
+      "text": "<text>Se zapnutým Flathubem, nainstalujte Bazaar přímo z Flathubu pomocí:</text> <code></code> <text>Poté jej spustěte z vašeho počítače pro instalaci aplikací Flatpak graficky</text>"
+    }
   },
   "solus": {
     "step-1": {
@@ -207,10 +219,14 @@
     },
     "step-3": {
       "name": "Restartujte",
-      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací je možná pouze přes GNOME Software a/nebo KDE Discover.</text>"
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
     },
     "distroName": "Solus",
-    "introduction": "<text>Podpora Flatpaku je již zabudována v Solus 4.7 a novějším, žádné další nastavení není potřeba! Aplikace Flatpak je možné instalovat pomocí GNOME Software a/nebo KDE Discover.</text> <text>Pokud Flatpak není nainstalován, následujte instrukce níže.</text>"
+    "introduction": "<text>Podpora Flatpaku je již zabudována v Solus 4.7 a novějším, žádné další nastavení není potřeba! Aplikace Flatpak mohou být nainstalovány pomocí Bazaar.</text> <text>Pokud Flatpak není nainstalován, následujte instrukce níže.</text>",
+    "install-bazaar": {
+      "name": "Nainstalujte Bazaar",
+      "text": "<text>Se zapnutým Flathubem, nainstalujte Bazaar přímo z Flathubu pomocí:</text> <code></code> <text>Poté jej spustěte z vašeho počítače pro instalaci aplikací Flatpak graficky</text>"
+    }
   },
   "alpine": {
     "step-1": {
@@ -225,7 +241,11 @@
       "name": "Restartujte",
       "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
     },
-    "distroName": "Alpine"
+    "distroName": "Alpine",
+    "install-bazaar": {
+      "name": "Nainstalujte Bazaar",
+      "text": "<text>Se zapnutým Flathubem, nainstalujte Bazaar přímo z Flathubu pomocí:</text> <code></code> <text>Poté jej spustěte z vašeho počítače pro instalaci aplikací Flatpak graficky</text>"
+    }
   },
   "mageia": {
     "step-1": {
@@ -304,7 +324,11 @@
       "name": "Restartujte",
       "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
     },
-    "distroName": "Pardus"
+    "distroName": "Pardus",
+    "install-bazaar": {
+      "name": "Nainstalujte Bazaar",
+      "text": "<text>Se zapnutým Flathubem, nainstalujte Bazaar přímo z Flathubu pomocí:</text> <code></code> <text>Poté jej spustěte z vašeho počítače pro instalaci aplikací Flatpak graficky</text>"
+    }
   },
   "pisi_gnulinux": {
     "step-1": {
