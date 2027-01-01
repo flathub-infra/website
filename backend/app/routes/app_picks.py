@@ -258,10 +258,9 @@ async def get_app_of_the_week(
     date: AppPickDate,
 ) -> AppsOfTheWeek:
     """Returns apps of the week"""
+    iso_year, iso_week, _ = date.isocalendar()
     with get_db("replica") as db:
-        apps_of_the_week = models.AppsOfTheWeek.by_week(
-            db, date.isocalendar().week, date.year
-        )
+        apps_of_the_week = models.AppsOfTheWeek.by_week(db, iso_week, iso_year)
 
         return AppsOfTheWeek(
             apps=[
@@ -363,10 +362,9 @@ async def get_app_of_the_week_admin(
     _moderator: QualityModeratorDep,
 ) -> AppsOfTheWeek:
     """Returns apps of the week for the admin page, bypassing CDN cache"""
+    iso_year, iso_week, _ = date.isocalendar()
     with get_db("writer") as db:
-        apps_of_the_week = models.AppsOfTheWeek.by_week(
-            db, date.isocalendar().week, date.year
-        )
+        apps_of_the_week = models.AppsOfTheWeek.by_week(db, iso_week, iso_year)
 
         return AppsOfTheWeek(
             apps=[

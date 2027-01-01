@@ -7,6 +7,7 @@ import {
   formatDistanceToNow,
   formatISO,
   getISOWeek,
+  getISOWeekYear,
   startOfISOWeek,
 } from "date-fns"
 import { ReactElement, useMemo, useState } from "react"
@@ -74,7 +75,7 @@ export default function AppPicksClient() {
         {
           app_id: app.id,
           weekNumber: getISOWeek(date),
-          year: date.getFullYear(),
+          year: getISOWeekYear(date),
           position: app.position,
         },
         {
