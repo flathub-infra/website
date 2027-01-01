@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - name: Audit URLs using Lighthouse (Mobile)
         # 12.6.2
-        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008
         with:
           urls: |
             https://flathub.org/en/

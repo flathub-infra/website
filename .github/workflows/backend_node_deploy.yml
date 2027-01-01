@@ -59,7 +59,7 @@ jobs:
 
       - name: Create Sentry release
         # 3.7.0
-        uses: getsentry/action-release@2e505a70ff06dac263413242aa3617fec90134e5
+        uses: getsentry/action-release@83a53cd388fe80bdcb17f99958e3639774b6df01
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: flathub
