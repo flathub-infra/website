@@ -106,6 +106,7 @@ class SearchQuery(BaseModel):
     filters: list[Filter] | None = None
     hits_per_page: int = 21
     page: int = 1
+    hybrid: bool = False
 
     @field_validator("hits_per_page")
     def validate_hits_per_page(cls, v: int):
@@ -857,7 +858,8 @@ def _is_app_id_query(query: str) -> bool:
 
 def _is_hybrid_candidate(searchquery: SearchQuery) -> bool:
     if (
-        len(searchquery.query) < 3
+        not searchquery.hybrid
+        or len(searchquery.query) < 3
         or _is_app_id_query(searchquery.query)
         or searchquery.page > 1
     ):

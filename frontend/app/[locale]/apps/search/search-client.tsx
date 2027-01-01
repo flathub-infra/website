@@ -138,6 +138,7 @@ const SearchClient = (): JSX.Element => {
           filters: selectedFilters,
           hits_per_page: 21,
           page: 1,
+          hybrid: true,
         },
         params: {
           locale: locale,

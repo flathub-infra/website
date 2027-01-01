@@ -11,4 +11,5 @@ export interface SearchQuery {
   filters?: SearchQueryFilters
   hits_per_page?: number
   page?: number
+  hybrid?: boolean
 }

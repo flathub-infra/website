@@ -213,7 +213,7 @@ def test_failed_hybrid_tasks_force_lexical_fallback(search_module, monkeypatch):
     monkeypatch.setattr(search.search_health, "has_hybrid_task_failures", lambda: True)
 
     search.search_apps_post(
-        search.SearchQuery(query="record my screen"), "en", "192.0.2.1"
+        search.SearchQuery(query="record my screen", hybrid=True), "en", "192.0.2.1"
     )
 
     assert client.indices[search.LEXICAL_APPS_INDEX].search_calls
@@ -231,7 +231,7 @@ def test_hybrid_cooldown_uses_lexical_index(search_module, monkeypatch):
     )
 
     search.search_apps_post(
-        search.SearchQuery(query="record my screen"), "en", "192.0.2.1"
+        search.SearchQuery(query="record my screen", hybrid=True), "en", "192.0.2.1"
     )
 
     assert claims == ["192.0.2.1"]
@@ -241,18 +241,26 @@ def test_hybrid_cooldown_uses_lexical_index(search_module, monkeypatch):
 
 def test_hybrid_candidate_and_app_id_detection(search_module):
     search, _ = search_module
-    assert search._is_hybrid_candidate(search.SearchQuery(query="record my screen"))
+    assert search._is_hybrid_candidate(
+        search.SearchQuery(query="record my screen", hybrid=True)
+    )
     assert search._is_hybrid_candidate(
         search.SearchQuery(
             query="drawing",
             filters=[search.Filter(filterType="type", value="desktop-application")],
+            hybrid=True,
         )
     )
-    assert not search._is_hybrid_candidate(search.SearchQuery(query=""))
-    assert not search._is_hybrid_candidate(search.SearchQuery(query="org.gimp.GIMP"))
+    assert not search._is_hybrid_candidate(search.SearchQuery(query="record my screen"))
+    assert not search._is_hybrid_candidate(search.SearchQuery(query="", hybrid=True))
+    assert not search._is_hybrid_candidate(
+        search.SearchQuery(query="org.gimp.GIMP", hybrid=True)
+    )
     assert not search._is_hybrid_candidate(
         search.SearchQuery(
-            query="runtime", filters=[search.Filter(filterType="type", value="runtime")]
+            query="runtime",
+            filters=[search.Filter(filterType="type", value="runtime")],
+            hybrid=True,
         )
     )
 
@@ -276,7 +284,9 @@ def test_non_hybrid_searches_use_lexical_index(
     if filters == "runtime":
         filters = [search.Filter(filterType="type", value="runtime")]
     search.search_apps_post(
-        search.SearchQuery(query=query, filters=filters, page=page), "en", "192.0.2.1"
+        search.SearchQuery(query=query, filters=filters, page=page, hybrid=True),
+        "en",
+        "192.0.2.1",
     )
 
     assert client.indices[expected_index].search_calls
@@ -293,7 +303,7 @@ def test_hybrid_search_applies_configured_ranking_score_threshold(
     )
 
     search.search_apps_post(
-        search.SearchQuery(query="record my screen"), "en", "192.0.2.1"
+        search.SearchQuery(query="record my screen", hybrid=True), "en", "192.0.2.1"
     )
 
     _, options = client.indices[search.HYBRID_APPS_INDEX].search_calls[0]
@@ -305,7 +315,9 @@ def test_hybrid_query_is_normalized(search_module):
     search.config.settings.search_hybrid_enabled = True
 
     response = search.search_apps_post(
-        search.SearchQuery(query="  Record\tMy  SCREEN "), "en", "192.0.2.1"
+        search.SearchQuery(query="  Record\tMy  SCREEN ", hybrid=True),
+        "en",
+        "192.0.2.1",
     )
 
     query, _ = client.indices[search.HYBRID_APPS_INDEX].search_calls[0]
@@ -319,7 +331,9 @@ def test_hybrid_error_retries_lexically_with_same_options(search_module):
     hybrid = client.indices[search.HYBRID_APPS_INDEX]
     hybrid.search_error = meilisearch.errors.MeilisearchCommunicationError("down")
 
-    search.search_apps_post(search.SearchQuery(query="compress pdf"), "en", "192.0.2.1")
+    search.search_apps_post(
+        search.SearchQuery(query="compress pdf", hybrid=True), "en", "192.0.2.1"
+    )
 
     lexical = client.indices[search.LEXICAL_APPS_INDEX]
     assert len(lexical.search_calls) == 1
@@ -335,7 +349,7 @@ def test_hybrid_error_retries_lexically_with_same_options(search_module):
     lexical.search_error = meilisearch.errors.MeilisearchTimeoutError("down")
     with pytest.raises(meilisearch.errors.MeilisearchTimeoutError):
         search.search_apps_post(
-            search.SearchQuery(query="compress pdf"), "en", "192.0.2.1"
+            search.SearchQuery(query="compress pdf", hybrid=True), "en", "192.0.2.1"
         )
 
 
