@@ -213,10 +213,13 @@
   "count-downloads": "Total downloads",
   "count-desktop-apps": "Total desktop apps",
   "count-verified-desktop-apps": "Verified desktop apps",
+  "estimated-active-installations": "Estimated active installations",
   "since": "Since",
   "since-x": "Since {date}",
   "downloads-per-country": "Downloads per country",
   "downloads-over-time": "Downloads over time",
+  "average-updates-per-day": "Average updates per day",
+  "average-updates-per-day-description": "App and runtime updates, averaged over each month. One device can download several updates a day.",
   "home": "Home",
   "flathub-description": "Find and install hundreds of apps and games for Linux. Enjoy Firefox, Telegram, RetroArch, GIMP and many more!",
   "curated-app-selection-themes": {

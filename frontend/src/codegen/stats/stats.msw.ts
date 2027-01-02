@@ -43,6 +43,10 @@ export const getGetStatsStatsGetResponseMock = (): GetStatsStatsGet200 =>
       delta_downloads_per_day: {
         [faker.string.alphanumeric(5)]: faker.number.int(),
       },
+      active_installations: faker.helpers.arrayElement([
+        faker.number.int(),
+        null,
+      ]),
       category_totals: Array.from(
         { length: faker.number.int({ min: 1, max: 10 }) },
         (_, i) => i + 1,

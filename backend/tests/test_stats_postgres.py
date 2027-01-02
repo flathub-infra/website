@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from threading import Barrier
 from uuid import uuid4
 
+import httpx
 import pytest
 from sqlalchemy import create_engine, event, select, text
 from sqlalchemy.exc import DBAPIError
@@ -226,6 +227,7 @@ def test_resumed_import_refreshes_archived_partial_day(
         stats.search, "get_number_of_verified_apps", lambda: 0, raising=False
     )
     monkeypatch.setattr(stats, "get_category_totals", list)
+    monkeypatch.setattr(stats, "_runtime_releases", dict)
     monkeypatch.setattr(sys, "argv", ["stats_import"])
 
     stats_import.main()
@@ -234,3 +236,71 @@ def test_resumed_import_refreshes_archived_partial_day(
     assert projected_refs(stats_database, day) == {
         ("org.example.App", "x86_64"): (20, 3)
     }
+
+
+def test_active_installations_uses_busiest_recent_superseded_release(
+    monkeypatch, stats_database
+):
+    today = date(2026, 12, 20)
+    runtime = "org.freedesktop.Platform.GL.default"
+    days = {
+        date(2026, 1, 10): {f"{runtime}/24.08": {"x86_64": [9000, 9000]}},
+        date(2026, 10, 31): {f"{runtime}/25.08": {"x86_64": [700, 600]}},
+        date(2026, 11, 1): {
+            f"{runtime}/25.08": {"x86_64": [500, 400], "aarch64": [60, 50]},
+            "org.example.App": {"x86_64": [8000, 8000]},
+        },
+        date(2026, 11, 30): {f"{runtime}/25.08": {"x86_64": [300, 200]}},
+        date(2026, 12, 1): {f"{runtime}/25.08": {"x86_64": [5000, 5000]}},
+    }
+    for day, refs in days.items():
+        stats_db.save_day(day, {"refs": refs}, datetime(2026, 12, 20, tzinfo=UTC))
+    tags = {
+        "24.08.1": "2026-01-01",
+        "24.08.2": "2026-02-01",
+        "25.08.9": "2026-10-31",
+        "25.08.10": "2026-11-01",
+        "25.08.11": "2026-12-01",
+        "25.08beta.1": "2026-12-10",
+    }
+    response = httpx.Response(
+        200,
+        json=[
+            {
+                "name": f"freedesktop-sdk-{version}",
+                "commit": {"created_at": f"{day}T12:00:00.000+00:00"},
+            }
+            for version, day in tags.items()
+        ],
+        request=httpx.Request("GET", "https://gitlab.com"),
+    )
+    monkeypatch.setattr(stats.http_client, "get", lambda *args, **kwargs: response)
+
+    with stats_database() as session:
+        assert stats._active_installations(session, today) == 650
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        None,
+        b"<html></html>",
+        b'{"message": "error"}',
+        b'[{"name": "freedesktop-sdk-25.08.1"}]',
+        b'[{"name": "freedesktop-sdk-25.08.1", "commit": {"created_at": "soon"}}]',
+    ],
+)
+def test_active_installations_keeps_previous_value_when_gitlab_fails(
+    monkeypatch, stats_database, content
+):
+    def get(url, **kwargs):
+        if content is None:
+            raise httpx.ConnectError("unavailable")
+        return httpx.Response(200, content=content, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(stats.http_client, "get", get)
+    with stats_database() as session:
+        assert stats._active_installations(session, date(2026, 12, 20)) is None
+        stats._put_global(session, {"active_installations": 650})
+        session.flush()
+        assert stats._active_installations(session, date(2026, 12, 20)) == 650

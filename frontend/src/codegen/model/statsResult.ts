@@ -4,6 +4,7 @@
  * Flathub API
  * OpenAPI spec version: 0.1.0
  */
+import type { StatsResultActiveInstallations } from "./statsResultActiveInstallations"
 import type { StatsResultCategoryTotals } from "./statsResultCategoryTotals"
 import type { StatsResultCountries } from "./statsResultCountries"
 import type { StatsResultCountryPopulation } from "./statsResultCountryPopulation"
@@ -22,6 +23,7 @@ export interface StatsResult {
   downloads_per_day: StatsResultDownloadsPerDay
   updates_per_day: StatsResultUpdatesPerDay
   delta_downloads_per_day: StatsResultDeltaDownloadsPerDay
+  active_installations?: StatsResultActiveInstallations
   category_totals: StatsResultCategoryTotals[]
   os_versions: StatsResultOsVersions
   flatpak_versions: StatsResultFlatpakVersions

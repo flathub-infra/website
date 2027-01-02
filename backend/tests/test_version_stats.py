@@ -29,6 +29,7 @@ def test_recent_version_stats_adds_unknown_os_from_ostree_total(
         stats.search, "get_number_of_verified_apps", lambda: 0, raising=False
     )
     monkeypatch.setattr(stats, "get_category_totals", list)
+    monkeypatch.setattr(stats, "_runtime_releases", dict)
     for day, payload in payloads.items():
         stats_db.save_day(day, payload, now)
     with stats_database() as db:

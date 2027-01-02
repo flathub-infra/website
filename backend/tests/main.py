@@ -985,6 +985,7 @@ def test_stats(client):
         "os_versions": {},
         "flatpak_versions": {},
         "os_flatpak_versions": {},
+        "active_installations": None,
         "downloads_per_day": {},
         "delta_downloads_per_day": {},
         "updates_per_day": {},
