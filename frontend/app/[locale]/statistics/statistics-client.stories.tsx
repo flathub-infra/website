@@ -92,7 +92,13 @@ const stats = {
     "2024-01-14": 1_470_000,
     "2024-01-15": 1_350_000,
   },
-  updates_per_day: {},
+  updates_per_day: {
+    "2023-10-01": 1_420_000,
+    "2023-11-01": 1_580_000,
+    "2023-12-01": 1_650_000,
+    "2024-01-01": 1_710_000,
+  },
+  active_installations: 5_218_489,
   delta_downloads_per_day: {},
   category_totals: [
     { category: "audiovideo", count: 242 },

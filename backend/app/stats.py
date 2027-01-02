@@ -4,18 +4,20 @@ import copy
 import datetime
 import json
 import logging
+import re
 from collections import defaultdict
 from collections.abc import Mapping
+from itertools import pairwise
 from typing import Literal, TypedDict, cast
 from urllib.parse import urlparse, urlunparse
 
 import httpx
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import utils
 
-from . import config, database, models, schemas, search, stats_db
+from . import config, database, http_client, models, schemas, search, stats_db
 from .country_population import get_country_population
 from .database import get_db as stats_get_db
 from .trending import calculate_trending_score as _calculate_trending_score
@@ -270,6 +272,46 @@ def _source_rows(sqldb, start, end):
     ).yield_per(64)
 
 
+def _runtime_releases() -> dict[str, list[tuple[int, datetime.date]]]:
+    response = http_client.get(
+        "https://gitlab.com/api/v4/projects/freedesktop-sdk%2Ffreedesktop-sdk/repository/tags",
+        params={"order_by": "updated", "per_page": 100},
+    )
+    response.raise_for_status()
+    releases = defaultdict(list)
+    for tag in response.json():
+        if match := re.fullmatch(r"freedesktop-sdk-(\d+\.\d+)\.(\d+)", tag["name"]):
+            released = datetime.date.fromisoformat(tag["commit"]["created_at"][:10])
+            releases[match[1]].append((int(match[2]), released))
+    return {branch: sorted(points) for branch, points in releases.items()}
+
+
+def _active_installations(sqldb, today: datetime.date) -> int | None:
+    try:
+        releases = _runtime_releases()
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        logger.exception("Failed to fetch runtime releases")
+        previous = sqldb.get(models.StatsGlobal, 1)
+        return previous.data.get("active_installations") if previous else None
+
+    cutoff = today - datetime.timedelta(days=180)
+    ref = models.StatsDailyRef
+    estimate = 0
+    for branch, points in releases.items():
+        for (_, start), (_, end) in pairwise(points):
+            if not cutoff <= end <= today:
+                continue
+            updates = sqldb.scalar(
+                select(func.sum(ref.updates)).where(
+                    ref.ref == f"org.freedesktop.Platform.GL.default/{branch}",
+                    ref.date >= start,
+                    ref.date < end,
+                )
+            )
+            estimate = max(estimate, int(updates or 0))
+    return estimate or None
+
+
 def _global_data(sqldb, app_count):
     today = utils.utcnow().date()
     versions_start = today - datetime.timedelta(days=31)
@@ -316,6 +358,7 @@ def _global_data(sqldb, app_count):
         },
         "countries": dict(countries),
         **series,
+        "active_installations": _active_installations(sqldb, today),
         "category_totals": get_category_totals(),
         "os_versions": dict(os_versions),
         "flatpak_versions": dict(flatpak_versions),

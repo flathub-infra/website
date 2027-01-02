@@ -1,7 +1,13 @@
 "use client"
 
 import { pageContent, pageTitle } from "src/components/page-styles"
-import { CloudDownload, CalendarIcon, ListIcon, BadgeCheck } from "lucide-react"
+import {
+  CloudDownload,
+  CalendarIcon,
+  ListIcon,
+  BadgeCheck,
+  MonitorCheck,
+} from "lucide-react"
 import ListBox from "../../../src/components/application/ListBox"
 import { tryParseCategory } from "../../../src/types/Category"
 import { useUserContext } from "../../../src/context/user-info"
@@ -57,18 +63,19 @@ export const DownloadsPerCountry = ({
   </div>
 )
 
-const DownloadsOverTime = ({ stats }: { stats: StatsResult }) => {
+const TimeSeriesChart = ({
+  title,
+  description,
+  data,
+  monthly = false,
+}: {
+  title: string
+  description?: string
+  data: { date: string; value: number }[]
+  monthly?: boolean
+}) => {
   const t = useTranslations()
   const locale = useLocale()
-
-  const data = useMemo(() => {
-    const points = Object.entries(stats.downloads_per_day ?? {})
-      .map(([date, downloads]) => ({ date, downloads }))
-      .sort((a, b) => a.date.localeCompare(b.date))
-    // Remove current day, which is incomplete.
-    points.pop()
-    return points
-  }, [stats.downloads_per_day])
 
   const { monthFormat, dateFormat } = useMemo(() => {
     const intlLocale = getIntlLocale(locale)
@@ -98,7 +105,7 @@ const DownloadsOverTime = ({ stats }: { stats: StatsResult }) => {
         marks: [
           lineY(data, {
             x: "date",
-            y: "downloads",
+            y: "value",
             stroke,
             strokeWidth: 3,
           }),
@@ -131,28 +138,70 @@ const DownloadsOverTime = ({ stats }: { stats: StatsResult }) => {
         tooltip: {
           use: tooltip,
           format: (point) =>
-            `${dateValue(point.datum.date, dateFormat)}: ${Number(point.yValue).toLocaleString(locale)}`,
+            `${dateValue(point.datum.date, monthly ? monthFormat : dateFormat)}: ${Number(point.yValue).toLocaleString(locale)}`,
         },
       }),
-    [data, dateFormat, locale, monthFormat, stroke],
+    [data, dateFormat, locale, monthFormat, monthly, stroke],
   )
 
   return (
     <>
-      <h2 className="mb-6 mt-12 text-2xl font-bold">
-        {t("downloads-over-time")}
-      </h2>
+      <h2 className="mb-6 mt-12 text-2xl font-bold">{title}</h2>
+      {description && <p className="mb-6">{description}</p>}
       <div className="rounded-xl bg-flathub-white p-4 shadow-md dark:bg-flathub-arsenic">
         <TanstackChart
           definition={definition}
-          ariaLabel={t("downloads-over-time")}
-          ariaDescription={t("chart-description", {
-            chart: t("downloads-over-time"),
-          })}
+          ariaLabel={title}
+          ariaDescription={t("chart-description", { chart: title })}
           className="h-[clamp(18rem,42vw,30rem)] w-full"
         />
       </div>
     </>
+  )
+}
+
+const DownloadsOverTime = ({ stats }: { stats: StatsResult }) => {
+  const t = useTranslations()
+
+  const data = useMemo(() => {
+    const points = Object.entries(stats.downloads_per_day ?? {})
+      .map(([date, value]) => ({ date, value }))
+      .sort((a, b) => a.date.localeCompare(b.date))
+    // Remove current day, which is incomplete.
+    points.pop()
+    return points
+  }, [stats.downloads_per_day])
+
+  return <TimeSeriesChart title={t("downloads-over-time")} data={data} />
+}
+
+const AverageUpdatesPerDay = ({ stats }: { stats: StatsResult }) => {
+  const t = useTranslations()
+  const [currentMonth] = useState(() => new Date().toISOString().slice(0, 7))
+
+  const data = useMemo(() => {
+    const months = new Map<string, { total: number; days: number }>()
+    for (const [date, updates] of Object.entries(stats.updates_per_day ?? {})) {
+      const month = date.slice(0, 7)
+      const { total, days } = months.get(month) ?? { total: 0, days: 0 }
+      months.set(month, { total: total + updates, days: days + 1 })
+    }
+    months.delete(currentMonth)
+    return [...months]
+      .map(([month, { total, days }]) => ({
+        date: `${month}-01`,
+        value: Math.round(total / days),
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date))
+  }, [currentMonth, stats.updates_per_day])
+
+  return (
+    <TimeSeriesChart
+      title={t("average-updates-per-day")}
+      description={t("average-updates-per-day-description")}
+      data={data}
+      monthly
+    />
   )
 }
 
@@ -830,7 +879,7 @@ const StatisticsClient = ({
   return (
     <div className={`${pageContent} mt-12`}>
       <h1 className={pageTitle}>{t("statistics")}</h1>
-      <div className="flex flex-wrap gap-3 md:flex-nowrap">
+      <div className="flex flex-wrap gap-3 md:gap-2 lg:flex-nowrap lg:gap-3">
         <ListBox
           items={[
             {
@@ -867,6 +916,22 @@ const StatisticsClient = ({
             },
           ]}
         />
+        {stats.active_installations != null && (
+          <ListBox
+            items={[
+              {
+                icon: <MonitorCheck className="size-6" />,
+                header: t("estimated-active-installations"),
+                content: {
+                  type: "text",
+                  text: (
+                    Math.floor(stats.active_installations / 100_000) * 100_000
+                  ).toLocaleString(locale),
+                },
+              },
+            ]}
+          />
+        )}
         <ListBox
           items={[
             {
@@ -880,9 +945,21 @@ const StatisticsClient = ({
           ]}
         />
       </div>
+      {stats.active_installations != null && (
+        <p className="mt-4 text-sm">
+          {t.rich("estimated-active-installations-description", {
+            link: (chunk) => (
+              <a href="https://cassidyjames.com/flathub-active-users/">
+                {chunk}
+              </a>
+            ),
+          })}
+        </p>
+      )}
 
       <DownloadsPerCountry stats={stats} countryNames={countryNames} />
       <DownloadsOverTime stats={stats} />
+      <AverageUpdatesPerDay stats={stats} />
       <CategoryDistribution stats={stats} />
       <OsVersionsChart stats={stats} />
       <FlatpakVersionsChart stats={stats} />

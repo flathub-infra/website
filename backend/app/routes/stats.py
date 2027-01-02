@@ -35,6 +35,7 @@ class StatsResult(BaseModel):
     downloads_per_day: dict[str, int]
     updates_per_day: dict[str, int]
     delta_downloads_per_day: dict[str, int]
+    active_installations: int | None = None
     category_totals: list[StatsResultCategoryTotals]
     os_versions: dict[str, int]
     flatpak_versions: dict[str, int]
