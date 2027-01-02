@@ -214,7 +214,6 @@
   "count-desktop-apps": "Total desktop apps",
   "count-verified-desktop-apps": "Verified desktop apps",
   "estimated-active-installations": "Estimated active installations",
-  "estimated-active-installations-description": "Active installations are estimated from updates to graphics runtime releases that were replaced in the past six months. One person can have several installations. Based on a <link>method by Cassidy James Blaede</link>.",
   "since": "Since",
   "since-x": "Since {date}",
   "downloads-per-country": "Downloads per country",

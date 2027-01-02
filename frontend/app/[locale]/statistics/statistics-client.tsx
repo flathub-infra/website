@@ -945,17 +945,6 @@ const StatisticsClient = ({
           ]}
         />
       </div>
-      {stats.active_installations != null && (
-        <p className="mt-4 text-sm">
-          {t.rich("estimated-active-installations-description", {
-            link: (chunk) => (
-              <a href="https://cassidyjames.com/flathub-active-users/">
-                {chunk}
-              </a>
-            ),
-          })}
-        </p>
-      )}
 
       <DownloadsPerCountry stats={stats} countryNames={countryNames} />
       <DownloadsOverTime stats={stats} />
